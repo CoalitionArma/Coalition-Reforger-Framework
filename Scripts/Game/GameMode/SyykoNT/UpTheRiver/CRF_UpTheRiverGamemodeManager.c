@@ -182,9 +182,6 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (m_bRespawnOnCacheDestroyed)
 			Print(string.Format("%1 'Respawn On Cache Destroyed' is on; Up The River ignores it and runs its own waves. Set it to 0.", LOG), LogLevel.WARNING);
 
-		if (m_bEnableTeleportFlags)
-			Print(string.Format("%1 'Enable Teleport Flags' is on; Up The River expects it off.", LOG), LogLevel.WARNING);
-
 		GetGame().GetCallqueue().CallLater(ServerPoll, POLL_INTERVAL_MS, true);
 		GetGame().GetCallqueue().CallLater(StockCrates, m_iInitDelayMs + CRATE_STOCK_EXTRA_DELAY_MS, false);
 		GetGame().GetCallqueue().CallLater(CheckWorldSetup, m_iInitDelayMs + SETUP_CHECK_EXTRA_DELAY_MS, false);
