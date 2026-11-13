@@ -513,6 +513,11 @@ class CRF_UpTheRiverSelfCheck
 		Expect("exfil_firebase_missing_ship_still_counts", CountInZones(atShip, false) == 1, "no firebase centre, player at the ship");
 		Expect("exfil_firebase_missing_firebase_ignored", CountInZones(atFirebase, false) == 0, "no firebase centre, player at the old firebase spot");
 		Expect("exfil_firebase_present_counts_both", CountInZones(shipAndFirebase, true) == 2 && CountInZones(shipAndFirebase, false) == 1, "one at the ship and one at the firebase: 2 with the firebase centre, 1 without");
+
+		// The arming log line names both zones, or says the firebase is off
+		Expect("exfil_log_names_both_zones", CRF_UpTheRiverGamemodeManager.DescribeExfilZones("utr_exfil_ship", 300, "utr_thunder_pole_firebase", 50, true) == "ship 'utr_exfil_ship' 300 m, firebase 'utr_thunder_pole_firebase' 50 m", "ship and firebase found");
+		Expect("exfil_log_firebase_not_found", CRF_UpTheRiverGamemodeManager.DescribeExfilZones("utr_exfil_ship", 300, "utr_thunder_pole_firebase", 50, false) == "ship 'utr_exfil_ship' 300 m, firebase off", "firebase name set, no entity found");
+		Expect("exfil_log_firebase_name_empty", CRF_UpTheRiverGamemodeManager.DescribeExfilZones("utr_exfil_ship", 300, "", 50, false) == "ship 'utr_exfil_ship' 300 m, firebase off", "firebase name empty");
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -776,6 +781,15 @@ class CRF_UpTheRiverSelfCheck
 		routeGap.Add("utr_tun_1_route_1_3", Vector(170, 0, 100));
 		net = BuildTestNetwork(routeGap);
 		Expect("tunnel_route_stops_at_first_missing", net.m_aRouteLines.Count() == 1 && net.m_aRouteLines[0].Count() == 3 && net.m_aMissingNames.Count() == 1 && net.m_aMissingNames.Contains("utr_tun_1_route_1_2"), "object, route_1_1, exit_1 = 3 vertices; route_1_2 reported");
+
+		// A gap of two points inside a route is reported at its first missing name
+		CRF_UpTheRiverTunnelTestNames routeWideGap = new CRF_UpTheRiverTunnelTestNames();
+		routeWideGap.Add("utr_tun_1", Vector(100, 0, 100));
+		routeWideGap.Add("utr_tun_1_exit_1", Vector(190, 0, 100));
+		routeWideGap.Add("utr_tun_1_route_1_1", Vector(130, 0, 100));
+		routeWideGap.Add("utr_tun_1_route_1_4", Vector(170, 0, 100));
+		net = BuildTestNetwork(routeWideGap);
+		Expect("tunnel_route_wide_gap_reported", net.m_aRouteLines.Count() == 1 && net.m_aRouteLines[0].Count() == 3 && net.m_aMissingNames.Count() == 1 && net.m_aMissingNames.Contains("utr_tun_1_route_1_2"), "object, route_1_1, exit_1 = 3 vertices; route_1_2 reported for a two-point gap");
 
 		// Route points for an exit that does not exist: no line, the exit name is reported
 		CRF_UpTheRiverTunnelTestNames orphan = new CRF_UpTheRiverTunnelTestNames();
@@ -1109,6 +1123,10 @@ class CRF_UpTheRiverSelfCheck
 
 			trail += " > " + AmmoCounts(run, prefabs);
 		}
+
+		// The "no inventory" warning prints once per crate name
+		array<string> warnedCrates = {};
+		Expect("thunder_ammo_warn_once_per_crate", UTR_ThunderAmmo.MarkWarned(warnedCrates, "crate_a") && !UTR_ThunderAmmo.MarkWarned(warnedCrates, "crate_a") && UTR_ThunderAmmo.MarkWarned(warnedCrates, "crate_b") && !UTR_ThunderAmmo.MarkWarned(warnedCrates, "crate_b") && warnedCrates.Count() == 2, "first sighting true, repeat false, per name");
 
 		Expect("thunder_ammo_four_caches", topUps == 4 && neverAbove && addedTotal == taken && AmmoCounts(run, prefabs) == "20/30/40",
 			string.Format("%1 top-ups, %2 rounds taken, %3 added, never above caps: %4, counts %5", topUps, taken, addedTotal, neverAbove, trail));

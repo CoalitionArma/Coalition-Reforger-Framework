@@ -29,7 +29,7 @@ class UTR_PrefabDeleterEntity : SCR_PrefabDeleterEntity
 
 	//------------------------------------------------------------------------------------------------
 	//! Arm decision. Play is told from edit mode by the world itself; InPlayMode is ignored on purpose,
-	//! because it was recorded false on a dedicated server (missionmakinglessons line 15).
+	//! because it was recorded false on a dedicated server.
 	//! \param[in] worldIsEditMode BaseWorld.IsEditMode() of the deleter's world
 	//! \param[in] gameInPlayMode GetGame().InPlayMode(), passed only to show it does not decide
 	//! \return True when the deleter should arm

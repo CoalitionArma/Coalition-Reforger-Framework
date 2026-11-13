@@ -293,7 +293,7 @@ class UTR_TunnelRules
 class UTR_TunnelNetwork
 {
 	protected static ref UTR_TunnelNetwork s_Shared;
-	protected static World s_SharedWorld;	//!< World the shared network was built for (weak)
+	protected static World s_SharedWorld;	//!< World the shared network was built for (a plain pointer, so it can match a later world at the same address; ClearShared drops it at game start)
 
 	ref array<ref UTR_TunnelSite> m_aSites = {};	//!< Sites that have an object, a landing spot or an exit, ascending
 	ref array<string> m_aMissingNames = {};			//!< Names that break a site (one warning in game)
@@ -361,6 +361,16 @@ class UTR_TunnelNetwork
 					network.m_aMissingNames.Insert(UTR_TunnelRules.LandingName(number, missingLanding));
 			}
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Drops the shared network so the next GetShared builds it again. The mission's game mode
+	//! manager calls this at game start, because the World pointer kept beside the network does
+	//! not tell a new world at the same address from the old one.
+	static void ClearShared()
+	{
+		s_Shared = null;
+		s_SharedWorld = null;
 	}
 
 	//------------------------------------------------------------------------------------------------

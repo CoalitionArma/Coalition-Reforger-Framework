@@ -18,11 +18,12 @@
 // are keyed by slot id, so a reconnect with a new player id keeps its place. In the BLUFOR
 // wave after the last cache, dead prisoner slots go back to BLUFOR (role and group restored).
 //
-// Tunnel map (UTR-8): on machines that render, this component starts CRF_UpTheRiverTunnelMap
+// Tunnel map: on machines that render, this component starts CRF_UpTheRiverTunnelMap
 // (CRF_UpTheRiverTunnelMap.c) and gives it a POSTFRAME event while its overlay is on the map.
+// The tunnel teleport actions (UTR_TunnelAction.c) are separate from this file; this file only
+// clears their shared site table at game start.
 //
-// Started from the reviewed Blue Dawn I manager (BD-5, 3c7b1716). The tunnel teleport (UTR-7)
-// is not part of this file yet.
+// Started from the Blue Dawn I manager.
 //------------------------------------------------------------------------------------
 
 //! A placed crate the mission fills on the server (layer crate inventories come up empty)
@@ -238,6 +239,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	override void EOnInit(IEntity owner)
 	{
 		super.EOnInit(owner);
+
+		// A tunnel site table left from an earlier world in this process must not be reused
+		UTR_TunnelNetwork.ClearShared();
 
 		// Tunnel map overlay: only where a map can be shown (a dedicated server renders nothing)
 		if (!SCR_Global.IsEditMode() && !System.IsConsoleApp())
@@ -488,6 +492,18 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		return hasFirebase && vector.DistanceXZ(position, firebaseCentre) <= firebaseRadius;
 	}
 
+	//------------------------------------------------------------------------------------------------
+	//! The exfil areas as the server log names them: the ship, then the firebase or "firebase off"
+	//! when its name is empty or no entity with that name was found. Radii print in whole metres.
+	static string DescribeExfilZones(string shipName, float shipRadius, string firebaseName, float firebaseRadius, bool firebaseFound)
+	{
+		string ship = string.Format("ship '%1' %2 m", shipName, (int)shipRadius);
+		if (firebaseName.IsEmpty() || !firebaseFound)
+			return ship + ", firebase off";
+
+		return ship + string.Format(", firebase '%1' %2 m", firebaseName, (int)firebaseRadius);
+	}
+
 	//===================================================================================
 	// CACHE ORDER (SERVER)
 	//===================================================================================
@@ -641,8 +657,13 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		{
 			m_bExfilCheckRunning = true;
 			GetGame().GetCallqueue().CallLater(ExfilCheck, EXFIL_CHECK_INTERVAL_MS, true);
-			Print(string.Format("%1 All %2 caches down. Exfil check every %3 s, %4 of %5 starting BLUFOR needed within %6 m of '%7'.",
-				LOG, m_iCacheTotal, EXFIL_CHECK_INTERVAL_MS / 1000, GetExfilThreshold(m_iStartingAttackers), m_iStartingAttackers, m_fExfilRadius, m_sExfilCentreName), LogLevel.NORMAL);
+			bool firebaseFound = false;
+			if (!m_sExfilFirebaseName.IsEmpty())
+				firebaseFound = FindNamedEntity(m_sExfilFirebaseName, "firebase exfil centre") != null;
+
+			Print(string.Format("%1 All %2 caches down. Exfil check every %3 s, %4 of %5 starting BLUFOR needed in the exfil area (%6).",
+				LOG, m_iCacheTotal, EXFIL_CHECK_INTERVAL_MS / 1000, GetExfilThreshold(m_iStartingAttackers), m_iStartingAttackers,
+				DescribeExfilZones(m_sExfilCentreName, m_fExfilRadius, m_sExfilFirebaseName, m_fExfilFirebaseRadius, firebaseFound)), LogLevel.NORMAL);
 
 			if (m_bPrisonPhaseStarted)
 				Print(string.Format("%1 Prison phase over: a %2 death now goes to spectator (%3 prison respawns used, %4 still pending are dropped).", LOG, m_AttackingSide, m_aPrisonUsedSlotIds.Count(), m_aPrisonPendingSlotIds.Count()), LogLevel.NORMAL);
@@ -730,7 +751,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 	//------------------------------------------------------------------------------------------------
 	//! RespawnSide sends every dead slotted player of the side to the side's default static
-	//! spawn (MIS-0005). So the default spawn is moved onto the wave point with MoveTo_S, the
+	//! spawn. So the default spawn is moved onto the wave point with MoveTo_S, the
 	//! side is respawned, and the spawn is moved straight back, all in the same call: the
 	//! Lobby spawns the characters synchronously and reads the spawn's position as it does.
 	//! The spawn is never switched off, so the side always keeps its active default spawn,
@@ -958,7 +979,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The Lobby never ends the mission at the limit (MIS-0026), so the limit is read here on
+	//! The Lobby never ends the mission at the limit, so the limit is read here on
 	//! every poll. Admins can move the end time, so it is never cached.
 	protected void CheckTimeLimit()
 	{
@@ -995,7 +1016,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	// The slot's role and group before the move are stored (the move overwrites them), and the
 	// BLUFOR wave after the last cache puts dead prisoner slots back with them (ReturnDeadPrisonersToAttackers).
 	//
-	// CIV spawns and the Lobby's null spawn loop (lesson 46): the cell points are active CIV static
+	// CIV spawns and the Lobby's null spawn loop: the cell points are active CIV static
 	// spawns for the whole round, never flagged Is Default Spawn and never switched off by this
 	// script. Only this script spawns CIV: there are no CIV slots, respawn is off (no respawn screen,
 	// no CIV wave), so before the prison phase nothing can spawn as CIV, and during and after it
@@ -1365,7 +1386,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//===================================================================================
 
 	//------------------------------------------------------------------------------------------------
-	//! A new hint replaces the one on screen (MIS-0012), so messages are spaced out
+	//! A new hint replaces the one on screen, so messages are spaced out
 	protected void SendServerMessage(string text)
 	{
 		if (text.IsEmpty())
@@ -1433,7 +1454,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 				continue;
 
 			InventoryStorageManagerComponent manager = InventoryStorageManagerComponent.Cast(crate.FindComponent(InventoryStorageManagerComponent));
-			BaseInventoryStorageComponent storage = BaseInventoryStorageComponent.Cast(crate.FindComponent(SCR_UniversalInventoryStorageComponent));
+			BaseInventoryStorageComponent storage = UTR_ThunderAmmo.FindMainStorage(crate);
 			if (!manager || !storage)
 			{
 				Print(string.Format("%1 Crate '%2' has no inventory to stock.", LOG, stock.m_sCrateName), LogLevel.WARNING);

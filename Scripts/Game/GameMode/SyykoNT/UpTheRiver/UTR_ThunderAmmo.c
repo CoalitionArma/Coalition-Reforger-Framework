@@ -11,6 +11,19 @@ class UTR_ThunderAmmo
 {
 	protected static const string LOG = "[CRF_UpTheRiver]";
 
+	protected static ref array<string> s_aWarnedCrates = {};	//!< Crate names already warned about, so each warning prints once
+
+	//------------------------------------------------------------------------------------------------
+	//! Records the name in the list. \return True the first time a name is seen, false after that
+	static bool MarkWarned(notnull array<string> warned, string name)
+	{
+		if (warned.Contains(name))
+			return false;
+
+		warned.Insert(name);
+		return true;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	//! Strips a leading {GUID} so a spawned item's prefab name and an attribute entry compare equal
 	static string PrefabKey(ResourceName prefab)
@@ -133,7 +146,9 @@ class UTR_ThunderAmmo
 		BaseInventoryStorageComponent storage = FindMainStorage(crate);
 		if (!manager || !storage)
 		{
-			Print(string.Format("%1 THUNDER ammo crate '%2' has no inventory to fill.", LOG, crateName), LogLevel.WARNING);
+			if (MarkWarned(s_aWarnedCrates, crateName))
+				Print(string.Format("%1 THUNDER ammo crate '%2' has no inventory to fill.", LOG, crateName), LogLevel.WARNING);
+
 			return;
 		}
 

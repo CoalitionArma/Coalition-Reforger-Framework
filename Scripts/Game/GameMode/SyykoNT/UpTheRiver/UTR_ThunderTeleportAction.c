@@ -63,10 +63,13 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \return True when the local player is in a living slot with a living character
+	//! \return True when the local player is in a living slot with a living character that is not a spectator entity
 	protected static bool IsLocalPlayerAlive(COA_SlottingManager slottingManager, IEntity user)
 	{
 		if (!slottingManager || !user)
+			return false;
+
+		if (COA_EntityHelper.IsSpectator(user))
 			return false;
 
 		if (slottingManager.IsPlayerConsideredDead(SCR_PlayerController.GetLocalPlayerId()))

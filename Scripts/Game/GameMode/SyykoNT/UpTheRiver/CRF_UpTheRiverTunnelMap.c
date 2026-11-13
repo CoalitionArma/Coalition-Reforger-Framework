@@ -1,5 +1,5 @@
 //------------------------------------------------------------------------------------
-// CRF_UpTheRiverTunnelMap: the VC tunnel map item (UTR-8).
+// CRF_UpTheRiverTunnelMap: the VC tunnel map item.
 //
 // Client side only. When the 2D map opens, a living player of the defending side (VC,
 // OPFOR) who carries UTR_TunnelMap.et anywhere in the inventory sees the tunnel network on
@@ -20,7 +20,7 @@
 // the manager's POSTFRAME event, so the drawing stays in place while the map is panned and
 // zoomed. When the map closes, the canvas and the frame event are removed.
 //
-// Named entities (placed in UTR-9), with site n = 1 to 6, exit j = 1 to 6, route point k = 1, 2, ...:
+// Named entities placed in the world, with site n = 1 to 6, exit j = 1 to 6, route point k = 1, 2, ...:
 //   utr_tun_<n>                 teleport object of site n (red diamond, start of its routes)
 //   utr_tun_<n>_land_1          first landing spot of site n; used as the diamond and the
 //                               start of the routes only when the site has no object
@@ -264,10 +264,16 @@ class CRF_UpTheRiverTunnelMap
 			vector position = vector.Zero;
 			if (!names.FindPosition(RouteName(n, j, k), position))
 			{
-				// Points after a hole are not drawn, so say which name to add
-				vector later = vector.Zero;
-				if (names.FindPosition(RouteName(n, j, k + 1), later))
-					AddMissing(missingNames, RouteName(n, j, k));
+				// Points after a hole are not drawn, so say which name to add (a gap of any width)
+				for (int next = k + 1; next <= MAX_ROUTE_POINTS; next++)
+				{
+					vector later = vector.Zero;
+					if (names.FindPosition(RouteName(n, j, next), later))
+					{
+						AddMissing(missingNames, RouteName(n, j, k));
+						break;
+					}
+				}
 
 				return;
 			}
