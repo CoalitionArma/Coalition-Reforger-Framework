@@ -19,4 +19,9 @@ COA_StaticSpawnPoint : "{91AC884B31EDEE23}PrefabsMissionMaking/SpawnPoints/Spawn
   m_iSpawnPointRadius 0
   m_bSpawnBlockEnabled 0
  }
+ {
+  COA_ManualMarker {
+   ID "68682AC1B261B1FF"
+  }
+ }
 }

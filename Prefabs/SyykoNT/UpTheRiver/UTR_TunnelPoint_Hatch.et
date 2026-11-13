@@ -1,4 +1,5 @@
 GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/Bamboo Hatch Door.et" {
+ ID "26326831C74F1A1C"
  components {
   DoorSlotComponent "{62CACEEBD8980C92}" {
    Enabled 0

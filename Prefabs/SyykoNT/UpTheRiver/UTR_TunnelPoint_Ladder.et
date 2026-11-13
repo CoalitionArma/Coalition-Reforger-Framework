@@ -1,4 +1,5 @@
 GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder.et" {
+ ID "6684E4F7472FC32B"
  components {
   ActionsManagerComponent "{6684E4F7472FC313}" {
    ActionContexts {

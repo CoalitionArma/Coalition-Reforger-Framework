@@ -1,4 +1,5 @@
 GenericEntity : "{5CA9E48B71D3F2A0}Prefabs/Structures/CacheHunt/CRF_CacheHunt_FlagPole.et" {
+ ID "50C6D20663830070"
  components {
   SCR_FlagComponent "{645A0008C015ACBC}" {
    m_sDefaultMaterial "{CF0D9324D12D135A}Assets/Props/Fabric/Flags/Data/Flag_1_2_NLF.emat"

@@ -1,4 +1,5 @@
 GenericEntity : "{83618EAF9EFD3E20}PrefabsMissionMaking/Systems/Teleporter/Teleporter.et" {
+ ID "50C6D20663830070"
  components {
   SCR_FlagComponent "{645A0008C015ACBC}" {
    m_sDefaultMaterial "{610803CC3F3D6649}Assets/Props/Fabric/Flags/Data/Flag_1_2_USA.emat"
