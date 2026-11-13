@@ -151,7 +151,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    "THUNDER can use the flag pole on the quay to move to the firebase on the high ground and back at any time. The ammo crate at the firebase is topped back up every time a cache is destroyed."\
    "After cache C, anyone who dies is taken prisoner and wakes up in a cage at the prison camp. Anyone outside a cage can open its gate."\
    "After cache D, get at least half of the force that started back to the ship or to the firebase. Use the PBRs you still have and the sampans near the prison camp."\
-   "Only RTOs carry radios."
+   "Only RTOs, the SEAL Radioman and the THUNDER commander carry radios."
    m_aFactionKeys {
     "BLUFOR"
    }
@@ -186,7 +186,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
   COA_MissionDescriptor "{6ADAF2D19FDE78AC}" {
    m_sTitle "Administration"
-   m_sTextData "It rains for the whole mission. Only RTOs carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp."
+   m_sTextData "It rains for the whole mission. Only RTOs, the SEAL Radioman and the THUNDER commander carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp."
    m_aFactionKeys {
     "BLUFOR"
     "OPFOR"
@@ -450,12 +450,62 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
      }
      m_aFriendlyFactionsIds {
      }
+     m_CallsignInfo SCR_FactionCallsignInfo "{5DA0F2A6677ADA9E}" {
+      m_aGroupFrequencyOverrides {
+       CVON_GroupFrequencyContainer "{6AA8EBD99DC1D627}" {
+        m_aGroupNames {
+         "Barracuda"
+        }
+        m_aLRFrequencies {
+         "1PLT"
+        }
+       }
+       CVON_GroupFrequencyContainer "{6AA89AF67B995C09}" {
+        m_aGroupNames {
+         "Panther"
+        }
+        m_aLRFrequencies {
+         "1PLT"
+        }
+       }
+       CVON_GroupFrequencyContainer "{6A37CBB330B7436F}" {
+        m_aGroupNames {
+         "Tiger"
+        }
+        m_aLRFrequencies {
+         "1PLT"
+        }
+       }
+       CVON_GroupFrequencyContainer "{6A97C7B316AB46F2}" {
+        m_aGroupNames {
+         "THUNDER"
+        }
+        m_aLRFrequencies {
+         "1PLT"
+         "FIRES"
+        }
+       }
+      }
+     }
     }
     SCR_Faction "{628C2D2BFC8C6447}" {
      UIInfo SCR_FactionUIInfo "{528C96127F8B6B08}" {
       Name "Viet Cong"
      }
      m_aFriendlyFactionsIds {
+     }
+     m_CallsignInfo SCR_FactionCallsignInfo "{5DA0F2A67DFB8809}" {
+      m_aGroupFrequencyOverrides {
+       CVON_GroupFrequencyContainer "{6A657F668C3AD896}" {
+        m_aGroupNames {
+         "VC HQ"
+         "Cell"
+        }
+        m_aLRFrequencies {
+         "VC LR"
+        }
+       }
+      }
      }
     }
     SCR_Faction "{628CDE9209CA3FF9}" {
