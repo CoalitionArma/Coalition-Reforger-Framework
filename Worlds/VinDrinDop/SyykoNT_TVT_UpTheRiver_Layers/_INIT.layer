@@ -33,9 +33,9 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     "utr_cache_3"
     "utr_cache_4"
    }
-   m_sDefenderHomeFlagName "utr_vc_home_flag"
    m_bEnableTeleportFlags 1
    m_rFlagPolePrefab "{B014627DDB7FB69B}Prefabs/SyykoNT/UpTheRiver/UTR_FlagPole_VC.et"
+   m_sDefenderHomeFlagName "utr_vc_home_flag"
    m_bRespawnOnCacheDestroyed 0
    m_sAttackerDefaultSpawnName "utr_spawn_blufor_start"
    m_sDefenderDefaultSpawnName "utr_spawn_vc_start"
@@ -45,8 +45,6 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_sWaveDefenderMainName "utr_wave_vc_main"
    m_sWaveDefenderPrisonName "utr_wave_vc_prison"
    m_iWaveDelaySeconds 8
-   m_sExfilCentreName "utr_exfil_ship"
-   m_fExfilRadius 300
    m_sPrisonFactionKey "CIV"
    m_iPrisonRespawnDelaySeconds 30
    m_aPrisonCellSpawnNames {
@@ -63,6 +61,8 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     "utr_cell_c_3"
     "utr_cell_c_4"
    }
+   m_sExfilCentreName "utr_exfil_ship"
+   m_fExfilRadius 300
    m_aCrateStocks {
     CRF_UpTheRiverCrateStock "{84D98F622B2EDB3E}" {
      m_sCrateName "utr_mortar_crate_1"
@@ -72,7 +72,9 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{38BAE094333E31BF}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_HE_M821.et"
      }
      m_aCounts {
-      60 30 40
+      60
+      30
+      40
      }
     }
     CRF_UpTheRiverCrateStock "{1E4875128CE8248E}" {
@@ -83,7 +85,9 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{38BAE094333E31BF}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_HE_M821.et"
      }
      m_aCounts {
-      60 30 40
+      60
+      30
+      40
      }
     }
     CRF_UpTheRiverCrateStock "{93D6790DD3C956EB}" {
@@ -98,11 +102,309 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{4198718E0E2A3A83}Prefabs/Weapons/Magazines/PPSH41/BC_Magazine_71rd_PPSH41.et"
      }
      m_aCounts {
-      2 2 16 1 4 1 4
+      2
+      2
+      16
+      1
+      4
+      1
+      4
+     }
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
+   m_bRandomStartingWeather 0
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
+     m_sWeatherPresetName "Rainy"
+     m_iStartingHour 17
+     m_iStartingMinutes 20
+    }
+   }
+   m_bRandomWeatherChanges 0
+  }
+ }
+ coords 0 0 0
+ m_bRespawnEnabled 0
+ m_bWaveRespawn 0
+ m_bRallyPointsEnabled 0
+ m_iTimeToRespawn 60
+ m_iRespawnCutoffMinutes 0
+ m_eRespawnMode 0
+ m_iTimeLimitMinutes 75
+ m_bLockUnusedSlots 0
+ m_bUseSafestartTimeLimit 1
+ m_iSafestartTimeLimit 15
+ m_bUseCVON 1
+ m_iFactionOneRatio 48
+ m_iFactionTwoRatio 29
+ m_sFactionOneKey "BLU"
+ m_sFactionTwoKey "OPF"
+ m_BLUFORSlots {
+  COA_SlottingGroup "{6AB0FD24009D3E0F}" {
+   m_sCallsign "1PLT"
+   m_FlagType SIGNAL
+   m_aSlots {
+    PLATOON_LEADER
+    RADIO_TELEPHONE_OPERATOR
+    PLATOON_SERGEANT
+    VEHICLE_DRIVER
+    VEHICLE_GUNNER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD241AD3195E}" {
+   m_sCallsign "Barracuda"
+   m_FlagType RECON
+   m_aSlots {
+    LOGI_LEAD
+    DRONE_OPERATOR
+    MEDICAL_OFFICER
+    RIFLEMAN
+    MEDIUM_MACHINEGUN
+    ASSISTANT_MEDIUM_MACHINEGUN
+    SPOTTER
+    RIFLEMAN_DEMO
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD24614F4585}" {
+   m_sCallsign "Panther 1"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    TEAM_LEAD
+    GRENADIER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD246308A524}" {
+   m_sCallsign "Panther 2"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    TEAM_LEAD
+    GRENADIER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD24F99C6137}" {
+   m_sCallsign "Panther 3"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    TEAM_LEAD
+    GRENADIER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD2402FE263A}" {
+   m_sCallsign "Tiger 1"
+   m_FlagType AMPHIBIOUS
+   m_aSlots {
+    VEHICLE_DRIVER
+    VEHICLE_GUNNER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD24C4F1F84F}" {
+   m_sCallsign "Tiger 2"
+   m_FlagType AMPHIBIOUS
+   m_aSlots {
+    VEHICLE_DRIVER
+    VEHICLE_GUNNER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD24F6893AA8}" {
+   m_sCallsign "Tiger 3"
+   m_FlagType AMPHIBIOUS
+   m_aSlots {
+    VEHICLE_DRIVER
+    VEHICLE_GUNNER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD2479096031}" {
+   m_sCallsign "Tiger 4"
+   m_FlagType AMPHIBIOUS
+   m_aSlots {
+    VEHICLE_DRIVER
+    VEHICLE_GUNNER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD2478018D99}" {
+   m_sCallsign "THUNDER 1"
+   m_FlagType MORTAR
+   m_aSlots {
+    INDIRECT_LEAD
+    INDIRECT_GUNNER
+    INDIRECT_LOADER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+ }
+ m_OPFORSlots {
+  COA_SlottingGroup "{6AB0FD240537E1E2}" {
+   m_sCallsign "VC HQ"
+   m_FlagType SIGNAL
+   m_aSlots {
+    PLATOON_LEADER
+    RADIO_TELEPHONE_OPERATOR
+    MEDIUM_ANTITANK
+    ASSISTANT_MEDIUM_ANTITANK
+    MEDICAL_OFFICER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD24A72BC4C4}" {
+   m_sCallsign "Cell 1"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD2440EA1769}" {
+   m_sCallsign "Cell 2"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD2427558724}" {
+   m_sCallsign "Cell 3"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD24FFC9BE42}" {
+   m_sCallsign "Cell 4"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+ }
+ m_iBLUFORTickets 0
+ m_iOPFORTickets 0
+ m_iINDFORTickets 0
+ m_iCIVTickets 0
+ m_fMissionTimeScale 1
+ m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
+  m_rGearScript "{EF85511FA0C3B677}Configs/Gearscripts/Custom/SyykoNT/COA_GS_SyykoNT_UpTheRiver_MobileRiverineForce.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_OPFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B11EAAD}" {
+  m_rGearScript "{DAD8202B1D600037}Configs/Gearscripts/Custom/SyykoNT/COA_GS_SyykoNT_UpTheRiver_VietCong.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_INDFORGearScriptSettings COA_GearScriptContainer "{64570ACB9AE1C9ED}" {
+  m_rGearScript "{9F4A0C3FCDF3F6DE}Configs/Gearscripts/Standard/COA_GS_FIA.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_CIVILIANGearScriptSettings COA_GearScriptContainer "{64570ACB9A9C5C52}" {
+  m_rGearScript "{97746B40052EE049}Configs/Gearscripts/Custom/SyykoNT/COA_GS_SyykoNT_UpTheRiver_Prisoner.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ {
+  SCR_FactionManager "6AB0F1AC74E6A277" {
+   ID "632A77473B3CC3A8"
+   Factions {
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds {
+      "BLUFOR"
+      "OPFOR"
+      "INDFOR"
+     }
+    }
+    SCR_Faction "{628B22E9B4056C88}" {
+     UIInfo SCR_FactionUIInfo "{528C961236B7DCD3}" {
+      Name "Mobile Riverine Force"
+     }
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628C2D2BFC8C6447}" {
+     UIInfo SCR_FactionUIInfo "{528C96127F8B6B08}" {
+      Name "Viet Cong"
+     }
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628CDE9209CA3FF9}" {
+     m_aFriendlyFactionsIds {
      }
     }
    }
   }
  }
- coords 0 0 0
 }
