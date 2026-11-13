@@ -1,0 +1,94 @@
+GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/Bamboo Hatch Door.et" {
+ components {
+  DoorSlotComponent "{62CACEEBD8980C92}" {
+   Enabled 0
+  }
+  ActionsManagerComponent "{098895B2E8CAB958}" {
+   ActionContexts {
+    UserActionContext "{4677D0E581030A95}" {
+     ContextName "tunnel"
+     Position PointInfo "{E0B347EA91914ED8}" {
+      Offset 0 0 -1
+     }
+     Radius 2.5
+     Height 0
+    }
+   }
+   additionalActions {
+    UTR_TunnelAction "{AFEB469DE63DE6A1}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{D50DBFEA31AFD3B3}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 1
+    }
+    UTR_TunnelAction "{3B47718ECF9514BE}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{A306CF242C86837C}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 2
+    }
+    UTR_TunnelAction "{4390A2E508F02C9D}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{0C0B2D5F5A557EFA}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 3
+    }
+    UTR_TunnelAction "{BBCF615170BB0F04}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{CEFB1C70391692B6}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 4
+    }
+    UTR_TunnelAction "{B579BFCDBDD94F3D}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{8424DC2A8EB77512}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 5
+    }
+    UTR_TunnelDebugDropAction "{7C6F42D4248CEDF5}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{18ECCA2343676364}" {
+      Name "Debug drop"
+     }
+     ActionTitle "Debug drop"
+     VisibilityRange 2.5
+     Duration 1
+    }
+   }
+  }
+ }
+ coords 0 0 0
+ angles 90 0 0
+}

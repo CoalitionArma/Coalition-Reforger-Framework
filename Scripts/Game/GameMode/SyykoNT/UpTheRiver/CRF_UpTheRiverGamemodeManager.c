@@ -171,6 +171,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute(desc: "Placed crates the mission fills on the server a few seconds after the mission starts (mortar crates, prison arsenal crate).", category: "Up The River - Crates")]
 	ref array<ref CRF_UpTheRiverCrateStock> m_aCrateStocks;
 
+	[Attribute("", UIWidgets.Auto, "Names shown on the tunnel teleport actions, entry 1 for tunnel site 1 and so on (utr_tun_<n>). An empty or missing entry uses the default: HQ bunker, Prison camp, Bone cave, S1, S3.", category: "Up The River - Tunnels")]
+	ref array<string> m_aTunnelSiteLabels;
+
 	//===================================================================================
 	// RUNTIME STATE
 	//===================================================================================

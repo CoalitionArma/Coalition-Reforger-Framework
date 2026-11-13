@@ -45,6 +45,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckDeleterRadius();
 		CheckColorTeams();
 		CheckThunderTeleport();
+		CheckTunnelTeleport();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -856,6 +857,304 @@ class CRF_UpTheRiverSelfCheck
 
 		Expect("thunder_blank_crf_action_hidden", UTR_ThunderTeleportAction.IsBlankAction("", "") && !UTR_ThunderTeleportAction.IsBlankAction("Spawn", "") && !UTR_ThunderTeleportAction.IsBlankAction("", "{0123456789ABCDEF}Gear/x.conf"),
 			"no target and no gearscript hides the inherited CRF action; a real target or gearscript keeps it");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Adds the named entities of one tunnel site to a test name table. Landing spot k sits at
+	//! x = n * 100 + k, so the order of a site's spots can be read back from the positions.
+	protected static void AddTunnelSite(notnull UTR_TunnelTestSpots spots, int site, bool withObject, int landings, bool withExit)
+	{
+		if (withObject)
+			spots.Add(UTR_TunnelRules.ObjectName(site), Vector(site * 100, 0, 0), 0);
+
+		for (int landing = 1; landing <= landings; landing++)
+		{
+			spots.Add(UTR_TunnelRules.LandingName(site, landing), Vector(site * 100 + landing, 0, 0), landing * 10);
+		}
+
+		if (withExit)
+			spots.Add(UTR_TunnelRules.ExitName(site, 1), Vector(site * 100 + 50, 0, 0), 90);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static UTR_TunnelNetwork BuildTunnelTestNetwork(notnull UTR_TunnelTestSpots spots)
+	{
+		UTR_TunnelNetwork network = new UTR_TunnelNetwork();
+		UTR_TunnelNetwork.Build(spots, network);
+		return network;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static string IntsToString(notnull array<int> values)
+	{
+		string text;
+		foreach (int i, int value : values)
+		{
+			if (i > 0)
+				text += ",";
+			text += value.ToString();
+		}
+
+		return text;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static array<bool> FirstBlocked(int spotCount, int blockedCount)
+	{
+		array<bool> blocked = {};
+		for (int i = 0; i < spotCount; i++)
+		{
+			blocked.Insert(i < blockedCount);
+		}
+
+		return blocked;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void ExpectDestinations(string name, notnull UTR_TunnelNetwork network, int ownerSite, string expected)
+	{
+		string actual = IntsToString(UTR_TunnelRules.GetDestinations(network, ownerSite));
+		Expect(name, actual == expected, string.Format("owner=%1 destinations=[%2] expected=[%3]", ownerSite, actual, expected));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! VC tunnel teleport: gating, destination lists, landing fallback, fall guard, names
+	protected static void CheckTunnelTeleport()
+	{
+		CheckTunnelGating();
+		CheckTunnelDestinations();
+		CheckTunnelFallback();
+		CheckTunnelRescue();
+		CheckTunnelNetworkRead();
+		CheckTunnelLabels();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelGating()
+	{
+		Expect("tunnel_act_opfor_live", UTR_TunnelRules.ShouldShow("OPFOR", "OPFOR", true), "OPFOR defender, round live");
+		Expect("tunnel_act_hidden_safestart", !UTR_TunnelRules.ShouldShow("OPFOR", "OPFOR", false), "OPFOR defender, safe start on");
+		Expect("tunnel_act_hidden_blufor", !UTR_TunnelRules.ShouldShow("BLUFOR", "OPFOR", true), "BLUFOR, round live");
+		Expect("tunnel_act_hidden_prisoner", !UTR_TunnelRules.ShouldShow("CIV", "OPFOR", true), "CIV prisoner, round live");
+		Expect("tunnel_act_hidden_no_character", !UTR_TunnelRules.ShouldShow("", "OPFOR", true), "no faction, round live");
+		Expect("tunnel_act_hidden_unset_side", !UTR_TunnelRules.ShouldShow("", "", true), "defending side not set");
+		Expect("tunnel_act_follows_defending_side", UTR_TunnelRules.ShouldShow("BLUFOR", "BLUFOR", true) && !UTR_TunnelRules.ShouldShow("OPFOR", "BLUFOR", true), "the side comes from the defending side, not a fixed key");
+
+		Expect("tunnel_debug_admin_only", UTR_TunnelRules.IsDebugAllowed(true) && !UTR_TunnelRules.IsDebugAllowed(false), "admin allowed, anyone else refused");
+
+		Expect("tunnel_owner_site_1", UTR_TunnelRules.SiteOfObject("utr_tun_1") == 1, "utr_tun_1");
+		Expect("tunnel_owner_site_6", UTR_TunnelRules.SiteOfObject("utr_tun_6") == 6, "utr_tun_6");
+		Expect("tunnel_owner_site_not_object", UTR_TunnelRules.SiteOfObject("utr_tun_3_land_1") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_7") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_") == -1 && UTR_TunnelRules.SiteOfObject("") == -1,
+			"a landing spot, site 7, a bare prefix and an empty name are not objects");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelDestinations()
+	{
+		// Two sites, both with an object
+		UTR_TunnelTestSpots two = new UTR_TunnelTestSpots();
+		AddTunnelSite(two, 1, true, 5, true);
+		AddTunnelSite(two, 2, true, 3, true);
+		UTR_TunnelNetwork twoNetwork = BuildTunnelTestNetwork(two);
+		ExpectDestinations("tunnel_dest_2sites_from_1", twoNetwork, 1, "2");
+		ExpectDestinations("tunnel_dest_2sites_from_2", twoNetwork, 2, "1");
+		Expect("tunnel_dest_2sites_slot_2_unused", UTR_TunnelRules.GetSlotDestination(twoNetwork, 1, 1) == 2 && UTR_TunnelRules.GetSlotDestination(twoNetwork, 1, 2) == -1, "slot 1 goes to site 2, slot 2 is hidden");
+
+		// The rev 6 shape: three objects, S1 and S3 are landing only
+		UTR_TunnelTestSpots five = new UTR_TunnelTestSpots();
+		AddTunnelSite(five, 1, true, 5, true);
+		AddTunnelSite(five, 2, true, 5, true);
+		AddTunnelSite(five, 3, true, 5, true);
+		AddTunnelSite(five, 4, false, 5, true);
+		AddTunnelSite(five, 5, false, 4, true);
+		UTR_TunnelNetwork fiveNetwork = BuildTunnelTestNetwork(five);
+		ExpectDestinations("tunnel_dest_5sites_from_1", fiveNetwork, 1, "2,3,4,5");
+		ExpectDestinations("tunnel_dest_5sites_from_2", fiveNetwork, 2, "1,3,4,5");
+		ExpectDestinations("tunnel_dest_5sites_from_3", fiveNetwork, 3, "1,2,4,5");
+		ExpectDestinations("tunnel_dest_destination_only_4_offers_nothing", fiveNetwork, 4, "");
+		ExpectDestinations("tunnel_dest_destination_only_5_offers_nothing", fiveNetwork, 5, "");
+		Expect("tunnel_dest_slots_from_1", UTR_TunnelRules.GetSlotDestination(fiveNetwork, 1, 1) == 2 && UTR_TunnelRules.GetSlotDestination(fiveNetwork, 1, 3) == 4 && UTR_TunnelRules.GetSlotDestination(fiveNetwork, 1, 4) == 5 && UTR_TunnelRules.GetSlotDestination(fiveNetwork, 1, 5) == -1,
+			"slot k goes to the k-th other site; slot 5 hidden");
+		Expect("tunnel_dest_slots_from_3", UTR_TunnelRules.GetSlotDestination(fiveNetwork, 3, 1) == 1 && UTR_TunnelRules.GetSlotDestination(fiveNetwork, 3, 2) == 2 && UTR_TunnelRules.GetSlotDestination(fiveNetwork, 3, 3) == 4,
+			"the owner's own site is skipped");
+
+		// Six sites, every one with an object: five slots are all used
+		UTR_TunnelTestSpots six = new UTR_TunnelTestSpots();
+		for (int site = 1; site <= 6; site++)
+		{
+			AddTunnelSite(six, site, true, 1 + site % 5, true);
+		}
+
+		UTR_TunnelNetwork sixNetwork = BuildTunnelTestNetwork(six);
+		ExpectDestinations("tunnel_dest_6sites_from_1", sixNetwork, 1, "2,3,4,5,6");
+		ExpectDestinations("tunnel_dest_6sites_from_4", sixNetwork, 4, "1,2,3,5,6");
+		ExpectDestinations("tunnel_dest_6sites_from_6", sixNetwork, 6, "1,2,3,4,5");
+		Expect("tunnel_dest_6sites_slot_5_used", UTR_TunnelRules.GetSlotDestination(sixNetwork, 6, 5) == 5 && UTR_TunnelRules.GetSlotDestination(sixNetwork, 1, 5) == 6, "slot 5 is used when 6 sites exist");
+
+		// A site with an object but no landing spot is not offered
+		UTR_TunnelTestSpots objectOnly = new UTR_TunnelTestSpots();
+		AddTunnelSite(objectOnly, 1, true, 2, false);
+		AddTunnelSite(objectOnly, 2, true, 0, false);
+		AddTunnelSite(objectOnly, 3, true, 1, false);
+		UTR_TunnelNetwork objectOnlyNetwork = BuildTunnelTestNetwork(objectOnly);
+		ExpectDestinations("tunnel_dest_object_without_landing_not_offered", objectOnlyNetwork, 1, "3");
+		ExpectDestinations("tunnel_dest_object_without_landing_still_offers", objectOnlyNetwork, 2, "1,3");
+
+		// Nothing placed
+		UTR_TunnelNetwork emptyNetwork = BuildTunnelTestNetwork(new UTR_TunnelTestSpots());
+		ExpectDestinations("tunnel_dest_empty_world", emptyNetwork, 1, "");
+		Expect("tunnel_dest_empty_world_no_sites", emptyNetwork.m_aSites.IsEmpty() && emptyNetwork.m_aMissingNames.IsEmpty(), "no sites, no warning");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelFallback()
+	{
+		// Landing order with 0 to N spots blocked, for sites that have 1, 4 and 5 spots
+		array<int> spotCounts = {1, 4, 5};
+		foreach (int spotCount : spotCounts)
+		{
+			for (int blockedCount = 0; blockedCount <= spotCount; blockedCount++)
+			{
+				int expected = -1;
+				if (blockedCount < spotCount)
+					expected = blockedCount;
+
+				int first = UTR_TunnelRules.FirstFree(FirstBlocked(spotCount, blockedCount));
+				Expect(string.Format("tunnel_fallback_%1spots_%2blocked", spotCount, blockedCount), first == expected, string.Format("spots=%1 blocked=%2 first free=%3 expected=%4", spotCount, blockedCount, first, expected));
+			}
+		}
+
+		array<bool> scattered = {true, false, true, false, true};
+		Expect("tunnel_fallback_skips_blocked_in_between", UTR_TunnelRules.FirstFree(scattered) == 1, "blocked 1, 3 and 5: spot 2 is the first free");
+
+		// A character standing on a spot
+		vector spot = Vector(100, 10, 100);
+		Expect("tunnel_block_same_spot", UTR_TunnelRules.IsBlocking(spot, spot), "standing on the spot");
+		Expect("tunnel_block_half_metre_away", UTR_TunnelRules.IsBlocking(spot, Vector(100.5, 10, 100)), "0.5 m away blocks");
+		Expect("tunnel_block_free_beyond_radius", !UTR_TunnelRules.IsBlocking(spot, Vector(100.7, 10, 100)), "0.7 m away is free");
+		Expect("tunnel_block_other_floor_above", !UTR_TunnelRules.IsBlocking(spot, Vector(100, 12, 100)), "2 m above is another floor");
+		Expect("tunnel_block_other_floor_below", !UTR_TunnelRules.IsBlocking(spot, Vector(100, 9.4, 100)), "0.6 m below is another floor");
+		Expect("tunnel_block_standing_body_height", UTR_TunnelRules.IsBlocking(spot, Vector(100, 11, 100)), "1 m above still overlaps the body");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void ExpectRescue(string name, int spotCount, int current, array<bool> blocked, int rescuesDone, int expected)
+	{
+		int actual = UTR_TunnelRules.ChooseRescue(spotCount, current, blocked, rescuesDone);
+		Expect(name, actual == expected, string.Format("spots=%1 current=%2 rescues=%3 chose=%4 expected=%5", spotCount, current, rescuesDone, actual, expected));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelRescue()
+	{
+		Expect("tunnel_guard_fell_below", UTR_TunnelRules.NeedsRescue(10, 8.4, false, false), "1.6 m below the spot");
+		Expect("tunnel_guard_within_tolerance", !UTR_TunnelRules.NeedsRescue(10, 8.5, false, false), "exactly 1.5 m below is allowed");
+		Expect("tunnel_guard_standing_ok", !UTR_TunnelRules.NeedsRescue(10, 10.02, false, false), "on the spot");
+		Expect("tunnel_guard_above_ok", !UTR_TunnelRules.NeedsRescue(10, 13, false, false), "above the spot is not a fall through");
+		Expect("tunnel_guard_still_falling", UTR_TunnelRules.NeedsRescue(10, 10, true, false), "still falling at the spot's height");
+		Expect("tunnel_guard_on_another_character", UTR_TunnelRules.NeedsRescue(10, 10, false, true), "sharing the spot with another character");
+		Expect("tunnel_guard_timing", UTR_TunnelRules.GUARD_STAGE_1_MS == 1500 && UTR_TunnelRules.GUARD_STAGE_2_MS == 4000, "checks at 1.5 s and 4 s");
+
+		array<bool> none = {false, false, false, false, false};
+		array<bool> secondBlocked = {false, true, false, false, false};
+		array<bool> allOthersBlocked = {false, true, true, true, true};
+		array<bool> single = {false};
+
+		ExpectRescue("tunnel_rescue_next_spot", 5, 0, none, 0, 1);
+		ExpectRescue("tunnel_rescue_wraps_round", 5, 4, none, 0, 0);
+		ExpectRescue("tunnel_rescue_skips_blocked_spot", 5, 0, secondBlocked, 0, 2);
+		ExpectRescue("tunnel_rescue_no_free_spot_goes_to_exit", 5, 0, allOthersBlocked, 0, UTR_TunnelRules.RESCUE_EXIT);
+		ExpectRescue("tunnel_rescue_second_rescue_goes_to_exit", 5, 1, none, 1, UTR_TunnelRules.RESCUE_EXIT);
+		ExpectRescue("tunnel_rescue_single_spot_goes_to_exit", 1, 0, single, 0, UTR_TunnelRules.RESCUE_EXIT);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelNetworkRead()
+	{
+		// Spots are read in order with their heading, and the exit is read
+		UTR_TunnelTestSpots full = new UTR_TunnelTestSpots();
+		AddTunnelSite(full, 2, true, 5, true);
+		UTR_TunnelNetwork fullNetwork = BuildTunnelTestNetwork(full);
+		UTR_TunnelSite site = fullNetwork.FindSite(2);
+		bool inOrder = site && site.m_aLandings.Count() == 5;
+		if (inOrder)
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				if (!float.AlmostEqual(site.m_aLandings[i][0], 201 + i) || !float.AlmostEqual(site.m_aLandingYaws[i], (i + 1) * 10))
+					inOrder = false;
+			}
+		}
+
+		Expect("tunnel_read_spots_in_order", inOrder, "5 spots with their headings, in order");
+		Expect("tunnel_read_exit_and_object", site && site.m_bHasObject && site.m_bHasExit && float.AlmostEqual(site.m_vExit[0], 250) && float.AlmostEqual(site.m_fExitYaw, 90), "object and _exit_1 read");
+		Expect("tunnel_read_complete_site_no_warning", fullNetwork.m_aMissingNames.IsEmpty(), "complete site gives no warning");
+
+		// A missing _land_1: that site is not a destination, the others still work, one name is reported
+		UTR_TunnelTestSpots noFirst = new UTR_TunnelTestSpots();
+		AddTunnelSite(noFirst, 1, true, 3, true);
+		noFirst.Add(UTR_TunnelRules.ObjectName(2), Vector(200, 0, 0), 0);
+		noFirst.Add(UTR_TunnelRules.LandingName(2, 2), Vector(202, 0, 0), 0);
+		AddTunnelSite(noFirst, 3, true, 2, true);
+		UTR_TunnelNetwork noFirstNetwork = BuildTunnelTestNetwork(noFirst);
+		ExpectDestinations("tunnel_missing_land_1_not_offered", noFirstNetwork, 1, "3");
+		ExpectDestinations("tunnel_missing_land_1_others_still_work", noFirstNetwork, 3, "1");
+		Expect("tunnel_missing_land_1_reported", noFirstNetwork.m_aMissingNames.Count() == 1 && noFirstNetwork.m_aMissingNames[0] == "utr_tun_2_land_1", string.Format("reported %1 name(s)", noFirstNetwork.m_aMissingNames.Count()));
+
+		// A hole inside the numbering: the spots that exist are used, the hole is reported
+		UTR_TunnelTestSpots hole = new UTR_TunnelTestSpots();
+		hole.Add(UTR_TunnelRules.LandingName(1, 1), Vector(101, 0, 0), 0);
+		hole.Add(UTR_TunnelRules.LandingName(1, 2), Vector(102, 0, 0), 0);
+		hole.Add(UTR_TunnelRules.LandingName(1, 4), Vector(104, 0, 0), 0);
+		UTR_TunnelNetwork holeNetwork = BuildTunnelTestNetwork(hole);
+		UTR_TunnelSite holeSite = holeNetwork.FindSite(1);
+		Expect("tunnel_missing_hole_spots_used", holeSite && holeSite.m_aLandings.Count() == 3 && float.AlmostEqual(holeSite.m_aLandings[2][0], 104), "spots 1, 2 and 4 are used");
+		Expect("tunnel_missing_hole_reported", holeNetwork.m_aMissingNames.Count() == 1 && holeNetwork.m_aMissingNames[0] == "utr_tun_1_land_3", string.Format("reported %1 name(s)", holeNetwork.m_aMissingNames.Count()));
+
+		// Spots after the last one are not holes
+		UTR_TunnelTestSpots four = new UTR_TunnelTestSpots();
+		AddTunnelSite(four, 5, false, 4, false);
+		UTR_TunnelNetwork fourNetwork = BuildTunnelTestNetwork(four);
+		Expect("tunnel_missing_none_after_last_spot", fourNetwork.m_aMissingNames.IsEmpty() && fourNetwork.FindSite(5) && fourNetwork.FindSite(5).IsDestination(), "a site with 4 of 5 spots is complete");
+		Expect("tunnel_missing_absent_site_ignored", fourNetwork.FindSite(1) == null && fourNetwork.FindSite(6) == null, "sites that were not placed do not exist");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelLabels()
+	{
+		Expect("tunnel_label_defaults", UTR_TunnelRules.GetLabel(1, null) == "HQ bunker" && UTR_TunnelRules.GetLabel(2, null) == "Prison camp" && UTR_TunnelRules.GetLabel(3, null) == "Bone cave" && UTR_TunnelRules.GetLabel(4, null) == "S1" && UTR_TunnelRules.GetLabel(5, null) == "S3",
+			"default labels of the five rev 6 sites");
+		Expect("tunnel_label_site_6_default", UTR_TunnelRules.GetLabel(6, null) == "Site 6", "site 6 default");
+
+		array<string> custom = {"Command post", "", "Skull cave"};
+		Expect("tunnel_label_renamed", UTR_TunnelRules.GetLabel(1, custom) == "Command post" && UTR_TunnelRules.GetLabel(3, custom) == "Skull cave", "entries 1 and 3 replace the defaults");
+		Expect("tunnel_label_empty_entry_uses_default", UTR_TunnelRules.GetLabel(2, custom) == "Prison camp", "an empty entry keeps the default");
+		Expect("tunnel_label_short_list_uses_default", UTR_TunnelRules.GetLabel(4, custom) == "S1", "a site past the end of the list keeps the default");
+	}
+}
+
+//------------------------------------------------------------------------------------
+//! Fixed name table standing in for the world in the tunnel teleport self-check
+class UTR_TunnelTestSpots : UTR_TunnelSpotSource
+{
+	protected ref map<string, vector> m_mPositions = new map<string, vector>();
+	protected ref map<string, float> m_mYaws = new map<string, float>();
+
+	//------------------------------------------------------------------------------------------------
+	void Add(string entityName, vector position, float yaw)
+	{
+		m_mPositions.Set(entityName, position);
+		m_mYaws.Set(entityName, yaw);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool Find(string entityName, out vector position, out float yaw)
+	{
+		if (!m_mPositions.Find(entityName, position))
+			return false;
+
+		m_mYaws.Find(entityName, yaw);
+		return true;
 	}
 }
 

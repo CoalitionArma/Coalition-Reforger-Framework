@@ -1,0 +1,91 @@
+GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder.et" {
+ components {
+  ActionsManagerComponent "{6684E4F7472FC313}" {
+   ActionContexts {
+    UserActionContext "{991EDB9695E0D0C0}" {
+     ContextName "tunnel"
+     Position PointInfo "{C409F592995A01C7}" {
+      Offset 0 0 0.8
+     }
+     Radius 2.5
+     Height 0
+    }
+   }
+   additionalActions {
+    UTR_TunnelAction "{016685535D5B7A09}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{86F97AFF25165473}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 1
+    }
+    UTR_TunnelAction "{8D6E1EE909A8CB76}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{B9FD5AE8BB04062C}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 2
+    }
+    UTR_TunnelAction "{1B38A439A1D2303D}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{FD711BBDD057265A}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 3
+    }
+    UTR_TunnelAction "{9A23C99B7B34EA1E}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{6F21298BFB99A254}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 4
+    }
+    UTR_TunnelAction "{8697EFEE90FF5B7A}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{29F50F1B5226FF0E}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 2
+     m_iSlot 5
+    }
+    UTR_TunnelDebugDropAction "{9297DFB62137F6E9}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{63FFDAC1F1A483CF}" {
+      Name "Debug drop"
+     }
+     ActionTitle "Debug drop"
+     VisibilityRange 2.5
+     Duration 1
+    }
+   }
+  }
+ }
+ coords 0 0 0
+ angles 0 0 0
+}
