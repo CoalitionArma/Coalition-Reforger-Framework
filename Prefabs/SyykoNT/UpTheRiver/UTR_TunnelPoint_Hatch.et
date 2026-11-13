@@ -96,10 +96,19 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
   GenericEntity {
    ID "65A70CD651A3C319"
    components {
+    MeshObject "{309366462BDAFB24}" {
+     Object "{80B5FA7255921D09}Assets/Structures/BuildingsParts/Doors/Door_Lighthouse/HatchDoor_Lightbeacon_L_EXT_COV_B.xob"
+    }
+    Hierarchy "{7642683606C70747}" {
+     PivotID "socket_hatchdoor"
+    }
     DoorComponent "{221C667A9F7D4B69}" {
      Enabled 0
     }
     SCR_AISmartActionComponent "{5890ED6117CBB20D}" {
+     Enabled 0
+    }
+    NavmeshCustomLinkComponent "{559E7AC91AFA25BA}" {
      Enabled 0
     }
     ActionsManagerComponent "{F32B667C3C823800}" {
