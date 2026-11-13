@@ -1,17 +1,20 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverGamemodeManager: Up The River (Cache Hunt variant, Vin Drin Dop).
 //
-// BLUFOR (attackers) destroy 3 VC caches in a fixed order. Only the current cache can be
-// damaged or destroyed, and BLUFOR see a search circle around the current cache only.
-// Respawn is off in the Lobby settings: the only respawns are the waves this script calls
-// after each cache. After the last cache BLUFOR exfil to the ship. Wins are server
-// messages only; the gamemode state is never changed and admins end the mission.
+// BLUFOR (attackers) destroy 4 VC caches (A to D, D the prison camp) in a fixed order. Only
+// the current cache can be damaged or destroyed, and BLUFOR see a search circle around the
+// current cache only. Respawn is off in the Lobby settings: the only respawns are the waves
+// this script calls after each cache (both sides after every cache). After the last cache
+// BLUFOR exfil to the ship. Wins are server messages only; the gamemode state is never
+// changed and admins end the mission.
 // Crates (mortar rounds, prison arsenal) are stocked on the server from attribute arrays.
 //
-// Prison phase (UTR-6): from the BLUFOR wave after cache 2 until the last cache goes, a
-// BLUFOR player who dies has the slot moved to the prison faction (CIV) and is respawned
-// once in a prison cell, 30 s later, by a direct RespawnPlayer call (Boat Patrol SendToJail
-// without its CanPlayerRespawn gate). Prisoners are freed by the map's own cage gates.
+// Prison phase: from the BLUFOR tent wave after cache C until the last cache goes, a BLUFOR
+// player who dies has the slot moved to the prison faction (CIV) and is respawned once in a
+// prison cell, 30 s later, by a direct RespawnPlayer call (Boat Patrol SendToJail without its
+// CanPlayerRespawn gate). Prisoners are freed by the map's own cage gates. The prison lists
+// are keyed by slot id, so a reconnect with a new player id keeps its place. In the BLUFOR
+// wave after the last cache, dead prisoner slots go back to BLUFOR (role and group restored).
 //
 // Tunnel map (UTR-8): on machines that render, this component starts CRF_UpTheRiverTunnelMap
 // (CRF_UpTheRiverTunnelMap.c) and gives it a POSTFRAME event while its overlay is on the map.
@@ -43,14 +46,53 @@ class CRF_UpTheRiverSpawnHome
 }
 
 //------------------------------------------------------------------------------------
+//! A prisoner's slot as it was before the prison step moved it, so the after-last-cache wave can restore it
+class CRF_UpTheRiverPrisonerRecord
+{
+	int m_iSlotId;
+	COA_EGearRole m_eRole;
+	RplId m_GroupRplId;
+
+	//------------------------------------------------------------------------------------------------
+	//! \return The record of a slot, or null
+	static CRF_UpTheRiverPrisonerRecord Find(notnull array<ref CRF_UpTheRiverPrisonerRecord> records, int slotId)
+	{
+		foreach (CRF_UpTheRiverPrisonerRecord record : records)
+		{
+			if (record && record.m_iSlotId == slotId)
+				return record;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Keeps the first original of a slot; a later call for the same slot changes nothing
+	//! \return The stored record
+	static CRF_UpTheRiverPrisonerRecord Store(notnull array<ref CRF_UpTheRiverPrisonerRecord> records, int slotId, COA_EGearRole role, RplId groupRplId)
+	{
+		CRF_UpTheRiverPrisonerRecord record = Find(records, slotId);
+		if (record)
+			return record;
+
+		record = new CRF_UpTheRiverPrisonerRecord();
+		record.m_iSlotId = slotId;
+		record.m_eRole = role;
+		record.m_GroupRplId = groupRplId;
+		records.Insert(record);
+		return record;
+	}
+}
+
+//------------------------------------------------------------------------------------
 //! Where a wave lands. Each value maps to one wave point name attribute.
 enum CRF_UpTheRiverWavePoint
 {
 	NONE,
-	ATTACKER_CACHE1,	//!< BLUFOR medical tents after cache 1
-	ATTACKER_CACHE2,	//!< BLUFOR medical tents after cache 2
-	DEFENDER_MAIN,		//!< VC main spawn (spawn bunker)
-	DEFENDER_PRISON		//!< VC prison camp spawn
+	ATTACKER_TENTS,			//!< BLUFOR medical tents after cache A, B and C
+	ATTACKER_AFTER_LAST,	//!< BLUFOR wave after the last cache (exfil point), only when its attribute is set
+	DEFENDER_MAIN,			//!< VC main spawn (spawn bunker)
+	DEFENDER_PRISON			//!< VC prison camp spawn
 }
 
 //------------------------------------------------------------------------------------
@@ -69,16 +111,19 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("utr_spawn_vc_start", UIWidgets.EditBox, "Name of the defending side's (VC) static spawn point flagged Is Default Spawn. A wave moves it to the wave point, respawns the side and moves it back. Keep it the only default spawn of that side.", category: "Up The River - Spawns")]
 	string m_sDefenderDefaultSpawnName;
 
-	[Attribute("utr_wave_blufor_tents_1", UIWidgets.EditBox, "Entity where the BLUFOR wave after cache 1 lands (medical tents). Empty = the BLUFOR default spawn where it stands.", category: "Up The River - Spawns")]
-	string m_sWaveAttackerCache1Name;
+	[Attribute("utr_wave_blufor_tents", UIWidgets.EditBox, "Entity where the BLUFOR waves after cache A, B and C land (the medical tents). Empty = the BLUFOR default spawn where it stands.", category: "Up The River - Spawns")]
+	string m_sWaveAttackerTentsName;
 
-	[Attribute("utr_wave_blufor_tents_2", UIWidgets.EditBox, "Entity where the BLUFOR wave after cache 2 lands (medical tents). Empty = the BLUFOR default spawn where it stands.", category: "Up The River - Spawns")]
-	string m_sWaveAttackerCache2Name;
+	[Attribute("utr_wave_blufor_exfil", UIWidgets.EditBox, "Entity where the BLUFOR wave after the last cache lands (exfil point). Empty = no BLUFOR wave after the last cache.", category: "Up The River - Spawns")]
+	string m_sWavePointBluforAfterD;
 
-	[Attribute("utr_wave_vc_main", UIWidgets.EditBox, "Entity where the VC waves after cache 1 and cache 3 land (main spawn, spawn bunker). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
+	[Attribute("1", UIWidgets.CheckBox, "In the BLUFOR wave after the last cache, dead prisoner slots go back to BLUFOR (original role and group, BLUFOR gear) so they respawn too. Off = they stay in spectator.", category: "Up The River - Spawns")]
+	bool m_bReturnPrisonersAfterLast;
+
+	[Attribute("utr_wave_vc_main", UIWidgets.EditBox, "Entity where the VC waves after cache A, B and D land (main spawn, spawn bunker). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
 	string m_sWaveDefenderMainName;
 
-	[Attribute("utr_wave_vc_prison", UIWidgets.EditBox, "Entity where the VC wave after cache 2 lands (prison camp). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
+	[Attribute("utr_wave_vc_prison", UIWidgets.EditBox, "Entity where the VC wave after cache C lands (prison camp). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
 	string m_sWaveDefenderPrisonName;
 
 	[Attribute("8", UIWidgets.Slider, "Seconds between a cache going down and its respawn wave, so players killed by the cache blast or the fight right after still make the wave.", params: "0 120 1", category: "Up The River - Spawns")]
@@ -93,7 +138,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("", UIWidgets.Auto, "Names of the prison cell spawn points (UTR_PrisonCellSpawn.et: prison faction, NOT Is Default Spawn, radius 0), several per cage. Prisoners are spread over them in turn, so they don't stack. Keep them active the whole round.", category: "Up The River - Prison")]
 	ref array<string> m_aPrisonCellSpawnNames;
 
-	[Attribute("You were taken prisoner. Only someone outside the cage can open the gate. If you die again, you spectate.", UIWidgets.EditBoxMultiline, "Pop-up a player gets on waking up in a cell. Placeholder text, Don sets it.", category: "Up The River - Prison")]
+	[Attribute("You were taken prisoner. Only someone outside the cage can open the gate. If you die again, you spectate.", UIWidgets.EditBoxMultiline, "Pop-up a player gets on waking up in a cell. Placeholder text, set before release.", category: "Up The River - Prison")]
 	string m_sPrisonerText;
 
 	[Attribute("utr_exfil_ship", UIWidgets.EditBox, "Name of the entity at the centre of the exfil area (the battleship).", category: "Up The River - Exfil")]
@@ -102,22 +147,25 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("300", UIWidgets.Slider, "Exfil radius around the exfil centre, in metres (measured flat, height ignored).", params: "10 2000 10", category: "Up The River - Exfil")]
 	float m_fExfilRadius;
 
-	[Attribute("Locked: destroy %1 first", UIWidgets.EditBox, "Shown on the Destroy Cache action of a cache that is not the current one. %1 is the current cache's name as the stock pop-ups and VC markers show it (Cache A, Cache B, Cache C).", category: "Up The River - Messages")]
+	[Attribute("Locked: destroy %1 first", UIWidgets.EditBox, "Shown on the Destroy Cache action of a cache that is not the current one. %1 is the current cache's name as the stock pop-ups and VC markers show it (Cache A, Cache B, Cache C, Cache D).", category: "Up The River - Messages")]
 	string m_sCacheLockedReason;
 
-	[Attribute("", UIWidgets.EditBoxMultiline, "Server message after cache 1 goes. Empty = none (the stock cache pop-up still shows).", category: "Up The River - Messages")]
+	[Attribute("", UIWidgets.EditBoxMultiline, "Server message after cache A (the first) goes. Empty = none (the stock cache pop-up still shows).", category: "Up The River - Messages")]
 	string m_sCache1Message;
 
-	[Attribute("", UIWidgets.EditBoxMultiline, "Server message after cache 2 goes. Empty = none (the stock cache pop-up still shows).", category: "Up The River - Messages")]
+	[Attribute("", UIWidgets.EditBoxMultiline, "Server message after cache B (the second) goes. Empty = none (the stock cache pop-up still shows).", category: "Up The River - Messages")]
 	string m_sCache2Message;
 
-	[Attribute("All caches destroyed. BLUFOR, get back to the ship.", UIWidgets.EditBoxMultiline, "Server message after the last cache goes (the stock win pop-up is suppressed). Placeholder text, Don sets it.", category: "Up The River - Messages")]
+	[Attribute("", UIWidgets.EditBoxMultiline, "Server message after cache C (the third) goes. Empty = none (the stock cache pop-up still shows).", category: "Up The River - Messages")]
+	string m_sCache3Message;
+
+	[Attribute("All caches destroyed. BLUFOR, get back to the ship.", UIWidgets.EditBoxMultiline, "Server message after the last cache goes (the stock win pop-up is suppressed). Placeholder text, set before release.", category: "Up The River - Messages")]
 	string m_sLastCacheMessage;
 
-	[Attribute("BLUFOR wins. The patrol made it back to the ship.", UIWidgets.EditBoxMultiline, "Server message when enough BLUFOR reach the exfil area after the last cache. Sent once. Placeholder text, Don sets it.", category: "Up The River - Messages")]
+	[Attribute("BLUFOR wins. The patrol made it back to the ship.", UIWidgets.EditBoxMultiline, "Server message when enough BLUFOR reach the exfil area after the last cache. Sent once. Placeholder text, set before release.", category: "Up The River - Messages")]
 	string m_sExfilWinMessage;
 
-	[Attribute("The Viet Cong win. Time is up and BLUFOR did not get out.", UIWidgets.EditBoxMultiline, "Server message at the mission time limit when the exfil message has not been sent. Sent once. Placeholder text, Don sets it.", category: "Up The River - Messages")]
+	[Attribute("The Viet Cong win. Time is up and BLUFOR did not get out.", UIWidgets.EditBoxMultiline, "Server message at the mission time limit when the exfil message has not been sent. Sent once. Placeholder text, set before release.", category: "Up The River - Messages")]
 	string m_sTimeLimitWinMessage;
 
 	[Attribute(desc: "Placed crates the mission fills on the server a few seconds after the mission starts (mortar crates, prison arsenal crate).", category: "Up The River - Crates")]
@@ -146,8 +194,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//! Server only: prison phase
 	protected bool m_bPrisonPhaseStarted;
 	protected int m_iNextCellIndex;
-	protected ref array<int> m_aPrisonUsedPlayerIds = {};		//!< Players who had their one prison respawn
-	protected ref array<int> m_aPrisonPendingPlayerIds = {};	//!< Dead players waiting for the cell respawn
+	protected ref array<int> m_aPrisonUsedSlotIds = {};			//!< Slots that had their one prison respawn (slot id, not player id)
+	protected ref array<int> m_aPrisonPendingSlotIds = {};		//!< Dead slots waiting for the cell respawn
+	protected ref array<ref CRF_UpTheRiverPrisonerRecord> m_aPrisonerRecords = {};	//!< Role and group each prisoner slot had before the move
 	protected ref array<SCR_AIGroup> m_aPrisonGroups = {};
 
 	//! Client only (any machine that renders): the tunnel map overlay
@@ -292,11 +341,14 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Wave plan per number of caches down. Once every cache that really spawned is down, only
-	//! the VC main wave runs, so a missing cache name never brings a BLUFOR wave after the last cache.
-	//! \param[in] cachesDown 1 after cache 1, 2 after cache 2, 3 after cache 3
-	//! \param[in] cacheTotal Caches that spawned (3 when every name resolves)
-	static void GetWaveSchedule(int cachesDown, int cacheTotal, out CRF_UpTheRiverWavePoint attackerPoint, out CRF_UpTheRiverWavePoint defenderPoint)
+	//! Wave plan per number of caches down. Both sides get a wave after every cache: VC at the main
+	//! spawn after A, B and D and at the prison camp after C; BLUFOR at the tents after A, B and C.
+	//! Once every cache that really spawned is down, BLUFOR get the after-last wave only when its
+	//! point is named, so a missing cache name never brings a tent wave after the last cache.
+	//! \param[in] cachesDown 1 after cache A, 2 after B, 3 after C, 4 after D
+	//! \param[in] cacheTotal Caches that spawned (4 when every name resolves)
+	//! \param[in] bluforWaveAfterLast The after-last BLUFOR wave point attribute is not empty
+	static void GetWaveSchedule(int cachesDown, int cacheTotal, bool bluforWaveAfterLast, out CRF_UpTheRiverWavePoint attackerPoint, out CRF_UpTheRiverWavePoint defenderPoint)
 	{
 		attackerPoint = CRF_UpTheRiverWavePoint.NONE;
 		defenderPoint = CRF_UpTheRiverWavePoint.NONE;
@@ -307,20 +359,17 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (cachesDown >= cacheTotal)
 		{
 			defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
+			if (bluforWaveAfterLast)
+				attackerPoint = CRF_UpTheRiverWavePoint.ATTACKER_AFTER_LAST;
+
 			return;
 		}
 
-		switch (cachesDown)
-		{
-			case 1:
-				attackerPoint = CRF_UpTheRiverWavePoint.ATTACKER_CACHE1;
-				defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
-				break;
-			case 2:
-				attackerPoint = CRF_UpTheRiverWavePoint.ATTACKER_CACHE2;
-				defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_PRISON;
-				break;
-		}
+		attackerPoint = CRF_UpTheRiverWavePoint.ATTACKER_TENTS;
+		defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
+
+		if (cachesDown == PRISON_OPENS_AFTER_CACHES)
+			defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_PRISON;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -330,7 +379,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (cacheTotal == EXPECTED_CACHE_TOTAL)
 			return "";
 
-		return string.Format("SETUP PROBLEM: %1 cache(s) spawned, Up The River needs %2 (check the Cache Spawn Point Names and the utr_cache_ entities). Waves follow the caches that exist; the prison phase needs a BLUFOR wave after cache 2, so with fewer than 3 caches it never starts.", cacheTotal, EXPECTED_CACHE_TOTAL);
+		return string.Format("SETUP PROBLEM: %1 cache(s) spawned, Up The River needs %2 (check the Cache Spawn Point Names and the utr_cache_ entities). Waves follow the caches that exist; the prison window opens with the BLUFOR tent wave after cache %3, so with fewer than %2 caches it never starts.", cacheTotal, EXPECTED_CACHE_TOTAL, PRISON_OPENS_AFTER_CACHES);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -348,14 +397,14 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The prison phase starts with the BLUFOR wave after cache 2
-	static bool StartsPrisonPhase(CRF_UpTheRiverWavePoint attackerPoint)
+	//! The prison window opens with the BLUFOR tent wave after cache C (the third)
+	static bool StartsPrisonPhase(int cachesDown, CRF_UpTheRiverWavePoint attackerPoint)
 	{
-		return attackerPoint == CRF_UpTheRiverWavePoint.ATTACKER_CACHE2;
+		return cachesDown == PRISON_OPENS_AFTER_CACHES && attackerPoint == CRF_UpTheRiverWavePoint.ATTACKER_TENTS;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Runs from the BLUFOR wave after cache 2 until the last cache is down
+	//! Runs from the BLUFOR tent wave after cache C until the last cache (D) is down
 	static bool IsPrisonPhaseRunning(bool phaseStarted, bool allCachesDown)
 	{
 		return phaseStarted && !allCachesDown;
@@ -391,6 +440,14 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		}
 
 		return -1;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! In the BLUFOR wave after the last cache, a prisoner slot goes back to BLUFOR when it is dead
+	//! and still on the prison faction (a freed prisoner who is alive stays as he is).
+	static bool ShouldReturnPrisoner(bool returnEnabled, CRF_UpTheRiverWavePoint attackerPoint, bool slotIsDead, bool slotOnPrisonFaction, bool hasRecord)
+	{
+		return returnEnabled && attackerPoint == CRF_UpTheRiverWavePoint.ATTACKER_AFTER_LAST && slotIsDead && slotOnPrisonFaction && hasRecord;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -555,7 +612,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 				LOG, m_iCacheTotal, EXFIL_CHECK_INTERVAL_MS / 1000, GetExfilThreshold(m_iStartingAttackers), m_iStartingAttackers, m_fExfilRadius, m_sExfilCentreName), LogLevel.NORMAL);
 
 			if (m_bPrisonPhaseStarted)
-				Print(string.Format("%1 Prison phase over: a %2 death now goes to spectator (%3 prison respawns used, %4 still pending are dropped).", LOG, m_AttackingSide, m_aPrisonUsedPlayerIds.Count(), m_aPrisonPendingPlayerIds.Count()), LogLevel.NORMAL);
+				Print(string.Format("%1 Prison phase over: a %2 death now goes to spectator (%3 prison respawns used, %4 still pending are dropped).", LOG, m_AttackingSide, m_aPrisonUsedSlotIds.Count(), m_aPrisonPendingSlotIds.Count()), LogLevel.NORMAL);
 		}
 	}
 
@@ -575,6 +632,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		{
 			case 1: return m_sCache1Message;
 			case 2: return m_sCache2Message;
+			case 3: return m_sCache3Message;
 		}
 
 		return "";
@@ -596,15 +654,19 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected void RunWave(int cachesDown)
 	{
 		CRF_UpTheRiverWavePoint attackerPoint, defenderPoint;
-		GetWaveSchedule(cachesDown, m_iCacheTotal, attackerPoint, defenderPoint);
+		GetWaveSchedule(cachesDown, m_iCacheTotal, !m_sWavePointBluforAfterD.IsEmpty(), attackerPoint, defenderPoint);
 
 		if (attackerPoint != CRF_UpTheRiverWavePoint.NONE)
 		{
 			// Set before the wave call, so a script error inside the Lobby's spawn chain can't
 			// leave the prison phase off. Players still dead at this point are in this wave
 			// (back at the medical tents as BLUFOR); only deaths after it go to the prison.
-			if (StartsPrisonPhase(attackerPoint) && !m_bPrisonPhaseStarted && !AreAllCachesDown())
+			if (StartsPrisonPhase(cachesDown, attackerPoint) && !m_bPrisonPhaseStarted && !AreAllCachesDown())
 				StartPrisonPhase();
+
+			// Dead prisoners come back as BLUFOR before the wave, so RespawnSide picks them up
+			if (attackerPoint == CRF_UpTheRiverWavePoint.ATTACKER_AFTER_LAST)
+				ReturnDeadPrisonersToAttackers(attackerPoint);
 
 			RespawnSideAt(m_AttackingSide, SIDE_ATTACKER, m_sAttackerDefaultSpawnName, GetWavePointName(attackerPoint));
 		}
@@ -624,8 +686,8 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	{
 		switch (point)
 		{
-			case CRF_UpTheRiverWavePoint.ATTACKER_CACHE1: return m_sWaveAttackerCache1Name;
-			case CRF_UpTheRiverWavePoint.ATTACKER_CACHE2: return m_sWaveAttackerCache2Name;
+			case CRF_UpTheRiverWavePoint.ATTACKER_TENTS: return m_sWaveAttackerTentsName;
+			case CRF_UpTheRiverWavePoint.ATTACKER_AFTER_LAST: return m_sWavePointBluforAfterD;
 			case CRF_UpTheRiverWavePoint.DEFENDER_MAIN: return m_sWaveDefenderMainName;
 			case CRF_UpTheRiverWavePoint.DEFENDER_PRISON: return m_sWaveDefenderPrisonName;
 		}
@@ -768,11 +830,11 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Living prisoners (players this script sent to a cell, still alive in a prison faction slot)
+	//! Living prisoners (slots this script sent to a cell, still alive in a prison faction slot)
 	//! within the exfil area. A freed prisoner who dies is dead in the slot and no longer counts.
 	protected int CountLivingPrisonersAtExfil(vector centre, float radius)
 	{
-		if (m_aPrisonUsedPlayerIds.IsEmpty())
+		if (m_aPrisonUsedSlotIds.IsEmpty())
 			return 0;
 
 		return CountLivingSlotPlayers(m_sPrisonFactionKey, centre, radius, true);
@@ -781,7 +843,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//------------------------------------------------------------------------------------------------
 	//! \param[in] side Slot faction to count
 	//! \param[in] radius Flat radius around centre in metres; below 0 counts everywhere
-	//! \param[in] prisonersOnly Only players who had the prison respawn
+	//! \param[in] prisonersOnly Only slots that had the prison respawn (by slot id)
 	protected int CountLivingSlotPlayers(FactionKey side, vector centre, float radius, bool prisonersOnly)
 	{
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
@@ -798,7 +860,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			if (!slottingManager.IsPlayerInASlot(playerId) || slottingManager.IsPlayerConsideredDead(playerId))
 				continue;
 
-			if (prisonersOnly && !m_aPrisonUsedPlayerIds.Contains(playerId))
+			if (prisonersOnly && !m_aPrisonUsedSlotIds.Contains(slottingManager.GetPlayerSlotID(playerId)))
 				continue;
 
 			Faction faction = slottingManager.GetPlayerSlotFaction(playerId, true);
@@ -877,13 +939,16 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//===================================================================================
 	// PRISON (SERVER)
 	//
-	// When it runs: from the BLUFOR wave after cache 2 (RunWave) until the last cache is down.
+	// When it runs: from the BLUFOR tent wave after cache C (RunWave) until the last cache (D) is down.
 	// A BLUFOR player still dead when that wave fires is in the wave (medical tents, as BLUFOR);
-	// only deaths after it lead to the cell. Each player gets it once.
+	// only deaths after it lead to the cell. Each slot gets it once (the lists are keyed by slot id,
+	// so a player who reconnects with a new player id keeps his place).
 	//
 	// The prisoner slot is found Boat Patrol's way: the dead player's own slot
 	// (COA_SlottingManager.GetPlayerSlotID) moves to the prison faction (CIV) with role RIFLEMAN,
 	// into a CIV playable group this script makes. The Lobby then gives the CIV gearscript.
+	// The slot's role and group before the move are stored (the move overwrites them), and the
+	// BLUFOR wave after the last cache puts dead prisoner slots back with them (ReturnDeadPrisonersToAttackers).
 	//
 	// CIV spawns and the Lobby's null spawn loop (lesson 46): the cell points are active CIV static
 	// spawns for the whole round, never flagged Is Default Spawn and never switched off by this
@@ -928,9 +993,10 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (!slottingManager || !slottingManager.IsPlayerInASlot(playerId))
 			return;
 
+		int slotId = slottingManager.GetPlayerSlotID(playerId);
 		Faction faction = slottingManager.GetPlayerSlotFaction(playerId, true);
 		bool slotIsAttacker = faction && faction.GetFactionKey() == m_AttackingSide;
-		bool alreadyUsed = m_aPrisonUsedPlayerIds.Contains(playerId);
+		bool alreadyUsed = m_aPrisonUsedSlotIds.Contains(slotId);
 		string playerName = GetGame().GetPlayerManager().GetPlayerName(playerId);
 
 		if (!slotIsAttacker)
@@ -951,55 +1017,55 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			return;
 		}
 
-		if (m_aPrisonPendingPlayerIds.Contains(playerId))
+		if (m_aPrisonPendingSlotIds.Contains(slotId))
 			return;
 
-		m_aPrisonPendingPlayerIds.Insert(playerId);
+		m_aPrisonPendingSlotIds.Insert(slotId);
 		Print(string.Format("%1 %2 died in the prison phase: prison cell in %3 s.", LOG, playerName, m_iPrisonRespawnDelaySeconds), LogLevel.NORMAL);
 		int delayMs = 1000;
 		if (m_iPrisonRespawnDelaySeconds > 1)
 			delayMs = m_iPrisonRespawnDelaySeconds * 1000;
 
-		GetGame().GetCallqueue().CallLater(SendToPrison, delayMs, false, playerId);
+		GetGame().GetCallqueue().CallLater(SendToPrison, delayMs, false, slotId);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Moves the dead player's own slot to the prison faction and spawns them in the next cell,
+	//! Moves the dead slot to the prison faction and spawns its player in the next cell,
 	//! with a direct RespawnPlayer: no CanPlayerRespawn gate, no ticket, no respawn screen.
-	//! \param[in] playerId An int: CallLater can't carry entity ids
-	protected void SendToPrison(int playerId)
+	//! \param[in] slotId An int: CallLater can't carry entity ids. The player is whoever holds the slot now.
+	protected void SendToPrison(int slotId)
 	{
-		m_aPrisonPendingPlayerIds.RemoveItem(playerId);
-
-		PlayerManager playerManager = GetGame().GetPlayerManager();
-		string playerName = playerManager.GetPlayerName(playerId);
-		if (!playerManager.IsPlayerConnected(playerId))
-		{
-			Print(string.Format("%1 %2 (player %3) left before the prison respawn.", LOG, playerName, playerId), LogLevel.NORMAL);
-			return;
-		}
+		m_aPrisonPendingSlotIds.RemoveItem(slotId);
 
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		COA_RespawnManager respawnManager = GetRespawnManager();
 		COA_RplBroadcastManager broadcastManager = GetBroadcastManager();
 		if (!slottingManager || !respawnManager || !broadcastManager)
 		{
-			Print(string.Format("%1 %2 can't go to the prison: Lobby managers missing.", LOG, playerName), LogLevel.WARNING);
+			Print(string.Format("%1 Slot %2 can't go to the prison: Lobby managers missing.", LOG, slotId), LogLevel.WARNING);
 			return;
 		}
 
-		int slotId = slottingManager.GetPlayerSlotID(playerId);
 		COA_SlotData slotData = slottingManager.GetSlotData(slotId);
 
-		// Still a dead BLUFOR player (not revived or moved by an admin meanwhile)
+		// Still a dead BLUFOR slot (not revived or moved by an admin meanwhile)
 		if (!slotData || !slotData.GetIsDeadSlot())
 		{
-			Print(string.Format("%1 %2 isn't going to the prison: slot %3 is no longer dead.", LOG, playerName, slotId), LogLevel.NORMAL);
+			Print(string.Format("%1 Slot %2 isn't going to the prison: it is no longer dead.", LOG, slotId), LogLevel.NORMAL);
+			return;
+		}
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		int playerId = slotData.GetSlotCurrentPlayerId();
+		string playerName = playerManager.GetPlayerName(playerId);
+		if (playerId <= 0 || !playerManager.IsPlayerConnected(playerId))
+		{
+			Print(string.Format("%1 Slot %2 (player %3) has nobody connected for the prison respawn.", LOG, slotId, playerId), LogLevel.NORMAL);
 			return;
 		}
 
 		bool slotIsAttacker = slotData.GetSlotFactionKey() == m_AttackingSide;
-		bool alreadyUsed = m_aPrisonUsedPlayerIds.Contains(playerId);
+		bool alreadyUsed = m_aPrisonUsedSlotIds.Contains(slotId);
 		if (!IsPrisonRespawnAllowed(IsPrisonPhaseOn(), slotIsAttacker, alreadyUsed))
 		{
 			Print(string.Format("%1 %2 isn't going to the prison (phase on %3, slot on '%4', already used %5): stays in spectator.", LOG, playerName, IsPrisonPhaseOn(), slotData.GetSlotFactionKey(), alreadyUsed), LogLevel.NORMAL);
@@ -1024,7 +1090,10 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			return;
 		}
 
-		m_aPrisonUsedPlayerIds.Insert(playerId);
+		m_aPrisonUsedSlotIds.Insert(slotId);
+
+		// The move overwrites role and group; keep them for the wave after the last cache
+		CRF_UpTheRiverPrisonerRecord.Store(m_aPrisonerRecords, slotId, slotData.GetSlotRole(), slotData.GetSlotCurrentGroup());
 
 		slotData.SetSlotFactionKey(m_sPrisonFactionKey);
 		slotData.SetSlotCurrentGroup(groupRpl.Id());
@@ -1043,6 +1112,44 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		// RespawnPlayer gives up silently when a spawn fails, so check they really got a body
 		GetGame().GetCallqueue().CallLater(CheckPrisonerSpawned, PRISONER_CHECK_DELAY_MS, false, playerId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! In the BLUFOR wave after the last cache: a prisoner slot that is dead and still on the prison
+	//! faction goes back to BLUFOR with the role and group it had before, so the wave's RespawnSide
+	//! spawns it in BLUFOR gear. Alive prisoners stay as they are. Off with m_bReturnPrisonersAfterLast.
+	protected void ReturnDeadPrisonersToAttackers(CRF_UpTheRiverWavePoint attackerPoint)
+	{
+		if (!m_bReturnPrisonersAfterLast || m_aPrisonerRecords.IsEmpty())
+			return;
+
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		COA_RplBroadcastManager broadcastManager = GetBroadcastManager();
+		if (!slottingManager || !broadcastManager)
+		{
+			Print(string.Format("%1 Dead prisoners can't go back to %2: Lobby managers missing.", LOG, m_AttackingSide), LogLevel.WARNING);
+			return;
+		}
+
+		int returned;
+		foreach (CRF_UpTheRiverPrisonerRecord record : m_aPrisonerRecords)
+		{
+			COA_SlotData slotData = slottingManager.GetSlotData(record.m_iSlotId);
+			if (!slotData)
+				continue;
+
+			bool onPrisonFaction = slotData.GetSlotFactionKey() == m_sPrisonFactionKey;
+			if (!ShouldReturnPrisoner(m_bReturnPrisonersAfterLast, attackerPoint, slotData.GetIsDeadSlot(), onPrisonFaction, true))
+				continue;
+
+			slotData.SetSlotFactionKey(m_AttackingSide);
+			slotData.SetSlotCurrentGroup(record.m_GroupRplId);
+			broadcastManager.UpdateSlotData(slotData);
+			slottingManager.UpdateSlotRole(record.m_iSlotId, record.m_eRole);
+			returned++;
+		}
+
+		Print(string.Format("%1 %2 dead prisoner slot(s) of %3 went back to %4 for the wave after the last cache.", LOG, returned, m_aPrisonerRecords.Count(), m_AttackingSide), LogLevel.NORMAL);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1300,7 +1407,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		CheckPrisonCells();
 
-		array<string> pointNames = {m_sWaveAttackerCache1Name, m_sWaveAttackerCache2Name, m_sWaveDefenderMainName, m_sWaveDefenderPrisonName};
+		array<string> pointNames = {m_sWaveAttackerTentsName, m_sWavePointBluforAfterD, m_sWaveDefenderMainName, m_sWaveDefenderPrisonName};
 		foreach (string pointName : pointNames)
 		{
 			if (!pointName.IsEmpty())
@@ -1419,7 +1526,8 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected static const int CRATE_STOCK_EXTRA_DELAY_MS	= 3000;
 	protected static const int SETUP_CHECK_EXTRA_DELAY_MS	= 4000;
 	protected static const float MESSAGE_SPACING_MS			= 9000;
-	protected static const int EXPECTED_CACHE_TOTAL			= 3;
+	protected static const int EXPECTED_CACHE_TOTAL			= 4;
+	protected static const int PRISON_OPENS_AFTER_CACHES	= 3;
 	protected static const float HOME_TOLERANCE_SQ			= 0.01;
 	protected static const int SIDE_ATTACKER				= 0;
 	protected static const int SIDE_DEFENDER				= 1;

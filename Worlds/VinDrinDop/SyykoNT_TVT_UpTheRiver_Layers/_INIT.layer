@@ -31,6 +31,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     "utr_cache_1"
     "utr_cache_2"
     "utr_cache_3"
+    "utr_cache_4"
    }
    m_sDefenderHomeFlagName "utr_vc_home_flag"
    m_bEnableTeleportFlags 1
@@ -38,8 +39,9 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_bRespawnOnCacheDestroyed 0
    m_sAttackerDefaultSpawnName "utr_spawn_blufor_start"
    m_sDefenderDefaultSpawnName "utr_spawn_vc_start"
-   m_sWaveAttackerCache1Name "utr_wave_blufor_tents_1"
-   m_sWaveAttackerCache2Name "utr_wave_blufor_tents_2"
+   m_sWaveAttackerTentsName "utr_wave_blufor_tents"
+   m_sWavePointBluforAfterD "utr_wave_blufor_exfil"
+   m_bReturnPrisonersAfterLast 1
    m_sWaveDefenderMainName "utr_wave_vc_main"
    m_sWaveDefenderPrisonName "utr_wave_vc_prison"
    m_iWaveDelaySeconds 8
@@ -48,15 +50,18 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_sPrisonFactionKey "CIV"
    m_iPrisonRespawnDelaySeconds 30
    m_aPrisonCellSpawnNames {
-    "utr_cell_1_1"
-    "utr_cell_1_2"
-    "utr_cell_1_3"
-    "utr_cell_2_1"
-    "utr_cell_2_2"
-    "utr_cell_2_3"
-    "utr_cell_3_1"
-    "utr_cell_3_2"
-    "utr_cell_3_3"
+    "utr_cell_a_1"
+    "utr_cell_a_2"
+    "utr_cell_b_1"
+    "utr_cell_b_2"
+    "utr_cell_c_1"
+    "utr_cell_c_2"
+    "utr_cell_a_3"
+    "utr_cell_a_4"
+    "utr_cell_b_3"
+    "utr_cell_b_4"
+    "utr_cell_c_3"
+    "utr_cell_c_4"
    }
    m_aCrateStocks {
     CRF_UpTheRiverCrateStock "{84D98F622B2EDB3E}" {
