@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{97746B40052EE049}Configs/Gearscripts/Custom/SyykoNT/COA_GS_SyykoNT_UTR_Prisoner.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+  CONFResourceClass Xbox : PC {
+  }
+ }
+}
