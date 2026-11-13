@@ -1,0 +1,171 @@
+//------------------------------------------------------------------------------------------------
+//! Up The River: the THUNDER pole action. The quay pole sends the artillery crew to the firebase
+//! pole with CRF's landing. The firebase pole sends them back to the exact named spot, with no
+//! terrain finder, because the quay and the deck are not open ground.
+//! Shown only to BLUFOR players in an INDIRECT_LEAD, INDIRECT_GUNNER or INDIRECT_LOADER slot,
+//! and only while safe start is on, both ways.
+class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
+{
+	protected static const string BLUFOR_KEY = "BLUFOR";
+	protected static const string SAFESTART_REASON = "Only before the round starts";
+	protected static const string NO_DESTINATION_REASON = "No landing spot";
+
+	// Entity name of the firebase pole: the pole carrying this name makes the return trip
+	[Attribute("utr_thunder_pole_firebase", "auto", "Name of the pole that sends players back to the ship", category: "UTR Thunder")]
+	string m_sReturnPoleName;
+
+	// Entity name of the exact landing spot of the return trip
+	[Attribute("utr_thunder_land_ship", "auto", "Exact landing spot of the return trip (no terrain finder)", category: "UTR Thunder")]
+	string m_sReturnLandingName;
+
+	protected bool m_bReturnPole;
+
+	//------------------------------------------------------------------------------------------------
+	//! \return True for the roles of the artillery crew
+	static bool IsThunderRole(COA_EGearRole role)
+	{
+		return role == COA_EGearRole.INDIRECT_LEAD || role == COA_EGearRole.INDIRECT_GUNNER || role == COA_EGearRole.INDIRECT_LOADER;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return True for the faction the poles serve
+	static bool IsThunderFaction(FactionKey factionKey)
+	{
+		return factionKey == BLUFOR_KEY;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param[in] safestartOn COA_SafestartManager.GetSafestartStatus() as this machine reports it
+	//! \return True when the action is offered to this slot
+	static bool ShouldShow(FactionKey factionKey, COA_EGearRole role, bool safestartOn)
+	{
+		return safestartOn && IsThunderFaction(factionKey) && IsThunderRole(role);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return True when the pole with this entity name is the firebase pole
+	static bool IsReturnTrip(string ownerName, string returnPoleName)
+	{
+		return !returnPoleName.IsEmpty() && ownerName == returnPoleName;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! eturn True for a CRF teleport action with no target and no gearscript: it would do nothing
+	static bool IsBlankAction(string targetName, ResourceName gearscript)
+	{
+		return targetName.IsEmpty() && gearscript.IsEmpty();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static bool IsSafestartOn()
+	{
+		COA_SafestartManager safestartManager = COA_SafestartManager.GetInstance();
+		return safestartManager && safestartManager.GetSafestartStatus();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void Init(IEntity pOwnerEntity, GenericComponent pManagerComponent)
+	{
+		super.Init(pOwnerEntity, pManagerComponent);
+
+		if (pOwnerEntity)
+			m_bReturnPole = IsReturnTrip(pOwnerEntity.GetName(), m_sReturnPoleName);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool GetActionNameScript(out string outName)
+	{
+		if (m_bReturnPole)
+			outName = "Return to the ship";
+		else
+			outName = "Teleport to the firebase";
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
+	{
+		if (!m_bReturnPole)
+		{
+			// Outward trip: CRF's own landing next to the firebase pole
+			super.PerformAction(pOwnerEntity, pUserEntity);
+			return;
+		}
+
+		if (!pOwnerEntity || !pUserEntity)
+			return;
+
+		IEntity landing = GetGame().GetWorld().FindEntityByName(m_sReturnLandingName);
+		if (!landing)
+		{
+			Print("UTR_ThunderTeleportAction: landing spot not found: " + m_sReturnLandingName, LogLevel.ERROR);
+			return;
+		}
+
+		// Exact transform of the named spot
+		SCR_Global.TeleportLocalPlayer(landing.GetOrigin(), SCR_EPlayerTeleportedReason.FAST_TRAVEL);
+
+		IEntity localEntity = SCR_PlayerController.GetLocalControlledEntity();
+		if (localEntity)
+			localEntity.SetYawPitchRoll(landing.GetYawPitchRoll());
+
+		if (!m_sGearscriptToSet.IsEmpty())
+		{
+			int localPlayerId = SCR_PlayerController.GetLocalPlayerId();
+			COA_PlayerRplToAuthorityManager.GetInstance().ResetGear(localPlayerId, m_sGearscriptToSet, false);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeShownScript(IEntity user)
+	{
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager)
+			return false;
+
+		COA_SlotData slotData = slottingManager.GetPlayerSlotData(SCR_PlayerController.GetLocalPlayerId());
+		if (!slotData)
+			return false;
+
+		return ShouldShow(slotData.GetSlotFactionKey(), slotData.GetSlotRole(), IsSafestartOn());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBePerformedScript(IEntity user)
+	{
+		if (!IsSafestartOn())
+		{
+			SetCannotPerformReason(SAFESTART_REASON);
+			return false;
+		}
+
+		string destination = m_sObjectNameToTeleportTo;
+		if (m_bReturnPole)
+			destination = m_sReturnLandingName;
+
+		if (destination.IsEmpty() || !GetGame().GetWorld().FindEntityByName(destination))
+		{
+			SetCannotPerformReason(NO_DESTINATION_REASON);
+			return false;
+		}
+
+		return true;
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+//! Up The River only: the Thunder pole is a child of CRF's Teleporter, which carries a CRF teleport
+//! action that a child prefab cannot remove. The pole blanks that action's target, and this hides
+//! the blank action so the pole shows the Thunder action alone. Every other mission falls through.
+modded class CRF_TeleportPlayerAction
+{
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeShownScript(IEntity user)
+	{
+		if (CRF_UpTheRiverColorTeams.IsUpTheRiverActive() && UTR_ThunderTeleportAction.IsBlankAction(m_sObjectNameToTeleportTo, m_sGearscriptToSet))
+			return false;
+
+		return super.CanBeShownScript(user);
+	}
+}

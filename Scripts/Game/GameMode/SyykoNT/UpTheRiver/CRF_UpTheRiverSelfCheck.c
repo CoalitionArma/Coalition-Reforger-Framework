@@ -30,7 +30,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckPrisonPhase();
 		CheckPrisonOncePerPlayer();
 		CheckCellRoundRobin();
-		CheckCellOrderRev6();
+		CheckCellOrderByCage();
 		CheckPrisonSlotKeys();
 		CheckPrisonerReturn();
 		CheckExfilWithPrisoners();
@@ -44,6 +44,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckDeleterDecision();
 		CheckDeleterRadius();
 		CheckColorTeams();
+		CheckThunderTeleport();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -329,7 +330,7 @@ class CRF_UpTheRiverSelfCheck
 
 	//------------------------------------------------------------------------------------------------
 	//! Seven prisoners walk the names in the layer's order: A, A, B, B, C, C, A, and the order wraps after 12
-	protected static void CheckCellOrderRev6()
+	protected static void CheckCellOrderByCage()
 	{
 		array<string> names = GetCellNames();
 		array<bool> usable = {};
@@ -732,6 +733,29 @@ class CRF_UpTheRiverSelfCheck
 		ExpectColor("color_blufor_no_manager_crf", false, "BLUFOR", COA_EGearRole.RIFLEMAN, false, CSI_EColorTeam.NONE);
 		ExpectColor("color_opfor_rifleman_crf", true, "OPFOR", COA_EGearRole.RIFLEMAN, false, CSI_EColorTeam.NONE);
 		ExpectColor("color_opfor_mmg_crf", true, "OPFOR", COA_EGearRole.MEDIUM_MACHINEGUN, false, CSI_EColorTeam.NONE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! THUNDER poles: role filter, faction filter, safe start filter and the return trip rule
+	protected static void CheckThunderTeleport()
+	{
+		Expect("thunder_role_lead", UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.INDIRECT_LEAD), "INDIRECT_LEAD");
+		Expect("thunder_role_gunner", UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.INDIRECT_GUNNER), "INDIRECT_GUNNER");
+		Expect("thunder_role_loader", UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.INDIRECT_LOADER), "INDIRECT_LOADER");
+		Expect("thunder_role_others_refused", !UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.RIFLEMAN) && !UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.SQUAD_LEAD) && !UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.PLATOON_LEADER),
+			"rifleman, squad lead and platoon leader get no action");
+
+		Expect("thunder_shows_blufor_crew_in_safestart", UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_GUNNER, true), "BLUFOR INDIRECT_GUNNER, safe start on");
+		Expect("thunder_hidden_after_safestart", !UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_LEAD, false), "BLUFOR INDIRECT_LEAD, safe start off");
+		Expect("thunder_hidden_other_role_in_safestart", !UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.RIFLEMAN, true), "BLUFOR RIFLEMAN, safe start on");
+		Expect("thunder_hidden_opfor_in_safestart", !UTR_ThunderTeleportAction.ShouldShow("OPFOR", COA_EGearRole.INDIRECT_LOADER, true), "OPFOR INDIRECT_LOADER, safe start on");
+
+		Expect("thunder_return_trip_firebase_pole", UTR_ThunderTeleportAction.IsReturnTrip("utr_thunder_pole_firebase", "utr_thunder_pole_firebase"), "firebase pole returns to the ship");
+		Expect("thunder_outward_trip_quay_pole", !UTR_ThunderTeleportAction.IsReturnTrip("utr_thunder_pole_ship", "utr_thunder_pole_firebase") && !UTR_ThunderTeleportAction.IsReturnTrip("", "utr_thunder_pole_firebase") && !UTR_ThunderTeleportAction.IsReturnTrip("", ""),
+			"quay pole, unnamed pole and empty setting go outward");
+
+		Expect("thunder_blank_crf_action_hidden", UTR_ThunderTeleportAction.IsBlankAction("", "") && !UTR_ThunderTeleportAction.IsBlankAction("Spawn", "") && !UTR_ThunderTeleportAction.IsBlankAction("", "{0123456789ABCDEF}Gear/x.conf"),
+			"no target and no gearscript hides the inherited CRF action; a real target or gearscript keeps it");
 	}
 }
 
