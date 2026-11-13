@@ -24,3 +24,299 @@ GenericEntity utr_river_block_3 : "{E0287D6FB2DF11B0}Prefabs/SyykoNT/UpTheRiver/
  coords 1500 0 3225
  angles 0 85 0
 }
+UTR_PrefabDeleterEntity utr_del_s2_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1787.966 -0.189 3521.118
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s2_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1785.851 3.742 3526.923
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s2_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1786.159 3.605 3526.343
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s2_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1783.453 3.687 3519.233
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_s2_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1787.955 3.687 3520.986
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_s2_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1781.355 3.491 3524.653
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_s2_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1785.836 3.514 3526.41
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_s1_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1823.289 -0.208 3416.491
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1820.707 3.645 3421.994
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1829.936 -0.242 3412.935
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1827.838 3.89 3418.596
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1828.104 3.828 3418.392
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1825.114 3.775 3410.822
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1823.313 3.639 3416.469
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_s1_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1827.814 3.639 3418.222
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_s1_9 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1825.426 3.565 3411.053
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_s8a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 840.836 6.22009 3604.505
+ angles 0 0 0
+ m_aPrefabsList {
+  "{A79A5FE16C177A40}PrefabLibrary/DefaultLibrary/Infrastructure/Naval/PierWooden_02_bridge.et"
+ }
+}
+UTR_BridgePartEntity utr_bridge_trestle_s8a : "{DB7595FEBC692217}Prefabs/SyykoNT/UpTheRiver/UTR_Bridge_Trestle.et" {
+ coords 840.836 6.22009 3604.505
+ angles 0 22.957 0
+ scale 1.198
+}
+UTR_PrefabDeleterEntity utr_del_s2_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1778.92 3.842 3529.76
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_10 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1825.71 -0.226 3423.76
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_s1_11 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1823.88 3.844 3429.22
+ angles 0 0 0
+ m_aPrefabsList {
+  "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2719.405 232.79 2193.122
+ angles 0 0 0
+ m_aPrefabsList {
+  "{31D83B934D7DAC1C}Imported Models/Militarybaseprops/m114 howitzer.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2706.28 232.737 2199.729
+ angles 0 0 0
+ m_aPrefabsList {
+  "{31D83B934D7DAC1C}Imported Models/Militarybaseprops/m114 howitzer.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2737.658 232.819 2207.912
+ angles 0 0 0
+ m_aPrefabsList {
+  "{31D83B934D7DAC1C}Imported Models/Militarybaseprops/m114 howitzer.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2731.469 232.704 2215.033
+ angles 0 0 0
+ m_aPrefabsList {
+  "{31D83B934D7DAC1C}Imported Models/Militarybaseprops/m114 howitzer.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2745.12 232.82 2220.696
+ angles 0 0 0
+ m_aPrefabsList {
+  "{31D83B934D7DAC1C}Imported Models/Militarybaseprops/m114 howitzer.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2727.582 232.781 2205.459
+ angles 0 0 0
+ m_aPrefabsList {
+  "{F615F590A090B753}Imported Models/Militarybaseprops/m114 orange wheel.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2709.55 237.839 2156.834
+ angles 0 0 0
+ m_aPrefabsList {
+  "{F7C4A4A067E123E9}Imported Models/Militarybaseprops/Howitzer102prefab.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2724.025 237.826 2157.895
+ angles 0 0 0
+ m_aPrefabsList {
+  "{F7C4A4A067E123E9}Imported Models/Militarybaseprops/Howitzer102prefab.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_9 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2704.547 237.835 2144.701
+ angles 0 0 0
+ m_aPrefabsList {
+  "{F7C4A4A067E123E9}Imported Models/Militarybaseprops/Howitzer102prefab.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_10 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2735.756 237.808 2149.152
+ angles 0 0 0
+ m_aPrefabsList {
+  "{F7C4A4A067E123E9}Imported Models/Militarybaseprops/Howitzer102prefab.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_w1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2733.177 232.571 2204.112
+ angles 0 0 0
+ m_aPrefabsList {
+  "{98149ACD941EAEEB}Prefabs/Vehicles/Wheeled/M923A1/VehParts/Wheels/M923A1_wheel_back_right_01-ARTYALT2.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fb_w2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2717.466 232.824 2197.648
+ angles 0 0 0
+ m_aPrefabsList {
+  "{98149ACD941EAEEB}Prefabs/Vehicles/Wheeled/M923A1/VehParts/Wheels/M923A1_wheel_back_right_01-ARTYALT2.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_fbw_1_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2720.27 232.937 2193.73
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_1_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2719.05 232.937 2192.11
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_2_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2707.14 232.888 2200.34
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_2_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2705.92 232.921 2198.72
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_3_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2738.12 232.962 2208.87
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_3_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2737.84 232.962 2206.85
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_4_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2732.08 232.856 2215.9
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_4_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2731.46 232.856 2213.96
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_5_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2745.73 232.975 2221.56
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_5_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2745.11 232.975 2219.62
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_6_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2728.47 232.929 2206.02
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_6_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2727.18 232.929 2204.48
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_7_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2708.74 238.285 2155.97
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_7_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2708.95 238.282 2157.87
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_8_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2722.84 238.272 2157.82
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_8_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2724.29 238.269 2159.06
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_9_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2703.73 238.281 2143.84
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_9_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2703.95 238.278 2145.73
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_10_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2734.57 238.254 2149.08
+ angles 0 0 0
+}
+UTR_PrefabDeleterEntity utr_del_fbw_10_b : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 2736.02 238.251 2150.32
+ angles 0 0 0
+}
+Turret utr_howitzer_1 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2A1/Howitzer_M2A1.et" {
+ coords 2738.16 232.385 2210.91
+ angles 0 322 0
+}
+Turret utr_howitzer_2 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2A1/Howitzer_M2A1.et" {
+ coords 2729.97 232.38 2216.53
+ angles 0 308 0
+}
