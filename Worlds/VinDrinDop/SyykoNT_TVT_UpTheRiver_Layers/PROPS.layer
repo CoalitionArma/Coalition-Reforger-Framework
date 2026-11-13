@@ -320,3 +320,15 @@ Turret utr_howitzer_2 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2
  coords 2729.97 232.38 2216.53
  angles 0 308 0
 }
+UTR_PrefabDeleterEntity utr_del_skeleton_a : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 107.493 11.451 4021.315
+ angles 0 0 0
+ m_aPrefabsList {
+  "{E3BE5A4782D3DF34}Prefabs/Props/Remains/SkeletonRemains/SkeletonRemains_05_complete.et"
+  "{85EFAE5E2B52E5A1}Prefabs/Props/Remains/SkeletonRemains/SkeletonRemains_05_clothes.et"
+ }
+}
+UTR_BridgePartEntity utr_skeleton_a : "{572F885D847FC7ED}Prefabs/SyykoNT/UpTheRiver/UTR_Skeleton_NoCollision.et" {
+ coords 107.493 11.451 4021.315
+ angles 0 -156.177 0
+}
