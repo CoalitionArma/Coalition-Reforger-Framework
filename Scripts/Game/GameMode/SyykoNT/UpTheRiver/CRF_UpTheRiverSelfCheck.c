@@ -175,15 +175,15 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static void ExpectWave(string name, int cachesDown, int cacheTotal, bool afterLastSet, CRF_UpTheRiverWavePoint expAttacker, CRF_UpTheRiverWavePoint expDefender)
+	protected static void ExpectWave(string name, int cachesDown, int cacheTotal, bool afterLastSet, bool vcAfterLast, CRF_UpTheRiverWavePoint expAttacker, CRF_UpTheRiverWavePoint expDefender)
 	{
 		CRF_UpTheRiverWavePoint attacker, defender;
-		CRF_UpTheRiverGamemodeManager.GetWaveSchedule(cachesDown, cacheTotal, afterLastSet, attacker, defender);
+		CRF_UpTheRiverGamemodeManager.GetWaveSchedule(cachesDown, cacheTotal, afterLastSet, vcAfterLast, attacker, defender);
 
 		Expect(name, attacker == expAttacker && defender == expDefender,
-			string.Format("cachesDown=%1 total=%2 afterLastSet=%3 blufor=%4 vc=%5 expected blufor=%6 vc=%7", cachesDown, cacheTotal, afterLastSet,
+			string.Format("cachesDown=%1 total=%2 afterLastSet=%3 vcAfterLast=%8 blufor=%4 vc=%5 expected blufor=%6 vc=%7", cachesDown, cacheTotal, afterLastSet,
 				typename.EnumToString(CRF_UpTheRiverWavePoint, attacker), typename.EnumToString(CRF_UpTheRiverWavePoint, defender),
-				typename.EnumToString(CRF_UpTheRiverWavePoint, expAttacker), typename.EnumToString(CRF_UpTheRiverWavePoint, expDefender)));
+				typename.EnumToString(CRF_UpTheRiverWavePoint, expAttacker), typename.EnumToString(CRF_UpTheRiverWavePoint, expDefender), vcAfterLast));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -195,21 +195,28 @@ class CRF_UpTheRiverSelfCheck
 		CRF_UpTheRiverWavePoint vcMain = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
 		CRF_UpTheRiverWavePoint vcPrison = CRF_UpTheRiverWavePoint.DEFENDER_PRISON;
 
-		ExpectWave("wave_before_any_cache", 0, 4, true, none, none);
-		ExpectWave("wave_after_cacheA", 1, 4, true, tents, vcMain);
-		ExpectWave("wave_after_cacheB", 2, 4, true, tents, vcMain);
-		ExpectWave("wave_after_cacheC", 3, 4, true, tents, vcPrison);
-		ExpectWave("wave_after_cacheD_exfil_point_set", 4, 4, true, exfil, vcMain);
-		ExpectWave("wave_after_cacheD_exfil_point_empty", 4, 4, false, none, vcMain);
-		// The attribute only matters after the last cache
-		ExpectWave("wave_after_cacheA_attribute_empty", 1, 4, false, tents, vcMain);
-		ExpectWave("wave_after_cacheC_attribute_empty", 3, 4, false, tents, vcPrison);
+		// The A, B and C waves do not depend on either after-last switch (both values tried)
+		ExpectWave("wave_before_any_cache", 0, 4, true, true, none, none);
+		ExpectWave("wave_after_cacheA", 1, 4, true, true, tents, vcMain);
+		ExpectWave("wave_after_cacheB", 2, 4, true, true, tents, vcMain);
+		ExpectWave("wave_after_cacheC", 3, 4, true, true, tents, vcPrison);
+		ExpectWave("wave_after_cacheA_shipped_switches", 1, 4, false, false, tents, vcMain);
+		ExpectWave("wave_after_cacheB_shipped_switches", 2, 4, false, false, tents, vcMain);
+		ExpectWave("wave_after_cacheC_shipped_switches", 3, 4, false, false, tents, vcPrison);
+		ExpectWave("wave_after_cacheA_blufor_point_only", 1, 4, true, false, tents, vcMain);
+		ExpectWave("wave_after_cacheC_vc_switch_only", 3, 4, false, true, tents, vcPrison);
+		// After the last cache a side gets a wave only when its own switch is on
+		ExpectWave("wave_after_cacheD_both_switches_on", 4, 4, true, true, exfil, vcMain);
+		ExpectWave("wave_after_cacheD_blufor_point_only", 4, 4, true, false, exfil, none);
+		ExpectWave("wave_after_cacheD_vc_switch_only", 4, 4, false, true, none, vcMain);
+		// The shipped setup (no after-last BLUFOR point, VC switch off): no wave for either side after D
+		ExpectWave("wave_after_cacheD_shipped_none_for_either_side", 4, 4, false, false, none, none);
 		// A cache name missing: only 3 caches spawn, so the third is the last one and no tent wave follows it
-		ExpectWave("wave_three_caches_after_cache2", 2, 3, true, tents, vcMain);
-		ExpectWave("wave_three_caches_last", 3, 3, true, exfil, vcMain);
-		ExpectWave("wave_three_caches_last_empty", 3, 3, false, none, vcMain);
-		ExpectWave("wave_one_cache_last_empty", 1, 1, false, none, vcMain);
-		ExpectWave("wave_no_caches", 1, 0, true, none, none);
+		ExpectWave("wave_three_caches_after_cache2", 2, 3, true, true, tents, vcMain);
+		ExpectWave("wave_three_caches_last", 3, 3, true, true, exfil, vcMain);
+		ExpectWave("wave_three_caches_last_shipped_none", 3, 3, false, false, none, none);
+		ExpectWave("wave_one_cache_last_shipped_none", 1, 1, false, false, none, none);
+		ExpectWave("wave_no_caches", 1, 0, true, true, none, none);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -224,7 +231,7 @@ class CRF_UpTheRiverSelfCheck
 				break;
 
 			CRF_UpTheRiverWavePoint attacker, defender;
-			CRF_UpTheRiverGamemodeManager.GetWaveSchedule(down, cacheTotal, true, attacker, defender);
+			CRF_UpTheRiverGamemodeManager.GetWaveSchedule(down, cacheTotal, true, true, attacker, defender);
 			if (CRF_UpTheRiverGamemodeManager.StartsPrisonPhase(down, attacker))
 				phaseStarted = true;
 		}
@@ -406,8 +413,24 @@ class CRF_UpTheRiverSelfCheck
 
 		// With the after-D point empty there is no BLUFOR wave, so nothing is returned
 		CRF_UpTheRiverWavePoint attacker, defender;
-		CRF_UpTheRiverGamemodeManager.GetWaveSchedule(4, 4, false, attacker, defender);
+		CRF_UpTheRiverGamemodeManager.GetWaveSchedule(4, 4, false, false, attacker, defender);
 		Expect("prisoners_stay_without_after_wave", !CRF_UpTheRiverGamemodeManager.ShouldReturnPrisoner(true, attacker, true, true, true), "after-D point empty");
+
+		// The shipped setup (point empty, VC switch off, return off): at every step from A to D the CIV
+		// return is never called for a dead prisoner slot, with the return switch off and also with it on
+		bool returnCalled = false;
+		for (int down = 1; down <= 4; down++)
+		{
+			CRF_UpTheRiverGamemodeManager.GetWaveSchedule(down, 4, false, false, attacker, defender);
+			if (CRF_UpTheRiverGamemodeManager.ShouldReturnPrisoner(false, attacker, true, true, true) || CRF_UpTheRiverGamemodeManager.ShouldReturnPrisoner(true, attacker, true, true, true))
+				returnCalled = true;
+		}
+
+		Expect("prisoner_return_never_called_shipped", !returnCalled, "cachesDown 1..4, point empty, return switch off and on");
+
+		CRF_UpTheRiverGamemodeManager.GetWaveSchedule(4, 4, false, false, attacker, defender);
+		Expect("nothing_called_after_D_either_side_shipped", attacker == CRF_UpTheRiverWavePoint.NONE && defender == CRF_UpTheRiverWavePoint.NONE
+			&& !CRF_UpTheRiverGamemodeManager.ShouldReturnPrisoner(false, attacker, true, true, true), string.Format("blufor=%1 vc=%2", typename.EnumToString(CRF_UpTheRiverWavePoint, attacker), typename.EnumToString(CRF_UpTheRiverWavePoint, defender)));
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -15,9 +15,6 @@ COA_StaticSpawnPoint utr_spawn_vc_start : "{0B3312C6940005B9}PrefabsMissionMakin
 GenericEntity utr_wave_blufor_tents {
  coords 814.68 3.58 2802.75
 }
-GenericEntity utr_wave_blufor_exfil {
- coords 108.5 12.04 4028.7
-}
 GenericEntity utr_wave_vc_main {
  coords 834.83 185.17 4519.53
 }

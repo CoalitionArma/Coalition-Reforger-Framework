@@ -15,8 +15,12 @@
 // player who dies has the slot moved to the prison faction (CIV) and is respawned once in a
 // prison cell, 30 s later, by a direct RespawnPlayer call (Boat Patrol SendToJail without its
 // CanPlayerRespawn gate). Prisoners are freed by the map's own cage gates. The prison lists
-// are keyed by slot id, so a reconnect with a new player id keeps its place. In the BLUFOR
-// wave after the last cache, dead prisoner slots go back to BLUFOR (role and group restored).
+// are keyed by slot id, so a reconnect with a new player id keeps its place.
+//
+// After the last cache no wave runs for either side in the shipped setup (the after-last BLUFOR
+// point is empty, the VC switch is off, prisoners are not returned), so anyone who dies then
+// stays in spectator to the end. With the BLUFOR point named, dead prisoner slots can go back
+// to BLUFOR for that wave (role and group restored, m_bReturnPrisonersAfterLast).
 //
 // Tunnel map: on machines that render, this component starts CRF_UpTheRiverTunnelMap
 // (CRF_UpTheRiverTunnelMap.c) and gives it a POSTFRAME event while its overlay is on the map.
@@ -117,13 +121,16 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("utr_wave_blufor_tents", UIWidgets.EditBox, "Entity where the BLUFOR waves after cache A, B and C land (the medical tents). Empty = the BLUFOR default spawn where it stands.", category: "Up The River - Spawns")]
 	string m_sWaveAttackerTentsName;
 
-	[Attribute("utr_wave_blufor_exfil", UIWidgets.EditBox, "Entity where the BLUFOR wave after the last cache lands (exfil point). Empty = no BLUFOR wave after the last cache.", category: "Up The River - Spawns")]
+	[Attribute("", UIWidgets.EditBox, "Entity where a BLUFOR wave after the last cache lands (exfil point). Empty = no BLUFOR wave after the last cache (the shipped setup: BLUFOR who die after the last cache stay in spectator).", category: "Up The River - Spawns")]
 	string m_sWavePointBluforAfterD;
 
-	[Attribute("1", UIWidgets.CheckBox, "In the BLUFOR wave after the last cache, dead prisoner slots go back to BLUFOR (original role and group, BLUFOR gear) so they respawn too. Off = they stay in spectator.", category: "Up The River - Spawns")]
+	[Attribute("0", UIWidgets.CheckBox, "Only with a BLUFOR wave after the last cache: dead prisoner slots go back to BLUFOR (original role and group, BLUFOR gear) so they respawn too. Off = they stay in spectator.", category: "Up The River - Spawns")]
 	bool m_bReturnPrisonersAfterLast;
 
-	[Attribute("utr_wave_vc_main", UIWidgets.EditBox, "Entity where the VC waves after cache A, B and D land (main spawn, spawn bunker). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
+	[Attribute("0", UIWidgets.CheckBox, "On = the VC get a wave at the main spawn after the last cache too. Off = no VC wave after the last cache (the shipped setup: VC who die after the last cache stay in spectator).", category: "Up The River - Spawns")]
+	bool m_bDefenderWaveAfterLast;
+
+	[Attribute("utr_wave_vc_main", UIWidgets.EditBox, "Entity where the VC waves after cache A and B land, and after the last cache with Defender Wave After Last on (main spawn, spawn bunker). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
 	string m_sWaveDefenderMainName;
 
 	[Attribute("utr_wave_vc_prison", UIWidgets.EditBox, "Entity where the VC wave after cache C lands (prison camp). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
@@ -370,14 +377,16 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Wave plan per number of caches down. Both sides get a wave after every cache: VC at the main
-	//! spawn after A, B and D and at the prison camp after C; BLUFOR at the tents after A, B and C.
-	//! Once every cache that really spawned is down, BLUFOR get the after-last wave only when its
-	//! point is named, so a missing cache name never brings a tent wave after the last cache.
+	//! Wave plan per number of caches down. Both sides get a wave after cache A, B and C: VC at the
+	//! main spawn after A and B and at the prison camp after C; BLUFOR at the tents after A, B and C.
+	//! Once every cache that really spawned is down, a side gets a wave only when its switch is on
+	//! (BLUFOR: the after-last point is named; VC: the defender attribute), so a missing cache name
+	//! never brings a tent wave after the last cache and the shipped setup has no wave after it.
 	//! \param[in] cachesDown 1 after cache A, 2 after B, 3 after C, 4 after D
 	//! \param[in] cacheTotal Caches that spawned (4 when every name resolves)
 	//! \param[in] bluforWaveAfterLast The after-last BLUFOR wave point attribute is not empty
-	static void GetWaveSchedule(int cachesDown, int cacheTotal, bool bluforWaveAfterLast, out CRF_UpTheRiverWavePoint attackerPoint, out CRF_UpTheRiverWavePoint defenderPoint)
+	//! \param[in] defenderWaveAfterLast The VC wave after the last cache is switched on
+	static void GetWaveSchedule(int cachesDown, int cacheTotal, bool bluforWaveAfterLast, bool defenderWaveAfterLast, out CRF_UpTheRiverWavePoint attackerPoint, out CRF_UpTheRiverWavePoint defenderPoint)
 	{
 		attackerPoint = CRF_UpTheRiverWavePoint.NONE;
 		defenderPoint = CRF_UpTheRiverWavePoint.NONE;
@@ -387,7 +396,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		if (cachesDown >= cacheTotal)
 		{
-			defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
+			if (defenderWaveAfterLast)
+				defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
+
 			if (bluforWaveAfterLast)
 				attackerPoint = CRF_UpTheRiverWavePoint.ATTACKER_AFTER_LAST;
 
@@ -721,7 +732,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected void RunWave(int cachesDown)
 	{
 		CRF_UpTheRiverWavePoint attackerPoint, defenderPoint;
-		GetWaveSchedule(cachesDown, m_iCacheTotal, !m_sWavePointBluforAfterD.IsEmpty(), attackerPoint, defenderPoint);
+		GetWaveSchedule(cachesDown, m_iCacheTotal, !m_sWavePointBluforAfterD.IsEmpty(), m_bDefenderWaveAfterLast, attackerPoint, defenderPoint);
 
 		if (attackerPoint != CRF_UpTheRiverWavePoint.NONE)
 		{
@@ -1027,7 +1038,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	// (COA_SlottingManager.GetPlayerSlotID) moves to the prison faction (CIV) with role RIFLEMAN,
 	// into a CIV playable group this script makes. The Lobby then gives the CIV gearscript.
 	// The slot's role and group before the move are stored (the move overwrites them), and the
-	// BLUFOR wave after the last cache puts dead prisoner slots back with them (ReturnDeadPrisonersToAttackers).
+	// BLUFOR wave after the last cache (only when its point is named) puts dead prisoner slots back with them (ReturnDeadPrisonersToAttackers).
 	//
 	// CIV spawns and the Lobby's null spawn loop: the cell points are active CIV static
 	// spawns for the whole round, never flagged Is Default Spawn and never switched off by this
