@@ -46,6 +46,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckDeleterRadius();
 		CheckColorTeams();
 		CheckThunderTeleport();
+		CheckThunderAmmo();
 		CheckTunnelTeleport();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
@@ -930,6 +931,187 @@ class CRF_UpTheRiverSelfCheck
 
 		Expect("thunder_blank_crf_action_hidden", UTR_ThunderTeleportAction.IsBlankAction("", "") && !UTR_ThunderTeleportAction.IsBlankAction("Spawn", "") && !UTR_ThunderTeleportAction.IsBlankAction("", "{0123456789ABCDEF}Gear/x.conf"),
 			"no target and no gearscript hides the inherited CRF action; a real target or gearscript keeps it");
+	}
+
+	protected static const string AMMO_HE = "{F8DBCA67B4D42C14}Prefabs/Weapons/Ammo/Ammo_105x372/Ammo_105x372_HE_M1.et";
+	protected static const string AMMO_WP = "{22DD5EDC83F1A3E2}Prefabs/Weapons/Ammo/Ammo_105x372/Ammo_105x372_WP_M60.et";
+	protected static const string AMMO_ILLUM = "{633EDBC4A959030F}Prefabs/Weapons/Ammo/Ammo_105x372/Ammo_105x372_Illum_M314.et";
+
+	//------------------------------------------------------------------------------------------------
+	protected static array<ResourceName> AmmoPrefabs()
+	{
+		array<ResourceName> prefabs = {};
+		prefabs.Insert(AMMO_HE);
+		prefabs.Insert(AMMO_WP);
+		prefabs.Insert(AMMO_ILLUM);
+		return prefabs;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Puts count items of a prefab into the crate model, named the way a spawned item reports itself (no GUID)
+	protected static void AmmoPut(notnull array<ResourceName> crate, ResourceName prefab, int count)
+	{
+		string plain = UTR_ThunderAmmo.PrefabKey(prefab);
+		for (int i = 0; i < count; i++)
+			crate.Insert(plain);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void AmmoTake(notnull array<ResourceName> crate, ResourceName prefab, int count)
+	{
+		string wanted = UTR_ThunderAmmo.PrefabKey(prefab);
+		for (int i = crate.Count() - 1; i >= 0 && count > 0; i--)
+		{
+			if (UTR_ThunderAmmo.PrefabKey(crate[i]) == wanted)
+			{
+				crate.RemoveOrdered(i);
+				count--;
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One top-up as the server does it: plan from what the crate holds, then add the planned rounds
+	protected static void AmmoTopUp(notnull array<ResourceName> crate, notnull array<ResourceName> prefabs, notnull array<int> caps, notnull array<int> had, notnull array<int> toAdd)
+	{
+		UTR_ThunderAmmo.PlanTopUp(crate, prefabs, caps, had, toAdd);
+		foreach (int i, ResourceName prefab : prefabs)
+			AmmoPut(crate, prefab, toAdd[i]);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! "HE/smoke/illumination" counts in the crate model
+	protected static string AmmoCounts(notnull array<ResourceName> crate, notnull array<ResourceName> prefabs)
+	{
+		string text;
+		foreach (int i, ResourceName prefab : prefabs)
+		{
+			if (i > 0)
+				text += "/";
+
+			text += UTR_ThunderAmmo.CountPrefab(crate, prefab).ToString();
+		}
+
+		return text;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! THUNDER ammo crate: fill to the caps, top up to the caps, never above a cap, remove nothing
+	protected static void CheckThunderAmmo()
+	{
+		array<ResourceName> prefabs = AmmoPrefabs();
+		array<int> caps = {20, 30, 40};
+		array<int> had = {};
+		array<int> toAdd = {};
+		array<ResourceName> crate = {};
+
+		Expect("thunder_ammo_key_strips_guid", UTR_ThunderAmmo.PrefabKey(AMMO_HE) == "Prefabs/Weapons/Ammo/Ammo_105x372/Ammo_105x372_HE_M1.et" && UTR_ThunderAmmo.PrefabKey("Prefabs/x.et") == "Prefabs/x.et" && UTR_ThunderAmmo.PrefabKey("") == "",
+			"a {GUID} prefix is dropped, a plain path and an empty name stay as they are");
+		Expect("thunder_ammo_short_name", UTR_ThunderAmmo.ShortName(AMMO_WP) == "Ammo_105x372_WP_M60" && UTR_ThunderAmmo.ShortName(AMMO_ILLUM) == "Ammo_105x372_Illum_M314",
+			"log name: " + UTR_ThunderAmmo.ShortName(AMMO_WP));
+		Expect("thunder_ammo_rounds_to_add", UTR_ThunderAmmo.RoundsToAdd(0, 20) == 20 && UTR_ThunderAmmo.RoundsToAdd(7, 20) == 13 && UTR_ThunderAmmo.RoundsToAdd(20, 20) == 0 && UTR_ThunderAmmo.RoundsToAdd(25, 20) == 0 && UTR_ThunderAmmo.RoundsToAdd(3, 0) == 0,
+			"0 of 20 adds 20, 7 adds 13, 20 and 25 add 0, cap 0 adds 0");
+
+		// Round start: an empty crate is filled to the caps
+		AmmoTopUp(crate, prefabs, caps, had, toAdd);
+		Expect("thunder_ammo_fill_from_empty", had[0] == 0 && had[1] == 0 && had[2] == 0 && toAdd[0] == 20 && toAdd[1] == 30 && toAdd[2] == 40 && AmmoCounts(crate, prefabs) == "20/30/40" && crate.Count() == 90,
+			string.Format("had 0/0/0, added %1/%2/%3, crate now %4 (%5 items)", toAdd[0], toAdd[1], toAdd[2], AmmoCounts(crate, prefabs), crate.Count()));
+
+		// Cache falls, nothing taken: nothing added
+		AmmoTopUp(crate, prefabs, caps, had, toAdd);
+		Expect("thunder_ammo_topup_none_taken", toAdd[0] == 0 && toAdd[1] == 0 && toAdd[2] == 0 && had[0] == 20 && had[1] == 30 && had[2] == 40 && crate.Count() == 90,
+			string.Format("had %1/%2/%3, added %4/%5/%6, crate stays %7 items", had[0], had[1], had[2], toAdd[0], toAdd[1], toAdd[2], crate.Count()));
+
+		// Some taken: only the missing rounds come back
+		AmmoTake(crate, AMMO_HE, 13);
+		AmmoTake(crate, AMMO_ILLUM, 28);
+		string before = AmmoCounts(crate, prefabs);
+		AmmoTopUp(crate, prefabs, caps, had, toAdd);
+		Expect("thunder_ammo_topup_some_taken", before == "7/30/12" && toAdd[0] == 13 && toAdd[1] == 0 && toAdd[2] == 28 && AmmoCounts(crate, prefabs) == "20/30/40",
+			string.Format("had %1, added %2/%3/%4, crate now %5", before, toAdd[0], toAdd[1], toAdd[2], AmmoCounts(crate, prefabs)));
+
+		// All taken
+		AmmoTake(crate, AMMO_HE, 20);
+		AmmoTake(crate, AMMO_WP, 30);
+		AmmoTake(crate, AMMO_ILLUM, 40);
+		before = AmmoCounts(crate, prefabs);
+		AmmoTopUp(crate, prefabs, caps, had, toAdd);
+		Expect("thunder_ammo_topup_all_taken", before == "0/0/0" && toAdd[0] == 20 && toAdd[1] == 30 && toAdd[2] == 40 && AmmoCounts(crate, prefabs) == "20/30/40",
+			string.Format("had %1, added %2/%3/%4, crate now %5", before, toAdd[0], toAdd[1], toAdd[2], AmmoCounts(crate, prefabs)));
+
+		// Rounds put back push a type above its cap: nothing added, nothing removed
+		AmmoPut(crate, AMMO_HE, 5);
+		AmmoPut(crate, AMMO_WP, 3);
+		AmmoPut(crate, AMMO_ILLUM, 1);
+		AmmoTopUp(crate, prefabs, caps, had, toAdd);
+		Expect("thunder_ammo_above_cap_untouched", toAdd[0] == 0 && toAdd[1] == 0 && toAdd[2] == 0 && AmmoCounts(crate, prefabs) == "25/33/41" && crate.Count() == 99,
+			string.Format("had %1/%2/%3, added %4/%5/%6, crate stays %7 (%8 items)", had[0], had[1], had[2], toAdd[0], toAdd[1], toAdd[2], AmmoCounts(crate, prefabs), crate.Count()));
+
+		// One type above its cap does not pay for another type that is short
+		AmmoTake(crate, AMMO_WP, 23);
+		AmmoTopUp(crate, prefabs, caps, had, toAdd);
+		Expect("thunder_ammo_types_are_independent", toAdd[0] == 0 && toAdd[1] == 20 && toAdd[2] == 0 && AmmoCounts(crate, prefabs) == "25/30/41",
+			string.Format("HE 25 and illumination 41 above cap stay, smoke 10 gains %1 -> %2", toAdd[1], AmmoCounts(crate, prefabs)));
+
+		// Other items in the crate are ignored and kept
+		array<ResourceName> mixed = {};
+		AmmoPut(mixed, "Prefabs/Items/Test/Other_Item.et", 5);
+		AmmoPut(mixed, AMMO_HE, 4);
+		AmmoTopUp(mixed, prefabs, caps, had, toAdd);
+		Expect("thunder_ammo_other_items_ignored", UTR_ThunderAmmo.CountPrefab(mixed, "Prefabs/Items/Test/Other_Item.et") == 5 && AmmoCounts(mixed, prefabs) == "20/30/40" && mixed.Count() == 95,
+			string.Format("5 other items kept, rounds now %1, %2 items", AmmoCounts(mixed, prefabs), mixed.Count()));
+
+		// A plain path and a GUID path count as the same prefab
+		array<ResourceName> guidItems = {};
+		guidItems.Insert(AMMO_HE);
+		guidItems.Insert("Prefabs/Weapons/Ammo/Ammo_105x372/Ammo_105x372_HE_M1.et");
+		Expect("thunder_ammo_guid_and_path_match", UTR_ThunderAmmo.CountPrefab(guidItems, AMMO_HE) == 2 && UTR_ThunderAmmo.CountPrefab(guidItems, AMMO_WP) == 0,
+			"both spellings of the HE round count");
+
+		// A missing cap counts as 0: nothing is added for that type
+		array<int> shortCaps = {20, 30};
+		array<ResourceName> shortCrate = {};
+		AmmoTopUp(shortCrate, prefabs, shortCaps, had, toAdd);
+		Expect("thunder_ammo_missing_cap_adds_nothing", toAdd[2] == 0 && toAdd.Count() == 3 && AmmoCounts(shortCrate, prefabs) == "20/30/0",
+			string.Format("caps 20/30 only, crate now %1", AmmoCounts(shortCrate, prefabs)));
+
+		// An empty prefab list plans nothing
+		array<ResourceName> noPrefabs = {};
+		UTR_ThunderAmmo.PlanTopUp(crate, noPrefabs, caps, had, toAdd);
+		Expect("thunder_ammo_empty_list_plans_nothing", had.IsEmpty() && toAdd.IsEmpty(), "no prefabs, no plan");
+
+		// Four caches: one top-up per cache, the crew fires between them, no count ever goes above its cap
+		array<ResourceName> run = {};
+		AmmoTopUp(run, prefabs, caps, had, toAdd);
+		int topUps = 0;
+		bool neverAbove = true;
+		int taken;
+		int addedTotal;
+		string trail = AmmoCounts(run, prefabs);
+		for (int cache = 0; cache < 4; cache++)
+		{
+			int takeHe = 5 + cache * 4;
+			int takeWp = cache * 3;
+			int takeIllum = 10 + cache * 10;
+			AmmoTake(run, AMMO_HE, takeHe);
+			AmmoTake(run, AMMO_WP, takeWp);
+			AmmoTake(run, AMMO_ILLUM, takeIllum);
+			taken += takeHe + takeWp + takeIllum;
+
+			AmmoTopUp(run, prefabs, caps, had, toAdd);
+			topUps++;
+			addedTotal += toAdd[0] + toAdd[1] + toAdd[2];
+			foreach (int i, ResourceName prefab : prefabs)
+			{
+				if (UTR_ThunderAmmo.CountPrefab(run, prefab) > caps[i])
+					neverAbove = false;
+			}
+
+			trail += " > " + AmmoCounts(run, prefabs);
+		}
+
+		Expect("thunder_ammo_four_caches", topUps == 4 && neverAbove && addedTotal == taken && AmmoCounts(run, prefabs) == "20/30/40",
+			string.Format("%1 top-ups, %2 rounds taken, %3 added, never above caps: %4, counts %5", topUps, taken, addedTotal, neverAbove, trail));
 	}
 
 	//------------------------------------------------------------------------------------------------

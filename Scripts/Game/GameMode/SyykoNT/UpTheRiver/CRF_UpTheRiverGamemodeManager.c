@@ -7,7 +7,9 @@
 // this script calls after each cache (both sides after every cache). After the last cache
 // BLUFOR exfil to the ship. Wins are server messages only; the gamemode state is never
 // changed and admins end the mission.
-// Crates (mortar rounds, prison arsenal) are stocked on the server from attribute arrays.
+// Crates (prison arsenal) are stocked on the server from attribute arrays. The THUNDER howitzer
+// ammo crate is filled to its caps at round start and topped back up each time a cache falls
+// (UTR_ThunderAmmo.c).
 //
 // Prison phase: from the BLUFOR tent wave after cache C until the last cache goes, a BLUFOR
 // player who dies has the slot moved to the prison faction (CIV) and is respawned once in a
@@ -174,8 +176,17 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("The Viet Cong win. Time is up and BLUFOR did not get out.", UIWidgets.EditBoxMultiline, "Server message at the mission time limit when the exfil message has not been sent. Sent once. Placeholder text, set before release.", category: "Up The River - Messages")]
 	string m_sTimeLimitWinMessage;
 
-	[Attribute(desc: "Placed crates the mission fills on the server a few seconds after the mission starts (mortar crates, prison arsenal crate).", category: "Up The River - Crates")]
+	[Attribute(desc: "Placed crates the mission fills on the server a few seconds after the mission starts (prison arsenal crate).", category: "Up The River - Crates")]
 	ref array<ref CRF_UpTheRiverCrateStock> m_aCrateStocks;
+
+	[Attribute("utr_thunder_ammo_crate", UIWidgets.EditBox, "Name of the placed THUNDER howitzer ammo crate (UTR_ThunderAmmoCrate.et). It is filled to the caps a few seconds after the mission starts and topped back up to the caps each time a cache is destroyed.", category: "Up The River - Artillery")]
+	string m_sThunderAmmoCrateName;
+
+	[Attribute("", UIWidgets.ResourceNamePicker, "Howitzer round prefabs the crate holds.", params: "et", category: "Up The River - Artillery")]
+	ref array<ResourceName> m_aThunderAmmoPrefabs;
+
+	[Attribute("", UIWidgets.Auto, "Cap per round type, in the same order as the prefabs. A top-up adds rounds until the crate holds this many of that type (rounds put back count) and never goes above it. A missing entry counts as 0.", category: "Up The River - Artillery")]
+	ref array<int> m_aThunderAmmoCaps;
 
 	[Attribute("", UIWidgets.Auto, "Names shown on the tunnel teleport actions, entry 1 for tunnel site 1 and so on (utr_tun_<n>). An empty or missing entry uses the default: HQ bunker, Prison camp, Bone cave, S1, S3.", category: "Up The River - Tunnels")]
 	ref array<string> m_aTunnelSiteLabels;
@@ -614,6 +625,8 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		UpdateCurrentCache();
 		ApplyCacheDamage();
+
+		TopUpThunderAmmo(string.Format("%1 destroyed", GetCacheDisplayName(index)));
 
 		int cachesDown = m_iCachesDestroyed;
 		SendServerMessage(GetCacheMessage(cachesDown));
@@ -1380,8 +1393,33 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//===================================================================================
 
 	//------------------------------------------------------------------------------------------------
+	//! Fills the THUNDER ammo crate to its caps (round start) or tops it back up (a cache fell).
+	//! A missing crate name logs one warning and nothing else happens.
+	protected void TopUpThunderAmmo(string reason)
+	{
+		IEntity crate = FindNamedEntity(m_sThunderAmmoCrateName, "THUNDER ammo crate");
+		if (!crate)
+			return;
+
+		if (!m_aThunderAmmoPrefabs || m_aThunderAmmoPrefabs.IsEmpty() || !m_aThunderAmmoCaps)
+		{
+			if (!m_aWarnedNames.Contains("THUNDER ammo list"))
+			{
+				m_aWarnedNames.Insert("THUNDER ammo list");
+				Print(string.Format("%1 The THUNDER ammo crate '%2' has no round prefabs or caps set; nothing to fill.", LOG, m_sThunderAmmoCrateName), LogLevel.WARNING);
+			}
+
+			return;
+		}
+
+		UTR_ThunderAmmo.TopUp(crate, m_sThunderAmmoCrateName, m_aThunderAmmoPrefabs, m_aThunderAmmoCaps, reason);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void StockCrates()
 	{
+		TopUpThunderAmmo("round start");
+
 		if (!m_aCrateStocks)
 			return;
 
