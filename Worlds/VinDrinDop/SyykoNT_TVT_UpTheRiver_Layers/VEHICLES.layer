@@ -1,0 +1,75 @@
+COA_VehicleSpawner utr_pbr_1 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 1600 0.8 537
+ angles 0 0 0
+ m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+}
+COA_VehicleSpawner utr_pbr_2 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 1614 0.8 537
+ angles 0 0 0
+ m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+}
+COA_VehicleSpawner utr_pbr_3 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 1628 0.8 537
+ angles 0 0 0
+ m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+}
+COA_VehicleSpawner utr_pbr_4 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 1600 0.8 551
+ angles 0 0 0
+ m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+}
+COA_VehicleSpawner utr_pbr_5 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 1614 0.8 551
+ angles 0 0 0
+ m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+}
+COA_VehicleSpawner utr_pbr_6 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 1628 0.8 551
+ angles 0 0 0
+ m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+}
+COA_VehicleSpawner utr_sampan_vc_1 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
+ coords 1080 1.99 4144
+ angles 0 90 0
+ m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+}
+COA_VehicleSpawner utr_sampan_vc_2 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
+ coords 1100 1.99 4156
+ angles 0 90 0
+ m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+}
+COA_VehicleSpawner utr_sampan_vc_3 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
+ coords 1128 1.99 4152
+ angles 0 90 0
+ m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+}
+COA_VehicleSpawner utr_sampan_vc_4 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
+ coords 1148 1.99 4168
+ angles 0 90 0
+ m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+}
+COA_VehicleSpawner utr_sampan_vc_5 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
+ coords 214 1.99 3926
+ angles 0 0 0
+ m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+}
+COA_VehicleSpawner utr_sampan_vc_6 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
+ coords 226 1.99 3912
+ angles 0 0 0
+ m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+}
+COA_VehicleSpawner utr_sampan_exfil_1 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 190 1.99 3946
+ angles 0 0 0
+ m_rVehicle "{D330D94C27634FED}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Transport.et"
+}
+COA_VehicleSpawner utr_sampan_exfil_2 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 198 1.99 3930
+ angles 0 0 0
+ m_rVehicle "{D330D94C27634FED}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Transport.et"
+}
+COA_VehicleSpawner utr_sampan_exfil_3 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 208 1.99 3914
+ angles 0 0 0
+ m_rVehicle "{D330D94C27634FED}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Transport.et"
+}
