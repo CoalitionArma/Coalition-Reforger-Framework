@@ -176,9 +176,17 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    }
    m_bShowForAnyFaction 0
   }
+  COA_MissionDescriptor "{6ADAF2D1B7C45E3A}" {
+   m_sTitle "INDFOR Briefing"
+   m_sTextData "There is no INDFOR in this mission."
+   m_aFactionKeys {
+    "INDFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
   COA_MissionDescriptor "{6ADAF2D19FDE78AC}" {
    m_sTitle "Administration"
-   m_sTextData "The rain is fixed for the whole mission and does not change. Only RTOs carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp."
+   m_sTextData "It rains for the whole mission. Only RTOs carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp."
    m_aFactionKeys {
     "BLUFOR"
     "OPFOR"
