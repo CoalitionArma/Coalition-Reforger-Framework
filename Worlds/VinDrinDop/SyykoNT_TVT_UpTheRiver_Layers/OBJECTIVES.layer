@@ -27,6 +27,9 @@ $grp GenericEntity : "{3E9C71A5D2B48F06}Prefabs/SyykoNT/UpTheRiver/UTR_ThunderFl
   coords 2732.3 232.344 2208.03
  }
 }
+GenericEntity utr_thunder_ammo_crate : "{B9CB42BC27E608E7}Prefabs/SyykoNT/UpTheRiver/UTR_ThunderAmmoCrate.et" {
+ coords 2729.8 232.344 2208.28
+}
 GenericEntity utr_prison_crate : "{587076AAD5B4A6E6}Prefabs/Props/Military/Arsenal/AmmoBoxes/US/CO_DropOffCrate_Weapons_US.et" {
  components {
   SCR_VehicleInventoryStorageManagerComponent "{58A0B19B1E191CC1}" {

@@ -1,12 +1,26 @@
-GenericEntity utr_block_hq_1 : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
- coords 824.3 180.86 4471.2
- angles 0 0 0
+$grp GenericEntity : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
+ utr_block_hq_1 {
+  coords 824.3 180.86 4471.2
+  angles 0 0 0
+ }
+ utr_block_s1_1 {
+  coords 1678.1 2.504 3604.78
+  angles 0 74.4 0
+ }
+ utr_block_s1_2 {
+  coords 1599.21 2.059 3646.64
+  angles 0 3.6 0
+ }
 }
-GenericEntity utr_block_s1_1 : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
- coords 1678.1 2.504 3604.78
- angles 0 74.4 0
+GenericEntity utr_river_block_1 : "{6EFAC509C6FA557C}Prefabs/SyykoNT/UpTheRiver/UTR_RiverBlock_1.et" {
+ coords 867 1.49 3593
+ angles 0 -5 0
 }
-GenericEntity utr_block_s1_2 : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
- coords 1599.21 2.059 3646.64
- angles 0 3.6 0
+GenericEntity utr_river_block_2 : "{771CD5170A185C2E}Prefabs/SyykoNT/UpTheRiver/UTR_RiverBlock_2.et" {
+ coords 963 1.49 2978
+ angles 0 -10 0
+}
+GenericEntity utr_river_block_3 : "{E0287D6FB2DF11B0}Prefabs/SyykoNT/UpTheRiver/UTR_RiverBlock_3.et" {
+ coords 1500 0 3225
+ angles 0 85 0
 }
