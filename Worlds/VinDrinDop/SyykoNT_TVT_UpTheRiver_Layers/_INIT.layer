@@ -63,6 +63,8 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    }
    m_sExfilCentreName "utr_exfil_ship"
    m_fExfilRadius 300
+   m_sExfilFirebaseName "utr_thunder_pole_firebase"
+   m_fExfilFirebaseRadius 50
    m_aCrateStocks {
     CRF_UpTheRiverCrateStock "{84D98F622B2EDB3E}" {
      m_sCrateName "utr_mortar_crate_1"

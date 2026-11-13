@@ -2,13 +2,17 @@
 //! Up The River: the THUNDER pole action. The quay pole sends the artillery crew to the firebase
 //! pole with CRF's landing. The firebase pole sends them back to the exact named spot, with no
 //! terrain finder, because the quay and the deck are not open ground.
-//! Shown only to BLUFOR players in an INDIRECT_LEAD, INDIRECT_GUNNER or INDIRECT_LOADER slot,
-//! and only while safe start is on, both ways.
+//! Shown only to living BLUFOR players in an INDIRECT_LEAD, INDIRECT_GUNNER or INDIRECT_LOADER slot
+//! (every BLUFOR player when the open attribute is on), both ways, the whole mission.
 class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 {
 	protected static const string BLUFOR_KEY = "BLUFOR";
-	protected static const string SAFESTART_REASON = "Only before the round starts";
+	protected static const string NOT_ALIVE_REASON = "Not available";
 	protected static const string NO_DESTINATION_REASON = "No landing spot";
+
+	// Off: only the artillery crew roles. On: every BLUFOR player
+	[Attribute("0", UIWidgets.CheckBox, "Open the poles to every BLUFOR player. Off = only the three THUNDER roles.", category: "UTR Thunder")]
+	bool m_bAllBluforAllowed;
 
 	// Entity name of the firebase pole: the pole carrying this name makes the return trip
 	[Attribute("utr_thunder_pole_firebase", "auto", "Name of the pole that sends players back to the ship", category: "UTR Thunder")]
@@ -33,11 +37,15 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \param[in] safestartOn COA_SafestartManager.GetSafestartStatus() as this machine reports it
+	//! \param[in] allBluforAllowed The open attribute: every BLUFOR player, not only the THUNDER roles
+	//! \param[in] isAlive False for a dead or spectating player
 	//! \return True when the action is offered to this slot
-	static bool ShouldShow(FactionKey factionKey, COA_EGearRole role, bool safestartOn)
+	static bool ShouldShow(FactionKey factionKey, COA_EGearRole role, bool allBluforAllowed, bool isAlive)
 	{
-		return safestartOn && IsThunderFaction(factionKey) && IsThunderRole(role);
+		if (!isAlive || !IsThunderFaction(factionKey))
+			return false;
+
+		return allBluforAllowed || IsThunderRole(role);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -55,10 +63,17 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static bool IsSafestartOn()
+	//! \return True when the local player is in a living slot with a living character
+	protected static bool IsLocalPlayerAlive(COA_SlottingManager slottingManager, IEntity user)
 	{
-		COA_SafestartManager safestartManager = COA_SafestartManager.GetInstance();
-		return safestartManager && safestartManager.GetSafestartStatus();
+		if (!slottingManager || !user)
+			return false;
+
+		if (slottingManager.IsPlayerConsideredDead(SCR_PlayerController.GetLocalPlayerId()))
+			return false;
+
+		SCR_DamageManagerComponent damageManager = SCR_DamageManagerComponent.Cast(user.FindComponent(SCR_DamageManagerComponent));
+		return !damageManager || damageManager.GetState() != EDamageState.DESTROYED;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -128,15 +143,15 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 		if (!slotData)
 			return false;
 
-		return ShouldShow(slotData.GetSlotFactionKey(), slotData.GetSlotRole(), IsSafestartOn());
+		return ShouldShow(slotData.GetSlotFactionKey(), slotData.GetSlotRole(), m_bAllBluforAllowed, IsLocalPlayerAlive(slottingManager, user));
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override bool CanBePerformedScript(IEntity user)
 	{
-		if (!IsSafestartOn())
+		if (!IsLocalPlayerAlive(COA_SlottingManager.GetInstance(), user))
 		{
-			SetCannotPerformReason(SAFESTART_REASON);
+			SetCannotPerformReason(NOT_ALIVE_REASON);
 			return false;
 		}
 

@@ -34,6 +34,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckPrisonSlotKeys();
 		CheckPrisonerReturn();
 		CheckExfilWithPrisoners();
+		CheckExfilFirebaseZone();
 		CheckSpawnHomeRestore();
 		CheckRefusalLabels();
 		CheckCacheTotal();
@@ -450,6 +451,70 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Counts the players of a made-up list the way the manager does: one flat distance test per
+	//! player against the ship circle (300 m) and, when it exists, the firebase circle (50 m)
+	protected static int CountInZones(array<vector> positions, bool hasFirebase)
+	{
+		vector ship = Vector(1000, 0, 1000);
+		vector firebase = Vector(5000, 0, 5000);
+		int count;
+		foreach (vector position : positions)
+		{
+			if (CRF_UpTheRiverGamemodeManager.IsInExfilZones(position, ship, 300, hasFirebase, firebase, 50))
+				count++;
+		}
+
+		return count;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckExfilFirebaseZone()
+	{
+		array<vector> atFirebase = {Vector(5000, 0, 5000)};
+		array<vector> justOutside = {Vector(5051, 0, 5000)};
+		array<vector> justInside = {Vector(5050, 0, 5000)};
+		array<vector> highAbove = {Vector(5000, 400, 5000)};
+		array<vector> atShip = {Vector(1100, 0, 1100)};
+		array<vector> farAway = {Vector(3000, 0, 3000)};
+
+		Expect("exfil_firebase_player_counts", CountInZones(atFirebase, true) == 1, "player at the firebase centre");
+		Expect("exfil_firebase_edge_counts", CountInZones(justInside, true) == 1, "player 50 m from the firebase centre");
+		Expect("exfil_firebase_51m_does_not_count", CountInZones(justOutside, true) == 0, "player 51 m from the firebase centre");
+		Expect("exfil_firebase_height_ignored", CountInZones(highAbove, true) == 1, "player 400 m above the firebase centre");
+		Expect("exfil_ship_player_counts", CountInZones(atShip, true) == 1, "player at the ship");
+		Expect("exfil_far_player_does_not_count", CountInZones(farAway, true) == 0, "player in neither zone");
+
+		// N = 48, threshold 24: 10 at the ship, 8 at the firebase, 6 prisoners at the firebase
+		array<vector> mix = {};
+		for (int i = 0; i < 10; i++)
+		{
+			mix.Insert(Vector(1000 + i, 0, 1000));
+		}
+		for (int j = 0; j < 8; j++)
+		{
+			mix.Insert(Vector(5000 + j, 0, 5000));
+		}
+		for (int k = 0; k < 7; k++)
+		{
+			mix.Insert(Vector(3000 + k, 0, 3000));
+		}
+
+		int threshold = CRF_UpTheRiverGamemodeManager.GetExfilThreshold(48);
+		int attackersNear = CountInZones(mix, true);
+		int withPrisoners = CRF_UpTheRiverGamemodeManager.GetExfilCount(attackersNear, 6);
+		int withoutPrisoners = CRF_UpTheRiverGamemodeManager.GetExfilCount(attackersNear, 5);
+		Expect("exfil_both_zones_reach_threshold", attackersNear == 18 && withPrisoners == 24 && CRF_UpTheRiverGamemodeManager.ShouldSendExfilMessage(true, withPrisoners, threshold, false, false), string.Format("ship 10 + firebase 8 + prisoners 6 = %1, threshold=%2", withPrisoners, threshold));
+		Expect("exfil_both_zones_one_short", !CRF_UpTheRiverGamemodeManager.ShouldSendExfilMessage(true, withoutPrisoners, threshold, false, false), string.Format("ship 10 + firebase 8 + prisoners 5 = %1, threshold=%2", withoutPrisoners, threshold));
+		Expect("exfil_both_zones_wait_for_last_cache", !CRF_UpTheRiverGamemodeManager.ShouldSendExfilMessage(false, withPrisoners, threshold, false, false), "caches not all down");
+
+		// Firebase centre missing: only the ship circle counts, and the ship rule is unchanged
+		array<vector> shipAndFirebase = {Vector(1100, 0, 1100), Vector(5000, 0, 5000)};
+		Expect("exfil_firebase_missing_ship_still_counts", CountInZones(atShip, false) == 1, "no firebase centre, player at the ship");
+		Expect("exfil_firebase_missing_firebase_ignored", CountInZones(atFirebase, false) == 0, "no firebase centre, player at the old firebase spot");
+		Expect("exfil_firebase_present_counts_both", CountInZones(shipAndFirebase, true) == 2 && CountInZones(shipAndFirebase, false) == 1, "one at the ship and one at the firebase: 2 with the firebase centre, 1 without");
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Pure model of RespawnSideAt plus its next-frame safety move-back, with the home stored once
 	protected static vector SpawnPositionAfterWave(vector storedHome, vector wavePoint, bool cutShort)
 	{
@@ -837,7 +902,7 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! THUNDER poles: role filter, faction filter, safe start filter and the return trip rule
+	//! THUNDER poles: role filter, faction filter, open attribute, alive filter and the return trip rule
 	protected static void CheckThunderTeleport()
 	{
 		Expect("thunder_role_lead", UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.INDIRECT_LEAD), "INDIRECT_LEAD");
@@ -846,10 +911,18 @@ class CRF_UpTheRiverSelfCheck
 		Expect("thunder_role_others_refused", !UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.RIFLEMAN) && !UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.SQUAD_LEAD) && !UTR_ThunderTeleportAction.IsThunderRole(COA_EGearRole.PLATOON_LEADER),
 			"rifleman, squad lead and platoon leader get no action");
 
-		Expect("thunder_shows_blufor_crew_in_safestart", UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_GUNNER, true), "BLUFOR INDIRECT_GUNNER, safe start on");
-		Expect("thunder_hidden_after_safestart", !UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_LEAD, false), "BLUFOR INDIRECT_LEAD, safe start off");
-		Expect("thunder_hidden_other_role_in_safestart", !UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.RIFLEMAN, true), "BLUFOR RIFLEMAN, safe start on");
-		Expect("thunder_hidden_opfor_in_safestart", !UTR_ThunderTeleportAction.ShouldShow("OPFOR", COA_EGearRole.INDIRECT_LOADER, true), "OPFOR INDIRECT_LOADER, safe start on");
+		// The poles work the whole mission: ShouldShow has no safe start input, so the crew roles
+		// show the same before and after safe start. The open attribute widens it to all of BLUFOR.
+		Expect("thunder_shows_blufor_crew_before_safestart_end", UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_GUNNER, false, true), "BLUFOR INDIRECT_GUNNER, open off, alive (safe start on)");
+		Expect("thunder_shows_blufor_crew_after_safestart", UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_LEAD, false, true), "BLUFOR INDIRECT_LEAD, open off, alive (safe start off)");
+		Expect("thunder_shows_blufor_loader_both_ways", UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_LOADER, false, true), "BLUFOR INDIRECT_LOADER, open off, alive (quay pole and firebase pole use the same filter)");
+		Expect("thunder_hidden_other_role_open_off", !UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.RIFLEMAN, false, true), "BLUFOR RIFLEMAN, open off");
+		Expect("thunder_shows_other_role_open_on", UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.RIFLEMAN, true, true) && UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.SQUAD_LEAD, true, true), "BLUFOR RIFLEMAN and SQUAD_LEAD, open on");
+		Expect("thunder_hidden_opfor_open_off", !UTR_ThunderTeleportAction.ShouldShow("OPFOR", COA_EGearRole.INDIRECT_LOADER, false, true), "OPFOR INDIRECT_LOADER, open off");
+		Expect("thunder_hidden_opfor_open_on", !UTR_ThunderTeleportAction.ShouldShow("OPFOR", COA_EGearRole.RIFLEMAN, true, true) && !UTR_ThunderTeleportAction.ShouldShow("OPFOR", COA_EGearRole.INDIRECT_GUNNER, true, true), "OPFOR RIFLEMAN and INDIRECT_GUNNER, open on");
+		Expect("thunder_hidden_civ", !UTR_ThunderTeleportAction.ShouldShow("CIV", COA_EGearRole.INDIRECT_GUNNER, true, true), "CIV INDIRECT_GUNNER, open on");
+		Expect("thunder_hidden_dead_crew", !UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.INDIRECT_LEAD, false, false), "BLUFOR INDIRECT_LEAD, dead or spectating");
+		Expect("thunder_hidden_dead_open_on", !UTR_ThunderTeleportAction.ShouldShow("BLUFOR", COA_EGearRole.RIFLEMAN, true, false), "BLUFOR RIFLEMAN, open on, dead or spectating");
 
 		Expect("thunder_return_trip_firebase_pole", UTR_ThunderTeleportAction.IsReturnTrip("utr_thunder_pole_firebase", "utr_thunder_pole_firebase"), "firebase pole returns to the ship");
 		Expect("thunder_outward_trip_quay_pole", !UTR_ThunderTeleportAction.IsReturnTrip("utr_thunder_pole_ship", "utr_thunder_pole_firebase") && !UTR_ThunderTeleportAction.IsReturnTrip("", "utr_thunder_pole_firebase") && !UTR_ThunderTeleportAction.IsReturnTrip("", ""),

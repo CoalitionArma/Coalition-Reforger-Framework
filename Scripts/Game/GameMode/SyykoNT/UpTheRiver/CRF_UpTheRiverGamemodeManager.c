@@ -147,6 +147,12 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("300", UIWidgets.Slider, "Exfil radius around the exfil centre, in metres (measured flat, height ignored).", params: "10 2000 10", category: "Up The River - Exfil")]
 	float m_fExfilRadius;
 
+	[Attribute("utr_thunder_pole_firebase", UIWidgets.EditBox, "Name of the entity at the centre of the second exfil area (the firebase). Empty = no second area.", category: "Up The River - Exfil")]
+	string m_sExfilFirebaseName;
+
+	[Attribute("50", UIWidgets.Slider, "Radius of the firebase exfil area, in metres (measured flat, height ignored). Standing inside it counts like standing at the ship.", params: "10 500 5", category: "Up The River - Exfil")]
+	float m_fExfilFirebaseRadius;
+
 	[Attribute("Locked: destroy %1 first", UIWidgets.EditBox, "Shown on the Destroy Cache action of a cache that is not the current one. %1 is the current cache's name as the stock pop-ups and VC markers show it (Cache A, Cache B, Cache C, Cache D).", category: "Up The River - Messages")]
 	string m_sCacheLockedReason;
 
@@ -458,6 +464,17 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	static int GetExfilCount(int attackersNear, int prisonersNear)
 	{
 		return attackersNear + prisonersNear;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A position is in the exfil area when it is inside the ship circle or, when the firebase centre
+	//! exists, inside the firebase circle. Both are measured flat, height ignored.
+	static bool IsInExfilZones(vector position, vector shipCentre, float shipRadius, bool hasFirebase, vector firebaseCentre, float firebaseRadius)
+	{
+		if (vector.DistanceXZ(position, shipCentre) <= shipRadius)
+			return true;
+
+		return hasFirebase && vector.DistanceXZ(position, firebaseCentre) <= firebaseRadius;
 	}
 
 	//===================================================================================
@@ -827,27 +844,28 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 	//------------------------------------------------------------------------------------------------
 	//! \param[in] radius Flat radius around centre in metres; below 0 counts everywhere
-	protected int CountLivingAttackers(vector centre, float radius)
+	protected int CountLivingAttackers(vector centre, float radius, bool hasFirebase = false, vector firebaseCentre = vector.Zero, float firebaseRadius = 0)
 	{
-		return CountLivingSlotPlayers(m_AttackingSide, centre, radius, false);
+		return CountLivingSlotPlayers(m_AttackingSide, centre, radius, false, hasFirebase, firebaseCentre, firebaseRadius);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Living prisoners (slots this script sent to a cell, still alive in a prison faction slot)
 	//! within the exfil area. A freed prisoner who dies is dead in the slot and no longer counts.
-	protected int CountLivingPrisonersAtExfil(vector centre, float radius)
+	protected int CountLivingPrisonersAtExfil(vector centre, float radius, bool hasFirebase = false, vector firebaseCentre = vector.Zero, float firebaseRadius = 0)
 	{
 		if (m_aPrisonUsedSlotIds.IsEmpty())
 			return 0;
 
-		return CountLivingSlotPlayers(m_sPrisonFactionKey, centre, radius, true);
+		return CountLivingSlotPlayers(m_sPrisonFactionKey, centre, radius, true, hasFirebase, firebaseCentre, firebaseRadius);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! \param[in] side Slot faction to count
 	//! \param[in] radius Flat radius around centre in metres; below 0 counts everywhere
 	//! \param[in] prisonersOnly Only slots that had the prison respawn (by slot id)
-	protected int CountLivingSlotPlayers(FactionKey side, vector centre, float radius, bool prisonersOnly)
+	//! \param[in] hasFirebase True when the firebase circle counts as well
+	protected int CountLivingSlotPlayers(FactionKey side, vector centre, float radius, bool prisonersOnly, bool hasFirebase = false, vector firebaseCentre = vector.Zero, float firebaseRadius = 0)
 	{
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		PlayerManager playerManager = GetGame().GetPlayerManager();
@@ -878,7 +896,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			if (damageManager && damageManager.GetState() == EDamageState.DESTROYED)
 				continue;
 
-			if (radius >= 0 && vector.DistanceXZ(character.GetOrigin(), centre) > radius)
+			if (radius >= 0 && !IsInExfilZones(character.GetOrigin(), centre, radius, hasFirebase, firebaseCentre, firebaseRadius))
 				continue;
 
 			count++;
@@ -901,8 +919,19 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			return;
 
 		vector origin = centre.GetOrigin();
-		int attackersNear = CountLivingAttackers(origin, m_fExfilRadius);
-		int prisonersNear = CountLivingPrisonersAtExfil(origin, m_fExfilRadius);
+
+		// The firebase circle is optional: a missing centre logs one warning and only the ship counts
+		IEntity firebase;
+		if (!m_sExfilFirebaseName.IsEmpty())
+			firebase = FindNamedEntity(m_sExfilFirebaseName, "firebase exfil centre");
+
+		bool hasFirebase = firebase != null;
+		vector firebaseOrigin = vector.Zero;
+		if (hasFirebase)
+			firebaseOrigin = firebase.GetOrigin();
+
+		int attackersNear = CountLivingAttackers(origin, m_fExfilRadius, hasFirebase, firebaseOrigin, m_fExfilFirebaseRadius);
+		int prisonersNear = CountLivingPrisonersAtExfil(origin, m_fExfilRadius, hasFirebase, firebaseOrigin, m_fExfilFirebaseRadius);
 		int atExfil = GetExfilCount(attackersNear, prisonersNear);
 		int threshold = GetExfilThreshold(m_iStartingAttackers);
 
@@ -911,7 +940,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		m_bExfilMessageSent = true;
 		GetGame().GetCallqueue().Remove(ExfilCheck);
-		Print(string.Format("%1 Exfil reached: %2 at the ship (%3 %4, %5 prisoners), %6 needed (N = %7).", LOG, atExfil, attackersNear, m_AttackingSide, prisonersNear, threshold, m_iStartingAttackers), LogLevel.NORMAL);
+		Print(string.Format("%1 Exfil reached: %2 at the ship or firebase (%3 %4, %5 prisoners), %6 needed (N = %7).", LOG, atExfil, attackersNear, m_AttackingSide, prisonersNear, threshold, m_iStartingAttackers), LogLevel.NORMAL);
 		SendServerMessage(m_sExfilWinMessage);
 	}
 
@@ -1418,6 +1447,8 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		}
 
 		FindNamedEntity(m_sExfilCentreName, "exfil centre");
+		if (!m_sExfilFirebaseName.IsEmpty())
+			FindNamedEntity(m_sExfilFirebaseName, "firebase exfil centre");
 	}
 
 	//------------------------------------------------------------------------------------------------
