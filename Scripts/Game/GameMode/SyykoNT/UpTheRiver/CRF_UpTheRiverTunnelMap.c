@@ -3,9 +3,11 @@
 //
 // Client side only. When the 2D map opens, a living player of the defending side (VC,
 // OPFOR) who carries UTR_TunnelMap.et anywhere in the inventory sees the tunnel network on
-// the map: a red diamond at each teleport point, a yellow triangle at its surface entrance
-// or exit and a red line along each tunnel route. Nobody else sees anything, even with the
-// item. The check runs again on every map open (the item may have been dropped or picked up).
+// the map. Each tunnel site is drawn on its own: a red diamond at the site's teleport
+// object, a yellow triangle at each of its surface entrances or exits and a red line from the
+// object toward each exit. No line ever joins one site to another. Nobody else sees anything,
+// even with the item. The check runs again on every map open (the item may have been dropped
+// or picked up).
 //
 // The faction is the local character's own faction (its FactionAffiliationComponent, read
 // with CRF_CacheHuntGamemodeManager.GetEntityFactionKey, as Cache Hunt does). It is on every
@@ -18,16 +20,21 @@
 // the manager's POSTFRAME event, so the drawing stays in place while the map is panned and
 // zoomed. When the map closes, the canvas and the frame event are removed.
 //
-// Named entities (placed in UTR-9), with n = 1, 2, ... and k = 1, 2, ...:
-//   utr_tun_<n>            teleport point n
-//   utr_tun_<n>_exit       surface entrance or exit of point n
-//   utr_tun_<n>_route_<k>  route points, in order, of the tunnel from point n to the next
-//                          point (the next higher n that exists). The line runs point n,
-//                          route 1, route 2, ..., next point. No route points: no line for
-//                          that pair. The last point's route ends at its last route point.
-// Each list (points, route points of one point) ends at the first run of 3 missing numbers.
-// A single missing number inside a list is skipped. Missing names are logged once as one
-// warning; whatever exists is drawn.
+// Named entities (placed in UTR-9), with site n = 1 to 6, exit j = 1 to 6, route point k = 1, 2, ...:
+//   utr_tun_<n>                 teleport object of site n (red diamond, start of its routes)
+//   utr_tun_<n>_land_1          first landing spot of site n; used as the diamond and the
+//                               start of the routes only when the site has no object
+//   utr_tun_<n>_exit_<j>        surface entrance or exit j of site n (yellow triangle)
+//   utr_tun_<n>_route_<j>_<k>   route points from the object toward exit j, in order. The line
+//                               for exit j runs: start, route 1, route 2, ..., exit j. The
+//                               list ends at the first missing k. No route points: a straight
+//                               line from the start to the exit.
+// A route that continues from another exit (S1: radio room to exit 1, then on to exit 2) lists
+// the earlier route's points and a point on that exit first, then its own points.
+// A site exists when it has an object, a landing spot 1 or any exit. Missing names that break
+// a site (no exit at all, an exit with route points but no exit entity, a hole inside a route
+// or the exit numbers, no start for the routes) are logged once as one warning; whatever
+// exists is drawn. Sites may be absent (fewer than 6 sites is normal).
 //------------------------------------------------------------------------------------
 
 //! Where the tunnel map looks up named entities. The world lookup is used in game, a fixed
@@ -74,13 +81,16 @@ class CRF_UpTheRiverTunnelWorldNames : CRF_UpTheRiverTunnelNameSource
 //! The tunnel network read from the named entities
 class CRF_UpTheRiverTunnelNetwork
 {
-	ref array<int> m_aPointNumbers = {};			//!< n of each teleport point found, ascending
-	ref array<vector> m_aPointPositions = {};
-	ref array<bool> m_aHasExit = {};
+	ref array<int> m_aSiteNumbers = {};				//!< n of each site found, ascending
+	ref array<bool> m_aSiteHasObject = {};			//!< True when utr_tun_<n> exists
+	ref array<bool> m_aSiteHasIcon = {};			//!< True when the site shows a diamond (object, else landing spot 1)
+	ref array<vector> m_aSiteIconPositions = {};	//!< Where that diamond goes
+	ref array<int> m_aExitSites = {};				//!< Site n of each entrance or exit
+	ref array<int> m_aExitNumbers = {};				//!< j of each entrance or exit
 	ref array<vector> m_aExitPositions = {};
-	ref array<int> m_aRouteFrom = {};				//!< Point n each route starts at
-	ref array<int> m_aRouteTo = {};				//!< Next point n the route ends at; -1 when it ends open
-	ref array<ref array<vector>> m_aRouteLines = {};	//!< World polyline of each route
+	ref array<int> m_aRouteSites = {};				//!< Site n each route lies in
+	ref array<int> m_aRouteExits = {};				//!< Exit j each route ends at
+	ref array<ref array<vector>> m_aRouteLines = {};	//!< World polyline of each route, never leaving its site
 	ref array<string> m_aMissingNames = {};
 }
 
@@ -96,9 +106,9 @@ class CRF_UpTheRiverTunnelMap
 	protected static const ResourceName CANVAS_LAYOUT	= "{B8793707B56B2F9F}UI/Map/PolyMapMarkerBase.layout";
 
 	protected static const string LOG					= "[CRF_UpTheRiver]";
-	protected static const int MAX_POINTS				= 32;
+	protected static const int MAX_SITES				= 6;
+	protected static const int MAX_EXITS				= 6;	//!< Entrances and exits per site
 	protected static const int MAX_ROUTE_POINTS			= 64;
-	protected static const int GAP_LIMIT				= 3;	//!< Missing numbers in a row that end a list
 	protected static const float ROUTE_WIDTH			= 4;
 	protected static const float OUTLINE_WIDTH			= 2;
 	protected static const float POINT_HALF_SIZE		= 9;
@@ -139,112 +149,146 @@ class CRF_UpTheRiverTunnelMap
 	}
 
 	//------------------------------------------------------------------------------------------------
-	static string ExitName(int n)
+	static string LandName(int n)
 	{
-		return string.Format("utr_tun_%1_exit", n);
+		return string.Format("utr_tun_%1_land_1", n);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	static string RouteName(int n, int k)
+	static string ExitName(int n, int j)
 	{
-		return string.Format("utr_tun_%1_route_%2", n, k);
+		return string.Format("utr_tun_%1_exit_%2", n, j);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Reads the points, exits and routes from the named entities into network
+	static string RouteName(int n, int j, int k)
+	{
+		return string.Format("utr_tun_%1_route_%2_%3", n, j, k);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Reads every site (1 to 6) with its object, exits and routes from the named entities into
+	//! network. Each route stays inside its site: it starts at the site's own object (or its
+	//! landing spot 1 when there is no object) and ends at one of the site's own exits.
 	static void BuildNetwork(notnull CRF_UpTheRiverTunnelNameSource names, notnull CRF_UpTheRiverTunnelNetwork network)
 	{
-		array<int> pending = {};	// missing numbers, reported only if a later number is found
-		int misses = 0;
-
-		for (int n = 1; n <= MAX_POINTS && misses < GAP_LIMIT; n++)
+		for (int n = 1; n <= MAX_SITES; n++)
 		{
-			vector position = vector.Zero;
-			if (!names.FindPosition(PointName(n), position))
-			{
-				misses++;
-				pending.Insert(n);
-				continue;
-			}
+			ReadSite(names, n, network);
+		}
+	}
 
-			foreach (int gap : pending)
-			{
-				network.m_aMissingNames.Insert(PointName(gap));
-			}
+	//------------------------------------------------------------------------------------------------
+	protected static void ReadSite(notnull CRF_UpTheRiverTunnelNameSource names, int n, notnull CRF_UpTheRiverTunnelNetwork network)
+	{
+		vector objectPosition = vector.Zero;
+		vector landPosition = vector.Zero;
+		bool hasObject = names.FindPosition(PointName(n), objectPosition);
+		bool hasLand = names.FindPosition(LandName(n), landPosition);
 
-			pending.Clear();
-			misses = 0;
-
-			network.m_aPointNumbers.Insert(n);
-			network.m_aPointPositions.Insert(position);
-
+		array<int> exitNumbers = {};
+		array<vector> exitPositions = {};
+		for (int j = 1; j <= MAX_EXITS; j++)
+		{
 			vector exitPosition = vector.Zero;
-			bool hasExit = names.FindPosition(ExitName(n), exitPosition);
-			network.m_aHasExit.Insert(hasExit);
-			network.m_aExitPositions.Insert(exitPosition);
-			if (!hasExit)
-				network.m_aMissingNames.Insert(ExitName(n));
+			if (names.FindPosition(ExitName(n, j), exitPosition))
+			{
+				exitNumbers.Insert(j);
+				exitPositions.Insert(exitPosition);
+			}
 		}
 
-		int pointCount = network.m_aPointNumbers.Count();
-		for (int i = 0; i < pointCount; i++)
+		// A site that has no name at all was not placed (fewer than 6 sites is normal)
+		if (!hasObject && !hasLand && exitNumbers.IsEmpty())
+			return;
+
+		bool hasStart = hasObject || hasLand;
+		vector startPosition = landPosition;
+		if (hasObject)
+			startPosition = objectPosition;
+
+		network.m_aSiteNumbers.Insert(n);
+		network.m_aSiteHasObject.Insert(hasObject);
+		network.m_aSiteHasIcon.Insert(hasStart);
+		network.m_aSiteIconPositions.Insert(startPosition);
+
+		if (exitNumbers.IsEmpty())
+			AddMissing(network.m_aMissingNames, ExitName(n, 1));
+
+		if (!hasStart)
+			AddMissing(network.m_aMissingNames, LandName(n));
+
+		int highestExit = 0;
+		if (!exitNumbers.IsEmpty())
+			highestExit = exitNumbers[exitNumbers.Count() - 1];
+
+		// A hole in the exit numbers, or route points that name an exit that does not exist
+		for (int missingExit = 1; missingExit <= MAX_EXITS; missingExit++)
 		{
-			int fromNumber = network.m_aPointNumbers[i];
+			if (exitNumbers.Contains(missingExit))
+				continue;
+
+			vector firstRoutePoint = vector.Zero;
+			if (missingExit < highestExit || names.FindPosition(RouteName(n, missingExit, 1), firstRoutePoint))
+				AddMissing(network.m_aMissingNames, ExitName(n, missingExit));
+		}
+
+		foreach (int i, int exitNumber : exitNumbers)
+		{
+			network.m_aExitSites.Insert(n);
+			network.m_aExitNumbers.Insert(exitNumber);
+			network.m_aExitPositions.Insert(exitPositions[i]);
+
 			array<vector> routePoints = new array<vector>();
-			CollectRoutePoints(names, fromNumber, routePoints, network.m_aMissingNames);
-			if (routePoints.IsEmpty())
+			CollectRoutePoints(names, n, exitNumber, routePoints, network.m_aMissingNames);
+			if (!hasStart)
 				continue;
 
 			array<vector> line = new array<vector>();
-			line.Insert(network.m_aPointPositions[i]);
+			line.Insert(startPosition);
 			line.InsertAll(routePoints);
+			line.Insert(exitPositions[i]);
 
-			int toNumber = -1;
-			if (i + 1 < pointCount)
-			{
-				toNumber = network.m_aPointNumbers[i + 1];
-				line.Insert(network.m_aPointPositions[i + 1]);
-			}
-
-			network.m_aRouteFrom.Insert(fromNumber);
-			network.m_aRouteTo.Insert(toNumber);
+			network.m_aRouteSites.Insert(n);
+			network.m_aRouteExits.Insert(exitNumber);
 			network.m_aRouteLines.Insert(line);
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static void CollectRoutePoints(notnull CRF_UpTheRiverTunnelNameSource names, int n, notnull array<vector> routePoints, notnull array<string> missingNames)
+	//! Route points k = 1, 2, ... of exit j of site n, up to the first missing number
+	protected static void CollectRoutePoints(notnull CRF_UpTheRiverTunnelNameSource names, int n, int j, notnull array<vector> routePoints, notnull array<string> missingNames)
 	{
-		array<int> pending = {};
-		int misses = 0;
-
-		for (int k = 1; k <= MAX_ROUTE_POINTS && misses < GAP_LIMIT; k++)
+		for (int k = 1; k <= MAX_ROUTE_POINTS; k++)
 		{
 			vector position = vector.Zero;
-			if (!names.FindPosition(RouteName(n, k), position))
+			if (!names.FindPosition(RouteName(n, j, k), position))
 			{
-				misses++;
-				pending.Insert(k);
-				continue;
+				// Points after a hole are not drawn, so say which name to add
+				vector later = vector.Zero;
+				if (names.FindPosition(RouteName(n, j, k + 1), later))
+					AddMissing(missingNames, RouteName(n, j, k));
+
+				return;
 			}
 
-			foreach (int gap : pending)
-			{
-				missingNames.Insert(RouteName(n, gap));
-			}
-
-			pending.Clear();
-			misses = 0;
 			routePoints.Insert(position);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void AddMissing(notnull array<string> missingNames, string missingName)
+	{
+		if (!missingNames.Contains(missingName))
+			missingNames.Insert(missingName);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! \return The setup warning to log once, or empty when every expected name exists
 	static string GetSetupWarning(notnull CRF_UpTheRiverTunnelNetwork network)
 	{
-		if (network.m_aPointNumbers.IsEmpty())
-			return "Tunnel map: no tunnel points found (expected utr_tun_1, utr_tun_2, ...), nothing is drawn.";
+		if (network.m_aSiteNumbers.IsEmpty())
+			return "Tunnel map: no tunnel sites found (expected utr_tun_1 to utr_tun_6 with utr_tun_<n>_exit_<j>), nothing is drawn.";
 
 		if (network.m_aMissingNames.IsEmpty())
 			return string.Empty;
@@ -344,7 +388,7 @@ class CRF_UpTheRiverTunnelMap
 		BuildNetwork(m_Names, m_Network);
 		LogSetupWarningOnce();
 
-		if (m_Network.m_aPointNumbers.IsEmpty())
+		if (m_Network.m_aSiteNumbers.IsEmpty())
 		{
 			m_Network = null;
 			return;
@@ -450,11 +494,15 @@ class CRF_UpTheRiverTunnelMap
 			m_aCommands.Insert(route);
 		}
 
-		foreach (int i, vector pointPosition : m_Network.m_aPointPositions)
+		foreach (int i, vector sitePosition : m_Network.m_aSiteIconPositions)
 		{
-			AddIcon(pointPosition, false);
-			if (m_Network.m_aHasExit[i])
-				AddIcon(m_Network.m_aExitPositions[i], true);
+			if (m_Network.m_aSiteHasIcon[i])
+				AddIcon(sitePosition, false);
+		}
+
+		foreach (vector exitPosition : m_Network.m_aExitPositions)
+		{
+			AddIcon(exitPosition, true);
 		}
 	}
 

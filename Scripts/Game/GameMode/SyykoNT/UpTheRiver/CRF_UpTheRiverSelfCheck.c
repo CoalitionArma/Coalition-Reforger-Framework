@@ -556,89 +556,189 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Tunnel map (UTR-8): reading the named entities and grouping the routes by point
+	//! \return True when every vertex lies between minX and maxX (a site's own strip of the test world)
+	protected static bool AllVerticesInStrip(notnull array<vector> line, float minX, float maxX)
+	{
+		foreach (vector position : line)
+		{
+			if (position[0] < minX || position[0] > maxX)
+				return false;
+		}
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tunnel map (UTR-26): each site is read on its own (object, exits, routes toward each exit)
 	protected static void CheckTunnelNetwork()
 	{
-		// Full network: 3 points with exits; point 1 has 2 route points, point 2 has 1, point 3 none
-		CRF_UpTheRiverTunnelTestNames full = new CRF_UpTheRiverTunnelTestNames();
-		full.Add("utr_tun_1", Vector(100, 0, 100));
-		full.Add("utr_tun_1_exit", Vector(105, 0, 100));
-		full.Add("utr_tun_2", Vector(200, 0, 100));
-		full.Add("utr_tun_2_exit", Vector(205, 0, 100));
-		full.Add("utr_tun_3", Vector(300, 0, 100));
-		full.Add("utr_tun_3_exit", Vector(305, 0, 100));
-		full.Add("utr_tun_1_route_1", Vector(130, 0, 110));
-		full.Add("utr_tun_1_route_2", Vector(160, 0, 120));
-		full.Add("utr_tun_2_route_1", Vector(250, 0, 90));
-		CRF_UpTheRiverTunnelNetwork net = BuildTestNetwork(full);
-
-		Expect("tunnel_full_points", net.m_aPointNumbers.Count() == 3 && net.m_aHasExit[0] && net.m_aHasExit[1] && net.m_aHasExit[2], string.Format("points=%1", net.m_aPointNumbers.Count()));
-		Expect("tunnel_full_route_pairs", net.m_aRouteLines.Count() == 2 && net.m_aRouteFrom[0] == 1 && net.m_aRouteTo[0] == 2 && net.m_aRouteFrom[1] == 2 && net.m_aRouteTo[1] == 3,
-			string.Format("routes=%1 (expected 1>2, 2>3; point 3 has no route points)", net.m_aRouteLines.Count()));
-		Expect("tunnel_full_route_vertices", net.m_aRouteLines.Count() == 2 && net.m_aRouteLines[0].Count() == 4 && net.m_aRouteLines[1].Count() == 3, "route 1: point+2+next=4, route 2: point+1+next=3");
+		// A site with 1 exit: object, 2 route points, then the exit
+		CRF_UpTheRiverTunnelTestNames one = new CRF_UpTheRiverTunnelTestNames();
+		one.Add("utr_tun_1", Vector(100, 0, 100));
+		one.Add("utr_tun_1_exit_1", Vector(160, 0, 100));
+		one.Add("utr_tun_1_route_1_1", Vector(120, 0, 110));
+		one.Add("utr_tun_1_route_1_2", Vector(140, 0, 120));
+		CRF_UpTheRiverTunnelNetwork net = BuildTestNetwork(one);
 		array<vector> expectedLine = {};
 		expectedLine.Insert(Vector(100, 0, 100));
-		expectedLine.Insert(Vector(130, 0, 110));
-		expectedLine.Insert(Vector(160, 0, 120));
-		expectedLine.Insert(Vector(200, 0, 100));
-		Expect("tunnel_full_route_order", net.m_aRouteLines.Count() >= 1 && SameLine(net.m_aRouteLines[0], expectedLine), "point 1, route_1, route_2, point 2");
-		Expect("tunnel_full_no_warning", net.m_aMissingNames.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), string.Format("missing=%1", net.m_aMissingNames.Count()));
+		expectedLine.Insert(Vector(120, 0, 110));
+		expectedLine.Insert(Vector(140, 0, 120));
+		expectedLine.Insert(Vector(160, 0, 100));
+		Expect("tunnel_one_exit_site", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteHasObject[0] && net.m_aExitNumbers.Count() == 1 && net.m_aRouteLines.Count() == 1 && net.m_aRouteSites[0] == 1 && net.m_aRouteExits[0] == 1,
+			string.Format("sites=%1 exits=%2 routes=%3", net.m_aSiteNumbers.Count(), net.m_aExitNumbers.Count(), net.m_aRouteLines.Count()));
+		Expect("tunnel_one_exit_route_order", net.m_aRouteLines.Count() == 1 && SameLine(net.m_aRouteLines[0], expectedLine), "object, route_1_1, route_1_2, exit_1");
+		Expect("tunnel_one_exit_no_warning", net.m_aMissingNames.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), string.Format("missing=%1", net.m_aMissingNames.Count()));
 
-		// Last point's route has no next point: drawn open
-		CRF_UpTheRiverTunnelTestNames lastOpen = new CRF_UpTheRiverTunnelTestNames();
-		lastOpen.Add("utr_tun_1", Vector(100, 0, 100));
-		lastOpen.Add("utr_tun_1_exit", Vector(105, 0, 100));
-		lastOpen.Add("utr_tun_2", Vector(200, 0, 100));
-		lastOpen.Add("utr_tun_2_exit", Vector(205, 0, 100));
-		lastOpen.Add("utr_tun_2_route_1", Vector(230, 0, 100));
-		lastOpen.Add("utr_tun_2_route_2", Vector(260, 0, 100));
-		net = BuildTestNetwork(lastOpen);
-		Expect("tunnel_last_route_open", net.m_aRouteLines.Count() == 1 && net.m_aRouteFrom[0] == 2 && net.m_aRouteTo[0] == -1 && net.m_aRouteLines[0].Count() == 3, "route 2 > none, point+2 vertices");
+		// No route points: a straight line from the object to the exit
+		CRF_UpTheRiverTunnelTestNames direct = new CRF_UpTheRiverTunnelTestNames();
+		direct.Add("utr_tun_1", Vector(100, 0, 100));
+		direct.Add("utr_tun_1_exit_1", Vector(160, 0, 100));
+		net = BuildTestNetwork(direct);
+		Expect("tunnel_exit_without_route_points", net.m_aRouteLines.Count() == 1 && net.m_aRouteLines[0].Count() == 2 && net.m_aMissingNames.IsEmpty(), "object to exit, 2 vertices");
 
-		// Missing point 2: one warning, route 1 goes to point 3
-		CRF_UpTheRiverTunnelTestNames gap = new CRF_UpTheRiverTunnelTestNames();
-		gap.Add("utr_tun_1", Vector(100, 0, 100));
-		gap.Add("utr_tun_1_exit", Vector(105, 0, 100));
-		gap.Add("utr_tun_3", Vector(300, 0, 100));
-		gap.Add("utr_tun_3_exit", Vector(305, 0, 100));
-		gap.Add("utr_tun_1_route_1", Vector(200, 0, 100));
-		net = BuildTestNetwork(gap);
-		Expect("tunnel_gap_point_skipped", net.m_aPointNumbers.Count() == 2 && net.m_aRouteTo.Count() == 1 && net.m_aRouteTo[0] == 3 && net.m_aMissingNames.Contains("utr_tun_2") && !CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(),
-			string.Format("points=%1 missing=%2", net.m_aPointNumbers.Count(), net.m_aMissingNames.Count()));
+		// S1 (site 4): radio room to exit 1 (entrance 3); exit 2 (entrance 2) continues from exit 1.
+		// The route for exit 2 repeats the first route's points and a point on exit 1, then goes on.
+		CRF_UpTheRiverTunnelTestNames s1 = new CRF_UpTheRiverTunnelTestNames();
+		s1.Add("utr_tun_4", Vector(1675.5, 0.35, 3599.69));
+		s1.Add("utr_tun_4_exit_1", Vector(1649.82, 0.05, 3601.72));
+		s1.Add("utr_tun_4_exit_2", Vector(1598.22, -0.03, 3641.02));
+		s1.Add("utr_tun_4_route_1_1", Vector(1663.21, 0.69, 3601.55));
+		s1.Add("utr_tun_4_route_1_2", Vector(1652.2, 0.22, 3601.39));
+		s1.Add("utr_tun_4_route_2_1", Vector(1663.21, 0.69, 3601.55));
+		s1.Add("utr_tun_4_route_2_2", Vector(1652.2, 0.22, 3601.39));
+		s1.Add("utr_tun_4_route_2_3", Vector(1649.82, 0.05, 3601.72));
+		s1.Add("utr_tun_4_route_2_4", Vector(1628.43, 0.03, 3601.78));
+		s1.Add("utr_tun_4_route_2_5", Vector(1607.41, 0.79, 3605.36));
+		s1.Add("utr_tun_4_route_2_6", Vector(1597.65, 1.25, 3624.31));
+		net = BuildTestNetwork(s1);
+		Expect("tunnel_s1_two_exits", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 4 && net.m_aExitNumbers.Count() == 2 && net.m_aRouteLines.Count() == 2 && net.m_aRouteExits[0] == 1 && net.m_aRouteExits[1] == 2 && net.m_aMissingNames.IsEmpty(),
+			string.Format("site=%1 exits=%2 routes=%3 missing=%4", net.m_aSiteNumbers.Count(), net.m_aExitNumbers.Count(), net.m_aRouteLines.Count(), net.m_aMissingNames.Count()));
+		Expect("tunnel_s1_route_to_exit_1", net.m_aRouteLines.Count() == 2 && net.m_aRouteLines[0].Count() == 4 && vector.DistanceSq(net.m_aRouteLines[0][0], Vector(1675.5, 0.35, 3599.69)) < 0.0001 && vector.DistanceSq(net.m_aRouteLines[0][3], Vector(1649.82, 0.05, 3601.72)) < 0.0001,
+			"radio room object, route_1_1, route_1_2, exit_1");
+		Expect("tunnel_s1_route_to_exit_2_via_exit_1", net.m_aRouteLines.Count() == 2 && net.m_aRouteLines[1].Count() == 8 && vector.DistanceSq(net.m_aRouteLines[1][0], Vector(1675.5, 0.35, 3599.69)) < 0.0001 && vector.DistanceSq(net.m_aRouteLines[1][3], Vector(1649.82, 0.05, 3601.72)) < 0.0001 && vector.DistanceSq(net.m_aRouteLines[1][7], Vector(1598.22, -0.03, 3641.02)) < 0.0001,
+			"object, route_2_1..2_6 (route_2_3 sits on exit 1), exit_2 = 8 vertices");
 
-		// Missing exit: the point still draws, the exit is reported
+		// S3 (site 5): 4 exits, each with its own route from the one object
+		CRF_UpTheRiverTunnelTestNames s3 = new CRF_UpTheRiverTunnelTestNames();
+		s3.Add("utr_tun_5", Vector(620, 0, 3270));
+		for (int exitIndex = 1; exitIndex <= 4; exitIndex++)
+		{
+			s3.Add(string.Format("utr_tun_5_exit_%1", exitIndex), Vector(620 + exitIndex * 10, 0, 3300));
+			s3.Add(string.Format("utr_tun_5_route_%1_1", exitIndex), Vector(620 + exitIndex * 5, 0, 3285));
+		}
+
+		net = BuildTestNetwork(s3);
+		bool s3Ok = net.m_aRouteLines.Count() == 4 && net.m_aExitNumbers.Count() == 4;
+		string s3Detail;
+		foreach (int routeIndex, array<vector> s3Line : net.m_aRouteLines)
+		{
+			bool startsAtObject = vector.DistanceSq(s3Line[0], Vector(620, 0, 3270)) < 0.0001;
+			bool endsAtOwnExit = s3Line.Count() == 3 && vector.DistanceSq(s3Line[2], net.m_aExitPositions[routeIndex]) < 0.0001 && net.m_aRouteExits[routeIndex] == routeIndex + 1;
+			if (!startsAtObject || !endsAtOwnExit)
+				s3Ok = false;
+
+			s3Detail += string.Format("%1%2 ", startsAtObject, endsAtOwnExit);
+		}
+
+		Expect("tunnel_s3_four_exits", s3Ok && net.m_aSiteNumbers.Count() == 1, string.Format("routes=%1 exits=%2 (start at object, end at own exit): %3", net.m_aRouteLines.Count(), net.m_aExitNumbers.Count(), s3Detail));
+
+		// A site with no object: its landing spot 1 is the diamond and the start of its routes
+		CRF_UpTheRiverTunnelTestNames noObject = new CRF_UpTheRiverTunnelTestNames();
+		noObject.Add("utr_tun_2_land_1", Vector(250, 0, 100));
+		noObject.Add("utr_tun_2_exit_1", Vector(290, 0, 100));
+		noObject.Add("utr_tun_2_exit_2", Vector(270, 0, 140));
+		noObject.Add("utr_tun_2_route_2_1", Vector(260, 0, 120));
+		net = BuildTestNetwork(noObject);
+		Expect("tunnel_no_object_uses_landing_spot", net.m_aSiteNumbers.Count() == 1 && !net.m_aSiteHasObject[0] && net.m_aSiteHasIcon[0] && vector.DistanceSq(net.m_aSiteIconPositions[0], Vector(250, 0, 100)) < 0.0001 && net.m_aRouteLines.Count() == 2 && net.m_aRouteLines[0].Count() == 2 && net.m_aRouteLines[1].Count() == 3 && vector.DistanceSq(net.m_aRouteLines[1][0], Vector(250, 0, 100)) < 0.0001 && net.m_aMissingNames.IsEmpty(),
+			string.Format("hasObject=%1 routes=%2 missing=%3", net.m_aSiteHasObject[0], net.m_aRouteLines.Count(), net.m_aMissingNames.Count()));
+
+		// No object and no landing spot: exits draw, there is nothing to start a route from, one name reported
+		CRF_UpTheRiverTunnelTestNames noStart = new CRF_UpTheRiverTunnelTestNames();
+		noStart.Add("utr_tun_3_exit_1", Vector(350, 0, 100));
+		net = BuildTestNetwork(noStart);
+		Expect("tunnel_no_start_exit_only", net.m_aExitNumbers.Count() == 1 && net.m_aRouteLines.IsEmpty() && !net.m_aSiteHasIcon[0] && net.m_aMissingNames.Contains("utr_tun_3_land_1"), string.Format("exits=%1 routes=%2", net.m_aExitNumbers.Count(), net.m_aRouteLines.Count()));
+
+		// 5 sites, each with its own object, exit and route, 100 m apart: no line joins two sites
+		CRF_UpTheRiverTunnelTestNames five = new CRF_UpTheRiverTunnelTestNames();
+		for (int site = 1; site <= 5; site++)
+		{
+			five.Add(string.Format("utr_tun_%1", site), Vector(site * 100, 0, 100));
+			five.Add(string.Format("utr_tun_%1_exit_1", site), Vector(site * 100 + 40, 0, 100));
+			five.Add(string.Format("utr_tun_%1_route_1_1", site), Vector(site * 100 + 20, 0, 110));
+		}
+
+		net = BuildTestNetwork(five);
+		bool stripsOk = net.m_aRouteLines.Count() == 5;
+		foreach (int fiveIndex, array<vector> fiveLine : net.m_aRouteLines)
+		{
+			int fiveSite = fiveIndex + 1;
+			if (net.m_aRouteSites[fiveIndex] != fiveSite || !AllVerticesInStrip(fiveLine, fiveSite * 100, fiveSite * 100 + 50))
+				stripsOk = false;
+		}
+
+		Expect("tunnel_five_sites_no_cross_line", net.m_aSiteNumbers.Count() == 5 && stripsOk, string.Format("sites=%1 routes=%2 (expected 5 routes, 1 per site, none from a site to the next)", net.m_aSiteNumbers.Count(), net.m_aRouteLines.Count()));
+
+		// Sites may be absent: sites 1 and 3 only, nothing reported
+		CRF_UpTheRiverTunnelTestNames sparse = new CRF_UpTheRiverTunnelTestNames();
+		sparse.Add("utr_tun_1", Vector(100, 0, 100));
+		sparse.Add("utr_tun_1_exit_1", Vector(140, 0, 100));
+		sparse.Add("utr_tun_3", Vector(300, 0, 100));
+		sparse.Add("utr_tun_3_exit_1", Vector(340, 0, 100));
+		net = BuildTestNetwork(sparse);
+		Expect("tunnel_absent_site_not_reported", net.m_aSiteNumbers.Count() == 2 && net.m_aSiteNumbers[1] == 3 && net.m_aMissingNames.IsEmpty() && net.m_aRouteLines.Count() == 2, string.Format("sites=%1 missing=%2", net.m_aSiteNumbers.Count(), net.m_aMissingNames.Count()));
+
+		// A site with an object and no exit: the object draws, the first exit name is reported
 		CRF_UpTheRiverTunnelTestNames noExit = new CRF_UpTheRiverTunnelTestNames();
 		noExit.Add("utr_tun_1", Vector(100, 0, 100));
-		noExit.Add("utr_tun_1_exit", Vector(105, 0, 100));
-		noExit.Add("utr_tun_2", Vector(200, 0, 100));
 		net = BuildTestNetwork(noExit);
-		Expect("tunnel_missing_exit", net.m_aPointNumbers.Count() == 2 && net.m_aHasExit[0] && !net.m_aHasExit[1] && net.m_aMissingNames.Contains("utr_tun_2_exit") && net.m_aMissingNames.Count() == 1,
-			string.Format("missing=%1", net.m_aMissingNames.Count()));
+		Expect("tunnel_site_without_exit_reported", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteHasIcon[0] && net.m_aExitNumbers.IsEmpty() && net.m_aMissingNames.Contains("utr_tun_1_exit_1") && net.m_aMissingNames.Count() == 1, string.Format("missing=%1", net.m_aMissingNames.Count()));
 
-		// Missing route point inside a route: skipped and reported
+		// A hole in the exit numbers: both exits draw, the missing one is reported
+		CRF_UpTheRiverTunnelTestNames exitGap = new CRF_UpTheRiverTunnelTestNames();
+		exitGap.Add("utr_tun_1", Vector(100, 0, 100));
+		exitGap.Add("utr_tun_1_exit_1", Vector(140, 0, 100));
+		exitGap.Add("utr_tun_1_exit_3", Vector(160, 0, 100));
+		net = BuildTestNetwork(exitGap);
+		Expect("tunnel_exit_gap_reported", net.m_aExitNumbers.Count() == 2 && net.m_aExitNumbers[1] == 3 && net.m_aRouteLines.Count() == 2 && net.m_aMissingNames.Count() == 1 && net.m_aMissingNames.Contains("utr_tun_1_exit_2"), string.Format("exits=%1 missing=%2", net.m_aExitNumbers.Count(), net.m_aMissingNames.Count()));
+
+		// A hole inside a route: the points after it are not drawn and the hole is reported
 		CRF_UpTheRiverTunnelTestNames routeGap = new CRF_UpTheRiverTunnelTestNames();
 		routeGap.Add("utr_tun_1", Vector(100, 0, 100));
-		routeGap.Add("utr_tun_1_exit", Vector(105, 0, 100));
-		routeGap.Add("utr_tun_2", Vector(200, 0, 100));
-		routeGap.Add("utr_tun_2_exit", Vector(205, 0, 100));
-		routeGap.Add("utr_tun_1_route_1", Vector(130, 0, 100));
-		routeGap.Add("utr_tun_1_route_3", Vector(170, 0, 100));
+		routeGap.Add("utr_tun_1_exit_1", Vector(190, 0, 100));
+		routeGap.Add("utr_tun_1_route_1_1", Vector(130, 0, 100));
+		routeGap.Add("utr_tun_1_route_1_3", Vector(170, 0, 100));
 		net = BuildTestNetwork(routeGap);
-		Expect("tunnel_route_gap_skipped", net.m_aRouteLines.Count() == 1 && net.m_aRouteLines[0].Count() == 4 && net.m_aMissingNames.Contains("utr_tun_1_route_2"), "point+route_1+route_3+next=4");
+		Expect("tunnel_route_stops_at_first_missing", net.m_aRouteLines.Count() == 1 && net.m_aRouteLines[0].Count() == 3 && net.m_aMissingNames.Count() == 1 && net.m_aMissingNames.Contains("utr_tun_1_route_1_2"), "object, route_1_1, exit_1 = 3 vertices; route_1_2 reported");
 
-		// End of the list: 3 missing numbers in a row end it, so point 6 is not read
-		CRF_UpTheRiverTunnelTestNames endOfList = new CRF_UpTheRiverTunnelTestNames();
-		endOfList.Add("utr_tun_1", Vector(100, 0, 100));
-		endOfList.Add("utr_tun_1_exit", Vector(105, 0, 100));
-		endOfList.Add("utr_tun_2", Vector(200, 0, 100));
-		endOfList.Add("utr_tun_2_exit", Vector(205, 0, 100));
-		endOfList.Add("utr_tun_6", Vector(600, 0, 100));
-		net = BuildTestNetwork(endOfList);
-		Expect("tunnel_end_of_list", net.m_aPointNumbers.Count() == 2 && net.m_aMissingNames.IsEmpty(), string.Format("points=%1 missing=%2", net.m_aPointNumbers.Count(), net.m_aMissingNames.Count()));
+		// Route points for an exit that does not exist: no line, the exit name is reported
+		CRF_UpTheRiverTunnelTestNames orphan = new CRF_UpTheRiverTunnelTestNames();
+		orphan.Add("utr_tun_1", Vector(100, 0, 100));
+		orphan.Add("utr_tun_1_exit_1", Vector(140, 0, 100));
+		orphan.Add("utr_tun_1_route_2_1", Vector(120, 0, 130));
+		net = BuildTestNetwork(orphan);
+		Expect("tunnel_route_without_exit_reported", net.m_aRouteLines.Count() == 1 && net.m_aRouteExits[0] == 1 && net.m_aMissingNames.Count() == 1 && net.m_aMissingNames.Contains("utr_tun_1_exit_2"), string.Format("routes=%1 missing=%2", net.m_aRouteLines.Count(), net.m_aMissingNames.Count()));
+
+		// The old names are dropped: utr_tun_<n>_exit and utr_tun_<n>_route_<k> draw no exit and no route
+		CRF_UpTheRiverTunnelTestNames oldNames = new CRF_UpTheRiverTunnelTestNames();
+		oldNames.Add("utr_tun_1", Vector(100, 0, 100));
+		oldNames.Add("utr_tun_1_exit", Vector(140, 0, 100));
+		oldNames.Add("utr_tun_1_route_1", Vector(120, 0, 110));
+		net = BuildTestNetwork(oldNames);
+		Expect("tunnel_old_names_dropped", net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && net.m_aMissingNames.Contains("utr_tun_1_exit_1"), string.Format("exits=%1 routes=%2", net.m_aExitNumbers.Count(), net.m_aRouteLines.Count()));
+
+		// Only sites 1 to 6 are read, and a site's exits stop at 6
+		CRF_UpTheRiverTunnelTestNames beyond = new CRF_UpTheRiverTunnelTestNames();
+		beyond.Add("utr_tun_6", Vector(600, 0, 100));
+		beyond.Add("utr_tun_6_exit_6", Vector(640, 0, 100));
+		beyond.Add("utr_tun_6_exit_7", Vector(650, 0, 100));
+		beyond.Add("utr_tun_7", Vector(700, 0, 100));
+		beyond.Add("utr_tun_7_exit_1", Vector(740, 0, 100));
+		net = BuildTestNetwork(beyond);
+		Expect("tunnel_limits_site_6_exit_6", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 6 && net.m_aExitNumbers.Count() == 1 && net.m_aExitNumbers[0] == 6, string.Format("sites=%1 exits=%2", net.m_aSiteNumbers.Count(), net.m_aExitNumbers.Count()));
 
 		// Nothing placed: no crash, nothing drawn, one warning
 		net = BuildTestNetwork(new CRF_UpTheRiverTunnelTestNames());
-		Expect("tunnel_empty_world", net.m_aPointNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && !CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "no names");
+		Expect("tunnel_empty_world", net.m_aSiteNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && !CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "no names");
 	}
 
 	//------------------------------------------------------------------------------------------------
