@@ -1,0 +1,404 @@
+GenericEntity {
+ ID "554D9C57F2001E01"
+ components {
+  Hierarchy "{0378116F7FCAD1AC}" {
+  }
+ }
+ Flags 0x403 0x80000
+ {
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "2B37974C56D03891"
+   coords -19 -0.9711 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "067943841B42B342"
+   coords -18.5 -1.027 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "2D80D33463EAE493"
+   coords -18 -1.0913 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "CA264624035CB911"
+   coords -17.5 -1.1556 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "AB17664CC2DF030B"
+   coords -17 -1.2148 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "BEDBBE164E4D00C0"
+   coords -16.5 -1.2402 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "186176CB09A53D50"
+   coords -16 -1.2656 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "DFCDC309CFDFECDF"
+   coords -15.5 -1.291 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "3AF8EEA2AA2BED24"
+   coords -15 -1.3128 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "6F92B0E8F2B8C8BB"
+   coords -14.5 -1.3071 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "5FEA6264423E2415"
+   coords -14 -1.3056 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "8EC5908F17CD1C27"
+   coords -13.5 -1.307 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "EFDBE298EFABBCE8"
+   coords -13 -1.3076 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "528B1BE2F8844484"
+   coords -12.5 -1.3011 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "DD2737FC21469289"
+   coords -12 -1.299 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "B826E48A53BDF557"
+   coords -11.5 -1.3139 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "082278F694926BF8"
+   coords -11 -1.3275 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "C42E38584AA5D424"
+   coords -10.5 -1.3268 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "EFFF4EAA92075BCA"
+   coords -10 -1.3261 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "BAF38ACDAFA0023E"
+   coords -9.5 -1.3425 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "9B3D92C4CB7EA669"
+   coords -9 -1.3621 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "2A0EB45F4FBA6A23"
+   coords -8.5 -1.3671 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "924E262F533475B0"
+   coords -8 -1.3722 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "AE01BC568ABC8915"
+   coords -7.5 -1.3829 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "E847DC1D9B89DF74"
+   coords -7 -1.4009 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "BD3D10D953C2754C"
+   coords -6.5 -1.3969 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "70AF06FFC0BE4746"
+   coords -6 -1.3928 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "C579F37FEFA502A3"
+   coords -5.5 -1.3887 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "EE18CF20F2FD908C"
+   coords -5 -1.3938 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "5BAAD23DD77D903D"
+   coords -4.5 -1.4513 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "AC7F9FA21427323D"
+   coords -4 -1.5088 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "656C6A7F4B33FE7C"
+   coords -3.5 -1.5663 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "6465F2374F81802C"
+   coords -3 -1.6238 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "C98F6743DE5083DE"
+   coords -2.5 -1.6813 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "ECE94F15ADD7D7EE"
+   coords -2 -1.7388 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "AB3517223EA5EFEF"
+   coords -1.5 -1.7962 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "F2B50922EB05E010"
+   coords -1 -1.8517 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "F79F43F14D156F26"
+   coords -0.5 -1.8165 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "73890CDE782EA3C5"
+   coords 0 -1.7812 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "903FEC63C34F3A37"
+   coords 0.5 -1.7454 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "0143D3D22ED16780"
+   coords 1 -1.7095 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "03521E0DC1C122C2"
+   coords 1.5 -1.6529 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "BD640547D6E169D1"
+   coords 2 -1.5892 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "FBE2D2F670138866"
+   coords 2.5 -1.5256 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "6E9FA5E4B590C2C3"
+   coords 3 -1.462 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "93B4B20FD9251361"
+   coords 3.5 -1.4383 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "22D591A213D0BB06"
+   coords 4 -1.4072 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "5B06492F4100EF2D"
+   coords 4.5 -1.3761 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "B268E3D2316C39FF"
+   coords 5 -1.3449 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "75A81C8CF4ABF8E0"
+   coords 5.5 -1.3213 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "DEF50FFDCFB98B1B"
+   coords 6 -1.2838 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "81F0E31175DCE67F"
+   coords 6.5 -1.2462 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "87D3E0FA69346A4B"
+   coords 7 -1.2086 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "C4FAACDFECC2A360"
+   coords 7.5 -1.1711 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "0209C371F48A52A4"
+   coords 8 -1.1293 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "B3FC9ACFE41ACF41"
+   coords 8.5 -1.0846 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "C056E352800E2A62"
+   coords 9 -1.04 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "DBD552B18D7585EB"
+   coords 9.5 -1.0098 0
+   scale 20
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "E3AB69BBD631A85B"
+   coords -17.945 0.0305 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "03B46D1228A2B525"
+   coords -15.705 -0.2565 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "F92C6B20E65814FD"
+   coords -13.465 -0.3523 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "74B5A6737365C0E2"
+   coords -11.225 -0.3494 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "666F3612C37F46A1"
+   coords -8.985 -0.3762 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "D5DB0B874A712C96"
+   coords -6.745 -0.4211 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "68D76802B3D2F325"
+   coords -4.505 -0.4391 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "965DD30042497C33"
+   coords -2.265 -0.6013 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "48848E6DB892D256"
+   coords -0.025 -0.7702 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "02B03824EFEC1D1C"
+   coords 2.215 -0.5077 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "529E26D2D6773825"
+   coords 4.455 -0.3793 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "5ECDF3DD02BB95C7"
+   coords 6.695 -0.2152 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "88B3A6EAE343BC0F"
+   coords 8.935 -0.04 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "2AA810A780AEE947"
+   coords -2.495 1.1309 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "AA12DCBC26FA6978"
+   coords -0.255 0.9687 1.25
+  }
+  GenericEntity : "{0179869AE3FD0DBB}Imported Models/PONTOONS/BOATP2Pontoon.et" {
+   ID "CBEE1D7E34A0B353"
+   coords 1.985 1.0623 1.25
+  }
+  GenericEntity : "{71B834B133AA3DB3}Prefabs/Props/Naval/FishingNet_01.et" {
+   ID "8AB272C561941E5A"
+   coords -15.905 1.3335 1.25
+  }
+  GenericEntity : "{71B834B133AA3DB3}Prefabs/Props/Naval/FishingNet_01.et" {
+   ID "6E8FAF869623600F"
+   coords -4.705 1.1509 1.25
+  }
+  GenericEntity : "{71B834B133AA3DB3}Prefabs/Props/Naval/FishingNet_01.et" {
+   ID "55A6295AB7AC1C2D"
+   coords 6.495 1.3748 1.25
+  }
+  GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
+   ID "4F3B88D7269BE759"
+   coords -18.19 -0.05 2.65
+  }
+  GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
+   ID "473AFA2CB0E64964"
+   coords -13.71 -0.05 2.65
+  }
+  GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
+   ID "1F3991EED15329F9"
+   coords -9.23 -0.05 2.65
+  }
+  GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
+   ID "AB7EDFD423CBBDC3"
+   coords -4.75 -0.05 2.65
+  }
+  GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
+   ID "9CCA8F550C4D0B76"
+   coords -0.27 -0.05 2.65
+  }
+  GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
+   ID "C3BFB00BA1A73718"
+   coords 4.21 -0.05 2.65
+  }
+  GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
+   ID "619A98DB6BDA7E02"
+   coords 8.69 -0.05 2.65
+  }
+ }
+}
