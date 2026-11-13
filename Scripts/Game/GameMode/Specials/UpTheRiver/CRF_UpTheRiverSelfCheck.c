@@ -40,6 +40,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckDeleterArm();
 		CheckDeleterDecision();
 		CheckDeleterRadius();
+		CheckColorTeams();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -575,6 +576,31 @@ class CRF_UpTheRiverSelfCheck
 		vector s8a = Vector(840.836, 6.22, 3604.505);
 		Expect("deleter_radius_3d_height", UTR_PrefabDeleterEntity.IsInsideRadius(s8a, s8a + Vector(0, 0.29, 0), radius) && !UTR_PrefabDeleterEntity.IsInsideRadius(s8a, s8a + Vector(0, 0.31, 0), radius),
 			"0.29 m above inside, 0.31 m above outside");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void ExpectColor(string name, bool active, FactionKey factionKey, COA_EGearRole role, bool expectSet, CSI_EColorTeam expected)
+	{
+		CSI_EColorTeam color = CSI_EColorTeam.NONE;
+		bool isSet = CRF_UpTheRiverColorTeams.TryGetMissionColorTeam(active, factionKey, role, color);
+		bool ok = (isSet == expectSet) && (!expectSet || color == expected);
+		Expect(name, ok, string.Format("set=%1 color=%2 expectedSet=%3 expected=%4", isSet, color, expectSet, expected));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! SEAL fireteam colours: BLUFOR in this mission only; everything else goes to CRF
+	protected static void CheckColorTeams()
+	{
+		ExpectColor("color_blufor_rifleman_red", true, "BLUFOR", COA_EGearRole.RIFLEMAN, true, CSI_EColorTeam.RED);
+		ExpectColor("color_blufor_mmg_red", true, "BLUFOR", COA_EGearRole.MEDIUM_MACHINEGUN, true, CSI_EColorTeam.RED);
+		ExpectColor("color_blufor_ammg_red", true, "BLUFOR", COA_EGearRole.ASSISTANT_MEDIUM_MACHINEGUN, true, CSI_EColorTeam.RED);
+		ExpectColor("color_blufor_spotter_green", true, "BLUFOR", COA_EGearRole.SPOTTER, true, CSI_EColorTeam.GREEN);
+		ExpectColor("color_blufor_demo_green", true, "BLUFOR", COA_EGearRole.RIFLEMAN_DEMO, true, CSI_EColorTeam.GREEN);
+		ExpectColor("color_blufor_unlisted_crf", true, "BLUFOR", COA_EGearRole.TEAM_LEAD, false, CSI_EColorTeam.NONE);
+		ExpectColor("color_blufor_seal_leader_crf", true, "BLUFOR", COA_EGearRole.LOGI_LEAD, false, CSI_EColorTeam.NONE);
+		ExpectColor("color_blufor_no_manager_crf", false, "BLUFOR", COA_EGearRole.RIFLEMAN, false, CSI_EColorTeam.NONE);
+		ExpectColor("color_opfor_rifleman_crf", true, "OPFOR", COA_EGearRole.RIFLEMAN, false, CSI_EColorTeam.NONE);
+		ExpectColor("color_opfor_mmg_crf", true, "OPFOR", COA_EGearRole.MEDIUM_MACHINEGUN, false, CSI_EColorTeam.NONE);
 	}
 }
 
