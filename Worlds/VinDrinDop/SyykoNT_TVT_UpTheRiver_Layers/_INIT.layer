@@ -25,5 +25,49 @@ SCR_AIWorld SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
  coords 0 0 0
 }
 COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
+ components {
+  CRF_UpTheRiverGamemodeManager "{D74B793D2D122218}" {
+   m_aCacheSpawnPointNames {
+    "utr_cache_1"
+    "utr_cache_2"
+    "utr_cache_3"
+   }
+   m_sDefenderHomeFlagName ""
+   m_bEnableTeleportFlags 0
+   m_bRespawnOnCacheDestroyed 0
+   m_sAttackerDefaultSpawnName "utr_spawn_blufor_start"
+   m_sDefenderDefaultSpawnName "utr_spawn_vc_start"
+   m_sWaveAttackerCache1Name "utr_wave_blufor_tents_1"
+   m_sWaveAttackerCache2Name "utr_wave_blufor_tents_2"
+   m_sWaveDefenderMainName "utr_wave_vc_main"
+   m_sWaveDefenderPrisonName "utr_wave_vc_prison"
+   m_sExfilCentreName "utr_exfil_ship"
+   m_fExfilRadius 300
+   m_aCrateStocks {
+    CRF_UpTheRiverCrateStock "{84D98F622B2EDB3E}" {
+     m_sCrateName "utr_mortar_crate_1"
+     m_aPrefabs {
+      "{DD2065AE34D8DFA9}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_Illum_M853A1.et"
+      "{F7807293E94D3C88}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_Smoke_M819.et"
+      "{38BAE094333E31BF}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_HE_M821.et"
+     }
+     m_aCounts {
+      60 30 40
+     }
+    }
+    CRF_UpTheRiverCrateStock "{1E4875128CE8248E}" {
+     m_sCrateName "utr_mortar_crate_2"
+     m_aPrefabs {
+      "{DD2065AE34D8DFA9}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_Illum_M853A1.et"
+      "{F7807293E94D3C88}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_Smoke_M819.et"
+      "{38BAE094333E31BF}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_HE_M821.et"
+     }
+     m_aCounts {
+      60 30 40
+     }
+    }
+   }
+  }
+ }
  coords 0 0 0
 }
