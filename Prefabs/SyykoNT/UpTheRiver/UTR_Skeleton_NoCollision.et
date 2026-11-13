@@ -17,6 +17,9 @@ UTR_BridgePartEntity {
    components {
     MeshObject "{9A56B12E9E84C71C}" {
      Object "{8A35AB046C45E9D3}Assets/Props/Remains/SkeletonRemains/SkeletonRemains_05_clothes.xob"
+     LODFactors {
+      5 2 1.5 1 1 1
+     }
     }
    }
    coords 0 0 0
