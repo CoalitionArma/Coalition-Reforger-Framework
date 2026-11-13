@@ -41,8 +41,22 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_sWaveAttackerCache2Name "utr_wave_blufor_tents_2"
    m_sWaveDefenderMainName "utr_wave_vc_main"
    m_sWaveDefenderPrisonName "utr_wave_vc_prison"
+   m_iWaveDelaySeconds 8
    m_sExfilCentreName "utr_exfil_ship"
    m_fExfilRadius 300
+   m_sPrisonFactionKey "CIV"
+   m_iPrisonRespawnDelaySeconds 30
+   m_aPrisonCellSpawnNames {
+    "utr_cell_1_1"
+    "utr_cell_1_2"
+    "utr_cell_1_3"
+    "utr_cell_2_1"
+    "utr_cell_2_2"
+    "utr_cell_2_3"
+    "utr_cell_3_1"
+    "utr_cell_3_2"
+    "utr_cell_3_3"
+   }
    m_aCrateStocks {
     CRF_UpTheRiverCrateStock "{84D98F622B2EDB3E}" {
      m_sCrateName "utr_mortar_crate_1"
@@ -64,6 +78,21 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
      }
      m_aCounts {
       60 30 40
+     }
+    }
+    CRF_UpTheRiverCrateStock "{93D6790DD3C956EB}" {
+     m_sCrateName "utr_prison_crate"
+     m_aPrefabs {
+      "{41AD4E19A9BDBDCE}Prefabs/Weapons/Rifles/AK47/BC_Rifle_AK47.et"
+      "{067C721F30C8CB92}Prefabs/Weapons/Rifles/Type 56/BC_Rifle_Type56.et"
+      "{D66B57C62D7D503C}Prefabs/Weapons/Magazines/AK/BC_Magazine_762x39_AK_30rnd_Last_5Tracer.et"
+      "{B452629074C5A1C5}Prefabs/Weapons/Rifles/SKS/SKS.et"
+      "{6ADC466FE3F54B64}Prefabs/Weapons/Magazines/SKS mag.et"
+      "{6AA1C567A2F7F8CE}Prefabs/Weapons/Rifles/PPSH41/BC_PPSh41.et"
+      "{4198718E0E2A3A83}Prefabs/Weapons/Magazines/PPSH41/BC_Magazine_71rd_PPSH41.et"
+     }
+     m_aCounts {
+      2 2 16 1 4 1 4
      }
     }
    }

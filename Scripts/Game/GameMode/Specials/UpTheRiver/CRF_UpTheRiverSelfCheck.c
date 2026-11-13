@@ -25,6 +25,13 @@ class CRF_UpTheRiverSelfCheck
 		CheckMessagesOnce();
 		CheckMessageSuppression();
 		CheckWaveSchedule();
+		CheckPrisonPhase();
+		CheckPrisonOncePerPlayer();
+		CheckCellRoundRobin();
+		CheckExfilWithPrisoners();
+		CheckSpawnHomeRestore();
+		CheckRefusalLabels();
+		CheckCacheTotal();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -145,13 +152,13 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static void ExpectWave(string name, int cachesDown, CRF_UpTheRiverWavePoint expAttacker, CRF_UpTheRiverWavePoint expDefender)
+	protected static void ExpectWave(string name, int cachesDown, int cacheTotal, CRF_UpTheRiverWavePoint expAttacker, CRF_UpTheRiverWavePoint expDefender)
 	{
 		CRF_UpTheRiverWavePoint attacker, defender;
-		CRF_UpTheRiverGamemodeManager.GetWaveSchedule(cachesDown, attacker, defender);
+		CRF_UpTheRiverGamemodeManager.GetWaveSchedule(cachesDown, cacheTotal, attacker, defender);
 
 		Expect(name, attacker == expAttacker && defender == expDefender,
-			string.Format("cachesDown=%1 blufor=%2 vc=%3 expected blufor=%4 vc=%5", cachesDown,
+			string.Format("cachesDown=%1 total=%2 blufor=%3 vc=%4 expected blufor=%5 vc=%6", cachesDown, cacheTotal,
 				typename.EnumToString(CRF_UpTheRiverWavePoint, attacker), typename.EnumToString(CRF_UpTheRiverWavePoint, defender),
 				typename.EnumToString(CRF_UpTheRiverWavePoint, expAttacker), typename.EnumToString(CRF_UpTheRiverWavePoint, expDefender)));
 	}
@@ -159,10 +166,202 @@ class CRF_UpTheRiverSelfCheck
 	//------------------------------------------------------------------------------------------------
 	protected static void CheckWaveSchedule()
 	{
-		ExpectWave("wave_before_any_cache", 0, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.NONE);
-		ExpectWave("wave_after_cache1", 1, CRF_UpTheRiverWavePoint.ATTACKER_CACHE1, CRF_UpTheRiverWavePoint.DEFENDER_MAIN);
-		ExpectWave("wave_after_cache2", 2, CRF_UpTheRiverWavePoint.ATTACKER_CACHE2, CRF_UpTheRiverWavePoint.DEFENDER_PRISON);
-		ExpectWave("wave_after_cache3_no_blufor", 3, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.DEFENDER_MAIN);
-		ExpectWave("wave_after_extra_cache", 4, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.NONE);
+		ExpectWave("wave_before_any_cache", 0, 3, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.NONE);
+		ExpectWave("wave_after_cache1", 1, 3, CRF_UpTheRiverWavePoint.ATTACKER_CACHE1, CRF_UpTheRiverWavePoint.DEFENDER_MAIN);
+		ExpectWave("wave_after_cache2", 2, 3, CRF_UpTheRiverWavePoint.ATTACKER_CACHE2, CRF_UpTheRiverWavePoint.DEFENDER_PRISON);
+		ExpectWave("wave_after_cache3_no_blufor", 3, 3, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.DEFENDER_MAIN);
+		// A cache name missing: only 2 caches spawn, so the second is the last one and no BLUFOR wave follows it
+		ExpectWave("wave_two_caches_after_cache1", 1, 2, CRF_UpTheRiverWavePoint.ATTACKER_CACHE1, CRF_UpTheRiverWavePoint.DEFENDER_MAIN);
+		ExpectWave("wave_two_caches_last_no_blufor", 2, 2, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.DEFENDER_MAIN);
+		ExpectWave("wave_one_cache_last_no_blufor", 1, 1, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.DEFENDER_MAIN);
+		ExpectWave("wave_no_caches", 1, 0, CRF_UpTheRiverWavePoint.NONE, CRF_UpTheRiverWavePoint.NONE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return True when a BLUFOR (attacker slot) death that has not used the prison respawn gets it
+	protected static bool PrisonAllowedAt(int cachesDown, int cacheTotal, bool waveRun)
+	{
+		// The phase starts only when the BLUFOR wave of this step runs and it is the cache 2 wave
+		bool phaseStarted = false;
+		for (int down = 1; down <= cachesDown; down++)
+		{
+			if (down == cachesDown && !waveRun)
+				break;
+
+			CRF_UpTheRiverWavePoint attacker, defender;
+			CRF_UpTheRiverGamemodeManager.GetWaveSchedule(down, cacheTotal, attacker, defender);
+			if (CRF_UpTheRiverGamemodeManager.StartsPrisonPhase(attacker))
+				phaseStarted = true;
+		}
+
+		bool phaseRunning = CRF_UpTheRiverGamemodeManager.IsPrisonPhaseRunning(phaseStarted, cachesDown >= cacheTotal);
+		return CRF_UpTheRiverGamemodeManager.IsPrisonRespawnAllowed(phaseRunning, true, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckPrisonPhase()
+	{
+		Expect("prison_off_before_any_cache", !PrisonAllowedAt(0, 3, true), "cachesDown=0");
+		Expect("prison_off_after_cache1_wave", !PrisonAllowedAt(1, 3, true), "cachesDown=1 wave run");
+		Expect("prison_off_after_cache2_before_wave", !PrisonAllowedAt(2, 3, false), "cachesDown=2 wave not yet run");
+		Expect("prison_on_after_cache2_wave", PrisonAllowedAt(2, 3, true), "cachesDown=2 wave run");
+		Expect("prison_off_after_cache3", !PrisonAllowedAt(3, 3, true), "cachesDown=3");
+		Expect("prison_never_with_two_caches", !PrisonAllowedAt(1, 2, true) && !PrisonAllowedAt(2, 2, true), "total=2");
+
+		// Death in the phase, respawn due after cache 3 fell: checked again at the respawn, so no prison
+		bool atDeath = CRF_UpTheRiverGamemodeManager.IsPrisonRespawnAllowed(CRF_UpTheRiverGamemodeManager.IsPrisonPhaseRunning(true, false), true, false);
+		bool atRespawn = CRF_UpTheRiverGamemodeManager.IsPrisonRespawnAllowed(CRF_UpTheRiverGamemodeManager.IsPrisonPhaseRunning(true, true), true, false);
+		Expect("prison_dropped_if_cache3_falls_while_waiting", atDeath && !atRespawn, string.Format("atDeath=%1 atRespawn=%2", atDeath, atRespawn));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Models the manager's used list over one player's deaths in the prison phase
+	protected static void CheckPrisonOncePerPlayer()
+	{
+		array<int> used = {};
+		int playerId = 7;
+		int respawns;
+
+		// Death 1 as BLUFOR, death 2 as a prisoner (slot moved to CIV), death 3 back on BLUFOR (admin move)
+		array<bool> slotIsAttacker = {true, false, true};
+		foreach (bool attackerSlot : slotIsAttacker)
+		{
+			if (!CRF_UpTheRiverGamemodeManager.IsPrisonRespawnAllowed(true, attackerSlot, used.Contains(playerId)))
+				continue;
+
+			used.Insert(playerId);
+			respawns++;
+		}
+
+		Expect("prison_once_per_player", respawns == 1, string.Format("deaths=%1 prisonRespawns=%2", slotIsAttacker.Count(), respawns));
+		Expect("prison_refused_when_used", !CRF_UpTheRiverGamemodeManager.IsPrisonRespawnAllowed(true, true, true), "alreadyUsed=true");
+		Expect("prison_refused_for_prisoner_slot", !CRF_UpTheRiverGamemodeManager.IsPrisonRespawnAllowed(true, false, false), "slotIsAttacker=false");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckCellRoundRobin()
+	{
+		// 3 cages x 3 points, all usable: 0..8, then back to 0
+		array<bool> usable = {true, true, true, true, true, true, true, true, true};
+		array<int> picks = PickCells(usable, 10);
+
+		bool inOrder = true;
+		foreach (int i, int pick : picks)
+		{
+			if (pick != i % 9)
+				inOrder = false;
+		}
+
+		Expect("cells_round_robin_9", inOrder, string.Format("picks=%1", PicksToString(picks)));
+
+		// An unusable cell is skipped and the order goes on after it
+		array<bool> oneOff = {true, false, true};
+		array<int> skipPicks = PickCells(oneOff, 4);
+
+		Expect("cells_skip_unusable", skipPicks[0] == 0 && skipPicks[1] == 2 && skipPicks[2] == 0 && skipPicks[3] == 2, string.Format("picks=%1", PicksToString(skipPicks)));
+
+		array<bool> none = {false, false};
+		array<bool> empty = {};
+		Expect("cells_none_usable", CRF_UpTheRiverGamemodeManager.PickCellIndex(0, none) == -1 && CRF_UpTheRiverGamemodeManager.PickCellIndex(0, empty) == -1, "none usable or no names = -1 (stays in spectator)");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Models the manager's m_iNextCellIndex over several prison respawns in a row
+	protected static array<int> PickCells(array<bool> usable, int respawns)
+	{
+		array<int> picks = {};
+		int nextIndex;
+		for (int n = 0; n < respawns; n++)
+		{
+			int pick = CRF_UpTheRiverGamemodeManager.PickCellIndex(nextIndex, usable);
+			picks.Insert(pick);
+			nextIndex = pick + 1;
+		}
+
+		return picks;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static string PicksToString(array<int> picks)
+	{
+		string text;
+		foreach (int i, int pick : picks)
+		{
+			if (i > 0)
+				text += ",";
+
+			text += pick.ToString();
+		}
+
+		return text;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckExfilWithPrisoners()
+	{
+		int threshold = CRF_UpTheRiverGamemodeManager.GetExfilThreshold(48);
+		int withPrisoners = CRF_UpTheRiverGamemodeManager.GetExfilCount(20, 4);
+		int oneShort = CRF_UpTheRiverGamemodeManager.GetExfilCount(20, 3);
+
+		Expect("exfil_counts_prisoners", withPrisoners == 24 && CRF_UpTheRiverGamemodeManager.ShouldSendExfilMessage(true, withPrisoners, threshold, false, false), string.Format("blufor=20 prisoners=4 count=%1 threshold=%2", withPrisoners, threshold));
+		Expect("exfil_prisoners_short", !CRF_UpTheRiverGamemodeManager.ShouldSendExfilMessage(true, oneShort, threshold, false, false), string.Format("blufor=20 prisoners=3 count=%1 threshold=%2", oneShort, threshold));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Pure model of RespawnSideAt plus its next-frame safety move-back, with the home stored once
+	protected static vector SpawnPositionAfterWave(vector storedHome, vector wavePoint, bool cutShort)
+	{
+		vector position = wavePoint;		// MoveTo_S onto the wave point
+		if (!cutShort)
+			position = storedHome;			// move back right after RespawnSide
+
+		// RestoreDefaultSpawnHome, queued before the move, runs one frame later
+		if (CRF_UpTheRiverGamemodeManager.NeedsMoveBack(position, storedHome))
+			position = storedHome;
+
+		return position;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckSpawnHomeRestore()
+	{
+		vector home = "1590 5.6 481";
+		vector tents1 = "900 3 3500";
+		vector tents2 = "700 4 3900";
+
+		vector afterFull = SpawnPositionAfterWave(home, tents1, false);
+		Expect("home_after_full_wave", !CRF_UpTheRiverGamemodeManager.NeedsMoveBack(afterFull, home), string.Format("position=%1 home=%2", afterFull, home));
+
+		vector afterCut = SpawnPositionAfterWave(home, tents1, true);
+		Expect("home_after_cut_short_wave", !CRF_UpTheRiverGamemodeManager.NeedsMoveBack(afterCut, home), string.Format("position=%1 home=%2", afterCut, home));
+
+		// The second wave still goes back to the home stored at setup, not where the first wave left it
+		vector afterSecond = SpawnPositionAfterWave(home, tents2, true);
+		Expect("home_after_second_cut_wave", !CRF_UpTheRiverGamemodeManager.NeedsMoveBack(afterSecond, home), string.Format("position=%1 home=%2", afterSecond, home));
+
+		Expect("no_safety_move_at_home", !CRF_UpTheRiverGamemodeManager.NeedsMoveBack(home, home), "position=home");
+		Expect("safety_move_away_from_home", CRF_UpTheRiverGamemodeManager.NeedsMoveBack(tents1, home), "position=wave point");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckRefusalLabels()
+	{
+		string format = "Locked: destroy %1 first";
+		array<string> expected = {"Locked: destroy Cache A first", "Locked: destroy Cache B first", "Locked: destroy Cache C first"};
+
+		foreach (int index, string text : expected)
+		{
+			string reason = CRF_UpTheRiverGamemodeManager.FormatLockedReason(format, index);
+			Expect(string.Format("refusal_label_index%1", index), reason == text, string.Format("reason='%1'", reason));
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckCacheTotal()
+	{
+		Expect("cache_total_3_ok", CRF_UpTheRiverGamemodeManager.GetCacheTotalProblem(3).IsEmpty(), "total=3");
+		Expect("cache_total_2_warns", !CRF_UpTheRiverGamemodeManager.GetCacheTotalProblem(2).IsEmpty(), "total=2");
+		Expect("cache_total_0_warns", !CRF_UpTheRiverGamemodeManager.GetCacheTotalProblem(0).IsEmpty(), "total=0");
+		Expect("cache_total_4_warns", !CRF_UpTheRiverGamemodeManager.GetCacheTotalProblem(4).IsEmpty(), "total=4");
 	}
 }

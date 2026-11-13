@@ -6,10 +6,15 @@
 // Respawn is off in the Lobby settings: the only respawns are the waves this script calls
 // after each cache. After the last cache BLUFOR exfil to the ship. Wins are server
 // messages only; the gamemode state is never changed and admins end the mission.
-// Mortar crates are stocked on the server from attribute arrays.
+// Crates (mortar rounds, prison arsenal) are stocked on the server from attribute arrays.
 //
-// Started from the reviewed Blue Dawn I manager (BD-5, 3c7b1716). Prison respawn (UTR-6)
-// and tunnels (UTR-7, UTR-8) are not part of this file yet.
+// Prison phase (UTR-6): from the BLUFOR wave after cache 2 until the last cache goes, a
+// BLUFOR player who dies has the slot moved to the prison faction (CIV) and is respawned
+// once in a prison cell, 30 s later, by a direct RespawnPlayer call (Boat Patrol SendToJail
+// without its CanPlayerRespawn gate). Prisoners are freed by the map's own cage gates.
+//
+// Started from the reviewed Blue Dawn I manager (BD-5, 3c7b1716). Tunnels (UTR-7, UTR-8)
+// are not part of this file yet.
 //------------------------------------------------------------------------------------
 
 //! A placed crate the mission fills on the server (layer crate inventories come up empty)
@@ -27,6 +32,14 @@ class CRF_UpTheRiverCrateStock
 }
 
 //------------------------------------------------------------------------------------
+//! Where a side's default spawn normally stands, recorded once at setup
+class CRF_UpTheRiverSpawnHome
+{
+	bool m_bRecorded;
+	vector m_mTransform[4];
+}
+
+//------------------------------------------------------------------------------------
 //! Where a wave lands. Each value maps to one wave point name attribute.
 enum CRF_UpTheRiverWavePoint
 {
@@ -38,7 +51,7 @@ enum CRF_UpTheRiverWavePoint
 }
 
 //------------------------------------------------------------------------------------
-[ComponentEditorProps(category: "Game Mode Component", description: "Up The River: Cache Hunt with ordered caches, scripted respawn waves, an exfil win message, a time-out win message and stocked mortar crates")]
+[ComponentEditorProps(category: "Game Mode Component", description: "Up The River: Cache Hunt with ordered caches, scripted respawn waves, a one-time prison respawn, an exfil win message, a time-out win message and stocked crates")]
 class CRF_UpTheRiverGamemodeManagerClass : CRF_CacheHuntGamemodeManagerClass {}
 
 class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
@@ -65,8 +78,20 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("utr_wave_vc_prison", UIWidgets.EditBox, "Entity where the VC wave after cache 2 lands (prison camp). Empty = the VC default spawn where it stands.", category: "Up The River - Spawns")]
 	string m_sWaveDefenderPrisonName;
 
-	[Attribute("0", UIWidgets.Slider, "Seconds between a cache going down and its respawn wave.", params: "0 120 1", category: "Up The River - Spawns")]
+	[Attribute("8", UIWidgets.Slider, "Seconds between a cache going down and its respawn wave, so players killed by the cache blast or the fight right after still make the wave.", params: "0 120 1", category: "Up The River - Spawns")]
 	int m_iWaveDelaySeconds;
+
+	[Attribute("CIV", UIWidgets.EditBox, "Faction a dead BLUFOR player's slot moves to for the prison respawn. Its gearscript (plugin 3) is the prisoner kit. It needs no slots of its own.", category: "Up The River - Prison")]
+	string m_sPrisonFactionKey;
+
+	[Attribute("30", UIWidgets.Slider, "Seconds between a BLUFOR death in the prison phase and the respawn in a cell.", params: "1 300 1", category: "Up The River - Prison")]
+	int m_iPrisonRespawnDelaySeconds;
+
+	[Attribute("", UIWidgets.Auto, "Names of the prison cell spawn points (UTR_PrisonCellSpawn.et: prison faction, NOT Is Default Spawn, radius 0), several per cage. Prisoners are spread over them in turn, so they don't stack. Keep them active the whole round.", category: "Up The River - Prison")]
+	ref array<string> m_aPrisonCellSpawnNames;
+
+	[Attribute("You were taken prisoner. Only someone outside the cage can open the gate. If you die again, you spectate.", UIWidgets.EditBoxMultiline, "Pop-up a player gets on waking up in a cell. Placeholder text, Don sets it.", category: "Up The River - Prison")]
+	string m_sPrisonerText;
 
 	[Attribute("utr_exfil_ship", UIWidgets.EditBox, "Name of the entity at the centre of the exfil area (the battleship).", category: "Up The River - Exfil")]
 	string m_sExfilCentreName;
@@ -74,7 +99,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("300", UIWidgets.Slider, "Exfil radius around the exfil centre, in metres (measured flat, height ignored).", params: "10 2000 10", category: "Up The River - Exfil")]
 	float m_fExfilRadius;
 
-	[Attribute("Locked: destroy cache %1 first", UIWidgets.EditBox, "Shown on the Destroy Cache action of a cache that is not the current one. %1 is the number of the current cache.", category: "Up The River - Messages")]
+	[Attribute("Locked: destroy %1 first", UIWidgets.EditBox, "Shown on the Destroy Cache action of a cache that is not the current one. %1 is the current cache's name as the stock pop-ups and VC markers show it (Cache A, Cache B, Cache C).", category: "Up The River - Messages")]
 	string m_sCacheLockedReason;
 
 	[Attribute("", UIWidgets.EditBoxMultiline, "Server message after cache 1 goes. Empty = none (the stock cache pop-up still shows).", category: "Up The River - Messages")]
@@ -92,7 +117,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("The Viet Cong win. Time is up and BLUFOR did not get out.", UIWidgets.EditBoxMultiline, "Server message at the mission time limit when the exfil message has not been sent. Sent once. Placeholder text, Don sets it.", category: "Up The River - Messages")]
 	string m_sTimeLimitWinMessage;
 
-	[Attribute(desc: "Placed crates the mission fills on the server a few seconds after the mission starts.", category: "Up The River - Crates")]
+	[Attribute(desc: "Placed crates the mission fills on the server a few seconds after the mission starts (mortar crates, prison arsenal crate).", category: "Up The River - Crates")]
 	ref array<ref CRF_UpTheRiverCrateStock> m_aCrateStocks;
 
 	//===================================================================================
@@ -112,6 +137,15 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected bool m_bTimeLimitMessageSent;
 	protected float m_fNextMessageTime;
 	protected ref array<string> m_aWarnedNames = {};
+	protected ref CRF_UpTheRiverSpawnHome m_AttackerHome = new CRF_UpTheRiverSpawnHome();
+	protected ref CRF_UpTheRiverSpawnHome m_DefenderHome = new CRF_UpTheRiverSpawnHome();
+
+	//! Server only: prison phase
+	protected bool m_bPrisonPhaseStarted;
+	protected int m_iNextCellIndex;
+	protected ref array<int> m_aPrisonUsedPlayerIds = {};		//!< Players who had their one prison respawn
+	protected ref array<int> m_aPrisonPendingPlayerIds = {};	//!< Dead players waiting for the cell respawn
+	protected ref array<SCR_AIGroup> m_aPrisonGroups = {};
 
 	//===================================================================================
 	// LIFECYCLE
@@ -156,7 +190,10 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			GetGame().GetCallqueue().Remove(CheckWorldSetup);
 			GetGame().GetCallqueue().Remove(ExfilCheck);
 			GetGame().GetCallqueue().Remove(RunWave);
+			GetGame().GetCallqueue().Remove(RestoreDefaultSpawnHome);
 			GetGame().GetCallqueue().Remove(BroadcastMessage);
+			GetGame().GetCallqueue().Remove(SendToPrison);
+			GetGame().GetCallqueue().Remove(CheckPrisonerSpawned);
 		}
 
 		super.OnDelete(owner);
@@ -220,12 +257,23 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Wave plan per number of caches down
+	//! Wave plan per number of caches down. Once every cache that really spawned is down, only
+	//! the VC main wave runs, so a missing cache name never brings a BLUFOR wave after the last cache.
 	//! \param[in] cachesDown 1 after cache 1, 2 after cache 2, 3 after cache 3
-	static void GetWaveSchedule(int cachesDown, out CRF_UpTheRiverWavePoint attackerPoint, out CRF_UpTheRiverWavePoint defenderPoint)
+	//! \param[in] cacheTotal Caches that spawned (3 when every name resolves)
+	static void GetWaveSchedule(int cachesDown, int cacheTotal, out CRF_UpTheRiverWavePoint attackerPoint, out CRF_UpTheRiverWavePoint defenderPoint)
 	{
 		attackerPoint = CRF_UpTheRiverWavePoint.NONE;
 		defenderPoint = CRF_UpTheRiverWavePoint.NONE;
+
+		if (cachesDown <= 0 || cacheTotal <= 0)
+			return;
+
+		if (cachesDown >= cacheTotal)
+		{
+			defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
+			return;
+		}
 
 		switch (cachesDown)
 		{
@@ -237,10 +285,84 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 				attackerPoint = CRF_UpTheRiverWavePoint.ATTACKER_CACHE2;
 				defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_PRISON;
 				break;
-			case 3:
-				defenderPoint = CRF_UpTheRiverWavePoint.DEFENDER_MAIN;
-				break;
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return Empty when the cache total is right, else the setup problem to log
+	static string GetCacheTotalProblem(int cacheTotal)
+	{
+		if (cacheTotal == EXPECTED_CACHE_TOTAL)
+			return "";
+
+		return string.Format("SETUP PROBLEM: %1 cache(s) spawned, Up The River needs %2 (check the Cache Spawn Point Names and the utr_cache_ entities). Waves follow the caches that exist; the prison phase needs a BLUFOR wave after cache 2, so with fewer than 3 caches it never starts.", cacheTotal, EXPECTED_CACHE_TOTAL);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The refusal on a locked cache names the current cache the way players see it ("Cache A")
+	static string FormatLockedReason(string format, int currentIndex)
+	{
+		return string.Format(format, GetCacheDisplayName(currentIndex));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A side's default spawn is away from its stored home (the safety move-back is needed)
+	static bool NeedsMoveBack(vector current, vector home)
+	{
+		return vector.DistanceSq(current, home) > HOME_TOLERANCE_SQ;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The prison phase starts with the BLUFOR wave after cache 2
+	static bool StartsPrisonPhase(CRF_UpTheRiverWavePoint attackerPoint)
+	{
+		return attackerPoint == CRF_UpTheRiverWavePoint.ATTACKER_CACHE2;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Runs from the BLUFOR wave after cache 2 until the last cache is down
+	static bool IsPrisonPhaseRunning(bool phaseStarted, bool allCachesDown)
+	{
+		return phaseStarted && !allCachesDown;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Checked at the death and again at the respawn 30 s later
+	//! \param[in] slotIsAttacker The dead player's slot is still on the attacking side (BLUFOR); a prisoner's slot is not
+	//! \param[in] alreadyUsed The player already had the one prison respawn
+	static bool IsPrisonRespawnAllowed(bool phaseRunning, bool slotIsAttacker, bool alreadyUsed)
+	{
+		return phaseRunning && slotIsAttacker && !alreadyUsed;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Round-robin over all cell points, skipping any that can't be used
+	//! \param[in] nextIndex The cell after the one used last
+	//! \return The cell to use, or -1 when none can be used
+	static int PickCellIndex(int nextIndex, notnull array<bool> usable)
+	{
+		int count = usable.Count();
+		if (count == 0)
+			return -1;
+
+		if (nextIndex < 0)
+			nextIndex = 0;
+
+		for (int step = 0; step < count; step++)
+		{
+			int index = (nextIndex + step) % count;
+			if (usable[index])
+				return index;
+		}
+
+		return -1;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Living BLUFOR players plus living prisoners in the exfil area
+	static int GetExfilCount(int attackersNear, int prisonersNear)
+	{
+		return attackersNear + prisonersNear;
 	}
 
 	//===================================================================================
@@ -325,7 +447,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			CRF_CacheHuntCacheData data = GetCacheDataForEntity(cache);
 			if (data && !CanDestroyCache(data.m_iIndex, m_iCurrentCacheIndex))
 			{
-				Print(string.Format("%1 Rejected a Destroy Cache request from player %2 for cache %3: cache %4 is current.", LOG, playerId, data.m_iIndex + 1, m_iCurrentCacheIndex + 1), LogLevel.NORMAL);
+				Print(string.Format("%1 Rejected a Destroy Cache request from player %2 for %3: %4 is current.", LOG, playerId, GetCacheDisplayName(data.m_iIndex), GetCacheDisplayName(m_iCurrentCacheIndex)), LogLevel.NORMAL);
 				return;
 			}
 		}
@@ -336,11 +458,11 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//------------------------------------------------------------------------------------------------
 	//! Any machine, replicated state only. Used by the Destroy Cache action refusal.
 	//! \param[in] cacheId RplId of the cache entity
-	//! \param[out] currentNumber 1-based number of the current cache
+	//! \param[out] currentIndex 0-based index of the current cache
 	//! \return True when this cache is standing and is not the current one
-	bool IsCacheLocked(RplId cacheId, out int currentNumber)
+	bool IsCacheLocked(RplId cacheId, out int currentIndex)
 	{
-		currentNumber = m_iCurrentCacheIndex + 1;
+		currentIndex = m_iCurrentCacheIndex;
 
 		if (m_iCurrentCacheIndex < 0)
 			return false;
@@ -370,7 +492,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		}
 
 		if (index != m_iCurrentCacheIndex)
-			Print(string.Format("%1 Cache %2 went down out of order (current was %3).", LOG, index + 1, m_iCurrentCacheIndex + 1), LogLevel.WARNING);
+			Print(string.Format("%1 %2 went down out of order (current was %3).", LOG, GetCacheDisplayName(index), GetCacheDisplayName(m_iCurrentCacheIndex)), LogLevel.WARNING);
 
 		// The base shows "All caches destroyed! ... wins the cache hunt" only while this is false
 		if (m_iCachesDestroyed + 1 >= m_iCacheTotal)
@@ -396,7 +518,16 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			GetGame().GetCallqueue().CallLater(ExfilCheck, EXFIL_CHECK_INTERVAL_MS, true);
 			Print(string.Format("%1 All %2 caches down. Exfil check every %3 s, %4 of %5 starting BLUFOR needed within %6 m of '%7'.",
 				LOG, m_iCacheTotal, EXFIL_CHECK_INTERVAL_MS / 1000, GetExfilThreshold(m_iStartingAttackers), m_iStartingAttackers, m_fExfilRadius, m_sExfilCentreName), LogLevel.NORMAL);
+
+			if (m_bPrisonPhaseStarted)
+				Print(string.Format("%1 Prison phase over: a %2 death now goes to spectator (%3 prison respawns used, %4 still pending are dropped).", LOG, m_AttackingSide, m_aPrisonUsedPlayerIds.Count(), m_aPrisonPendingPlayerIds.Count()), LogLevel.NORMAL);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool AreAllCachesDown()
+	{
+		return m_iCacheTotal > 0 && m_iCachesDestroyed >= m_iCacheTotal;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -430,17 +561,27 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected void RunWave(int cachesDown)
 	{
 		CRF_UpTheRiverWavePoint attackerPoint, defenderPoint;
-		GetWaveSchedule(cachesDown, attackerPoint, defenderPoint);
+		GetWaveSchedule(cachesDown, m_iCacheTotal, attackerPoint, defenderPoint);
 
 		if (attackerPoint != CRF_UpTheRiverWavePoint.NONE)
-			RespawnSideAt(m_AttackingSide, m_sAttackerDefaultSpawnName, GetWavePointName(attackerPoint));
+		{
+			// Set before the wave call, so a script error inside the Lobby's spawn chain can't
+			// leave the prison phase off. Players still dead at this point are in this wave
+			// (back at the medical tents as BLUFOR); only deaths after it go to the prison.
+			if (StartsPrisonPhase(attackerPoint) && !m_bPrisonPhaseStarted && !AreAllCachesDown())
+				StartPrisonPhase();
+
+			RespawnSideAt(m_AttackingSide, SIDE_ATTACKER, m_sAttackerDefaultSpawnName, GetWavePointName(attackerPoint));
+		}
 		else
-			Print(string.Format("%1 No %2 wave after cache %3.", LOG, m_AttackingSide, cachesDown), LogLevel.NORMAL);
+		{
+			Print(string.Format("%1 No %2 wave after %3 of %4 caches.", LOG, m_AttackingSide, cachesDown, m_iCacheTotal), LogLevel.NORMAL);
+		}
 
 		if (defenderPoint != CRF_UpTheRiverWavePoint.NONE)
-			RespawnSideAt(m_DefendingSide, m_sDefenderDefaultSpawnName, GetWavePointName(defenderPoint));
+			RespawnSideAt(m_DefendingSide, SIDE_DEFENDER, m_sDefenderDefaultSpawnName, GetWavePointName(defenderPoint));
 		else
-			Print(string.Format("%1 No %2 wave after cache %3.", LOG, m_DefendingSide, cachesDown), LogLevel.NORMAL);
+			Print(string.Format("%1 No %2 wave after %3 of %4 caches.", LOG, m_DefendingSide, cachesDown, m_iCacheTotal), LogLevel.NORMAL);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -464,7 +605,11 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//! Lobby spawns the characters synchronously and reads the spawn's position as it does.
 	//! The spawn is never switched off, so the side always keeps its active default spawn,
 	//! and late joiners land on it where it normally stands.
-	protected void RespawnSideAt(FactionKey side, string defaultSpawnName, string wavePointName)
+	//! The move back always goes to the home transform recorded once at setup (never the spawn's
+	//! position at wave time), and a safety move-back queued before the move runs on the next
+	//! frame, so a script error inside the Lobby's spawn chain can't leave the spawn at the wave point.
+	//! \param[in] sideCode SIDE_ATTACKER or SIDE_DEFENDER (an int: CallLater can't carry entity ids)
+	protected void RespawnSideAt(FactionKey side, int sideCode, string defaultSpawnName, string wavePointName)
 	{
 		COA_RespawnManager respawnManager = GetRespawnManager();
 		if (!respawnManager)
@@ -480,12 +625,20 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			wavePoint = FindNamedEntity(wavePointName, "wave point");
 
 		bool moved = false;
-		vector homeTransform[4];
 
 		if (defaultSpawn && wavePoint && wavePoint != defaultSpawn)
 		{
+			CRF_UpTheRiverSpawnHome home = GetSpawnHome(sideCode);
+			if (!home.m_bRecorded)
+			{
+				// Setup never saw this spawn; it has not been moved by a wave yet, so where it stands is home
+				RecordSpawnHome(sideCode, defaultSpawn);
+				Print(string.Format("%1 %2 default spawn home recorded at wave time, not at setup.", LOG, side), LogLevel.WARNING);
+			}
+
+			GetGame().GetCallqueue().CallLater(RestoreDefaultSpawnHome, 0, false, sideCode);
+
 			vector waveTransform[4];
-			defaultSpawn.GetWorldTransform(homeTransform);
 			wavePoint.GetWorldTransform(waveTransform);
 			defaultSpawn.MoveTo_S(waveTransform);
 			moved = true;
@@ -495,7 +648,64 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		respawnManager.RespawnSide(side);
 
 		if (moved)
-			defaultSpawn.MoveTo_S(homeTransform);
+			defaultSpawn.MoveTo_S(GetSpawnHome(sideCode).m_mTransform);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected CRF_UpTheRiverSpawnHome GetSpawnHome(int sideCode)
+	{
+		if (sideCode == SIDE_ATTACKER)
+			return m_AttackerHome;
+
+		return m_DefenderHome;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string GetDefaultSpawnName(int sideCode)
+	{
+		if (sideCode == SIDE_ATTACKER)
+			return m_sAttackerDefaultSpawnName;
+
+		return m_sDefenderDefaultSpawnName;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RecordSpawnHome(int sideCode, notnull IEntity defaultSpawn)
+	{
+		CRF_UpTheRiverSpawnHome home = GetSpawnHome(sideCode);
+		defaultSpawn.GetWorldTransform(home.m_mTransform);
+		home.m_bRecorded = true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Setup: the default spawn's home, recorded once before any wave can move it
+	protected void RecordDefaultSpawnHome(int sideCode)
+	{
+		if (GetSpawnHome(sideCode).m_bRecorded)
+			return;
+
+		IEntity defaultSpawn = GetGame().GetWorld().FindEntityByName(GetDefaultSpawnName(sideCode));
+		if (!defaultSpawn)
+			return;
+
+		RecordSpawnHome(sideCode, defaultSpawn);
+		Print(string.Format("%1 Default spawn '%2' home recorded at %3.", LOG, GetDefaultSpawnName(sideCode), GetSpawnHome(sideCode).m_mTransform[3]), LogLevel.NORMAL);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Safety move-back, one frame after a wave: does nothing when the wave already moved the spawn home
+	protected void RestoreDefaultSpawnHome(int sideCode)
+	{
+		CRF_UpTheRiverSpawnHome home = GetSpawnHome(sideCode);
+		if (!home.m_bRecorded)
+			return;
+
+		COA_StaticSpawnPoint defaultSpawn = COA_StaticSpawnPoint.Cast(GetGame().GetWorld().FindEntityByName(GetDefaultSpawnName(sideCode)));
+		if (!defaultSpawn || !NeedsMoveBack(defaultSpawn.GetOrigin(), home.m_mTransform[3]))
+			return;
+
+		Print(string.Format("%1 Safety move-back: default spawn '%2' was still away from home after the wave (the wave call was cut short).", LOG, GetDefaultSpawnName(sideCode)), LogLevel.WARNING);
+		defaultSpawn.MoveTo_S(home.m_mTransform);
 	}
 
 	//===================================================================================
@@ -519,6 +729,26 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//! \param[in] radius Flat radius around centre in metres; below 0 counts everywhere
 	protected int CountLivingAttackers(vector centre, float radius)
 	{
+		return CountLivingSlotPlayers(m_AttackingSide, centre, radius, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Living prisoners (players this script sent to a cell, still alive in a prison faction slot)
+	//! within the exfil area. A freed prisoner who dies is dead in the slot and no longer counts.
+	protected int CountLivingPrisonersAtExfil(vector centre, float radius)
+	{
+		if (m_aPrisonUsedPlayerIds.IsEmpty())
+			return 0;
+
+		return CountLivingSlotPlayers(m_sPrisonFactionKey, centre, radius, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param[in] side Slot faction to count
+	//! \param[in] radius Flat radius around centre in metres; below 0 counts everywhere
+	//! \param[in] prisonersOnly Only players who had the prison respawn
+	protected int CountLivingSlotPlayers(FactionKey side, vector centre, float radius, bool prisonersOnly)
+	{
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		PlayerManager playerManager = GetGame().GetPlayerManager();
 		if (!slottingManager || !playerManager)
@@ -533,8 +763,11 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			if (!slottingManager.IsPlayerInASlot(playerId) || slottingManager.IsPlayerConsideredDead(playerId))
 				continue;
 
+			if (prisonersOnly && !m_aPrisonUsedPlayerIds.Contains(playerId))
+				continue;
+
 			Faction faction = slottingManager.GetPlayerSlotFaction(playerId, true);
-			if (!faction || faction.GetFactionKey() != m_AttackingSide)
+			if (!faction || faction.GetFactionKey() != side)
 				continue;
 
 			IEntity character = playerManager.GetPlayerControlledEntity(playerId);
@@ -555,13 +788,6 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! UTR-6 hook: living prisoners within the exfil area. No prisoners exist yet, so 0.
-	protected int CountLivingPrisonersAtExfil(vector centre, float radius)
-	{
-		return 0;
-	}
-
-	//------------------------------------------------------------------------------------------------
 	protected void ExfilCheck()
 	{
 		if (m_bExfilMessageSent || m_bTimeLimitMessageSent)
@@ -575,7 +801,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			return;
 
 		vector origin = centre.GetOrigin();
-		int atExfil = CountLivingAttackers(origin, m_fExfilRadius) + CountLivingPrisonersAtExfil(origin, m_fExfilRadius);
+		int attackersNear = CountLivingAttackers(origin, m_fExfilRadius);
+		int prisonersNear = CountLivingPrisonersAtExfil(origin, m_fExfilRadius);
+		int atExfil = GetExfilCount(attackersNear, prisonersNear);
 		int threshold = GetExfilThreshold(m_iStartingAttackers);
 
 		if (!ShouldSendExfilMessage(m_iCachesDestroyed >= m_iCacheTotal, atExfil, threshold, m_bExfilMessageSent, m_bTimeLimitMessageSent))
@@ -583,7 +811,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		m_bExfilMessageSent = true;
 		GetGame().GetCallqueue().Remove(ExfilCheck);
-		Print(string.Format("%1 Exfil reached: %2 at the ship, %3 needed (N = %4).", LOG, atExfil, threshold, m_iStartingAttackers), LogLevel.NORMAL);
+		Print(string.Format("%1 Exfil reached: %2 at the ship (%3 %4, %5 prisoners), %6 needed (N = %7).", LOG, atExfil, attackersNear, m_AttackingSide, prisonersNear, threshold, m_iStartingAttackers), LogLevel.NORMAL);
 		SendServerMessage(m_sExfilWinMessage);
 	}
 
@@ -609,6 +837,340 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		m_bTimeLimitMessageSent = true;
 		Print(string.Format("%1 Mission time limit reached without exfil.", LOG), LogLevel.NORMAL);
 		SendServerMessage(m_sTimeLimitWinMessage);
+	}
+
+	//===================================================================================
+	// PRISON (SERVER)
+	//
+	// When it runs: from the BLUFOR wave after cache 2 (RunWave) until the last cache is down.
+	// A BLUFOR player still dead when that wave fires is in the wave (medical tents, as BLUFOR);
+	// only deaths after it lead to the cell. Each player gets it once.
+	//
+	// The prisoner slot is found Boat Patrol's way: the dead player's own slot
+	// (COA_SlottingManager.GetPlayerSlotID) moves to the prison faction (CIV) with role RIFLEMAN,
+	// into a CIV playable group this script makes. The Lobby then gives the CIV gearscript.
+	//
+	// CIV spawns and the Lobby's null spawn loop (lesson 46): the cell points are active CIV static
+	// spawns for the whole round, never flagged Is Default Spawn and never switched off by this
+	// script. Only this script spawns CIV: there are no CIV slots, respawn is off (no respawn screen,
+	// no CIV wave), so before the prison phase nothing can spawn as CIV, and during and after it
+	// a CIV slot (a prisoner reconnecting, an admin respawn) always finds an active CIV spawn: the
+	// Lobby falls back to the first active one (a cell) when none is a default spawn.
+	//===================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	protected bool IsPrisonPhaseOn()
+	{
+		return IsPrisonPhaseRunning(m_bPrisonPhaseStarted, AreAllCachesDown());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void StartPrisonPhase()
+	{
+		m_bPrisonPhaseStarted = true;
+		int active = EnsurePrisonCellsActive();
+		Print(string.Format("%1 Prison phase on: a %2 player who dies now comes back once as a prisoner ('%3') in a cell after %4 s. %5 cell spawn(s) usable.", LOG, m_AttackingSide, m_sPrisonFactionKey, m_iPrisonRespawnDelaySeconds, active), LogLevel.NORMAL);
+
+		if (active == 0)
+			Print(string.Format("%1 SETUP PROBLEM: no usable prison cell spawn; a %2 death in the prison phase stays in spectator.", LOG, m_AttackingSide), LogLevel.WARNING);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Runs before the Lobby's own death handling (which marks the slot dead), so the move to the
+	//! prison waits (Boat Patrol and CRF The Turn do the same)
+	override void OnPlayerKilled(notnull SCR_InstigatorContextData instigatorContextData)
+	{
+		super.OnPlayerKilled(instigatorContextData);
+
+		if (!Replication.IsServer())
+			return;
+
+		int playerId = instigatorContextData.GetVictimPlayerID();
+		if (playerId <= 0)
+			return;
+
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager || !slottingManager.IsPlayerInASlot(playerId))
+			return;
+
+		Faction faction = slottingManager.GetPlayerSlotFaction(playerId, true);
+		bool slotIsAttacker = faction && faction.GetFactionKey() == m_AttackingSide;
+		bool alreadyUsed = m_aPrisonUsedPlayerIds.Contains(playerId);
+		string playerName = GetGame().GetPlayerManager().GetPlayerName(playerId);
+
+		if (!slotIsAttacker)
+		{
+			if (alreadyUsed)
+				Print(string.Format("%1 Prisoner %2 died again: stays in spectator.", LOG, playerName), LogLevel.NORMAL);
+
+			return;
+		}
+
+		if (!IsPrisonRespawnAllowed(IsPrisonPhaseOn(), slotIsAttacker, alreadyUsed))
+		{
+			if (alreadyUsed)
+				Print(string.Format("%1 %2 died and already had the prison respawn: stays in spectator.", LOG, playerName), LogLevel.NORMAL);
+			else if (m_bPrisonPhaseStarted)
+				Print(string.Format("%1 %2 died after the last cache: stays in spectator.", LOG, playerName), LogLevel.NORMAL);
+
+			return;
+		}
+
+		if (m_aPrisonPendingPlayerIds.Contains(playerId))
+			return;
+
+		m_aPrisonPendingPlayerIds.Insert(playerId);
+		Print(string.Format("%1 %2 died in the prison phase: prison cell in %3 s.", LOG, playerName, m_iPrisonRespawnDelaySeconds), LogLevel.NORMAL);
+		int delayMs = 1000;
+		if (m_iPrisonRespawnDelaySeconds > 1)
+			delayMs = m_iPrisonRespawnDelaySeconds * 1000;
+
+		GetGame().GetCallqueue().CallLater(SendToPrison, delayMs, false, playerId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Moves the dead player's own slot to the prison faction and spawns them in the next cell,
+	//! with a direct RespawnPlayer: no CanPlayerRespawn gate, no ticket, no respawn screen.
+	//! \param[in] playerId An int: CallLater can't carry entity ids
+	protected void SendToPrison(int playerId)
+	{
+		m_aPrisonPendingPlayerIds.RemoveItem(playerId);
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		string playerName = playerManager.GetPlayerName(playerId);
+		if (!playerManager.IsPlayerConnected(playerId))
+		{
+			Print(string.Format("%1 %2 (player %3) left before the prison respawn.", LOG, playerName, playerId), LogLevel.NORMAL);
+			return;
+		}
+
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		COA_RespawnManager respawnManager = GetRespawnManager();
+		COA_RplBroadcastManager broadcastManager = GetBroadcastManager();
+		if (!slottingManager || !respawnManager || !broadcastManager)
+		{
+			Print(string.Format("%1 %2 can't go to the prison: Lobby managers missing.", LOG, playerName), LogLevel.WARNING);
+			return;
+		}
+
+		int slotId = slottingManager.GetPlayerSlotID(playerId);
+		COA_SlotData slotData = slottingManager.GetSlotData(slotId);
+
+		// Still a dead BLUFOR player (not revived or moved by an admin meanwhile)
+		if (!slotData || !slotData.GetIsDeadSlot())
+		{
+			Print(string.Format("%1 %2 isn't going to the prison: slot %3 is no longer dead.", LOG, playerName, slotId), LogLevel.NORMAL);
+			return;
+		}
+
+		bool slotIsAttacker = slotData.GetSlotFactionKey() == m_AttackingSide;
+		bool alreadyUsed = m_aPrisonUsedPlayerIds.Contains(playerId);
+		if (!IsPrisonRespawnAllowed(IsPrisonPhaseOn(), slotIsAttacker, alreadyUsed))
+		{
+			Print(string.Format("%1 %2 isn't going to the prison (phase on %3, slot on '%4', already used %5): stays in spectator.", LOG, playerName, IsPrisonPhaseOn(), slotData.GetSlotFactionKey(), alreadyUsed), LogLevel.NORMAL);
+			return;
+		}
+
+		int cellSpawnId = PickPrisonCell(respawnManager);
+		if (cellSpawnId <= 0)
+		{
+			Print(string.Format("%1 %2 can't go to the prison: no usable cell spawn point. Stays in spectator.", LOG, playerName), LogLevel.WARNING);
+			return;
+		}
+
+		SCR_AIGroup group = GetPrisonGroup();
+		RplComponent groupRpl;
+		if (group)
+			groupRpl = RplComponent.Cast(group.FindComponent(RplComponent));
+
+		if (!groupRpl)
+		{
+			Print(string.Format("%1 %2 can't go to the prison: no '%3' group with an RplComponent.", LOG, playerName, m_sPrisonFactionKey), LogLevel.WARNING);
+			return;
+		}
+
+		m_aPrisonUsedPlayerIds.Insert(playerId);
+
+		slotData.SetSlotFactionKey(m_sPrisonFactionKey);
+		slotData.SetSlotCurrentGroup(groupRpl.Id());
+		broadcastManager.UpdateSlotData(slotData);
+
+		// Role isn't part of the full slot update; every prisoner gets the prisoner gearscript's one role
+		slottingManager.UpdateSlotRole(slotId, PRISONER_ROLE);
+
+		// Marks the slot alive and spawns the prison faction's gear at the chosen cell
+		respawnManager.RespawnPlayer(playerId, cellSpawnId);
+
+		if (!m_sPrisonerText.IsEmpty())
+			CRF_RadioTransmissionEvents.PopupToPlayer(playerId, "Captured", m_sPrisonerText, 12);
+
+		Print(string.Format("%1 %2 sent to the prison (slot %3, group %4, cell spawn id %5).", LOG, playerName, slotId, group.GetGroupID(), cellSpawnId), LogLevel.NORMAL);
+
+		// RespawnPlayer gives up silently when a spawn fails, so check they really got a body
+		GetGame().GetCallqueue().CallLater(CheckPrisonerSpawned, PRISONER_CHECK_DELAY_MS, false, playerId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CheckPrisonerSpawned(int playerId)
+	{
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		if (!playerManager.IsPlayerConnected(playerId))
+			return;
+
+		IEntity controlled = playerManager.GetPlayerControlledEntity(playerId);
+		bool spectator = controlled != null && COA_EntityHelper.IsSpectator(controlled);
+
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		bool dead = slottingManager && slottingManager.IsPlayerConsideredDead(playerId);
+
+		if (controlled && !spectator && !dead)
+			return;
+
+		Print(string.Format("%1 %2 did NOT spawn in a cell: controls %3 (spectator %4), slot dead %5.", LOG, playerManager.GetPlayerName(playerId), controlled, spectator, dead), LogLevel.WARNING);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return The Lobby spawn point id of the next usable cell (round-robin), or -1
+	protected int PickPrisonCell(notnull COA_RespawnManager respawnManager)
+	{
+		array<bool> usable = {};
+		array<int> spawnIds = {};
+		CollectPrisonCells(respawnManager, usable, spawnIds, false);
+
+		int index = PickCellIndex(m_iNextCellIndex, usable);
+		if (index < 0)
+			return -1;
+
+		m_iNextCellIndex = index + 1;
+		return spawnIds[index];
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Fills one entry per cell name, in the attribute's order
+	//! \param[in] activate Switch an inactive cell back on (the prison phase needs every cell active)
+	protected void CollectPrisonCells(notnull COA_RespawnManager respawnManager, notnull array<bool> usable, notnull array<int> spawnIds, bool activate)
+	{
+		if (!m_aPrisonCellSpawnNames)
+			return;
+
+		COA_RplBroadcastManager broadcastManager = GetBroadcastManager();
+
+		foreach (string cellName : m_aPrisonCellSpawnNames)
+		{
+			int spawnId = -1;
+			bool ok = false;
+
+			COA_StaticSpawnPoint cell = COA_StaticSpawnPoint.Cast(GetGame().GetWorld().FindEntityByName(cellName));
+			if (cell)
+				spawnId = cell.GetLocalSpawnPointId();
+
+			COA_SpawnPointData data;
+			if (spawnId > 0)
+				data = respawnManager.GetSpawnPoint(spawnId);
+
+			if (data && SCR_Enum.GetEnumName(COA_EFactions, data.GetSpawnPointFaction()) == m_sPrisonFactionKey)
+			{
+				if (!data.GetIsActiveSpawnPoint() && activate && broadcastManager)
+				{
+					data.SetSpawnPointActive(true);
+					broadcastManager.UpdateSpawnPointData(data);
+					Print(string.Format("%1 Prison cell spawn '%2' was inactive; switched on.", LOG, cellName), LogLevel.WARNING);
+				}
+
+				ok = data.GetIsActiveSpawnPoint();
+			}
+
+			usable.Insert(ok);
+			spawnIds.Insert(spawnId);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return How many cells are usable
+	protected int EnsurePrisonCellsActive()
+	{
+		COA_RespawnManager respawnManager = GetRespawnManager();
+		if (!respawnManager)
+			return 0;
+
+		array<bool> usable = {};
+		array<int> spawnIds = {};
+		CollectPrisonCells(respawnManager, usable, spawnIds, true);
+
+		int count;
+		foreach (bool ok : usable)
+		{
+			if (ok)
+				count++;
+		}
+
+		return count;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A prison faction playable group with room, made when they're all full (CRF The Turn's way)
+	protected SCR_AIGroup GetPrisonGroup()
+	{
+		foreach (SCR_AIGroup group : m_aPrisonGroups)
+		{
+			if (group && group.GetPlayerCount() < PRISONERS_PER_GROUP)
+				return group;
+		}
+
+		SCR_Faction faction = SCR_Faction.Cast(GetGame().GetFactionManager().GetFactionByKey(m_sPrisonFactionKey));
+		SCR_GroupsManagerComponent groupsManager = SCR_GroupsManagerComponent.GetInstance();
+		if (!faction || !groupsManager)
+		{
+			Print(string.Format("%1 No faction '%2' or groups manager: prisoners can't be made.", LOG, m_sPrisonFactionKey), LogLevel.WARNING);
+			return null;
+		}
+
+		SCR_AIGroup group = groupsManager.CreateNewPlayableGroup(faction);
+		if (!group)
+			return null;
+
+		group.SetCanDeleteIfNoPlayer(false);
+		group.SetDeleteWhenEmpty(false);
+		group.SetMaxMembers(PRISONERS_PER_GROUP);
+		group.SetCustomName("Prisoners", 0);
+		m_aPrisonGroups.Insert(group);
+		return group;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Setup check: every cell named, a CIV static spawn, active, not a default spawn
+	protected void CheckPrisonCells()
+	{
+		if (!m_aPrisonCellSpawnNames || m_aPrisonCellSpawnNames.IsEmpty())
+		{
+			Print(string.Format("%1 SETUP PROBLEM: no prison cell spawn names; a %2 death in the prison phase stays in spectator.", LOG, m_AttackingSide), LogLevel.WARNING);
+			return;
+		}
+
+		COA_RespawnManager respawnManager = GetRespawnManager();
+
+		foreach (string cellName : m_aPrisonCellSpawnNames)
+		{
+			IEntity entity = FindNamedEntity(cellName, "prison cell spawn");
+			if (!entity)
+				continue;
+
+			COA_StaticSpawnPoint cell = COA_StaticSpawnPoint.Cast(entity);
+			if (!cell || !cell.m_SpawnPointSettings)
+			{
+				Print(string.Format("%1 Prison cell '%2' is not a COA_StaticSpawnPoint.", LOG, cellName), LogLevel.WARNING);
+				continue;
+			}
+
+			if (cell.m_bIsDefaultSpawn)
+				Print(string.Format("%1 Prison cell '%2' is flagged Is Default Spawn; it should not be.", LOG, cellName), LogLevel.WARNING);
+
+			if (SCR_Enum.GetEnumName(COA_EFactions, cell.m_SpawnPointSettings.GetSpawnPointFaction()) != m_sPrisonFactionKey || !cell.m_SpawnPointSettings.GetIsActiveSpawnPoint())
+				Print(string.Format("%1 Prison cell '%2' must be an active '%3' spawn.", LOG, cellName, m_sPrisonFactionKey), LogLevel.WARNING);
+		}
+
+		if (respawnManager && respawnManager.GetFactionSpawnpoints(m_sPrisonFactionKey).IsEmpty())
+			Print(string.Format("%1 SETUP PROBLEM: '%2' has no active spawn; a '%2' slot would hit the Lobby's null spawn loop.", LOG, m_sPrisonFactionKey), LogLevel.WARNING);
 	}
 
 	//===================================================================================
@@ -690,8 +1252,18 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//! One warning per missing name or setup problem; the mission keeps running
 	protected void CheckWorldSetup()
 	{
+		string cacheProblem = GetCacheTotalProblem(m_iCacheTotal);
+		if (!cacheProblem.IsEmpty())
+			Print(string.Format("%1 %2", LOG, cacheProblem), LogLevel.WARNING);
+
 		CheckDefaultSpawn(m_AttackingSide, m_sAttackerDefaultSpawnName);
 		CheckDefaultSpawn(m_DefendingSide, m_sDefenderDefaultSpawnName);
+
+		// Before any wave can move them
+		RecordDefaultSpawnHome(SIDE_ATTACKER);
+		RecordDefaultSpawnHome(SIDE_DEFENDER);
+
+		CheckPrisonCells();
 
 		array<string> pointNames = {m_sWaveAttackerCache1Name, m_sWaveAttackerCache2Name, m_sWaveDefenderMainName, m_sWaveDefenderPrisonName};
 		foreach (string pointName : pointNames)
@@ -812,6 +1384,13 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected static const int CRATE_STOCK_EXTRA_DELAY_MS	= 3000;
 	protected static const int SETUP_CHECK_EXTRA_DELAY_MS	= 4000;
 	protected static const float MESSAGE_SPACING_MS			= 9000;
+	protected static const int EXPECTED_CACHE_TOTAL			= 3;
+	protected static const float HOME_TOLERANCE_SQ			= 0.01;
+	protected static const int SIDE_ATTACKER				= 0;
+	protected static const int SIDE_DEFENDER				= 1;
+	protected static const COA_EGearRole PRISONER_ROLE		= COA_EGearRole.RIFLEMAN;
+	protected static const int PRISONERS_PER_GROUP			= 16;
+	protected static const int PRISONER_CHECK_DELAY_MS		= 3000;
 }
 
 //------------------------------------------------------------------------------------
@@ -825,10 +1404,10 @@ modded class CRF_CacheHunt_DestroyAction
 		CRF_UpTheRiverGamemodeManager upTheRiver = CRF_UpTheRiverGamemodeManager.Cast(CRF_CacheHuntGamemodeManager.GetInstance());
 		if (upTheRiver && upTheRiver.IsRoundLive())
 		{
-			int currentNumber;
-			if (upTheRiver.IsCacheLocked(GetCacheRplId(), currentNumber))
+			int currentIndex;
+			if (upTheRiver.IsCacheLocked(GetCacheRplId(), currentIndex))
 			{
-				SetCannotPerformReason(string.Format(upTheRiver.m_sCacheLockedReason, currentNumber));
+				SetCannotPerformReason(CRF_UpTheRiverGamemodeManager.FormatLockedReason(upTheRiver.m_sCacheLockedReason, currentIndex));
 				return false;
 			}
 		}
