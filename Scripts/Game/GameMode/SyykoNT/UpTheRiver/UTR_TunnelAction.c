@@ -20,14 +20,15 @@
 // Obstruction: a character-sized check at each landing spot in order; the first free spot is
 // used and "Tunnel exit blocked" refuses the action when every spot is taken. The check sees only
 // characters this client has streamed in, so the arrival guard repeats it after landing.
-// Fall guard: about 1.5 s and 4 s after arrival, a player that is more than 1.5 m below the spot,
-// still falling or standing on another character moves to the next free landing spot, then to
-// the site's _exit_1 (or _land_1 when the site has no exit).
+// Fall guard: about 1.5 s and 4 s after arrival, a player that is more than 1.5 m below the spot
+// or still falling moves to the next free landing spot, then to the site's _exit_1 (or _land_1
+// when the site has no exit). At the 1.5 s check only, a player standing on another character
+// moves as well.
 // Debug: an admin-only action drops the local player 3 m below _land_1 of the site it sits on,
 // so the fall guard can be tested.
 //
 // Every decision that needs no world is a static function checked by CRF_UpTheRiverSelfCheck.
-// Entity names are read behind UTR_TunnelSpotSource (MIS-0046), so the network builds in the
+// Entity names are read behind UTR_TunnelSpotSource, so the network builds in the
 // headless self-check from a fixed name table.
 //------------------------------------------------------------------------------------
 
@@ -265,10 +266,25 @@ class UTR_TunnelRules
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Sharing the spot with another character counts only at the first check: a squadmate
+	//! walking up later must not send the player away.
+	//! \param[in] stage Which check this is (1 = first, 2 = second)
 	//! \return True when the guard must move the player
-	static bool NeedsRescue(float targetY, float currentY, bool falling, bool onAnotherCharacter)
+	static bool NeedsRescue(int stage, float targetY, float currentY, bool falling, bool onAnotherCharacter)
 	{
-		return falling || onAnotherCharacter || targetY - currentY > FALL_TOLERANCE;
+		if (onAnotherCharacter && stage == 1)
+			return true;
+
+		return falling || targetY - currentY > FALL_TOLERANCE;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param[in] hasShared A shared network was built before
+	//! \param[in] sameWorld The world it was built for is still the loaded world
+	//! \return True when the shared network must be built again
+	static bool NeedsRebuild(bool hasShared, bool sameWorld)
+	{
+		return !hasShared || !sameWorld;
 	}
 }
 
@@ -277,6 +293,7 @@ class UTR_TunnelRules
 class UTR_TunnelNetwork
 {
 	protected static ref UTR_TunnelNetwork s_Shared;
+	protected static World s_SharedWorld;	//!< World the shared network was built for (weak)
 
 	ref array<ref UTR_TunnelSite> m_aSites = {};	//!< Sites that have an object, a landing spot or an exit, ascending
 	ref array<string> m_aMissingNames = {};			//!< Names that break a site (one warning in game)
@@ -347,18 +364,21 @@ class UTR_TunnelNetwork
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The network of the loaded world, built once on first use. One warning lists every missing name.
+	//! The network of the loaded world, built on first use and again when the world changes
+	//! (a new Workbench play session keeps static data). One warning lists every missing name.
 	static UTR_TunnelNetwork GetShared()
 	{
-		if (s_Shared)
-			return s_Shared;
-
-		if (!GetGame().GetWorld())
+		World world = GetGame().GetWorld();
+		if (!world)
 			return null;
+
+		if (!UTR_TunnelRules.NeedsRebuild(s_Shared != null, s_SharedWorld == world))
+			return s_Shared;
 
 		UTR_TunnelNetwork network = new UTR_TunnelNetwork();
 		Build(new UTR_TunnelWorldSpots(), network);
 		s_Shared = network;
+		s_SharedWorld = world;
 
 		if (!network.m_aMissingNames.IsEmpty())
 		{
@@ -483,7 +503,8 @@ class UTR_TunnelMover
 
 //------------------------------------------------------------------------------------
 //! Watches the local player for a few seconds after a tunnel arrival and moves them off a
-//! spot they fell through, are still falling to, or share with another character.
+//! spot they fell through or are still falling to, or (first check only) share with another
+//! character.
 class UTR_TunnelArrivalGuard
 {
 	protected static ref UTR_TunnelArrivalGuard s_Active;
@@ -545,7 +566,7 @@ class UTR_TunnelArrivalGuard
 		vector position = player.GetOrigin();
 		bool falling = controller.IsFalling();
 		bool onAnotherCharacter = UTR_TunnelCharacterProbe.IsSpotBlocked(position, player);
-		if (!UTR_TunnelRules.NeedsRescue(m_vTarget[1], position[1], falling, onAnotherCharacter))
+		if (!UTR_TunnelRules.NeedsRescue(stage, m_vTarget[1], position[1], falling, onAnotherCharacter))
 			return;
 
 		array<bool> blocked = UTR_TunnelCharacterProbe.GetBlockedFlags(site, player);

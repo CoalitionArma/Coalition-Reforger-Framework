@@ -508,7 +508,7 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Tunnel map (UTR-8): who gets the overlay
+	//! Tunnel map: who gets the overlay
 	protected static void CheckTunnelMapDraw()
 	{
 		Expect("tunnel_draw_opfor_with_item", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, true), "faction=OPFOR alive item");
@@ -570,7 +570,7 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Tunnel map (UTR-26): each site is read on its own (object, exits, routes toward each exit)
+	//! Tunnel map: each site is read on its own (object, exits, routes toward each exit)
 	protected static void CheckTunnelNetwork()
 	{
 		// A site with 1 exit: object, 2 route points, then the exit
@@ -743,7 +743,7 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Tunnel map (UTR-8): icon shapes
+	//! Tunnel map: icon shapes
 	protected static void CheckTunnelIcons()
 	{
 		array<float> vertices = {};
@@ -755,11 +755,11 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Bridge deleter (UTR-15): arms in play on every peer, never in the World Editor's edit mode.
+	//! Bridge deleter: arms in play on every peer, never in the World Editor's edit mode.
 	//! Inputs are injected: world edit mode and GetGame().InPlayMode() as each peer reports them.
 	protected static void CheckDeleterArm()
 	{
-		// Dedicated server: not edit mode; InPlayMode recorded false there (missionmakinglessons line 15)
+		// Dedicated server: not edit mode; InPlayMode is false there
 		Expect("deleter_arms_server_play", UTR_PrefabDeleterEntity.ShouldArm(false, false), "server: editMode=false inPlayMode=false");
 		// Client (also a late joiner, which loads the same world): not edit mode, InPlayMode either way
 		Expect("deleter_arms_client_play", UTR_PrefabDeleterEntity.ShouldArm(false, false) && UTR_PrefabDeleterEntity.ShouldArm(false, true), "client: editMode=false inPlayMode=false or true");
@@ -770,7 +770,7 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Bridge deleter (UTR-15): which entities inside the radius go. Real entity types, prefab facts injected.
+	//! Bridge deleter: which entities inside the radius go. Real entity types, prefab facts injected.
 	//! The S8a deleter lists PierWooden_02_bridge.et and has m_bUsePrefabsListAsProtectedList off.
 	protected static void CheckDeleterDecision()
 	{
@@ -796,7 +796,7 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Bridge deleter (UTR-15): radius 0.3 m, origin to origin, 3D, radius included (vanilla :82)
+	//! Bridge deleter: radius 0.3 m, origin to origin, 3D, radius included (vanilla :82)
 	protected static void CheckDeleterRadius()
 	{
 		float radius = 0.3;
@@ -960,7 +960,7 @@ class CRF_UpTheRiverSelfCheck
 		ExpectDestinations("tunnel_dest_2sites_from_2", twoNetwork, 2, "1");
 		Expect("tunnel_dest_2sites_slot_2_unused", UTR_TunnelRules.GetSlotDestination(twoNetwork, 1, 1) == 2 && UTR_TunnelRules.GetSlotDestination(twoNetwork, 1, 2) == -1, "slot 1 goes to site 2, slot 2 is hidden");
 
-		// The rev 6 shape: three objects, S1 and S3 are landing only
+		// The mission's shape: three objects, S1 and S3 are landing only
 		UTR_TunnelTestSpots five = new UTR_TunnelTestSpots();
 		AddTunnelSite(five, 1, true, 5, true);
 		AddTunnelSite(five, 2, true, 5, true);
@@ -1047,12 +1047,19 @@ class CRF_UpTheRiverSelfCheck
 	//------------------------------------------------------------------------------------------------
 	protected static void CheckTunnelRescue()
 	{
-		Expect("tunnel_guard_fell_below", UTR_TunnelRules.NeedsRescue(10, 8.4, false, false), "1.6 m below the spot");
-		Expect("tunnel_guard_within_tolerance", !UTR_TunnelRules.NeedsRescue(10, 8.5, false, false), "exactly 1.5 m below is allowed");
-		Expect("tunnel_guard_standing_ok", !UTR_TunnelRules.NeedsRescue(10, 10.02, false, false), "on the spot");
-		Expect("tunnel_guard_above_ok", !UTR_TunnelRules.NeedsRescue(10, 13, false, false), "above the spot is not a fall through");
-		Expect("tunnel_guard_still_falling", UTR_TunnelRules.NeedsRescue(10, 10, true, false), "still falling at the spot's height");
-		Expect("tunnel_guard_on_another_character", UTR_TunnelRules.NeedsRescue(10, 10, false, true), "sharing the spot with another character");
+		Expect("tunnel_guard_fell_below", UTR_TunnelRules.NeedsRescue(1, 10, 8.4, false, false), "1.6 m below the spot");
+		Expect("tunnel_guard_within_tolerance", !UTR_TunnelRules.NeedsRescue(1, 10, 8.5, false, false), "exactly 1.5 m below is allowed");
+		Expect("tunnel_guard_standing_ok", !UTR_TunnelRules.NeedsRescue(1, 10, 10.02, false, false), "on the spot");
+		Expect("tunnel_guard_above_ok", !UTR_TunnelRules.NeedsRescue(1, 10, 13, false, false), "above the spot is not a fall through");
+		Expect("tunnel_guard_still_falling", UTR_TunnelRules.NeedsRescue(1, 10, 10, true, false), "still falling at the spot's height");
+		Expect("tunnel_guard_on_another_character", UTR_TunnelRules.NeedsRescue(1, 10, 10, false, true), "sharing the spot with another character at the first check");
+		Expect("tunnel_guard_second_check_ignores_character", !UTR_TunnelRules.NeedsRescue(2, 10, 10, false, true), "a character beside the player at the second check moves nobody");
+		Expect("tunnel_guard_second_check_fell_below", UTR_TunnelRules.NeedsRescue(2, 10, 8.4, false, true), "below the floor still moves the player at the second check");
+		Expect("tunnel_guard_second_check_still_falling", UTR_TunnelRules.NeedsRescue(2, 10, 10, true, false), "still falling moves the player at the second check");
+		Expect("tunnel_guard_second_check_standing_ok", !UTR_TunnelRules.NeedsRescue(2, 10, 10.02, false, false), "standing on the spot at the second check");
+		Expect("tunnel_shared_rebuild_first_use", UTR_TunnelRules.NeedsRebuild(false, false), "nothing built yet");
+		Expect("tunnel_shared_rebuild_same_world_keeps", !UTR_TunnelRules.NeedsRebuild(true, true), "built for this world");
+		Expect("tunnel_shared_rebuild_world_changed", UTR_TunnelRules.NeedsRebuild(true, false), "built for another world");
 		Expect("tunnel_guard_timing", UTR_TunnelRules.GUARD_STAGE_1_MS == 1500 && UTR_TunnelRules.GUARD_STAGE_2_MS == 4000, "checks at 1.5 s and 4 s");
 
 		array<bool> none = {false, false, false, false, false};
@@ -1123,7 +1130,7 @@ class CRF_UpTheRiverSelfCheck
 	protected static void CheckTunnelLabels()
 	{
 		Expect("tunnel_label_defaults", UTR_TunnelRules.GetLabel(1, null) == "HQ bunker" && UTR_TunnelRules.GetLabel(2, null) == "Prison camp" && UTR_TunnelRules.GetLabel(3, null) == "Bone cave" && UTR_TunnelRules.GetLabel(4, null) == "S1" && UTR_TunnelRules.GetLabel(5, null) == "S3",
-			"default labels of the five rev 6 sites");
+			"default labels of the five sites");
 		Expect("tunnel_label_site_6_default", UTR_TunnelRules.GetLabel(6, null) == "Site 6", "site 6 default");
 
 		array<string> custom = {"Command post", "", "Skull cave"};

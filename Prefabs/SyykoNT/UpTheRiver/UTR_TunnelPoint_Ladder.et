@@ -87,5 +87,7 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
   }
  }
  coords 0 0 0
- angles 0 0 0
+ angleX 0
+ angleY 0
+ angleZ 0
 }
