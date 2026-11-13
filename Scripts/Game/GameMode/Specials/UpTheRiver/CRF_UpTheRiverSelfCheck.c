@@ -1,8 +1,9 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverSelfCheck: pure-logic self-check of the Up The River rules.
 //
-// Calls only the static rule functions of CRF_UpTheRiverGamemodeManager and
-// CRF_UpTheRiverTunnelMap (with a fixed name table in place of the world), so it needs no
+// Calls only the static rule functions of CRF_UpTheRiverGamemodeManager,
+// CRF_UpTheRiverTunnelMap (with a fixed name table in place of the world) and
+// UTR_PrefabDeleterEntity (with the peer and prefab facts injected), so it needs no
 // world. The manager runs it once on the server when the mission loads, and a headless
 // Workbench plugin in a test addon can call Run() as well. Prints one PASS or FAIL line
 // per case, tagged [UTR_SELFCHECK].
@@ -36,6 +37,9 @@ class CRF_UpTheRiverSelfCheck
 		CheckTunnelMapDraw();
 		CheckTunnelNetwork();
 		CheckTunnelIcons();
+		CheckDeleterArm();
+		CheckDeleterDecision();
+		CheckDeleterRadius();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -514,6 +518,63 @@ class CRF_UpTheRiverSelfCheck
 
 		CRF_UpTheRiverTunnelMap.GetTriangle(50, 60, 8, vertices);
 		Expect("tunnel_icon_exit_triangle", vertices.Count() == 6 && vertices[1] == 52 && vertices[3] == 68, string.Format("vertices=%1", vertices.Count()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Bridge deleter (UTR-15): arms in play on every peer, never in the World Editor's edit mode.
+	//! Inputs are injected: world edit mode and GetGame().InPlayMode() as each peer reports them.
+	protected static void CheckDeleterArm()
+	{
+		// Dedicated server: not edit mode; InPlayMode recorded false there (missionmakinglessons line 15)
+		Expect("deleter_arms_server_play", UTR_PrefabDeleterEntity.ShouldArm(false, false), "server: editMode=false inPlayMode=false");
+		// Client (also a late joiner, which loads the same world): not edit mode, InPlayMode either way
+		Expect("deleter_arms_client_play", UTR_PrefabDeleterEntity.ShouldArm(false, false) && UTR_PrefabDeleterEntity.ShouldArm(false, true), "client: editMode=false inPlayMode=false or true");
+		// Workbench play mode
+		Expect("deleter_arms_workbench_play", UTR_PrefabDeleterEntity.ShouldArm(false, true), "workbench play: editMode=false inPlayMode=true");
+		// World Editor edit mode
+		Expect("deleter_idle_edit_mode", !UTR_PrefabDeleterEntity.ShouldArm(true, false), "edit mode: editMode=true inPlayMode=false");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Bridge deleter (UTR-15): which entities inside the radius go. Real entity types, prefab facts injected.
+	//! The S8a deleter lists PierWooden_02_bridge.et and has m_bUsePrefabsListAsProtectedList off.
+	protected static void CheckDeleterDecision()
+	{
+		bool mapPieceKept = UTR_PrefabDeleterEntity.IsKeptType(SCR_DestructibleBuildingEntity, SCR_DestructibleBuildingEntity);
+		Expect("deleter_deletes_noprefab", !mapPieceKept && UTR_PrefabDeleterEntity.ShouldDelete(mapPieceKept, true, false, false, false), "map piece with no prefab data, list used");
+		Expect("deleter_deletes_listed", UTR_PrefabDeleterEntity.ShouldDelete(mapPieceKept, true, true, true, false), "prefab in the list, list not protected");
+		Expect("deleter_keeps_unlisted", !UTR_PrefabDeleterEntity.ShouldDelete(mapPieceKept, true, true, false, false), "prefab not in the list");
+		Expect("deleter_deletes_any_without_list", UTR_PrefabDeleterEntity.ShouldDelete(mapPieceKept, false, true, false, false), "empty list: everything in the radius (vanilla)");
+
+		bool deleterKept = UTR_PrefabDeleterEntity.IsKeptType(UTR_PrefabDeleterEntity, UTR_PrefabDeleterEntity);
+		bool vanillaDeleterKept = UTR_PrefabDeleterEntity.IsKeptType(SCR_PrefabDeleterEntity, SCR_PrefabDeleterEntity);
+		Expect("deleter_keeps_deleter", deleterKept && vanillaDeleterKept && !UTR_PrefabDeleterEntity.ShouldDelete(deleterKept, true, false, false, false),
+			"UTR_PrefabDeleterEntity (and vanilla) kept even with no prefab data");
+
+		bool bridgeKept = UTR_PrefabDeleterEntity.IsKeptType(UTR_BridgePartEntity, UTR_BridgePartEntity);
+		Expect("deleter_keeps_replacement", bridgeKept && !UTR_PrefabDeleterEntity.ShouldDelete(bridgeKept, true, false, false, false) && !UTR_PrefabDeleterEntity.ShouldDelete(bridgeKept, true, true, false, false),
+			"UTR_BridgePartEntity root kept with or without prefab data");
+
+		bool childKept = UTR_PrefabDeleterEntity.IsKeptType(GenericEntity, UTR_BridgePartEntity);
+		bool partChildKept = UTR_PrefabDeleterEntity.IsKeptType(UTR_BridgePartEntity, UTR_BridgePartEntity);
+		Expect("deleter_keeps_replacement_child", childKept && partChildKept && !UTR_PrefabDeleterEntity.ShouldDelete(childKept, true, false, false, false),
+			"child of a UTR_BridgePartEntity kept, prefab-less or not");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Bridge deleter (UTR-15): radius 0.3 m, origin to origin, 3D, radius included (vanilla :82)
+	protected static void CheckDeleterRadius()
+	{
+		float radius = 0.3;
+		vector zero = vector.Zero;
+		Expect("deleter_radius_0_29_inside", UTR_PrefabDeleterEntity.IsInsideRadius(zero, Vector(0.29, 0, 0), radius), "0.29 m");
+		Expect("deleter_radius_0_30_inside", UTR_PrefabDeleterEntity.IsInsideRadius(zero, Vector(0.3, 0, 0), radius), "0.30 m (radius included)");
+		Expect("deleter_radius_0_31_outside", !UTR_PrefabDeleterEntity.IsInsideRadius(zero, Vector(0.31, 0, 0), radius), "0.31 m");
+
+		// 3D at the S8a origin: the height counts as much as x and z
+		vector s8a = Vector(840.836, 6.22, 3604.505);
+		Expect("deleter_radius_3d_height", UTR_PrefabDeleterEntity.IsInsideRadius(s8a, s8a + Vector(0, 0.29, 0), radius) && !UTR_PrefabDeleterEntity.IsInsideRadius(s8a, s8a + Vector(0, 0.31, 0), radius),
+			"0.29 m above inside, 0.31 m above outside");
 	}
 }
 
