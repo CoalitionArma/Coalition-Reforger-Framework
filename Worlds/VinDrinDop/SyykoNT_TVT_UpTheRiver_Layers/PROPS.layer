@@ -148,6 +148,48 @@ UTR_PrefabDeleterEntity utr_del_s1_11 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpThe
   "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
  }
 }
+UTR_PrefabDeleterEntity utr_del_pc_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 930.712 -0.198 2991.24
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_pc_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 925.95 0.124 2989.83
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_pc_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 923.365 0.225 2996.06
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_pc_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 928.007 -0.091 2997.82
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_pc_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 931.698 -2.273 2986.49
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_pc_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 928.368 -2.218 2985.27
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
 UTR_PrefabDeleterEntity utr_del_fb_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
  coords 2719.405 232.79 2193.122
  angles 0 0 0
