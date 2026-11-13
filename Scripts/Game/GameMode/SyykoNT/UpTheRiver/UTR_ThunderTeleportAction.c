@@ -18,8 +18,6 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 	[Attribute("utr_thunder_land_ship", "auto", "Exact landing spot of the return trip (no terrain finder)", category: "UTR Thunder")]
 	string m_sReturnLandingName;
 
-	protected bool m_bReturnPole;
-
 	//------------------------------------------------------------------------------------------------
 	//! \return True for the roles of the artillery crew
 	static bool IsThunderRole(COA_EGearRole role)
@@ -50,7 +48,7 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! eturn True for a CRF teleport action with no target and no gearscript: it would do nothing
+	//! \return True for a CRF teleport action with no target and no gearscript: it would do nothing
 	static bool IsBlankAction(string targetName, ResourceName gearscript)
 	{
 		return targetName.IsEmpty() && gearscript.IsEmpty();
@@ -64,18 +62,20 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	override void Init(IEntity pOwnerEntity, GenericComponent pManagerComponent)
+	//! Read at use time: the pole's entity name is not guaranteed to be set when the action initialises
+	//! \return True when the pole carrying this action is the firebase pole
+	protected bool IsReturnPole(IEntity owner)
 	{
-		super.Init(pOwnerEntity, pManagerComponent);
+		if (!owner)
+			return false;
 
-		if (pOwnerEntity)
-			m_bReturnPole = IsReturnTrip(pOwnerEntity.GetName(), m_sReturnPoleName);
+		return IsReturnTrip(owner.GetName(), m_sReturnPoleName);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override bool GetActionNameScript(out string outName)
 	{
-		if (m_bReturnPole)
+		if (IsReturnPole(GetOwner()))
 			outName = "Return to the ship";
 		else
 			outName = "Teleport to the firebase";
@@ -86,7 +86,7 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 	//------------------------------------------------------------------------------------------------
 	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
 	{
-		if (!m_bReturnPole)
+		if (!IsReturnPole(pOwnerEntity))
 		{
 			// Outward trip: CRF's own landing next to the firebase pole
 			super.PerformAction(pOwnerEntity, pUserEntity);
@@ -141,7 +141,7 @@ class UTR_ThunderTeleportAction : CRF_TeleportPlayerAction
 		}
 
 		string destination = m_sObjectNameToTeleportTo;
-		if (m_bReturnPole)
+		if (IsReturnPole(GetOwner()))
 			destination = m_sReturnLandingName;
 
 		if (destination.IsEmpty() || !GetGame().GetWorld().FindEntityByName(destination))
