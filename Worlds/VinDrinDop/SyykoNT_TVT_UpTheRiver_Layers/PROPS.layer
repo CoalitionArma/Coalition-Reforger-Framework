@@ -1,0 +1,12 @@
+GenericEntity utr_block_hq_1 : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
+ coords 824.3 180.86 4471.2
+ angles 0 0 0
+}
+GenericEntity utr_block_s1_1 : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
+ coords 1678.1 2.504 3604.78
+ angles 0 74.4 0
+}
+GenericEntity utr_block_s1_2 : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
+ coords 1599.21 2.059 3646.64
+ angles 0 3.6 0
+}

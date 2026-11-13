@@ -37,3 +37,156 @@ GenericEntity utr_prison_crate : "{587076AAD5B4A6E6}Prefabs/Props/Military/Arsen
 GenericEntity utr_vc_home_flag : "{B014627DDB7FB69B}Prefabs/SyykoNT/UpTheRiver/UTR_FlagPole_VC.et" {
  coords 815.83 183.268 4519.53
 }
+$grp GenericEntity {
+ utr_tun_1_land_1 {
+  coords 822.274 179.311 4478.07
+ }
+ utr_tun_1_land_2 {
+  coords 823.409 179.31 4480.79
+ }
+ utr_tun_1_land_3 {
+  coords 820.161 179.313 4481.29
+ }
+ utr_tun_1_land_4 {
+  coords 819.787 179.312 4478.22
+ }
+ utr_tun_1_land_5 {
+  coords 825.137 179.312 4475.08
+ }
+ utr_tun_1_exit_1 {
+  coords 824.6 182.514 4501.22
+  angles 0 -173.803 0
+ }
+ utr_tun_2_land_1 {
+  coords 124.953 12.316 4006.8
+  angles 0 101.276 0
+ }
+ utr_tun_2_land_2 {
+  coords 127.304 12.316 4007.09
+  angles 0 90.434 0
+ }
+ utr_tun_2_land_3 {
+  coords 127.825 12.315 4010.1
+  angles 0 56.351 0
+ }
+ utr_tun_2_land_4 {
+  coords 122.843 12.316 4010.3
+  angles 0 -9.024 0
+ }
+ utr_tun_2_land_5 {
+  coords 118.265 11.638 4009.29
+  angles 0 -66.882 0
+ }
+ utr_tun_3_land_1 {
+  coords 494.435 0.42 4112.37
+  angles 0 81.809 0
+ }
+ utr_tun_3_land_2 {
+  coords 493.667 0.42 4116.04
+  angles 0 91.939 0
+ }
+ utr_tun_3_land_3 {
+  coords 494.652 0.42 4112.35
+  angles 0 81.667 0
+ }
+ utr_tun_3_land_4 {
+  coords 493.009 0.442 4118.15
+  angles 0 97.357 0
+ }
+ utr_tun_3_land_5 {
+  coords 498.798 0.65 4115.3
+  angles 0 89.929 0
+ }
+ utr_tun_3_exit_1 {
+  coords 514.929 2.268 4115.32
+  angles 0 -91.368 0
+ }
+ utr_tun_4_land_1 {
+  coords 1676.03 0.654 3597.8
+  angles 0 -81.494 0
+ }
+ utr_tun_4_land_2 {
+  coords 1677.31 0.627 3598.06
+  angles 0 -82.416 0
+ }
+ utr_tun_4_land_3 {
+  coords 1675.6 0.567 3599.12
+  angles 0 -84.241 0
+ }
+ utr_tun_4_land_4 {
+  coords 1674.51 0.683 3600.62
+  angles 0 -87.449 0
+ }
+ utr_tun_4_land_5 {
+  coords 1675.84 0.607 3601.81
+  angles 0 -90.198 0
+ }
+ utr_tun_4_exit_1 {
+  coords 1649.82 0.248 3601.72
+  angles 0 94.913 0
+ }
+ utr_tun_4_exit_2 {
+  coords 1598.22 0.168 3641.02
+  angles 0 118.148 0
+ }
+ utr_tun_4_route_1_1 {
+  coords 1663.21 0.69 3601.55
+ }
+ utr_tun_4_route_1_2 {
+  coords 1652.2 0.221 3601.39
+ }
+ utr_tun_4_route_2_1 {
+  coords 1663.21 0.69 3601.55
+ }
+ utr_tun_4_route_2_2 {
+  coords 1652.2 0.221 3601.39
+ }
+ utr_tun_4_route_2_3 {
+  coords 1649.82 0.048 3601.72
+ }
+ utr_tun_4_route_2_4 {
+  coords 1628.43 0.03 3601.78
+ }
+ utr_tun_4_route_2_5 {
+  coords 1607.41 0.789 3605.36
+ }
+ utr_tun_4_route_2_6 {
+  coords 1597.65 1.255 3624.31
+ }
+ utr_tun_5_land_1 {
+  coords 621.486 0.24 3277.51
+ }
+ utr_tun_5_land_2 {
+  coords 620.848 0.453 3269.31
+ }
+ utr_tun_5_land_3 {
+  coords 620.321 0.53 3265.07
+ }
+ utr_tun_5_land_4 {
+  coords 619.753 1.467 3259.12
+ }
+ utr_tun_5_exit_1 {
+  coords 627.083 10.957 3214.35
+  angles 0 -6.92 0
+ }
+ utr_tun_5_exit_2 {
+  coords 632.182 2.573 3287.62
+  angles 0 -149.764 0
+ }
+ utr_tun_5_exit_3 {
+  coords 616.443 4.286 3330.52
+  angles 0 176.209 0
+ }
+}
+GenericEntity utr_tun_1 : "{F38DB4BE0DBE7FF6}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Ladder.et" {
+ coords 825.221 180.38 4471.91
+ angles 0 0 0
+}
+GenericEntity utr_tun_2 : "{E6950128FC8A2009}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Hatch.et" {
+ coords 123.348 12.115 4007.12
+ angles 90 0 0
+}
+GenericEntity utr_tun_3 : "{E6950128FC8A2009}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Hatch.et" {
+ coords 488.428 0.352 4114.82
+ angles 90 0 0
+}
