@@ -111,8 +111,8 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_aStartingWeatherAndTime {
     SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
      m_sWeatherPresetName "Rainy"
-     m_iStartingHour 17
-     m_iStartingMinutes 20
+     m_iStartingHour 16
+     m_iStartingMinutes 50
     }
    }
    m_bRandomWeatherChanges 0
@@ -147,7 +147,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    ""\
    "EXECUTION"\
    "Destroy caches A, B, C and D in that order. Only the current cache can be destroyed, and a search circle on the map marks it. Use the cache's Destroy Cache action: hold it for 15 seconds and the charge is set. Explosives and gunfire will not destroy a cache. Every cache that goes down brings a reinforcement wave for both sides."\
-   "Barracuda and Panther 1 to 3 ride boats 1 to 4, crewed by Tiger 1 to 4. 1PLT and THUNDER ride the HQ boat."\
+   "Panther 1 to 3 ride boats 1 to 3, crewed by Tiger 1 to 3. Barracuda rides boat 4, crewed by Tiger 4. 1PLT and THUNDER ride the HQ boat."\
    "THUNDER can use the flag pole on the quay to move to the firebase on the high ground and back at any time. The ammo crate at the firebase is topped back up every time a cache is destroyed."\
    "After cache C, anyone who dies is taken prisoner and wakes up in a cage at the prison camp. Anyone outside a cage can open its gate."\
    "After cache D, get at least half of the force that started back to the ship or to the firebase. Use the PBRs you still have and the sampans near the prison camp."\
@@ -213,56 +213,8 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6AB0FD241AD3195E}" {
-   m_sCallsign "Barracuda"
-   m_FlagType RECON
-   m_aSlots {
-    LOGI_LEAD
-    DRONE_OPERATOR
-    MEDICAL_OFFICER
-    RIFLEMAN
-    MEDIUM_MACHINEGUN
-    ASSISTANT_MEDIUM_MACHINEGUN
-    SPOTTER
-    RIFLEMAN_DEMO
-   }
-   m_eRespawnPoolType PER_SLOT
-   m_iGroupRespawns -1
-  }
   COA_SlottingGroup "{6AB0FD24614F4585}" {
    m_sCallsign "Panther 1"
-   m_FlagType INFANTRY
-   m_aSlots {
-    SQUAD_LEAD
-    RADIO_TELEPHONE_OPERATOR
-    MEDIC
-    TEAM_LEAD
-    AUTOMATIC_RIFLEMAN
-    ASSISTANT_AUTOMATIC_RIFLEMAN
-    TEAM_LEAD
-    GRENADIER
-   }
-   m_eRespawnPoolType PER_SLOT
-   m_iGroupRespawns -1
-  }
-  COA_SlottingGroup "{6AB0FD246308A524}" {
-   m_sCallsign "Panther 2"
-   m_FlagType INFANTRY
-   m_aSlots {
-    SQUAD_LEAD
-    RADIO_TELEPHONE_OPERATOR
-    MEDIC
-    TEAM_LEAD
-    AUTOMATIC_RIFLEMAN
-    ASSISTANT_AUTOMATIC_RIFLEMAN
-    TEAM_LEAD
-    GRENADIER
-   }
-   m_eRespawnPoolType PER_SLOT
-   m_iGroupRespawns -1
-  }
-  COA_SlottingGroup "{6AB0FD24F99C6137}" {
-   m_sCallsign "Panther 3"
    m_FlagType INFANTRY
    m_aSlots {
     SQUAD_LEAD
@@ -287,6 +239,22 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
+  COA_SlottingGroup "{6AB0FD246308A524}" {
+   m_sCallsign "Panther 2"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    TEAM_LEAD
+    GRENADIER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
   COA_SlottingGroup "{6AB0FD24C4F1F84F}" {
    m_sCallsign "Tiger 2"
    m_FlagType AMPHIBIOUS
@@ -297,12 +265,44 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
+  COA_SlottingGroup "{6AB0FD24F99C6137}" {
+   m_sCallsign "Panther 3"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    TEAM_LEAD
+    GRENADIER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
   COA_SlottingGroup "{6AB0FD24F6893AA8}" {
    m_sCallsign "Tiger 3"
    m_FlagType AMPHIBIOUS
    m_aSlots {
     VEHICLE_DRIVER
     VEHICLE_GUNNER
+   }
+   m_eRespawnPoolType PER_SLOT
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6AB0FD241AD3195E}" {
+   m_sCallsign "Barracuda"
+   m_FlagType RECON
+   m_aSlots {
+    LOGI_LEAD
+    DRONE_OPERATOR
+    MEDICAL_OFFICER
+    RIFLEMAN
+    MEDIUM_MACHINEGUN
+    ASSISTANT_MEDIUM_MACHINEGUN
+    SPOTTER
+    RIFLEMAN_DEMO
    }
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
