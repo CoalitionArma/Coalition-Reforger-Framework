@@ -106,6 +106,9 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     40
    }
   }
+  CRF_VehicleGearscriptManager "{69F92C24F37D31F8}" {
+   m_fSpawnClearanceRadius 2
+  }
   SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
    m_bRandomStartingWeather 0
    m_aStartingWeatherAndTime {
@@ -331,7 +334,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  }
  m_OPFORSlots {
   COA_SlottingGroup "{6AB0FD240537E1E2}" {
-   m_sCallsign "VC HQ"
+   m_sCallsign "VC Command"
    m_FlagType SIGNAL
    m_aSlots {
     PLATOON_LEADER
@@ -498,7 +501,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       m_aGroupFrequencyOverrides {
        CVON_GroupFrequencyContainer "{6A657F668C3AD896}" {
         m_aGroupNames {
-         "VC HQ"
+         "VC Command"
          "Cell"
         }
         m_aLRFrequencies {

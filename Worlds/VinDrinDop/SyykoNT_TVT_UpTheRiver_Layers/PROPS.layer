@@ -313,8 +313,8 @@ UTR_PrefabDeleterEntity utr_del_fbw_10_b : "{DB7F57526EF79494}Prefabs/SyykoNT/Up
  angles 0 0 0
 }
 Turret utr_howitzer_1 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2A1/Howitzer_M2A1.et" {
- coords 2738.16 232.385 2210.91
- angles 0 322 0
+ coords 2743.42 232.415 2221.39
+ angles 0 310 0
 }
 Turret utr_howitzer_2 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2A1/Howitzer_M2A1.et" {
  coords 2729.97 232.38 2216.53

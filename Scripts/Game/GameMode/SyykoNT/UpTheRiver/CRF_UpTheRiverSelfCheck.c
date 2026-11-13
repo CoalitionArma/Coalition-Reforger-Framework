@@ -48,6 +48,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckThunderTeleport();
 		CheckThunderAmmo();
 		CheckTunnelTeleport();
+		CheckBoatFuel();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -1007,6 +1008,25 @@ class CRF_UpTheRiverSelfCheck
 		}
 
 		return text;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Boat fuel: the spawner name list, the fill decision (new vehicle only) and the full-tank test
+	protected static void CheckBoatFuel()
+	{
+		array<string> names = {};
+		UTR_BoatFuel.BuildNames(names);
+		Expect("boat_fuel_names_cover_every_spawner", names.Count() == 17 && names[0] == "utr_pbr_1" && names[5] == "utr_pbr_6" && names[6] == "utr_sampan_vc_1" && names[11] == "utr_sampan_vc_6" && names[12] == "utr_sampan_exfil_1" && names[16] == "utr_sampan_exfil_5",
+			string.Format("%1 names, first %2, last %3", names.Count(), names[0], names[names.Count() - 1]));
+
+		Expect("boat_fuel_fills_new_vehicle_once", UTR_BoatFuel.NeedsFill("", "12") && !UTR_BoatFuel.NeedsFill("12", "12") && UTR_BoatFuel.NeedsFill("12", "40") && !UTR_BoatFuel.NeedsFill("12", "") && !UTR_BoatFuel.NeedsFill("", ""),
+			"a first vehicle and a respawned one (new id) are filled, the same one is not filled again, no vehicle means no fill");
+
+		Expect("boat_fuel_full_tank_test", UTR_BoatFuel.IsFull(600, 600) && UTR_BoatFuel.IsFull(80, 80) && !UTR_BoatFuel.IsFull(450, 600) && !UTR_BoatFuel.IsFull(60, 80) && !UTR_BoatFuel.IsFull(0, 0),
+			"600 of 600 and 80 of 80 are full; the shipped 450 of 600 and 60 of 80 are not");
+
+		Expect("boat_fuel_log_percent", UTR_BoatFuel.Percent(450, 600) == 75 && UTR_BoatFuel.Percent(60, 80) == 75 && UTR_BoatFuel.Percent(600, 600) == 100 && UTR_BoatFuel.Percent(5, 0) == 0,
+			"450 of 600 reads 75, 60 of 80 reads 75, a full tank reads 100");
 	}
 
 	//------------------------------------------------------------------------------------------------

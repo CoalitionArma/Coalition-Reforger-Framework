@@ -220,6 +220,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected ref array<ref CRF_UpTheRiverPrisonerRecord> m_aPrisonerRecords = {};	//!< Role and group each prisoner slot had before the move
 	protected ref array<SCR_AIGroup> m_aPrisonGroups = {};
 
+	//! Server only: fills each boat's tanks to 100 percent when its spawner puts a new vehicle out
+	protected ref UTR_BoatFuel m_BoatFuel = new UTR_BoatFuel();
+
 	//! Client only (any machine that renders): the tunnel map overlay
 	protected ref CRF_UpTheRiverTunnelMap m_TunnelMap;
 
@@ -256,6 +259,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			Print(string.Format("%1 'Respawn On Cache Destroyed' is on; Up The River ignores it and runs its own waves. Set it to 0.", LOG), LogLevel.WARNING);
 
 		GetGame().GetCallqueue().CallLater(ServerPoll, POLL_INTERVAL_MS, true);
+		GetGame().GetCallqueue().CallLater(BoatFuelPoll, BOAT_FUEL_POLL_MS, true);
 		GetGame().GetCallqueue().CallLater(StockCrates, m_iInitDelayMs + CRATE_STOCK_EXTRA_DELAY_MS, false);
 		GetGame().GetCallqueue().CallLater(CheckWorldSetup, m_iInitDelayMs + SETUP_CHECK_EXTRA_DELAY_MS, false);
 	}
@@ -266,6 +270,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (GetGame())
 		{
 			GetGame().GetCallqueue().Remove(ServerPoll);
+			GetGame().GetCallqueue().Remove(BoatFuelPoll);
 			GetGame().GetCallqueue().Remove(StockCrates);
 			GetGame().GetCallqueue().Remove(CheckWorldSetup);
 			GetGame().GetCallqueue().Remove(ExfilCheck);
@@ -538,6 +543,14 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		ApplyCacheDamage();
 
 		CheckTimeLimit();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tops up the tanks of any boat the spawners put out since the last pass (first spawn and respawns)
+	protected void BoatFuelPoll()
+	{
+		if (m_BoatFuel)
+			m_BoatFuel.Poll();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1615,6 +1628,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 	protected static const string LOG						= "[CRF_UpTheRiver]";
 	protected static const int POLL_INTERVAL_MS				= 2000;
+	protected static const int BOAT_FUEL_POLL_MS			= 1000;
 	protected static const int EXFIL_CHECK_INTERVAL_MS		= 5000;
 	protected static const int CRATE_STOCK_EXTRA_DELAY_MS	= 3000;
 	protected static const int SETUP_CHECK_EXTRA_DELAY_MS	= 4000;
