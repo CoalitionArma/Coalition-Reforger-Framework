@@ -372,7 +372,7 @@ GenericEntity {
     Hierarchy "{1C8041304F762F75}" {
     }
    }
-   coords -10.215 0.8561 1.25
+   coords -10.215 0.8561 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -383,7 +383,7 @@ GenericEntity {
     Hierarchy "{449C69110382D62D}" {
     }
    }
-   coords -7.975 -0.6 1.25
+   coords -7.975 -0.6 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -394,7 +394,7 @@ GenericEntity {
     Hierarchy "{DF88B692BEF5A55F}" {
     }
    }
-   coords -5.735 -0.6 1.25
+   coords -5.735 -0.6 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -405,7 +405,7 @@ GenericEntity {
     Hierarchy "{80259F8DCC0BA4A0}" {
     }
    }
-   coords -3.495 -0.6 1.25
+   coords -3.495 -0.6 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -416,7 +416,7 @@ GenericEntity {
     Hierarchy "{26718433F6527E8E}" {
     }
    }
-   coords -1.255 -0.6 1.25
+   coords -1.255 -0.6 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -427,7 +427,7 @@ GenericEntity {
     Hierarchy "{85F615048C6AB9AC}" {
     }
    }
-   coords 0.985 -0.6 1.25
+   coords 0.985 -0.6 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -438,7 +438,7 @@ GenericEntity {
     Hierarchy "{6F1792A054731E7F}" {
     }
    }
-   coords 3.225 -0.6 1.25
+   coords 3.225 -0.6 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -449,7 +449,7 @@ GenericEntity {
     Hierarchy "{9FCB6185DEBAEF04}" {
     }
    }
-   coords 5.465 -0.2263 1.25
+   coords 5.465 -0.2263 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -460,7 +460,7 @@ GenericEntity {
     Hierarchy "{8BB4BC991A10581E}" {
     }
    }
-   coords 7.705 0.0557 1.25
+   coords 7.705 0.0557 -1.25
    angleX 0
    angleY 0
    angleZ 0
@@ -471,7 +471,7 @@ GenericEntity {
     Hierarchy "{DD52CE8A5C05A9A1}" {
     }
    }
-   coords -8.175 0.99 1.25
+   coords -8.175 0.99 -1.25
   }
   GenericEntity : "{71B834B133AA3DB3}Prefabs/Props/Naval/FishingNet_01.et" {
    ID "B66F817FA72E1873"
@@ -479,7 +479,7 @@ GenericEntity {
     Hierarchy "{7C215E03660FA1C3}" {
     }
    }
-   coords -1.455 0.99 1.25
+   coords -1.455 0.99 -1.25
   }
   GenericEntity : "{71B834B133AA3DB3}Prefabs/Props/Naval/FishingNet_01.et" {
    ID "4E6142B2082477BD"
@@ -487,7 +487,7 @@ GenericEntity {
     Hierarchy "{B4B84635E7EF12CC}" {
     }
    }
-   coords 5.265 1.3637 1.25
+   coords 5.265 1.3637 -1.25
   }
   GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
    ID "BDD849D954295377"
@@ -495,7 +495,7 @@ GenericEntity {
     Hierarchy "{E8814613A22D6AE9}" {
     }
    }
-   coords -10.46 -0.0449 2.65
+   coords -10.46 -0.0449 -2.65
   }
   GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
    ID "4EFB171FB95B80B6"
@@ -503,7 +503,7 @@ GenericEntity {
     Hierarchy "{5CBA446C578A9999}" {
     }
    }
-   coords -5.98 -0.05 2.65
+   coords -5.98 -0.05 -2.65
   }
   GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
    ID "645ACC7BA3BAD325"
@@ -511,7 +511,7 @@ GenericEntity {
     Hierarchy "{9B3F2CFE516C5B79}" {
     }
    }
-   coords -1.5 -0.05 2.65
+   coords -1.5 -0.05 -2.65
   }
   GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
    ID "C56B7B7835DF64A3"
@@ -519,7 +519,7 @@ GenericEntity {
     Hierarchy "{B1178AA4C06076AB}" {
     }
    }
-   coords 2.98 -0.05 2.65
+   coords 2.98 -0.05 -2.65
   }
   GenericEntity : "{EDEF11FBC42A08F4}Prefabs/Props/Naval/FishingBuoy_01.et" {
    ID "127CFD6C4F2C2672"
@@ -527,7 +527,7 @@ GenericEntity {
     Hierarchy "{365F94E93701FB14}" {
     }
    }
-   coords 7.46 -0.0353 2.65
+   coords 7.46 -0.0353 -2.65
   }
  }
 }

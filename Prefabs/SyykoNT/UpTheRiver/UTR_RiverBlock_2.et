@@ -7,6 +7,132 @@ GenericEntity {
  Flags 0x403 0x80000
  {
   GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "80C719A3B02F4FC1"
+   components {
+    Hierarchy "{A54EF7FF11923EC1}" {
+    }
+   }
+   coords -19.5 -0.5211 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "460F0FEC10EC2082"
+   components {
+    Hierarchy "{268AF4CD6AD14639}" {
+    }
+   }
+   coords -19 -0.5509 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "708F6BD66F5F8761"
+   components {
+    Hierarchy "{9E9CE162B78D7EA4}" {
+    }
+   }
+   coords -18.5 -0.5803 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "EEBE0EF53364AEEF"
+   components {
+    Hierarchy "{0B9565A7B25E0335}" {
+    }
+   }
+   coords -18 -0.6011 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "AE6F112E0C08446B"
+   components {
+    Hierarchy "{437EBDEB5A6DC282}" {
+    }
+   }
+   coords -17.5 -0.6219 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "11962C65D2841CFA"
+   components {
+    Hierarchy "{5240CBA08BF0A26A}" {
+    }
+   }
+   coords -17 -0.6427 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "6C1A61DE43648EB4"
+   components {
+    Hierarchy "{D5981CFC12E64FAE}" {
+    }
+   }
+   coords -16.5 -0.6635 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "E4105DB3CF9A23BF"
+   components {
+    Hierarchy "{A5F9D772FE849A14}" {
+    }
+   }
+   coords -16 -0.6844 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "93836C5DC0FBCEC3"
+   components {
+    Hierarchy "{CC31D6AEBADB992E}" {
+    }
+   }
+   coords -15.5 -0.7052 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "EB169847DBC8C19D"
+   components {
+    Hierarchy "{A7BF4934FD47461A}" {
+    }
+   }
+   coords -15 -0.7273 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "12C436F93B2F0678"
+   components {
+    Hierarchy "{4460E6E3BB2D6B4E}" {
+    }
+   }
+   coords -14.5 -0.7572 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "AA5BDE690E19137D"
+   components {
+    Hierarchy "{13CBEF9A3B38E611}" {
+    }
+   }
+   coords -14 -0.7871 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "3D82A3799A651B71"
+   components {
+    Hierarchy "{16ADA57B663D4DBA}" {
+    }
+   }
+   coords -13.5 -0.8324 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
+   ID "9D2F542BA4363C4E"
+   components {
+    Hierarchy "{CCD4146359B887E3}" {
+    }
+   }
+   coords -13 -0.9077 0
+   scale 20
+  }
+  GenericEntity : "{5E71D3CC9D60913A}Imported Models/Bamboo.et" {
    ID "1B82885E26F34545"
    components {
     Hierarchy "{17043F25C7A2BE33}" {
