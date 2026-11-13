@@ -1,7 +1,8 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverSelfCheck: pure-logic self-check of the Up The River rules.
 //
-// Calls only the static rule functions of CRF_UpTheRiverGamemodeManager, so it needs no
+// Calls only the static rule functions of CRF_UpTheRiverGamemodeManager and
+// CRF_UpTheRiverTunnelMap (with a fixed name table in place of the world), so it needs no
 // world. The manager runs it once on the server when the mission loads, and a headless
 // Workbench plugin in a test addon can call Run() as well. Prints one PASS or FAIL line
 // per case, tagged [UTR_SELFCHECK].
@@ -32,6 +33,9 @@ class CRF_UpTheRiverSelfCheck
 		CheckSpawnHomeRestore();
 		CheckRefusalLabels();
 		CheckCacheTotal();
+		CheckTunnelMapDraw();
+		CheckTunnelNetwork();
+		CheckTunnelIcons();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -363,5 +367,171 @@ class CRF_UpTheRiverSelfCheck
 		Expect("cache_total_2_warns", !CRF_UpTheRiverGamemodeManager.GetCacheTotalProblem(2).IsEmpty(), "total=2");
 		Expect("cache_total_0_warns", !CRF_UpTheRiverGamemodeManager.GetCacheTotalProblem(0).IsEmpty(), "total=0");
 		Expect("cache_total_4_warns", !CRF_UpTheRiverGamemodeManager.GetCacheTotalProblem(4).IsEmpty(), "total=4");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tunnel map (UTR-8): who gets the overlay
+	protected static void CheckTunnelMapDraw()
+	{
+		Expect("tunnel_draw_opfor_with_item", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, true), "faction=OPFOR alive item");
+		Expect("tunnel_none_opfor_without_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, false), "faction=OPFOR alive no item");
+		Expect("tunnel_none_blufor_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "OPFOR", true, true), "faction=BLUFOR alive item");
+		Expect("tunnel_none_prisoner_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "OPFOR", true, true), "faction=CIV (prisoner) alive item");
+		Expect("tunnel_none_dead_opfor", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", false, true), "faction=OPFOR dead item");
+		Expect("tunnel_none_no_character", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "OPFOR", false, false), "no character (spectator)");
+		Expect("tunnel_none_unset_side", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", true, true), "defending side not set");
+
+		// Re-checked on every map open: item carried, dropped, picked up again
+		array<bool> carried = {true, false, true};
+		string seen;
+		foreach (bool hasItem : carried)
+		{
+			if (CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, hasItem))
+				seen += "1";
+			else
+				seen += "0";
+		}
+
+		Expect("tunnel_recheck_each_open", seen == "101", string.Format("opens=%1 drawn=%2", carried.Count(), seen));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static CRF_UpTheRiverTunnelNetwork BuildTestNetwork(notnull CRF_UpTheRiverTunnelTestNames names)
+	{
+		CRF_UpTheRiverTunnelNetwork network = new CRF_UpTheRiverTunnelNetwork();
+		CRF_UpTheRiverTunnelMap.BuildNetwork(names, network);
+		return network;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static bool SameLine(notnull array<vector> line, notnull array<vector> expected)
+	{
+		if (line.Count() != expected.Count())
+			return false;
+
+		foreach (int i, vector position : expected)
+		{
+			if (vector.DistanceSq(line[i], position) > 0.0001)
+				return false;
+		}
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tunnel map (UTR-8): reading the named entities and grouping the routes by point
+	protected static void CheckTunnelNetwork()
+	{
+		// Full network: 3 points with exits; point 1 has 2 route points, point 2 has 1, point 3 none
+		CRF_UpTheRiverTunnelTestNames full = new CRF_UpTheRiverTunnelTestNames();
+		full.Add("utr_tun_1", Vector(100, 0, 100));
+		full.Add("utr_tun_1_exit", Vector(105, 0, 100));
+		full.Add("utr_tun_2", Vector(200, 0, 100));
+		full.Add("utr_tun_2_exit", Vector(205, 0, 100));
+		full.Add("utr_tun_3", Vector(300, 0, 100));
+		full.Add("utr_tun_3_exit", Vector(305, 0, 100));
+		full.Add("utr_tun_1_route_1", Vector(130, 0, 110));
+		full.Add("utr_tun_1_route_2", Vector(160, 0, 120));
+		full.Add("utr_tun_2_route_1", Vector(250, 0, 90));
+		CRF_UpTheRiverTunnelNetwork net = BuildTestNetwork(full);
+
+		Expect("tunnel_full_points", net.m_aPointNumbers.Count() == 3 && net.m_aHasExit[0] && net.m_aHasExit[1] && net.m_aHasExit[2], string.Format("points=%1", net.m_aPointNumbers.Count()));
+		Expect("tunnel_full_route_pairs", net.m_aRouteLines.Count() == 2 && net.m_aRouteFrom[0] == 1 && net.m_aRouteTo[0] == 2 && net.m_aRouteFrom[1] == 2 && net.m_aRouteTo[1] == 3,
+			string.Format("routes=%1 (expected 1>2, 2>3; point 3 has no route points)", net.m_aRouteLines.Count()));
+		Expect("tunnel_full_route_vertices", net.m_aRouteLines.Count() == 2 && net.m_aRouteLines[0].Count() == 4 && net.m_aRouteLines[1].Count() == 3, "route 1: point+2+next=4, route 2: point+1+next=3");
+		array<vector> expectedLine = {};
+		expectedLine.Insert(Vector(100, 0, 100));
+		expectedLine.Insert(Vector(130, 0, 110));
+		expectedLine.Insert(Vector(160, 0, 120));
+		expectedLine.Insert(Vector(200, 0, 100));
+		Expect("tunnel_full_route_order", net.m_aRouteLines.Count() >= 1 && SameLine(net.m_aRouteLines[0], expectedLine), "point 1, route_1, route_2, point 2");
+		Expect("tunnel_full_no_warning", net.m_aMissingNames.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), string.Format("missing=%1", net.m_aMissingNames.Count()));
+
+		// Last point's route has no next point: drawn open
+		CRF_UpTheRiverTunnelTestNames lastOpen = new CRF_UpTheRiverTunnelTestNames();
+		lastOpen.Add("utr_tun_1", Vector(100, 0, 100));
+		lastOpen.Add("utr_tun_1_exit", Vector(105, 0, 100));
+		lastOpen.Add("utr_tun_2", Vector(200, 0, 100));
+		lastOpen.Add("utr_tun_2_exit", Vector(205, 0, 100));
+		lastOpen.Add("utr_tun_2_route_1", Vector(230, 0, 100));
+		lastOpen.Add("utr_tun_2_route_2", Vector(260, 0, 100));
+		net = BuildTestNetwork(lastOpen);
+		Expect("tunnel_last_route_open", net.m_aRouteLines.Count() == 1 && net.m_aRouteFrom[0] == 2 && net.m_aRouteTo[0] == -1 && net.m_aRouteLines[0].Count() == 3, "route 2 > none, point+2 vertices");
+
+		// Missing point 2: one warning, route 1 goes to point 3
+		CRF_UpTheRiverTunnelTestNames gap = new CRF_UpTheRiverTunnelTestNames();
+		gap.Add("utr_tun_1", Vector(100, 0, 100));
+		gap.Add("utr_tun_1_exit", Vector(105, 0, 100));
+		gap.Add("utr_tun_3", Vector(300, 0, 100));
+		gap.Add("utr_tun_3_exit", Vector(305, 0, 100));
+		gap.Add("utr_tun_1_route_1", Vector(200, 0, 100));
+		net = BuildTestNetwork(gap);
+		Expect("tunnel_gap_point_skipped", net.m_aPointNumbers.Count() == 2 && net.m_aRouteTo.Count() == 1 && net.m_aRouteTo[0] == 3 && net.m_aMissingNames.Contains("utr_tun_2") && !CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(),
+			string.Format("points=%1 missing=%2", net.m_aPointNumbers.Count(), net.m_aMissingNames.Count()));
+
+		// Missing exit: the point still draws, the exit is reported
+		CRF_UpTheRiverTunnelTestNames noExit = new CRF_UpTheRiverTunnelTestNames();
+		noExit.Add("utr_tun_1", Vector(100, 0, 100));
+		noExit.Add("utr_tun_1_exit", Vector(105, 0, 100));
+		noExit.Add("utr_tun_2", Vector(200, 0, 100));
+		net = BuildTestNetwork(noExit);
+		Expect("tunnel_missing_exit", net.m_aPointNumbers.Count() == 2 && net.m_aHasExit[0] && !net.m_aHasExit[1] && net.m_aMissingNames.Contains("utr_tun_2_exit") && net.m_aMissingNames.Count() == 1,
+			string.Format("missing=%1", net.m_aMissingNames.Count()));
+
+		// Missing route point inside a route: skipped and reported
+		CRF_UpTheRiverTunnelTestNames routeGap = new CRF_UpTheRiverTunnelTestNames();
+		routeGap.Add("utr_tun_1", Vector(100, 0, 100));
+		routeGap.Add("utr_tun_1_exit", Vector(105, 0, 100));
+		routeGap.Add("utr_tun_2", Vector(200, 0, 100));
+		routeGap.Add("utr_tun_2_exit", Vector(205, 0, 100));
+		routeGap.Add("utr_tun_1_route_1", Vector(130, 0, 100));
+		routeGap.Add("utr_tun_1_route_3", Vector(170, 0, 100));
+		net = BuildTestNetwork(routeGap);
+		Expect("tunnel_route_gap_skipped", net.m_aRouteLines.Count() == 1 && net.m_aRouteLines[0].Count() == 4 && net.m_aMissingNames.Contains("utr_tun_1_route_2"), "point+route_1+route_3+next=4");
+
+		// End of the list: 3 missing numbers in a row end it, so point 6 is not read
+		CRF_UpTheRiverTunnelTestNames endOfList = new CRF_UpTheRiverTunnelTestNames();
+		endOfList.Add("utr_tun_1", Vector(100, 0, 100));
+		endOfList.Add("utr_tun_1_exit", Vector(105, 0, 100));
+		endOfList.Add("utr_tun_2", Vector(200, 0, 100));
+		endOfList.Add("utr_tun_2_exit", Vector(205, 0, 100));
+		endOfList.Add("utr_tun_6", Vector(600, 0, 100));
+		net = BuildTestNetwork(endOfList);
+		Expect("tunnel_end_of_list", net.m_aPointNumbers.Count() == 2 && net.m_aMissingNames.IsEmpty(), string.Format("points=%1 missing=%2", net.m_aPointNumbers.Count(), net.m_aMissingNames.Count()));
+
+		// Nothing placed: no crash, nothing drawn, one warning
+		net = BuildTestNetwork(new CRF_UpTheRiverTunnelTestNames());
+		Expect("tunnel_empty_world", net.m_aPointNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && !CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "no names");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tunnel map (UTR-8): icon shapes
+	protected static void CheckTunnelIcons()
+	{
+		array<float> vertices = {};
+		CRF_UpTheRiverTunnelMap.GetDiamond(50, 60, 9, vertices);
+		Expect("tunnel_icon_point_diamond", vertices.Count() == 8 && vertices[0] == 50 && vertices[1] == 51 && vertices[2] == 59, string.Format("vertices=%1", vertices.Count()));
+
+		CRF_UpTheRiverTunnelMap.GetTriangle(50, 60, 8, vertices);
+		Expect("tunnel_icon_exit_triangle", vertices.Count() == 6 && vertices[1] == 52 && vertices[3] == 68, string.Format("vertices=%1", vertices.Count()));
+	}
+}
+
+//------------------------------------------------------------------------------------
+//! Fixed name table standing in for the world in the tunnel map self-check
+class CRF_UpTheRiverTunnelTestNames : CRF_UpTheRiverTunnelNameSource
+{
+	protected ref map<string, vector> m_mNames = new map<string, vector>();
+
+	//------------------------------------------------------------------------------------------------
+	void Add(string entityName, vector position)
+	{
+		m_mNames.Set(entityName, position);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool FindPosition(string entityName, out vector position)
+	{
+		return m_mNames.Find(entityName, position);
 	}
 }

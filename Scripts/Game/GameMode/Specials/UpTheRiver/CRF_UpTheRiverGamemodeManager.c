@@ -13,8 +13,11 @@
 // once in a prison cell, 30 s later, by a direct RespawnPlayer call (Boat Patrol SendToJail
 // without its CanPlayerRespawn gate). Prisoners are freed by the map's own cage gates.
 //
-// Started from the reviewed Blue Dawn I manager (BD-5, 3c7b1716). Tunnels (UTR-7, UTR-8)
-// are not part of this file yet.
+// Tunnel map (UTR-8): on machines that render, this component starts CRF_UpTheRiverTunnelMap
+// (CRF_UpTheRiverTunnelMap.c) and gives it a POSTFRAME event while its overlay is on the map.
+//
+// Started from the reviewed Blue Dawn I manager (BD-5, 3c7b1716). The tunnel teleport (UTR-7)
+// is not part of this file yet.
 //------------------------------------------------------------------------------------
 
 //! A placed crate the mission fills on the server (layer crate inventories come up empty)
@@ -147,6 +150,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected ref array<int> m_aPrisonPendingPlayerIds = {};	//!< Dead players waiting for the cell respawn
 	protected ref array<SCR_AIGroup> m_aPrisonGroups = {};
 
+	//! Client only (any machine that renders): the tunnel map overlay
+	protected ref CRF_UpTheRiverTunnelMap m_TunnelMap;
+
 	//===================================================================================
 	// LIFECYCLE
 	//===================================================================================
@@ -163,6 +169,10 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	override void EOnInit(IEntity owner)
 	{
 		super.EOnInit(owner);
+
+		// Tunnel map overlay: only where a map can be shown (a dedicated server renders nothing)
+		if (!SCR_Global.IsEditMode() && !System.IsConsoleApp())
+			m_TunnelMap = new CRF_UpTheRiverTunnelMap(this);
 
 		if (SCR_Global.IsEditMode() || !Replication.IsServer())
 			return;
@@ -196,7 +206,35 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 			GetGame().GetCallqueue().Remove(CheckPrisonerSpawned);
 		}
 
+		if (m_TunnelMap)
+		{
+			m_TunnelMap.Stop();
+			m_TunnelMap = null;
+		}
+
 		super.OnDelete(owner);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Per-frame redraw of the tunnel map overlay (the COA_BorderBase pattern); on only while it is shown
+	override protected void EOnPostFrame(IEntity owner, float timeSlice)
+	{
+		if (m_TunnelMap)
+			m_TunnelMap.Update();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Called by CRF_UpTheRiverTunnelMap when its overlay is added to or removed from the map
+	void SetTunnelMapFrameUpdates(bool enable)
+	{
+		IEntity owner = GetOwner();
+		if (!owner)
+			return;
+
+		if (enable)
+			SetEventMask(owner, EntityEvent.POSTFRAME);
+		else
+			ClearEventMask(owner, EntityEvent.POSTFRAME);
 	}
 
 	//===================================================================================
