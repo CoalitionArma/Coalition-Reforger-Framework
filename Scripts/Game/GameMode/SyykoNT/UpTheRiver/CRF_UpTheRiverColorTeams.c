@@ -5,7 +5,7 @@
 // uses its own roles so its gear can differ from the Army squads, and CRF leaves most of
 // those roles white. In Up The River only, on BLUFOR slots: the Point Man (RIFLEMAN),
 // M60 Gunner (MEDIUM_MACHINEGUN) and Assistant Gunner (ASSISTANT_MEDIUM_MACHINEGUN) are
-// Red; the Team Leader (SPOTTER) and Grenadier (RIFLEMAN_DEMO) are Green. Every other case
+// Red; the Team Leader (SPOTTER) and Automatic Rifleman (RIFLEMAN_DEMO) are Green. Every other case
 // goes to the CRF method unchanged, so other missions keep CRF's colours.
 //
 // The lobby slot icons call the same method (CRF_CSI_ColorTeam.c ApplySlotIconColor), so
