@@ -1330,6 +1330,11 @@ class CRF_UpTheRiverSelfCheck
 		Expect("respawn_wave_tops_up_only_its_crate", states == "2/30/3 4/30/8 2/30/3 2/30/3",
 			"tents_1, vc_main, vc_prison, tents_2 after a wave at the VC main point: " + states);
 
+		// A list that repeats a prefab is caught; the lists above have none
+		array<ResourceName> twice = {rifle, mag, rifle};
+		Expect("respawn_crate_duplicate_prefab_caught", UTR_RespawnCrates.HasDuplicatePrefab(twice) && !UTR_RespawnCrates.HasDuplicatePrefab(prefabs) && !UTR_RespawnCrates.HasDuplicatePrefab(new array<ResourceName>()),
+			"rifle listed twice is a duplicate; the three-prefab list and an empty list are not");
+
 		// A crate with no list plans nothing
 		CRF_UpTheRiverRespawnCrate emptyEntry = new CRF_UpTheRiverRespawnCrate();
 		UTR_RespawnCrates.PlanCrate(emptyEntry, crate, had, toAdd);

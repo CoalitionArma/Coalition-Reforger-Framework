@@ -50,6 +50,20 @@ class UTR_RespawnCrates
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! \return True when a prefab is listed more than once. Lists must not repeat a prefab: the count of that
+	//! prefab would be planned once per entry, so the crate would be over-filled and then never topped up.
+	static bool HasDuplicatePrefab(notnull array<ResourceName> prefabs)
+	{
+		foreach (int i, ResourceName prefab : prefabs)
+		{
+			if (prefabs.Find(prefab) != i)
+				return true;
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Fills had and toAdd, one entry per list prefab, from the prefabs of the root items in the crate
 	static void PlanCrate(notnull CRF_UpTheRiverCrateStock stock, notnull array<ResourceName> contents, notnull array<int> had, notnull array<int> toAdd)
 	{
@@ -57,6 +71,9 @@ class UTR_RespawnCrates
 		toAdd.Clear();
 		if (!stock.m_aPrefabs)
 			return;
+
+		if (HasDuplicatePrefab(stock.m_aPrefabs) && UTR_ThunderAmmo.MarkWarned(s_aWarnedCrates, stock.m_sCrateName + "|duplicate"))
+			Print(string.Format("%1 Respawn crate '%2' lists the same prefab twice; a list must not repeat a prefab.", LOG, stock.m_sCrateName), LogLevel.WARNING);
 
 		array<int> counts = {};
 		ResolveCounts(stock, counts);
