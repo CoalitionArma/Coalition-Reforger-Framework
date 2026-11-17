@@ -47,6 +47,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckColorTeams();
 		CheckThunderTeleport();
 		CheckThunderAmmo();
+		CheckRespawnCrates();
 		CheckTunnelTeleport();
 		CheckBoatFuel();
 
@@ -1176,6 +1177,166 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected static CRF_UpTheRiverRespawnCrate MakeRespawnEntry(string crateName, string wavePoint, notnull array<ResourceName> prefabs, notnull array<int> counts)
+	{
+		CRF_UpTheRiverRespawnCrate entry = new CRF_UpTheRiverRespawnCrate();
+		entry.m_sCrateName = crateName;
+		entry.m_sWavePointName = wavePoint;
+		entry.m_aPrefabs = new array<ResourceName>();
+		entry.m_aPrefabs.Copy(prefabs);
+		entry.m_aCounts = new array<int>();
+		entry.m_aCounts.Copy(counts);
+		return entry;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One top-up of a respawn crate as the server does it: plan from what the crate holds, then add the planned items
+	protected static void RespawnTopUp(notnull CRF_UpTheRiverRespawnCrate entry, notnull array<ResourceName> crate, notnull array<int> had, notnull array<int> toAdd)
+	{
+		UTR_RespawnCrates.PlanCrate(entry, crate, had, toAdd);
+		foreach (int i, ResourceName prefab : entry.m_aPrefabs)
+			AmmoPut(crate, prefab, toAdd[i]);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Respawn gear crates: fill, top up after none, some and all taken, extras kept, part-used magazines, wave point matching
+	protected static void CheckRespawnCrates()
+	{
+		string rifle = "{0123456789ABCDEF}Prefabs/Weapons/Rifles/Test/Rifle_A.et";
+		string mag = "{0123456789ABCDE0}Prefabs/Weapons/Magazines/Test/Mag_A.et";
+		string nade = "{0123456789ABCDE1}Prefabs/Weapons/Grenades/Test/Nade_A.et";
+		array<ResourceName> prefabs = {rifle, mag, nade};
+		array<int> counts = {4, 30, 8};
+		CRF_UpTheRiverRespawnCrate entry = MakeRespawnEntry("utr_resp_crate_test", "utr_wave_test", prefabs, counts);
+		array<int> had = {};
+		array<int> toAdd = {};
+		array<ResourceName> crate = {};
+
+		// Round start: an empty crate is filled to the list
+		RespawnTopUp(entry, crate, had, toAdd);
+		Expect("respawn_crate_fill_from_empty", had[0] == 0 && had[1] == 0 && had[2] == 0 && toAdd[0] == 4 && toAdd[1] == 30 && toAdd[2] == 8 && AmmoCounts(crate, prefabs) == "4/30/8" && crate.Count() == 42,
+			string.Format("added %1/%2/%3, crate now %4 (%5 items)", toAdd[0], toAdd[1], toAdd[2], AmmoCounts(crate, prefabs), crate.Count()));
+
+		// Wave called, nothing taken: nothing added
+		RespawnTopUp(entry, crate, had, toAdd);
+		Expect("respawn_crate_topup_none_taken", toAdd[0] == 0 && toAdd[1] == 0 && toAdd[2] == 0 && crate.Count() == 42,
+			string.Format("had %1/%2/%3, added %4/%5/%6, crate stays %7 items", had[0], had[1], had[2], toAdd[0], toAdd[1], toAdd[2], crate.Count()));
+
+		// Some taken: only the missing items come back
+		AmmoTake(crate, rifle, 3);
+		AmmoTake(crate, mag, 12);
+		string before = AmmoCounts(crate, prefabs);
+		RespawnTopUp(entry, crate, had, toAdd);
+		Expect("respawn_crate_topup_some_taken", before == "1/18/8" && toAdd[0] == 3 && toAdd[1] == 12 && toAdd[2] == 0 && AmmoCounts(crate, prefabs) == "4/30/8",
+			string.Format("had %1, added %2/%3/%4, crate now %5", before, toAdd[0], toAdd[1], toAdd[2], AmmoCounts(crate, prefabs)));
+
+		// All taken
+		AmmoTake(crate, rifle, 4);
+		AmmoTake(crate, mag, 30);
+		AmmoTake(crate, nade, 8);
+		before = AmmoCounts(crate, prefabs);
+		RespawnTopUp(entry, crate, had, toAdd);
+		Expect("respawn_crate_topup_all_taken", before == "0/0/0" && toAdd[0] == 4 && toAdd[1] == 30 && toAdd[2] == 8 && AmmoCounts(crate, prefabs) == "4/30/8",
+			string.Format("had %1, added %2/%3/%4, crate now %5", before, toAdd[0], toAdd[1], toAdd[2], AmmoCounts(crate, prefabs)));
+
+		// Items players put in are kept and count; a type above its list number gets nothing and loses nothing
+		array<ResourceName> mixed = {};
+		AmmoPut(mixed, "Prefabs/Items/Test/Other_Item.et", 5);
+		AmmoPut(mixed, rifle, 6);
+		AmmoPut(mixed, mag, 10);
+		RespawnTopUp(entry, mixed, had, toAdd);
+		Expect("respawn_crate_extra_items_kept", UTR_ThunderAmmo.CountPrefab(mixed, "Prefabs/Items/Test/Other_Item.et") == 5 && toAdd[0] == 0 && toAdd[1] == 20 && toAdd[2] == 8 && AmmoCounts(mixed, prefabs) == "6/30/8" && mixed.Count() == 49,
+			string.Format("5 other items kept, 6 rifles stay (list 4), magazines and grenades filled: %1, %2 items", AmmoCounts(mixed, prefabs), mixed.Count()));
+
+		// A part-used magazine is still one root item of its prefab: it counts, nothing extra is added for it
+		array<ResourceName> partUsed = {};
+		AmmoPut(partUsed, rifle, 4);
+		AmmoPut(partUsed, nade, 8);
+		AmmoPut(partUsed, mag, 29);
+		partUsed.Insert("Prefabs/Weapons/Magazines/Test/Mag_A.et");
+		RespawnTopUp(entry, partUsed, had, toAdd);
+		Expect("respawn_crate_part_used_magazine_counts", had[1] == 30 && toAdd[1] == 0 && partUsed.Count() == 42,
+			string.Format("29 full plus 1 part-used = %1 magazines, added %2, crate stays %3 items", had[1], toAdd[1], partUsed.Count()));
+
+		// A missing count counts as 1
+		array<int> shortCounts = {4};
+		CRF_UpTheRiverRespawnCrate shortEntry = MakeRespawnEntry("utr_resp_crate_short", "utr_wave_test", prefabs, shortCounts);
+		array<int> resolved = {};
+		UTR_RespawnCrates.ResolveCounts(shortEntry, resolved);
+		Expect("respawn_crate_missing_count_is_one", resolved.Count() == 3 && resolved[0] == 4 && resolved[1] == 1 && resolved[2] == 1,
+			string.Format("counts 4 only -> %1/%2/%3", resolved[0], resolved[1], resolved[2]));
+
+		// Wave point matching: a wave tops up only the crates that belong to its point
+		Expect("respawn_wave_match_rules", UTR_RespawnCrates.WaveMatches("utr_wave_vc_main", "utr_wave_vc_main") && !UTR_RespawnCrates.WaveMatches("utr_wave_vc_main", "utr_wave_vc_prison") && !UTR_RespawnCrates.WaveMatches("utr_wave_vc_main", "") && !UTR_RespawnCrates.WaveMatches("", "") && !UTR_RespawnCrates.WaveMatches("utr_wave_vc_main", "UTR_WAVE_VC_MAIN"),
+			"same name matches; other name, empty wave name, empty crate point and a different case do not");
+
+		array<ref CRF_UpTheRiverRespawnCrate> entries = {};
+		entries.Insert(MakeRespawnEntry("utr_resp_crate_us_tents_1", "utr_wave_blufor_tents", prefabs, counts));
+		entries.Insert(MakeRespawnEntry("utr_resp_crate_vc_main", "utr_wave_vc_main", prefabs, counts));
+		entries.Insert(MakeRespawnEntry("utr_resp_crate_vc_prison", "utr_wave_vc_prison", prefabs, counts));
+		entries.Insert(MakeRespawnEntry("utr_resp_crate_us_tents_2", "utr_wave_blufor_tents", prefabs, counts));
+
+		array<string> waves = {"utr_wave_blufor_tents", "utr_wave_vc_main", "utr_wave_vc_prison", "utr_wave_nowhere", ""};
+		array<string> expected = {"utr_resp_crate_us_tents_1,utr_resp_crate_us_tents_2", "utr_resp_crate_vc_main", "utr_resp_crate_vc_prison", "", ""};
+		bool allMatch = true;
+		string trail;
+		foreach (int w, string wave : waves)
+		{
+			string hit = "";
+			foreach (CRF_UpTheRiverRespawnCrate matchEntry : entries)
+			{
+				if (!UTR_RespawnCrates.WaveMatches(matchEntry.m_sWavePointName, wave))
+					continue;
+
+				if (!hit.IsEmpty())
+					hit += ",";
+
+				hit += matchEntry.m_sCrateName;
+			}
+
+			if (hit != expected[w])
+				allMatch = false;
+
+			trail += string.Format("[%1 -> %2]", wave, hit);
+		}
+
+		Expect("respawn_wave_selects_matching_crates", allMatch, trail);
+
+		// A wave at the VC main point refills the VC main crate only; the others stay as the players left them
+		array<ref CRF_UpTheRiverRespawnTestCrate> models = {};
+		foreach (int k, CRF_UpTheRiverRespawnCrate fillEntry : entries)
+		{
+			models.Insert(new CRF_UpTheRiverRespawnTestCrate());
+			RespawnTopUp(fillEntry, models[k].m_aItems, had, toAdd);
+			AmmoTake(models[k].m_aItems, rifle, 2);
+			AmmoTake(models[k].m_aItems, nade, 5);
+		}
+
+		foreach (int j, CRF_UpTheRiverRespawnCrate waveEntry : entries)
+		{
+			if (UTR_RespawnCrates.WaveMatches(waveEntry.m_sWavePointName, "utr_wave_vc_main"))
+				RespawnTopUp(waveEntry, models[j].m_aItems, had, toAdd);
+		}
+
+		string states;
+		foreach (int q, CRF_UpTheRiverRespawnTestCrate model : models)
+		{
+			if (q > 0)
+				states += " ";
+
+			states += AmmoCounts(model.m_aItems, prefabs);
+		}
+
+		Expect("respawn_wave_tops_up_only_its_crate", states == "2/30/3 4/30/8 2/30/3 2/30/3",
+			"tents_1, vc_main, vc_prison, tents_2 after a wave at the VC main point: " + states);
+
+		// A crate with no list plans nothing
+		CRF_UpTheRiverRespawnCrate emptyEntry = new CRF_UpTheRiverRespawnCrate();
+		UTR_RespawnCrates.PlanCrate(emptyEntry, crate, had, toAdd);
+		Expect("respawn_crate_no_list_plans_nothing", had.IsEmpty() && toAdd.IsEmpty(), "no prefabs, no plan");
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Adds the named entities of one tunnel site to a test name table. Landing spot k sits at
 	//! x = n * 100 + k, so the order of a site's spots can be read back from the positions.
 	protected static void AddTunnelSite(notnull UTR_TunnelTestSpots spots, int site, bool withObject, int landings, bool withExit)
@@ -1498,4 +1659,10 @@ class CRF_UpTheRiverTunnelTestNames : CRF_UpTheRiverTunnelNameSource
 	{
 		return m_mNames.Find(entityName, position);
 	}
+}
+
+//! A crate's root items by prefab, for the respawn crate self-check
+class CRF_UpTheRiverRespawnTestCrate
+{
+	ref array<ResourceName> m_aItems = {};
 }

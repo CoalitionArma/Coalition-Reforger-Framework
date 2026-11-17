@@ -187,6 +187,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute(desc: "Placed crates the mission fills on the server a few seconds after the mission starts (prison arsenal crate).", category: "Up The River - Crates")]
 	ref array<ref CRF_UpTheRiverCrateStock> m_aCrateStocks;
 
+	[Attribute(desc: "Respawn gear crates, one entry per crate: its name, the wave point it belongs to, the item prefabs and how many of each. Filled when the mission starts, then topped back up to the list on every wave called at that wave point (UTR_RespawnCrates.c). Nothing is ever removed.", category: "Up The River - Crates")]
+	ref array<ref CRF_UpTheRiverRespawnCrate> m_aRespawnCrates;
+
 	[Attribute("utr_thunder_ammo_crate", UIWidgets.EditBox, "Name of the placed THUNDER howitzer ammo crate (UTR_ThunderAmmoCrate.et). It is filled to the caps a few seconds after the mission starts and topped back up to the caps each time a cache is destroyed.", category: "Up The River - Artillery")]
 	string m_sThunderAmmoCrateName;
 
@@ -821,6 +824,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		Print(string.Format("%1 %2 wave at '%3' (default spawn moved: %4).", LOG, side, wavePointName, moved), LogLevel.NORMAL);
 		respawnManager.RespawnSide(side);
+		UTR_RespawnCrates.TopUpWave(m_aRespawnCrates, wavePointName);
 
 		if (moved)
 			defaultSpawn.MoveTo_S(GetSpawnHome(sideCode).m_mTransform);
@@ -1464,6 +1468,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected void StockCrates()
 	{
 		TopUpThunderAmmo("round start");
+		UTR_RespawnCrates.FillAll(m_aRespawnCrates);
 
 		if (!m_aCrateStocks)
 			return;
