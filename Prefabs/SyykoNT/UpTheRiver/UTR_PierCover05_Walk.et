@@ -1,0 +1,17 @@
+UTR_BridgePartEntity {
+ ID "FA832664A197B1D7"
+ components {
+  MeshObject "{018EBFD0D1845A21}" {
+   Object "{948FF706670A7EF6}Assets/Structures/Infrastructure/Naval/Piers/PierCover_05.xob"
+  }
+  RigidBody "{822FA32A0AE4D186}" {
+   LayerPreset "VehicleComplex"
+   ResponseIndex "Normal"
+   ModelGeometry 1
+   Static 1
+  }
+  Hierarchy "{2412B1CE6E8B7C29}" {
+  }
+ }
+ Flags 0x403 0
+}
