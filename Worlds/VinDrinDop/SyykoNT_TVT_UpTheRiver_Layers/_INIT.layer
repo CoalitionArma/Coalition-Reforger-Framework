@@ -81,8 +81,8 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{D66B57C62D7D503C}Prefabs/Weapons/Magazines/AK/BC_Magazine_762x39_AK_30rnd_Last_5Tracer.et"
       "{B452629074C5A1C5}Prefabs/Weapons/Rifles/SKS/SKS.et"
       "{6ADC466FE3F54B64}Prefabs/Weapons/Magazines/SKS mag.et"
-      "{6AA1C567A2F7F8CE}Prefabs/Weapons/Rifles/PPSH41/BC_PPSh41.et"
-      "{4198718E0E2A3A83}Prefabs/Weapons/Magazines/PPSH41/BC_Magazine_71rd_PPSH41.et"
+      "{6AA1C567A2F7F8CE}Prefabs/Weapons/Rifles/PPSh41/BC_SMG_PPSh41.et"
+      "{4198718E0E2A3A83}Prefabs/Weapons/Magazines/PPSh41/BC_Magazine_762x25_PPSh41_71rnd_Drum.et"
      }
      m_aCounts {
       2
