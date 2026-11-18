@@ -178,6 +178,230 @@ UTR_PrefabDeleterEntity utr_del_pc_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheR
   "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
  }
 }
+UTR_PrefabDeleterEntity utr_del_bc1_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 861.78 -0.577 3411.95
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc1_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 861.766 -0.24 3406.99
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc1_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 868.897 -0.599 3412.13
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc1_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 873.675 -2.635 3411.29
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc1_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 873.657 -2.541 3407.81
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc1_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 868.506 -0.26 3407.19
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc1_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 856.608 -2.755 3408.36
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc1_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 856.579 -2.772 3411.94
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 853.444 -0.396 3310.63
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 853.963 -0.052 3305.7
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 865.34 -2.46 3311.24
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 865.696 -2.361 3307.78
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 848.273 -2.588 3310.05
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 848.686 -2.566 3306.51
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 860.5 -0.422 3311.57
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc2_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 860.643 -0.077 3306.61
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 880.053 0.225 3204.55
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 879.05 -0.091 3209.42
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 890.804 -2.297 3211.2
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 874.69 -2.221 3204.86
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 873.934 -2.222 3208.35
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 886.61 0.124 3206.12
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 885.98 -0.198 3211.05
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc3_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 891.496 -2.218 3207.79
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 926.952 -2.221 3062.93
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 929.703 -2.222 3060.65
+ angles 0 0 0
+ m_aPrefabsList {
+  "{759AF24A47009838}Imported Models/Bamboo-Dolong.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 921.886 -0.198 3051.1
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 918.352 0.124 3054.58
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 922.546 0.225 3059.86
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 926.336 -0.091 3056.65
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 918.198 -2.28 3047.95
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_bc4_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 915.534 -2.218 3050.26
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
 UTR_PrefabDeleterEntity utr_del_fb_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
  coords 2719.405 232.79 2193.122
  angles 0 0 0
