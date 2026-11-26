@@ -1,5 +1,18 @@
-COA_VehicleSpawner : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
- coords 10198.25 216.51 4310.434
- angles 0 90.099 0
- m_rVehicle "{CDA3E62F5CF8B748}Prefabs/Vehicles/Helicopters/AH64/VehParts/Turret/AH64_Turret.et"
+GenericEntity : "{A1B39EC24892B0D8}PrefabsMissionMaking/Systems/VehicleDepot/BLUFORVehicleDepot.et" {
+ components {
+  CRF_VehicleDepot "{6A3144F0F94232BA}" {
+   m_iSpawnPointCount 1
+   m_fSpawnSpacing 7
+   m_fVehicleFacingOffset 90
+   m_bEnableSpawnVisuals 1
+   m_aVehicles {
+    CRF_VehicleDepotVehicle "{6AF4362BEB8163E7}" {
+     m_sVehicleName "F35 Lighting"
+     m_sVehiclePrefab "{56B604EE4DC3274D}Prefabs/F35/F35 Lighting ll.et"
+     m_eCostType USES
+    }
+   }
+  }
+ }
+ coords 10196.009 216.469 4317.787
 }
