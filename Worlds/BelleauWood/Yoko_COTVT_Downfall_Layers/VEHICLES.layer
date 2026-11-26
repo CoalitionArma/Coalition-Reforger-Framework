@@ -1,0 +1,5 @@
+COA_VehicleSpawner : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ coords 10198.25 216.51 4310.434
+ angles 0 90.099 0
+ m_rVehicle "{CDA3E62F5CF8B748}Prefabs/Vehicles/Helicopters/AH64/VehParts/Turret/AH64_Turret.et"
+}
