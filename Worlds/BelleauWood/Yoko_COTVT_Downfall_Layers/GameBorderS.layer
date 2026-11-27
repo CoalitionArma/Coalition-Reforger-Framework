@@ -1,36 +1,17 @@
-$grp COA_SafestartBorder : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
- {
-  coords 10246.137 216.469 4321.367
-  Points {
-   ShapePoint "{6AF4314842756809}" {
-    Position 185.444 0 -174.95
-   }
-   ShapePoint "{6AF4314844CEB0FD}" {
-    Position -43.42 0 -266.697
-   }
-   ShapePoint "{6AF431484821B551}" {
-    Position -174.132 0 96.35
-   }
-   ShapePoint "{6AF431484A4A95AE}" {
-    Position 74.525 0 288.68
-   }
+COA_SafestartBorder : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
+ coords 10246.137 216.469 4321.367
+ Points {
+  ShapePoint "{6AF4314842756809}" {
+   Position 185.444 0 -174.95
   }
- }
- {
-  coords 11749.188 138.976 8509.013
-  Points {
-   ShapePoint "{6AF705E5ABE004C0}" {
-    Position 7.118 0 129.369
-   }
-   ShapePoint "{6AF705E5AA8245B1}" {
-    Position 165.177 -0 24.597
-   }
-   ShapePoint "{6AF705E5AA0B075A}" {
-    Position 83.851 0 -162.401
-   }
-   ShapePoint "{6AF705E5AC65F0D2}" {
-    Position -160.19 0 -12.084
-   }
+  ShapePoint "{6AF4314844CEB0FD}" {
+   Position -43.42 0 -266.697
+  }
+  ShapePoint "{6AF431484821B551}" {
+   Position -174.132 0 96.35
+  }
+  ShapePoint "{6AF431484A4A95AE}" {
+   Position 74.525 0 288.68
   }
  }
 }
