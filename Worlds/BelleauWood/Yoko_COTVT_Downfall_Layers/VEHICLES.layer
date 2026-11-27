@@ -3,25 +3,27 @@ GenericEntity : "{971302B9970AA871}PrefabsMissionMaking/Systems/VehicleDepot/OPF
   CRF_VehicleDepot "{6A3144F111246FC7}" {
    m_iSpawnPointCount 1
    m_fSpawnDistance 9
-   m_fVehicleFacingOffset 90
+   m_fVehicleFacingOffset -90
    m_bEnableSpawnVisuals 1
    m_aVehicles {
     CRF_VehicleDepotVehicle "{6A3144F111246FCE}" {
-     m_sVehicleName "TIGR (Unarmed)"
-     m_sVehiclePrefab "{6F4D5B56F4905A62}Prefabs/Vehicles/Wheeled/TIGR/Unarmed/GAZ_TIGR_v2_Unarmed_Green.et"
+     m_sVehicleName "TIGR (KORD)"
+     m_sVehiclePrefab "{7A16FB788DAD3992}Prefabs/Vehicles/Wheeled/TIGR/KORD/GAZ_TIGR_v2_KORD_Green.et"
      m_eCostType USES
     }
    }
   }
  }
- coords 6262.605 168.805 11371.23
- angles 0 62.434 0
+ coords 7382.194 111.402 10639.387
+ angles 0 102.111 0
 }
 $grp GenericEntity : "{A1B39EC24892B0D8}PrefabsMissionMaking/Systems/VehicleDepot/BLUFORVehicleDepot.et" {
  {
   components {
    CRF_VehicleDepot "{6A3144F0F94232BA}" {
     m_iSpawnPointCount 1
+    m_fSpawnDistance 12
+    m_eSpawnPattern LINE
     m_fSpawnSpacing 7
     m_fVehicleFacingOffset 90
     m_bEnableSpawnVisuals 1
@@ -35,7 +37,7 @@ $grp GenericEntity : "{A1B39EC24892B0D8}PrefabsMissionMaking/Systems/VehicleDepo
     }
    }
   }
-  coords 10196.009 216.469 4317.787
+  coords 10195.903 216.469 4322.789
  }
  {
   components {
@@ -57,5 +59,36 @@ $grp GenericEntity : "{A1B39EC24892B0D8}PrefabsMissionMaking/Systems/VehicleDepo
   }
   coords 10211.778 216.469 4350.583
   angles 0 -94.61 0
+ }
+ {
+  components {
+   CRF_VehicleDepot "{6A3144F0F94232BA}" {
+    m_iSpawnPointCount 1
+    m_fSpawnDistance 15
+    m_eSpawnPattern LINE
+    m_fSpawnSpacing 7
+    m_bEnableSpawnVisuals 1
+    m_aVehicles {
+     CRF_VehicleDepotVehicle "{6A3144F0F94232A9}" {
+      m_sVehicleName "F35 Lighting"
+      m_sVehiclePrefab "{56B604EE4DC3274D}Prefabs/F35/F35 Lighting ll.et"
+      m_eCostType USES
+      m_iCost 10
+     }
+    }
+   }
+  }
+  coords 10213.575 216.469 4265.336
+  angles 0 90.94 0
+ }
+}
+$grp COA_VehicleSpawner : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ {
+  coords 11703.523 140.594 8501.098
+  m_rVehicle "{7F0CE77CBE1A1F65}Prefabs/Vehicles/Wheeled/M1240A1_MATV/M1240A1_MATV_Turret_Camo.et"
+ }
+ {
+  coords 11703.177 141.325 8513.172
+  m_rVehicle "{7F0CE77CBE1A1F65}Prefabs/Vehicles/Wheeled/M1240A1_MATV/M1240A1_MATV_Turret_Camo.et"
  }
 }
