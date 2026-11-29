@@ -48,7 +48,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   COA_MissionDescriptor "{6AF629E335CB9AE1}" {
    m_sTitle "BLUFOR Briefing"
    m_sTextData "MISSION"\
-   "Find all Defectors and get them back to the Airfield (your spawn). Both Defectors have reported Heavy RUS Forces in the town searching for them."\
+   "Find all Defectors and get them back to the Airfield (your spawn). Defectors have reported Heavy RUS Forces in the town searching for them."\
    ""\
    "You are looking for surrendered Russian soldiers."\
    ""\
