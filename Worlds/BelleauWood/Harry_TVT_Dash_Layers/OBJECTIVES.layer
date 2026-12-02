@@ -1,0 +1,15 @@
+$grp GameEntity {
+ evac_site {
+  coords 2059.706 200.778 3262.475
+ }
+ evac_load {
+  coords 2075.747 199.312 3271.827
+ }
+ evac_extract {
+  coords 2990.757 180.344 2178.801
+ }
+}
+GenericEntity : "{192A4FF528CB9DD0}Prefabs/Structures/Military/Camps/Foundations/Foundation_TentUS_01.et" {
+ coords 1613.472 211.511 2533.348
+ angles 0 -106.269 0
+}
