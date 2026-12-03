@@ -1764,11 +1764,14 @@ class CRF_UpTheRiverSelfCheck
 		bodies.m_mPositions.Set(1, "31 6 0");
 		catcher.Tick();
 		bodies.m_iNowMs = 2500;
+		bodies.m_bFalling = true;
 		bodies.m_mPositions.Set(1, "31 10 0");
 		catcher.Tick();
 		Expect("fall_request_once", catcher.m_iRescueRequests == 1 && sink.m_aPlayers.Count() == 1 && sink.m_aPlayers[0] == 1 && sink.m_iLastSite == 1, "fall beats radius exit and sends one request over two ticks");
 		Expect("fall_pending_outside", catcher.EntryCount() == 1 && catcher.m_iCallqueueRemoves == 1, "pending stays tracked even when no longer below and outside");
 
+		bodies.m_mPositions.Set(1, "31 6 0");
+		bodies.m_bFalling = false;
 		bool warningTiming = catcher.m_iWarnings == 0;
 		for (int tick = 2; tick <= 12; tick++)
 		{

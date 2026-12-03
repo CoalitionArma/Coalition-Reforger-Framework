@@ -32,6 +32,13 @@ class UTR_FallRules
 		return floorY - y > DROP_BELOW;
 	}
 
+	static bool WithinFlatRadius(vector a, vector b, float radius)
+	{
+		float dx = a[0] - b[0];
+		float dz = a[2] - b[2];
+		return dx * dx + dz * dz <= radius * radius;
+	}
+
 	static bool InSection(array<vector> landings, vector pos)
 	{
 		if (!landings)
@@ -39,7 +46,7 @@ class UTR_FallRules
 
 		foreach (vector point : landings)
 		{
-			if (vector.DistanceXZ(point, pos) <= TRACK_RADIUS)
+			if (WithinFlatRadius(point, pos, TRACK_RADIUS))
 				return true;
 		}
 		return false;

@@ -471,7 +471,7 @@ class UTR_TravelService
 		foreach (int index, UTR_TravelPoint point : destination.m_aPoints)
 		{
 			bool unavailable = !UTR_TravelRules.CanClaim(point.m_iClaim != 0, false, point.m_bSent, now - point.m_iLastMoveMs);
-			if (unavailable && vector.DistanceXZ(destination.m_Site.m_aLandings[index], trip.m_vSafe) <= 1.0)
+			if (unavailable && UTR_FallRules.WithinFlatRadius(destination.m_Site.m_aLandings[index], trip.m_vSafe, 1.0))
 				return false;
 		}
 		return !UTR_TunnelCharacterProbe.IsSpotBlocked(trip.m_vSafe, trip.m_Character);
