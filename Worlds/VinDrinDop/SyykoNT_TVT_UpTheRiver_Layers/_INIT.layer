@@ -85,13 +85,13 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{4198718E0E2A3A83}Prefabs/Weapons/Magazines/PPSh41/BC_Magazine_762x25_PPSh41_71rnd_Drum.et"
      }
      m_aCounts {
-      2
-      2
-      16
-      1
-      4
-      1
-      4
+      10
+      10
+      80
+      5
+      20
+      5
+      20
      }
     }
    }
