@@ -41,6 +41,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckTunnelMapDraw();
 		CheckTunnelNetwork();
 		CheckTunnelIcons();
+		CheckTunnelSevenSites();
 		CheckDeleterArm();
 		CheckDeleterDecision();
 		CheckDeleterRadius();
@@ -614,6 +615,8 @@ class CRF_UpTheRiverSelfCheck
 		Expect("tunnel_none_dead_opfor", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", false, true), "faction=OPFOR dead item");
 		Expect("tunnel_none_no_character", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "OPFOR", false, false), "no character (spectator)");
 		Expect("tunnel_none_unset_side", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", true, true), "defending side not set");
+		Expect("tunnel_none_blufor_prisoner", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "OPFOR", true, true), "BLUFOR prisoner on the CIV slot, alive with item");
+		Expect("tunnel_none_blufor_dead_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "OPFOR", false, true), "faction=BLUFOR dead item");
 
 		// Re-checked on every map open: item carried, dropped, picked up again
 		array<bool> carried = {true, false, true};
@@ -832,19 +835,20 @@ class CRF_UpTheRiverSelfCheck
 		net = BuildTestNetwork(oldNames);
 		Expect("tunnel_old_names_dropped", net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && net.m_aMissingNames.Contains("utr_tun_1_exit_1"), string.Format("exits=%1 routes=%2", net.m_aExitNumbers.Count(), net.m_aRouteLines.Count()));
 
-		// Only sites 1 to 6 are read, and a site's exits stop at 6
+		// Only sites 1 to 7 are read, and a site's exits stop at 6
 		CRF_UpTheRiverTunnelTestNames beyond = new CRF_UpTheRiverTunnelTestNames();
-		beyond.Add("utr_tun_6", Vector(600, 0, 100));
-		beyond.Add("utr_tun_6_exit_6", Vector(640, 0, 100));
-		beyond.Add("utr_tun_6_exit_7", Vector(650, 0, 100));
 		beyond.Add("utr_tun_7", Vector(700, 0, 100));
-		beyond.Add("utr_tun_7_exit_1", Vector(740, 0, 100));
+		beyond.Add("utr_tun_7_exit_6", Vector(740, 0, 100));
+		beyond.Add("utr_tun_7_exit_7", Vector(750, 0, 100));
+		beyond.Add("utr_tun_8", Vector(800, 0, 100));
+		beyond.Add("utr_tun_8_exit_1", Vector(840, 0, 100));
 		net = BuildTestNetwork(beyond);
-		Expect("tunnel_limits_site_6_exit_6", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 6 && net.m_aExitNumbers.Count() == 1 && net.m_aExitNumbers[0] == 6, string.Format("sites=%1 exits=%2", net.m_aSiteNumbers.Count(), net.m_aExitNumbers.Count()));
+		Expect("tunnel_limits_site_7_exit_6", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 7 && net.m_aExitNumbers.Count() == 1 && net.m_aExitNumbers[0] == 6, string.Format("sites=%1 exits=%2", net.m_aSiteNumbers.Count(), net.m_aExitNumbers.Count()));
 
 		// Nothing placed: no crash, nothing drawn, one warning
 		net = BuildTestNetwork(new CRF_UpTheRiverTunnelTestNames());
-		Expect("tunnel_empty_world", net.m_aSiteNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && !CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "no names");
+		string warning = CRF_UpTheRiverTunnelMap.GetSetupWarning(net);
+		Expect("tunnel_empty_world", net.m_aSiteNumbers.IsEmpty() && net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && warning.Contains("utr_tun_1 to utr_tun_7"), warning);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -857,6 +861,81 @@ class CRF_UpTheRiverSelfCheck
 
 		CRF_UpTheRiverTunnelMap.GetTriangle(50, 60, 8, vertices);
 		Expect("tunnel_icon_exit_triangle", vertices.Count() == 6 && vertices[1] == 52 && vertices[3] == 68, string.Format("vertices=%1", vertices.Count()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelSevenSites()
+	{
+		CRF_UpTheRiverTunnelTestNames full = new CRF_UpTheRiverTunnelTestNames();
+		for (int site = 1; site <= 7; site++)
+		{
+			full.Add(string.Format("utr_tun_%1", site), Vector(site * 100, 0, 100));
+			if (site <= 5)
+				full.Add(string.Format("utr_tun_%1_exit_1", site), Vector(site * 100 + 40, 0, 100));
+		}
+		full.Add("utr_tun_5_exit_2", Vector(540, 0, 140));
+		CRF_UpTheRiverTunnelNetwork net = BuildTestNetwork(full);
+		int diamondCount = 0;
+		foreach (int index, bool hasIcon : net.m_aSiteHasIcon)
+		{
+			if (hasIcon && net.m_aSiteNumbers[index] == index + 1)
+				diamondCount++;
+		}
+		Expect("tunnel_full_seven_sites", net.m_aSiteNumbers.Count() == 7 && diamondCount == 7 && net.m_aExitNumbers.Count() == 6 && net.m_aMissingNames.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(),
+			string.Format("sites=%1 diamonds=%2 exits=%3 missing=%4", net.m_aSiteNumbers.Count(), diamondCount, net.m_aExitNumbers.Count(), net.m_aMissingNames.Count()));
+
+		CRF_UpTheRiverTunnelTestNames hatchSeven = new CRF_UpTheRiverTunnelTestNames();
+		vector sevenPosition = Vector(700, 0, 100);
+		hatchSeven.Add("utr_tun_7", sevenPosition);
+		net = BuildTestNetwork(hatchSeven);
+		Expect("tunnel_site_7_hatch_only", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 7 && net.m_aSiteHasIcon[0] && vector.DistanceSq(net.m_aSiteIconPositions[0], sevenPosition) < 0.0001
+			&& net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "Cache C hatch diamond only");
+
+		CRF_UpTheRiverTunnelTestNames hatchSix = new CRF_UpTheRiverTunnelTestNames();
+		vector sixPosition = Vector(600, 0, 100);
+		hatchSix.Add("utr_tun_6", sixPosition);
+		net = BuildTestNetwork(hatchSix);
+		Expect("tunnel_site_6_hatch_only", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 6 && net.m_aSiteHasIcon[0] && vector.DistanceSq(net.m_aSiteIconPositions[0], sixPosition) < 0.0001
+			&& net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "house hatch diamond only");
+
+		vector sevenExit = Vector(740, 0, 100);
+		vector sevenRoutePoint = Vector(720, 0, 110);
+		hatchSeven.Add("utr_tun_7_exit_1", sevenExit);
+		hatchSeven.Add("utr_tun_7_route_1_1", sevenRoutePoint);
+		net = BuildTestNetwork(hatchSeven);
+		array<vector> expectedRoute = {};
+		expectedRoute.Insert(sevenPosition);
+		expectedRoute.Insert(sevenRoutePoint);
+		expectedRoute.Insert(sevenExit);
+		Expect("tunnel_site_7_placed_exit", net.m_aExitNumbers.Count() == 1 && net.m_aExitNumbers[0] == 1 && net.m_aExitSites[0] == 7 && vector.DistanceSq(net.m_aExitPositions[0], sevenExit) < 0.0001
+			&& net.m_aRouteLines.Count() == 1 && net.m_aRouteSites[0] == 7 && SameLine(net.m_aRouteLines[0], expectedRoute) && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "site 7 hatch, route point, exit 1");
+
+		// Names read by the overlay from OBJECTIVES, with fixture positions.
+		CRF_UpTheRiverTunnelTestNames objectives = new CRF_UpTheRiverTunnelTestNames();
+		objectives.Add("utr_tun_1", Vector(100, 0, 100));
+		objectives.Add("utr_tun_1_land_1", Vector(110, 0, 100));
+		objectives.Add("utr_tun_1_exit_1", Vector(140, 0, 100));
+		objectives.Add("utr_tun_2", Vector(200, 0, 100));
+		objectives.Add("utr_tun_2_land_1", Vector(210, 0, 100));
+		objectives.Add("utr_tun_3", Vector(300, 0, 100));
+		objectives.Add("utr_tun_3_land_1", Vector(310, 0, 100));
+		objectives.Add("utr_tun_3_exit_1", Vector(340, 0, 100));
+		objectives.Add("utr_tun_4_land_1", Vector(400, 0, 100));
+		objectives.Add("utr_tun_4_exit_1", Vector(440, 0, 100));
+		objectives.Add("utr_tun_4_exit_2", Vector(440, 0, 140));
+		for (int point = 1; point <= 2; point++)
+			objectives.Add(string.Format("utr_tun_4_route_1_%1", point), Vector(400 + point * 10, 0, 100));
+		for (int waypoint = 1; waypoint <= 6; waypoint++)
+			objectives.Add(string.Format("utr_tun_4_route_2_%1", waypoint), Vector(400 + waypoint * 5, 0, 100 + waypoint * 5));
+		objectives.Add("utr_tun_5_land_1", Vector(500, 0, 100));
+		objectives.Add("utr_tun_5_exit_1", Vector(540, 0, 100));
+		objectives.Add("utr_tun_5_exit_2", Vector(540, 0, 140));
+		objectives.Add("utr_tun_5_exit_3", Vector(500, 0, 140));
+		objectives.Add("utr_tun_6", sixPosition);
+		objectives.Add("utr_tun_6_land_1", Vector(610, 0, 100));
+		net = BuildTestNetwork(objectives);
+		string warning = CRF_UpTheRiverTunnelMap.GetSetupWarning(net);
+		Expect("tunnel_layer_only_site_2_exit_missing", net.m_aSiteNumbers.Count() == 6 && net.m_aExitNumbers.Count() == 7 && net.m_aMissingNames.Count() == 1 && net.m_aMissingNames[0] == "utr_tun_2_exit_1" && warning.Contains("utr_tun_2_exit_1"), warning);
 	}
 
 	//------------------------------------------------------------------------------------------------
