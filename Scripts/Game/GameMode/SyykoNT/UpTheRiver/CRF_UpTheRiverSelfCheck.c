@@ -58,6 +58,10 @@ class CRF_UpTheRiverSelfCheck
 		CheckTunnelTeleport();
 		CheckTravel();
 		CheckBoatFuel();
+		CheckFallRules();
+		CheckFallTracking();
+		CheckFallBurst();
+		CheckFallRecovery();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -1713,20 +1717,16 @@ class CRF_UpTheRiverSelfCheck
 	//------------------------------------------------------------------------------------------------
 	protected static void CheckTunnelRescue()
 	{
-		Expect("tunnel_guard_fell_below", UTR_TunnelRules.NeedsRescue(1, 10, 8.4, false, false), "1.6 m below the spot");
-		Expect("tunnel_guard_within_tolerance", !UTR_TunnelRules.NeedsRescue(1, 10, 8.5, false, false), "exactly 1.5 m below is allowed");
-		Expect("tunnel_guard_standing_ok", !UTR_TunnelRules.NeedsRescue(1, 10, 10.02, false, false), "on the spot");
-		Expect("tunnel_guard_above_ok", !UTR_TunnelRules.NeedsRescue(1, 10, 13, false, false), "above the spot is not a fall through");
-		Expect("tunnel_guard_still_falling", UTR_TunnelRules.NeedsRescue(1, 10, 10, true, false), "still falling at the spot's height");
-		Expect("tunnel_guard_on_another_character", UTR_TunnelRules.NeedsRescue(1, 10, 10, false, true), "sharing the spot with another character at the first check");
-		Expect("tunnel_guard_second_check_ignores_character", !UTR_TunnelRules.NeedsRescue(2, 10, 10, false, true), "a character beside the player at the second check moves nobody");
-		Expect("tunnel_guard_second_check_fell_below", UTR_TunnelRules.NeedsRescue(2, 10, 8.4, false, true), "below the floor still moves the player at the second check");
-		Expect("tunnel_guard_second_check_still_falling", UTR_TunnelRules.NeedsRescue(2, 10, 10, true, false), "still falling moves the player at the second check");
-		Expect("tunnel_guard_second_check_standing_ok", !UTR_TunnelRules.NeedsRescue(2, 10, 10.02, false, false), "standing on the spot at the second check");
+		Expect("tunnel_guard_fell_below", UTR_TunnelRules.NeedsRescue(10, 8.4, false, false), "1.6 m below the spot");
+		Expect("tunnel_guard_within_tolerance", !UTR_TunnelRules.NeedsRescue(10, 8.5, false, false), "exactly 1.5 m below is allowed");
+		Expect("tunnel_guard_standing_ok", !UTR_TunnelRules.NeedsRescue(10, 10.02, false, false), "on the spot");
+		Expect("tunnel_guard_above_ok", !UTR_TunnelRules.NeedsRescue(10, 13, false, false), "above the spot is not a fall through");
+		Expect("tunnel_guard_still_falling", UTR_TunnelRules.NeedsRescue(10, 10, true, false), "still falling at the spot's height");
+		Expect("tunnel_guard_on_another_character", UTR_TunnelRules.NeedsRescue(10, 10, false, true), "sharing the spot with another character at the arrival check");
 		Expect("tunnel_shared_rebuild_first_use", UTR_TunnelRules.NeedsRebuild(false, false), "nothing built yet");
 		Expect("tunnel_shared_rebuild_same_world_keeps", !UTR_TunnelRules.NeedsRebuild(true, true), "built for this world");
 		Expect("tunnel_shared_rebuild_world_changed", UTR_TunnelRules.NeedsRebuild(true, false), "built for another world");
-		Expect("tunnel_guard_timing", UTR_TunnelRules.GUARD_STAGE_1_MS == 1500 && UTR_TunnelRules.GUARD_STAGE_2_MS == 4000, "checks at 1.5 s and 4 s");
+		Expect("tunnel_guard_timing", UTR_TunnelRules.GUARD_STAGE_1_MS == 1500, "checks once at 1.5 s");
 
 		array<bool> none = {false, false, false, false, false};
 		array<bool> secondBlocked = {false, true, false, false, false};
@@ -1899,6 +1899,257 @@ class CRF_UpTheRiverSelfCheck
 		Expect("travel_warn_close_points", UTR_TunnelRules.LandingWarning(crowded) == "arrival points less than 1 m apart", "0.5 m apart warns");
 		Expect("travel_no_warning_at_one_metre", UTR_TunnelRules.LandingWarning(clear).IsEmpty(), "1 m separation is allowed");
 	}
+
+	protected static void CheckFallRules()
+	{
+		array<vector> heights = {"0 12 0", "1 10 0", "2 11 0"};
+		float floorY = UTR_FallRules.SectionFloor(heights);
+		Expect("fall_lowest_landing", floorY == 10, string.Format("floor=%1 expected=10", floorY));
+		Expect("fall_depth_boundary", !UTR_FallRules.IsBelow(floorY, 7) && UTR_FallRules.IsBelow(floorY, 6.99), "3 m stays, 3.01 m falls");
+
+		array<vector> points = {"-60 0 0", "0 12 0"};
+		Expect("fall_radius_boundary", UTR_FallRules.InSection(points, "18 -100 24") && !UTR_FallRules.InSection(points, "30.01 12 0"), "30 m flat from any point stays, 30.01 m leaves; height ignored");
+
+		bool tunnelsTracked = true;
+		for (int site = 1; site <= 6; site++)
+			tunnelsTracked = tunnelsTracked && UTR_FallRules.IsTrackedSite(site);
+		Expect("fall_tracked_sites", tunnelsTracked && !UTR_FallRules.IsTrackedSite(0) && !UTR_FallRules.IsTrackedSite(7) && !UTR_FallRules.IsTrackedSite(8), "only sites 1 through 6");
+		Expect("fall_warning_boundary", !UTR_FallRules.ShouldWarn(19999, false) && UTR_FallRules.ShouldWarn(20000, false) && !UTR_FallRules.ShouldWarn(22000, true), "warn once at 20 s");
+	}
+
+	protected static void CheckFallTracking()
+	{
+		UTR_FallTestBodies bodies = new UTR_FallTestBodies();
+		UTR_FallTestSink sink = new UTR_FallTestSink();
+		UTR_FallCatcher catcher = new UTR_FallCatcher(bodies, sink, false);
+		array<vector> landings = {"0 10 0"};
+		array<vector> empty = {};
+		catcher.Track(1, 1, empty);
+		catcher.Track(1, 0, landings);
+		catcher.Track(1, 7, landings);
+		catcher.Track(1, 8, landings);
+		catcher.Tick();
+		Expect("fall_idle", catcher.EntryCount() == 0 && catcher.m_iCallqueueArms == 0 && catcher.m_iPositionReads == 0, "bad sites and empty landings leave the tracker idle");
+
+		array<vector> higher = {"0 20 0"};
+		bodies.m_mPositions.Set(1, "0 10 0");
+		catcher.Track(1, 1, landings);
+		catcher.Track(1, 1, higher);
+		catcher.Tick();
+		Expect("fall_duplicate_track", catcher.EntryCount() == 1 && catcher.m_iCallqueueArms == 1 && catcher.m_iPositionReads == 1 && sink.m_aPlayers.IsEmpty(), "one entry, arm and read; duplicate cannot replace the floor");
+		catcher.Untrack(1);
+		catcher.Untrack(1);
+		catcher.Tick();
+		Expect("fall_last_untrack", catcher.EntryCount() == 0 && catcher.m_iCallqueueRemoves == 1 && catcher.m_iPositionReads == 1, "last removal disarms once and ends reads");
+
+		catcher.Track(1, 1, landings);
+		bodies.m_iNowMs = 500;
+		bodies.m_mPositions.Set(1, "31 6 0");
+		catcher.Tick();
+		bodies.m_iNowMs = 2500;
+		bodies.m_bFalling = true;
+		bodies.m_mPositions.Set(1, "31 10 0");
+		catcher.Tick();
+		Expect("fall_request_once", catcher.m_iRescueRequests == 1 && sink.m_aPlayers.Count() == 1 && sink.m_aPlayers[0] == 1 && sink.m_iLastSite == 1, "fall beats radius exit and sends one request over two ticks");
+		Expect("fall_pending_outside", catcher.EntryCount() == 1 && catcher.m_iCallqueueRemoves == 1, "pending stays tracked even when no longer below and outside");
+
+		bodies.m_mPositions.Set(1, "31 6 0");
+		bodies.m_bFalling = false;
+		bool warningTiming = catcher.m_iWarnings == 0;
+		for (int tick = 2; tick <= 12; tick++)
+		{
+			int waitedMs = tick * 2000;
+			if (tick == 9)
+				waitedMs = 19999;
+			bodies.m_iNowMs = 500 + waitedMs;
+			catcher.Tick();
+			int expectedWarnings = 0;
+			if (waitedMs >= 20000)
+				expectedWarnings = 1;
+			warningTiming = warningTiming && catcher.m_iWarnings == expectedWarnings;
+		}
+		Expect("fall_warning_once", warningTiming && catcher.EntryCount() == 1 && sink.m_aPlayers.Count() == 1, "12 pending ticks, no warning at 19.999 s, one at 20 s and no expiry");
+
+		catcher.RescueDone(1);
+		bodies.m_mPositions.Set(1, "0 10 0");
+		catcher.Tick();
+		bool keptTracking = catcher.EntryCount() == 1 && sink.m_aPlayers.Count() == 1;
+		bodies.m_mPositions.Set(1, "0 6 0");
+		catcher.Tick();
+		Expect("fall_later_incident", keptTracking && sink.m_aPlayers.Count() == 2, "rescue completion keeps tracking; next fall sends another request");
+
+		bodies.m_mPositions.Set(1, "0 10 0");
+		catcher.Track(1, 2, higher);
+		catcher.Tick();
+		Expect("fall_section_change", catcher.EntryCount() == 1 && catcher.m_iCallqueueArms == 2 && sink.m_aPlayers.Count() == 3 && sink.m_iLastSite == 2 && sink.m_iCancels == 1, "new site cancels the old rescue and replaces the floor without another arm");
+
+		catcher.RescueDone(1);
+		bodies.m_mPositions.Set(1, "31 20 0");
+		catcher.Tick();
+		Expect("fall_walk_out", catcher.EntryCount() == 0 && catcher.m_iCallqueueRemoves == 2 && sink.m_aPlayers.Count() == 3, "outside and not below ends tracking without a request");
+
+		catcher.Track(1, 1, landings);
+		catcher.Track(2, 1, landings);
+		bodies.m_iDeadPlayer = 1;
+		int readsBefore = catcher.m_iPositionReads;
+		catcher.Tick();
+		Expect("fall_dead_and_missing", catcher.EntryCount() == 0 && catcher.m_iCallqueueRemoves == 3 && catcher.m_iPositionReads - readsBefore == 2, "dead player 1 and missing player 2 both removed");
+
+		catcher.Track(1, 1, landings);
+		catcher.Track(2, 1, landings);
+		catcher.Stop();
+		catcher.Stop();
+		Expect("fall_stop", catcher.EntryCount() == 0 && catcher.m_iCallqueueArms == 4 && catcher.m_iCallqueueRemoves == 4, "stop clears every entry and disarms once");
+	}
+
+	protected static void CheckFallBurst()
+	{
+		UTR_FallTestBodies bodies = new UTR_FallTestBodies();
+		UTR_FallTestSink sink = new UTR_FallTestSink();
+		UTR_FallCatcher catcher = new UTR_FallCatcher(bodies, sink, false);
+		array<vector> landings = {"0 10 0"};
+		for (int playerId = 1; playerId <= 40; playerId++)
+		{
+			bodies.m_mPositions.Set(playerId, "0 10 0");
+			catcher.Track(playerId, 1, landings);
+		}
+
+		catcher.Tick();
+		Expect("fall_40_single_tick", catcher.EntryCount() == 40 && catcher.m_iPositionReads == 40 && catcher.m_iCallqueueArms == 1, "40 entries, 40 reads, one arm");
+
+		int readsBefore = catcher.m_iPositionReads;
+		int startMs = System.GetTickCount();
+		for (int tick = 0; tick < 100; tick++)
+			catcher.Tick();
+		int elapsedMs = System.GetTickCount() - startMs;
+		int reads = catcher.m_iPositionReads - readsBefore;
+		Expect("fall_40_timed", reads == 4000 && sink.m_aPlayers.IsEmpty(), string.Format("100 ticks, reads=%1 expected=4000 elapsed=%2 ms", reads, elapsedMs));
+
+		for (int playerId = 1; playerId <= 40; playerId++)
+			bodies.m_mPositions.Set(playerId, "0 6 0");
+
+		array<bool> blocked = {true};
+		array<int> waitedMs = {};
+		array<bool> rescuers = {};
+		array<int> assignments = {};
+		for (int slot = 0; slot < 40; slot++)
+		{
+			waitedMs.Insert(25000);
+			rescuers.Insert(true);
+		}
+		UTR_TravelRules.PlanQueue(blocked, waitedMs, assignments, rescuers);
+		bool allWaiting = assignments.Count() == 40;
+		foreach (int assignment : assignments)
+			allWaiting = allWaiting && assignment == UTR_TravelRules.QUEUE_WAIT;
+		Expect("fall_40_saturated_no_expiry", allWaiting, "40 rescues still wait at 25 s while the site is full");
+
+		readsBefore = catcher.m_iPositionReads;
+		catcher.Tick();
+		bool allRequested = sink.m_aPlayers.Count() == 40 && catcher.m_iRescueRequests == 40 && catcher.m_iPositionReads - readsBefore == 40;
+		for (int playerId = 1; playerId <= 40; playerId++)
+			allRequested = allRequested && sink.m_aPlayers.Find(playerId) >= 0;
+		for (int pendingTick = 1; pendingTick < 10; pendingTick++)
+		{
+			readsBefore = catcher.m_iPositionReads;
+			bodies.m_iNowMs += UTR_FallRules.TICK_MS;
+			catcher.Tick();
+			allRequested = allRequested && catcher.m_iPositionReads - readsBefore == 40;
+		}
+		Expect("fall_40_requests_once", allRequested && sink.m_aPlayers.Count() == 40 && catcher.m_iRescueRequests == 40 && catcher.EntryCount() == 40, "40 distinct requests, no duplicates over 10 saturated ticks, 40 reads per tick");
+		catcher.Stop();
+	}
+
+	protected static void CheckFallRecovery()
+	{
+		UTR_FallTestBodies bodies = new UTR_FallTestBodies();
+		UTR_FallTestSink sink = new UTR_FallTestSink();
+		UTR_FallCatcher catcher = new UTR_FallCatcher(bodies, sink, false);
+		array<vector> landings = {"0 10 0", "2 10 0"};
+		catcher.Track(1, 1, landings);
+		bodies.m_iNowMs = 100;
+		bodies.m_mPositions.Set(1, "1 9.5 0");
+		catcher.Tick();
+		bodies.m_iNowMs = 200;
+		bodies.m_bFalling = true;
+		bodies.m_mPositions.Set(1, "0 10 0");
+		catcher.Tick();
+		bodies.m_bFalling = false;
+		bodies.m_mPositions.Set(1, "0 9.49 0");
+		catcher.Tick();
+		bodies.m_mPositions.Set(1, "0 6 0");
+		catcher.Tick();
+		Expect("fall_safe_grounded_sample", sink.m_bLastHasSafe && vector.DistanceSq(sink.m_vLastSafe, Vector(1, 9.5, 0)) == 0 && sink.m_iLastSafeMs == 100, "the grounded sample at floor minus 0.5 m survives falling, low and below-floor ticks");
+
+		catcher.Track(1, 2, landings);
+		catcher.Tick();
+		Expect("fall_safe_new_site_clears_sample", sink.m_iLastSite == 2 && !sink.m_bLastHasSafe, "new site cannot reuse the previous site's sample");
+		Expect("fall_safe_fresh_boundary", UTR_FallRules.IsLastSafeFresh(true, 4000) && !UTR_FallRules.IsLastSafeFresh(true, 4001) && !UTR_FallRules.IsLastSafeFresh(false, 0), "4 s is fresh, 4001 ms and no sample are not");
+
+		array<bool> empty = {};
+		array<bool> ordinary = {false, false};
+		array<bool> mixed = {true, false};
+		array<bool> rescues = {true, true};
+		Expect("fall_rescue_insert_empty", UTR_TravelRules.RescueInsertIndex(empty) == 0, "first rescue heads an empty list");
+		Expect("fall_rescue_insert_ordinary", UTR_TravelRules.RescueInsertIndex(ordinary) == 0, "ahead of ordinary trips");
+		Expect("fall_rescue_insert_mixed", UTR_TravelRules.RescueInsertIndex(mixed) == 1, "after an earlier rescue and before travel");
+		Expect("fall_rescue_insert_rescues", UTR_TravelRules.RescueInsertIndex(rescues) == 2, "FIFO among rescues");
+
+		array<bool> earlierRescue = {true};
+		array<bool> allBlocked = {true, true};
+		array<bool> freePoint = {false, true};
+		int earlier = UTR_TravelRules.RescueInsertIndex(earlierRescue);
+		bool lastSafeChosen = UTR_TravelRules.RescueTarget(true, earlier, allBlocked) == UTR_TravelRules.RESCUE_LAST_SAFE;
+		bool pointReserved = UTR_TravelRules.RescueTarget(false, earlier, freePoint) == UTR_TravelRules.QUEUE_WAIT;
+		Expect("fall_last_safe_skips_wait", earlier == 1 && lastSafeChosen && pointReserved, "a later rescue can use its free last safe, but cannot take an arrival point ahead of an earlier rescue");
+
+		array<bool> siteBlocked = {true, false};
+		Expect("fall_d7_same_site_first_free", !UTR_FallRules.IsLastSafeFresh(sink.m_bLastHasSafe, 0) && UTR_TunnelRules.FirstFree(siteBlocked) == 1, "no start or last safe, so choose the site's first free arrival");
+
+		array<bool> waiting = {false};
+		waiting.InsertAt(true, UTR_TravelRules.RescueInsertIndex(waiting));
+		array<int> elapsed = {20000, 19000};
+		array<int> full = {};
+		siteBlocked[1] = true;
+		UTR_TravelRules.PlanQueue(siteBlocked, elapsed, full, waiting);
+		bodies.m_iNowMs += 19999;
+		catcher.Tick();
+		bool warnedEarly = catcher.m_iWarnings > 0;
+		bodies.m_iNowMs++;
+		catcher.Tick();
+		catcher.Tick();
+		siteBlocked[1] = false;
+		array<int> freed = {};
+		UTR_TravelRules.PlanQueue(siteBlocked, elapsed, freed, waiting);
+		bool bothWait = full.Count() == 2 && full[0] == UTR_TravelRules.QUEUE_WAIT && full[1] == UTR_TravelRules.QUEUE_WAIT;
+		bool warnedOnce = !warnedEarly && catcher.m_iWarnings == 1;
+		bool rescueFirst = waiting[0] && freed.Count() == 2 && freed[0] == 1 && freed[1] == UTR_TravelRules.QUEUE_WAIT;
+		Expect("fall_d7_saturated_then_first", bothWait && warnedOnce && rescueFirst, "rescue waits without expiry, warns once at 20 s and takes the next free point before travel");
+
+		catcher.RescueSent(1, true);
+		catcher.Tick();
+		bool stillBelow = sink.m_iObservations == 0;
+		bodies.m_mPositions.Set(1, "0 10 0");
+		catcher.Tick();
+		catcher.RescueDone(1);
+		catcher.Tick();
+		Expect("fall_last_safe_observed", stillBelow && sink.m_iObservations == 1, "a sent last-safe move is observed once when the next read is not below");
+
+		bodies.m_mPositions.Set(1, "0 6 0");
+		catcher.Tick();
+		int cancelsBefore = sink.m_iCancels;
+		bodies.m_mPositions.Set(1, "0 9.49 0");
+		catcher.Tick();
+		bodies.m_bFalling = true;
+		bodies.m_mPositions.Set(1, "0 9.5 0");
+		catcher.Tick();
+		bool stillPending = sink.m_iCancels == cancelsBefore;
+		bodies.m_bFalling = false;
+		catcher.Tick();
+		catcher.RescueDone(1);
+		catcher.Tick();
+		Expect("fall_waiting_rescue_cancelled", stillPending && sink.m_iCancels == cancelsBefore + 1 && sink.m_bLastRecovered && sink.m_iObservations == 1 && catcher.EntryCount() == 1, "grounded at floor minus 0.5 m cancels the pending rescue once without a move and keeps tracking");
+		catcher.Stop();
+	}
 }
 
 //------------------------------------------------------------------------------------
@@ -1949,4 +2200,56 @@ class CRF_UpTheRiverTunnelTestNames : CRF_UpTheRiverTunnelNameSource
 class CRF_UpTheRiverRespawnTestCrate
 {
 	ref array<ResourceName> m_aItems = {};
+}
+
+class UTR_FallTestBodies : UTR_FallBodySource
+{
+	ref map<int, vector> m_mPositions = new map<int, vector>();
+	int m_iDeadPlayer;
+	int m_iNowMs;
+	bool m_bFalling;
+
+	override bool Read(int playerId, out vector pos, out bool alive, out bool falling)
+	{
+		alive = playerId != m_iDeadPlayer;
+		falling = m_bFalling;
+		return m_mPositions.Find(playerId, pos);
+	}
+
+	override int NowMs()
+	{
+		return m_iNowMs;
+	}
+}
+
+class UTR_FallTestSink : UTR_FallRescueSink
+{
+	ref array<int> m_aPlayers = {};
+	int m_iLastSite;
+	int m_iCancels;
+	bool m_bLastRecovered;
+	int m_iObservations;
+	bool m_bLastHasSafe;
+	vector m_vLastSafe;
+	int m_iLastSafeMs;
+
+	override void RequestRescue(int playerId, int site, bool hasSafe, vector safe, int safeMs)
+	{
+		m_aPlayers.Insert(playerId);
+		m_iLastSite = site;
+		m_bLastHasSafe = hasSafe;
+		m_vLastSafe = safe;
+		m_iLastSafeMs = safeMs;
+	}
+
+	override void CancelRescue(int playerId, bool recovered = false)
+	{
+		m_iCancels++;
+		m_bLastRecovered = recovered;
+	}
+
+	override void ObserveLastSafe(int playerId, vector position)
+	{
+		m_iObservations++;
+	}
 }

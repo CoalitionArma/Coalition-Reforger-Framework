@@ -101,7 +101,6 @@ class UTR_TunnelRules
 	static const int RESCUE_EXIT					= -1;		//!< ChooseRescue: go to the site's exit
 	static const float FALL_TOLERANCE				= 1.5;		//!< Metres below the landing spot before the guard moves a player
 	static const int GUARD_STAGE_1_MS				= 1500;
-	static const int GUARD_STAGE_2_MS				= 4000;
 	static const float BLOCK_RADIUS					= 0.6;		//!< Flat distance at which another character blocks a spot
 	static const float BLOCK_BELOW					= 0.5;		//!< Another character this far below the spot's origin still blocks it
 	static const float BLOCK_ABOVE					= 1.8;		//!< and this far above (a standing character)
@@ -315,16 +314,10 @@ class UTR_TunnelRules
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Sharing the spot with another character counts only at the first check: a squadmate
-	//! walking up later must not send the player away.
-	//! \param[in] stage Which check this is (1 = first, 2 = second)
 	//! \return True when the guard must move the player
-	static bool NeedsRescue(int stage, float targetY, float currentY, bool falling, bool onAnotherCharacter)
+	static bool NeedsRescue(float targetY, float currentY, bool falling, bool onAnotherCharacter)
 	{
-		if (onAnotherCharacter && stage == 1)
-			return true;
-
-		return falling || targetY - currentY > FALL_TOLERANCE;
+		return onAnotherCharacter || falling || targetY - currentY > FALL_TOLERANCE;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -587,16 +580,13 @@ class UTR_TunnelMover
 }
 
 //------------------------------------------------------------------------------------
-//! Watches the local player for a few seconds after a tunnel arrival and moves them off a
-//! spot they fell through or are still falling to, or (first check only) share with another
-//! character.
+//! Checks the local player once after a tunnel arrival for falls or shared spots.
 class UTR_TunnelArrivalGuard
 {
 	protected static ref UTR_TunnelArrivalGuard s_Active;
 
 	protected int m_iSite;
 	protected int m_iSpot;			//!< Landing index the player is on, -1 at the exit
-	protected int m_iRescues;
 	protected vector m_vTarget;		//!< Where the player should be standing
 	protected IEntity m_Character;
 	protected ref array<vector> m_aRadiusLandings;
@@ -632,17 +622,21 @@ class UTR_TunnelArrivalGuard
 		guard.m_aRadiusLandings = radiusLandings;
 		s_Active = guard;
 
-		GetGame().GetCallqueue().CallLater(guard.OnStage, UTR_TunnelRules.GUARD_STAGE_1_MS, false, 1);
-		if (!radiusLandings)
-			GetGame().GetCallqueue().CallLater(guard.OnStage, UTR_TunnelRules.GUARD_STAGE_2_MS, false, 2);
+		GetGame().GetCallqueue().CallLater(guard.OnStage, UTR_TunnelRules.GUARD_STAGE_1_MS);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void OnStage(int stage)
+	protected void OnStage()
 	{
 		if (s_Active != this)
 			return;
 
+		CheckArrival();
+		s_Active = null;
+	}
+
+	protected void CheckArrival()
+	{
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 		ChimeraCharacter character = ChimeraCharacter.Cast(player);
 		if (!character || player != m_Character)
@@ -653,7 +647,7 @@ class UTR_TunnelArrivalGuard
 			return;
 
 		vector position = player.GetOrigin();
-		bool onAnotherCharacter = stage == 1 && UTR_TunnelCharacterProbe.IsSpotBlocked(position, player);
+		bool onAnotherCharacter = UTR_TunnelCharacterProbe.IsSpotBlocked(position, player);
 		if (m_aRadiusLandings)
 		{
 			if (!onAnotherCharacter || vector.DistanceSq(position, m_vTarget) > UTR_TravelRules.ARRIVAL_DISTANCE_SQ)
@@ -681,11 +675,11 @@ class UTR_TunnelArrivalGuard
 			return;
 
 		bool falling = controller.IsFalling();
-		if (!UTR_TunnelRules.NeedsRescue(stage, m_vTarget[1], position[1], falling, onAnotherCharacter))
+		if (!UTR_TunnelRules.NeedsRescue(m_vTarget[1], position[1], falling, onAnotherCharacter))
 			return;
 
 		array<bool> blocked = UTR_TunnelCharacterProbe.GetBlockedFlags(site, player);
-		int choice = UTR_TunnelRules.ChooseRescue(site.m_aLandings.Count(), m_iSpot, blocked, m_iRescues);
+		int choice = UTR_TunnelRules.ChooseRescue(site.m_aLandings.Count(), m_iSpot, blocked, 0);
 
 		vector targetPosition;
 		float targetYaw;
@@ -708,14 +702,10 @@ class UTR_TunnelArrivalGuard
 			m_iSpot = 0;
 		}
 
-		Print(string.Format("[UTR_Tunnel] Stage %1: player at y %2, spot y %3, falling %4, shared %5; moved to site %6 spot %7.",
-			stage, position[1], m_vTarget[1], falling, onAnotherCharacter, m_iSite, m_iSpot), LogLevel.WARNING);
+		Print(string.Format("[UTR_Tunnel] Arrival check: player at y %1, spot y %2, falling %3, shared %4; moved to site %5 spot %6.",
+			position[1], m_vTarget[1], falling, onAnotherCharacter, m_iSite, m_iSpot), LogLevel.WARNING);
 
-		if (UTR_TunnelMover.MoveLocalPlayer(targetPosition, targetYaw))
-		{
-			m_vTarget = targetPosition;
-			m_iRescues++;
-		}
+		UTR_TunnelMover.MoveLocalPlayer(targetPosition, targetYaw);
 	}
 }
 
