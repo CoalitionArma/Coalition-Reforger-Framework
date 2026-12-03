@@ -643,9 +643,8 @@ class UTR_TunnelArrivalGuard
 		if (s_Active != this)
 			return;
 
-		ref UTR_TunnelArrivalGuard guard = s_Active;
+		CheckArrival();
 		s_Active = null;
-		guard.CheckArrival();
 	}
 
 	protected void CheckArrival()

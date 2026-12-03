@@ -1908,6 +1908,14 @@ class CRF_UpTheRiverSelfCheck
 		Expect("fall_rescue_insert_mixed", UTR_TravelRules.RescueInsertIndex(mixed) == 1, "after an earlier rescue and before travel");
 		Expect("fall_rescue_insert_rescues", UTR_TravelRules.RescueInsertIndex(rescues) == 2, "FIFO among rescues");
 
+		array<bool> earlierRescue = {true};
+		array<bool> allBlocked = {true, true};
+		array<bool> freePoint = {false, true};
+		int earlier = UTR_TravelRules.RescueInsertIndex(earlierRescue);
+		bool lastSafeChosen = UTR_TravelRules.RescueTarget(true, earlier, allBlocked) == UTR_TravelRules.RESCUE_LAST_SAFE;
+		bool pointReserved = UTR_TravelRules.RescueTarget(false, earlier, freePoint) == UTR_TravelRules.QUEUE_WAIT;
+		Expect("fall_last_safe_skips_wait", earlier == 1 && lastSafeChosen && pointReserved, "a later rescue can use its free last safe, but cannot take an arrival point ahead of an earlier rescue");
+
 		array<bool> siteBlocked = {true, false};
 		Expect("fall_d7_same_site_first_free", !UTR_FallRules.IsLastSafeFresh(sink.m_bLastHasSafe, 0) && UTR_TunnelRules.FirstFree(siteBlocked) == 1, "no start or last safe, so choose the site's first free arrival");
 
@@ -1939,6 +1947,21 @@ class CRF_UpTheRiverSelfCheck
 		catcher.RescueDone(1);
 		catcher.Tick();
 		Expect("fall_last_safe_observed", stillBelow && sink.m_iObservations == 1, "a sent last-safe move is observed once when the next read is not below");
+
+		bodies.m_mPositions.Set(1, "0 6 0");
+		catcher.Tick();
+		int cancelsBefore = sink.m_iCancels;
+		bodies.m_mPositions.Set(1, "0 9.49 0");
+		catcher.Tick();
+		bodies.m_bFalling = true;
+		bodies.m_mPositions.Set(1, "0 9.5 0");
+		catcher.Tick();
+		bool stillPending = sink.m_iCancels == cancelsBefore;
+		bodies.m_bFalling = false;
+		catcher.Tick();
+		catcher.RescueDone(1);
+		catcher.Tick();
+		Expect("fall_waiting_rescue_cancelled", stillPending && sink.m_iCancels == cancelsBefore + 1 && sink.m_bLastRecovered && sink.m_iObservations == 1 && catcher.EntryCount() == 1, "grounded at floor minus 0.5 m cancels the pending rescue once without a move and keeps tracking");
 		catcher.Stop();
 	}
 }
@@ -2018,6 +2041,7 @@ class UTR_FallTestSink : UTR_FallRescueSink
 	ref array<int> m_aPlayers = {};
 	int m_iLastSite;
 	int m_iCancels;
+	bool m_bLastRecovered;
 	int m_iObservations;
 	bool m_bLastHasSafe;
 	vector m_vLastSafe;
@@ -2032,9 +2056,10 @@ class UTR_FallTestSink : UTR_FallRescueSink
 		m_iLastSafeMs = safeMs;
 	}
 
-	override void CancelRescue(int playerId)
+	override void CancelRescue(int playerId, bool recovered = false)
 	{
 		m_iCancels++;
+		m_bLastRecovered = recovered;
 	}
 
 	override void ObserveLastSafe(int playerId, vector position)

@@ -98,7 +98,7 @@ class UTR_FallRescueSink
 	{
 	}
 
-	void CancelRescue(int playerId)
+	void CancelRescue(int playerId, bool recovered = false)
 	{
 	}
 
@@ -242,6 +242,8 @@ class UTR_FallCatcher
 			{
 				if (entry.m_bLastSafeSent && !below)
 					m_Sink.ObserveLastSafe(entry.m_iPlayerId, position);
+				else if (!entry.m_bMoveSent && !falling && position[1] >= entry.m_fFloorY - 0.5)
+					m_Sink.CancelRescue(entry.m_iPlayerId, true);
 				else if (!entry.m_bMoveSent && UTR_FallRules.ShouldWarn(now - entry.m_iRequestedMs, entry.m_bWarned))
 				{
 					entry.m_bWarned = true;

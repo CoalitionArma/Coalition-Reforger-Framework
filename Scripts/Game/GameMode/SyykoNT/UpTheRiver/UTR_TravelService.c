@@ -15,6 +15,7 @@ class UTR_TravelRules
 	static const float ARRIVAL_DISTANCE_SQ = 2.25;
 	static const int QUEUE_WAIT = -1;
 	static const int QUEUE_EXPIRED = -2;
+	static const int RESCUE_LAST_SAFE = -3;
 
 	static bool MovedTooFar(vector start, vector current)
 	{
@@ -41,6 +42,13 @@ class UTR_TravelRules
 				return index;
 		}
 		return waitingIsRescue.Count();
+	}
+
+	static int RescueTarget(bool lastSafeFree, int earlierRescues, array<bool> blocked)
+	{
+		if (lastSafeFree)
+			return RESCUE_LAST_SAFE;
+		return DirectClaim(earlierRescues, blocked);
 	}
 
 	static void PlanQueue(array<bool> blocked, array<int> elapsedMs, array<int> assignments, array<bool> waitingIsRescue = null)
@@ -193,9 +201,9 @@ class UTR_TravelRescueSink : UTR_FallRescueSink
 		m_Service.RequestRescue(playerId, site, hasSafe, safe, safeMs);
 	}
 
-	override void CancelRescue(int playerId)
+	override void CancelRescue(int playerId, bool recovered = false)
 	{
-		m_Service.CancelRescue(playerId);
+		m_Service.CancelRescue(playerId, recovered);
 	}
 
 	override void ObserveLastSafe(int playerId, vector position)
@@ -332,8 +340,14 @@ class UTR_TravelService
 	protected string TripRefusal(UTR_TravelTrip trip)
 	{
 		string reason = TripBodyRefusal(trip);
-		if (trip.m_bRescue || !reason.IsEmpty())
+		if (!reason.IsEmpty())
 			return reason;
+		if (trip.m_bRescue)
+		{
+			if (UTR_TunnelAction.IsInVehicle(trip.m_Character))
+				return UTR_TunnelRules.REASON_VEHICLE;
+			return "";
+		}
 
 		reason = Eligibility(trip.m_Character);
 		if (!reason.IsEmpty())
@@ -397,18 +411,22 @@ class UTR_TravelService
 		trip.m_iSafeMs = safeMs;
 		m_mTrips.Insert(playerId, trip);
 
+		string reason = TripRefusal(trip);
+		if (!reason.IsEmpty())
+		{
+			Finish(trip, reason);
+			return;
+		}
+
 		array<bool> waitingIsRescue = {};
 		foreach (int waitingId : destination.m_aWaiting)
 			waitingIsRescue.Insert(m_mTrips.Get(waitingId).m_bRescue);
 
 		int index = UTR_TravelRules.RescueInsertIndex(waitingIsRescue);
 		int now = System.GetTickCount();
-		if (index == 0)
-		{
-			array<bool> blocked = {};
-			if (TryRescueMove(trip, now, blocked))
-				return;
-		}
+		array<bool> blocked = {};
+		if (TryRescueMove(trip, now, blocked, index))
+			return;
 
 		trip.m_iQueuedMs = now;
 		destination.m_aWaiting.InsertAt(playerId, index);
@@ -416,22 +434,25 @@ class UTR_TravelService
 			GetGame().GetCallqueue().CallLater(destination.Tick, 1000, true);
 	}
 
-	protected bool TryRescueMove(UTR_TravelTrip trip, int now, array<bool> blocked)
+	protected bool TryRescueMove(UTR_TravelTrip trip, int now, array<bool> blocked, int earlierRescues = 0)
 	{
 		UTR_TravelDestination destination = trip.m_Destination;
-		if (CanUseLastSafe(trip, now))
+		bool lastSafeFree = CanUseLastSafe(trip, now);
+		if (!lastSafeFree && earlierRescues == 0 && blocked.IsEmpty())
+			destination.ReadBlocked(now, blocked);
+
+		int index = UTR_TravelRules.RescueTarget(lastSafeFree, earlierRescues, blocked);
+		if (index == UTR_TravelRules.RESCUE_LAST_SAFE)
 		{
 			RemoveWaiting(destination, trip.m_iPlayerId);
 			trip.m_iMoveMs = now;
 			m_Catcher.RescueSent(trip.m_iPlayerId, true);
 			GetGame().GetCallqueue().CallLater(trip.CheckClaim, UTR_TravelRules.CLAIM_MS);
-			trip.m_Controller.UTR_SendRescueMove(trip.m_iId, trip.m_vSafe, trip.m_Character.GetYawPitchRoll()[0]);
+			vector angles = trip.m_Character.GetYawPitchRoll();
+			trip.m_Controller.UTR_SendRescueMove(trip.m_iId, trip.m_vSafe, angles[0]);
 			return true;
 		}
 
-		if (blocked.IsEmpty())
-			destination.ReadBlocked(now, blocked);
-		int index = UTR_TunnelRules.FirstFree(blocked);
 		if (index < 0)
 			return false;
 
@@ -456,11 +477,15 @@ class UTR_TravelService
 		return !UTR_TunnelCharacterProbe.IsSpotBlocked(trip.m_vSafe, trip.m_Character);
 	}
 
-	void CancelRescue(int playerId)
+	void CancelRescue(int playerId, bool recovered = false)
 	{
 		UTR_TravelTrip trip = m_mTrips.Get(playerId);
-		if (trip && trip.m_bRescue)
-			Finish(trip, "");
+		if (!trip || !trip.m_bRescue)
+			return;
+
+		if (recovered)
+			Print(string.Format("[UTR_Fall] Rescue %1 player %2 site %3: recovered without a move", trip.m_iId, playerId, trip.m_Destination.m_Site.m_iNumber));
+		Finish(trip, "");
 	}
 
 	void ObserveLastSafe(int playerId, vector position)
