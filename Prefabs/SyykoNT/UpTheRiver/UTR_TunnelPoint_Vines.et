@@ -85,17 +85,6 @@ GameEntity {
      Duration 0
      m_iSlot 6
     }
-    UTR_TunnelDebugDropAction "{96C0E93FB25573B6}" {
-     ParentContextList {
-      "tunnel"
-     }
-     UIInfo UIInfo "{C4985E58CFA1D420}" {
-      Name "Debug drop"
-     }
-     ActionTitle "Debug drop"
-     VisibilityRange 2.5
-     Duration 1
-    }
    }
   }
   RplComponent "{BA38AED8DF409A33}" {

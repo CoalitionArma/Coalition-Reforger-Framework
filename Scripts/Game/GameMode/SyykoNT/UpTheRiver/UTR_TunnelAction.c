@@ -198,13 +198,6 @@ class UTR_TunnelRules
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \return True when the debug drop is offered to this player
-	static bool IsDebugAllowed(bool isAdmin)
-	{
-		return isAdmin;
-	}
-
-	//------------------------------------------------------------------------------------------------
 	static string DefaultLabel(int site)
 	{
 		switch (site)
@@ -598,11 +591,6 @@ class UTR_TunnelArrivalGuard
 	protected IEntity m_Character;
 	protected ref array<vector> m_aRadiusLandings;
 
-	static bool IsWatching()
-	{
-		return s_Active != null;
-	}
-
 	//------------------------------------------------------------------------------------------------
 	//! Starts watching a player who just landed on landing spot "spotIndex" of the site. A new trip
 	//! replaces the watch of an earlier one.
@@ -822,101 +810,5 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerController());
 		if (controller && pUserEntity && pUserEntity == controller.GetControlledEntity())
 			controller.UTR_RequestTravel(GetOwnerSite(), m_iSlot);
-	}
-}
-
-//------------------------------------------------------------------------------------
-//! Admin-only test action: drops the local player below the section floor to test fall recovery.
-class UTR_TunnelDebugDropAction : ScriptedUserAction
-{
-	//------------------------------------------------------------------------------------------------
-	protected static bool IsLocalAdmin()
-	{
-		return UTR_TunnelRules.IsDebugAllowed(SCR_Global.IsAdmin(SCR_PlayerController.GetLocalPlayerId()));
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected UTR_TunnelSite GetOwnSite()
-	{
-		IEntity owner = GetOwner();
-		if (!owner)
-			return null;
-
-		UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
-		if (!network)
-			return null;
-
-		UTR_TunnelSite site = network.FindSite(UTR_TunnelRules.SiteOfObject(owner.GetName()));
-		if (site && UTR_FallRules.IsTrackedSite(site.m_iNumber) && site.m_bHasLanding1)
-			return site;
-
-		return null;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool GetActionNameScript(out string outName)
-	{
-		outName = "Test fall recovery";
-		return true;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool CanBeShownScript(IEntity user)
-	{
-		return GetGame().InPlayMode() && IsLocalAdmin();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool CanBePerformedScript(IEntity user)
-	{
-		if (!IsLocalAdmin())
-		{
-			SetCannotPerformReason("Admins only");
-			return false;
-		}
-
-		if (UTR_TunnelArrivalGuard.IsWatching())
-		{
-			SetCannotPerformReason("Wait for the arrival check");
-			return false;
-		}
-
-		return GetOwnSite() != null;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
-	{
-		if (!IsLocalAdmin())
-		{
-			Print("[UTR_Tunnel] Debug drop refused: not an admin.", LogLevel.WARNING);
-			return;
-		}
-
-		if (UTR_TunnelArrivalGuard.IsWatching())
-		{
-			SCR_HintManagerComponent.ShowCustomHint("Wait for the arrival check", "Travel", 2, true);
-			return;
-		}
-
-		UTR_TunnelSite site = GetOwnSite();
-		if (!site)
-			return;
-
-		vector position = site.m_aLandings[0];
-		position[1] = UTR_FallRules.SectionFloor(site.m_aLandings) - UTR_FallRules.TEST_DROP;
-		UTR_TunnelMover.MoveLocalPlayer(position, site.m_aLandingYaws[0]);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool HasLocalEffectOnlyScript()
-	{
-		return true;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool CanBroadcastScript()
-	{
-		return false;
 	}
 }

@@ -4,7 +4,6 @@ class UTR_FallRules
 	static const float DROP_BELOW = 3.0;
 	static const float TRACK_RADIUS = 30.0;
 	static const int WARN_MS = 20000;
-	static const float TEST_DROP = 5.0;
 	static const int SAFE_MAX_AGE_MS = 4000;
 
 	static bool IsLastSafeFresh(bool has, int ageMs)

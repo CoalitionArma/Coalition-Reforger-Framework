@@ -88,17 +88,6 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
      Duration 0
      m_iSlot 6
     }
-    UTR_TunnelDebugDropAction "{7C6F42D4248CEDF5}" {
-     ParentContextList {
-      "tunnel"
-     }
-     UIInfo UIInfo "{18ECCA2343676364}" {
-      Name "Debug drop"
-     }
-     ActionTitle "Debug drop"
-     VisibilityRange 2.5
-     Duration 1
-    }
    }
   }
  }

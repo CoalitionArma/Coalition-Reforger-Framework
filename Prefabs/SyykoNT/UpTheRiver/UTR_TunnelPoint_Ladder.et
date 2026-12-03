@@ -85,17 +85,6 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
      Duration 0
      m_iSlot 6
     }
-    UTR_TunnelDebugDropAction "{9297DFB62137F6E9}" {
-     ParentContextList {
-      "tunnel"
-     }
-     UIInfo UIInfo "{63FFDAC1F1A483CF}" {
-      Name "Debug drop"
-     }
-     ActionTitle "Debug drop"
-     VisibilityRange 2.5
-     Duration 1
-    }
    }
   }
  }

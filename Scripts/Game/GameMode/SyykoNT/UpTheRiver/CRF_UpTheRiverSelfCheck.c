@@ -1427,8 +1427,6 @@ class CRF_UpTheRiverSelfCheck
 		Expect("tunnel_act_hidden_unset_side", !UTR_TunnelRules.ShouldShow("", "", true), "defending side not set");
 		Expect("tunnel_act_follows_defending_side", UTR_TunnelRules.ShouldShow("BLUFOR", "BLUFOR", true) && !UTR_TunnelRules.ShouldShow("OPFOR", "BLUFOR", true), "the side comes from the defending side, not a fixed key");
 
-		Expect("tunnel_debug_admin_only", UTR_TunnelRules.IsDebugAllowed(true) && !UTR_TunnelRules.IsDebugAllowed(false), "admin allowed, anyone else refused");
-
 		Expect("tunnel_owner_site_1", UTR_TunnelRules.SiteOfObject("utr_tun_1") == 1, "utr_tun_1");
 		Expect("tunnel_owner_site_6", UTR_TunnelRules.SiteOfObject("utr_tun_6") == 6, "utr_tun_6");
 		Expect("tunnel_owner_site_not_object", UTR_TunnelRules.SiteOfObject("utr_tun_3_land_1") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_8") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_") == -1 && UTR_TunnelRules.SiteOfObject("") == -1,
