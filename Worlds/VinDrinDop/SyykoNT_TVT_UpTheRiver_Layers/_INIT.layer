@@ -75,6 +75,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_aCrateStocks {
     CRF_UpTheRiverCrateStock "{93D6790DD3C956EB}" {
      m_sCrateName "utr_prison_crate"
+     m_bTopUpWhenPrisonOpens 1
      m_aPrefabs {
       "{41AD4E19A9BDBDCE}Prefabs/Weapons/Rifles/AK47/BC_Rifle_AK47.et"
       "{067C721F30C8CB92}Prefabs/Weapons/Rifles/Type 56/BC_Rifle_Type56.et"
@@ -85,13 +86,13 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{4198718E0E2A3A83}Prefabs/Weapons/Magazines/PPSh41/BC_Magazine_762x25_PPSh41_71rnd_Drum.et"
      }
      m_aCounts {
-      2
-      2
-      16
-      1
-      4
-      1
-      4
+      10
+      10
+      80
+      5
+      20
+      5
+      20
      }
     }
    }

@@ -106,9 +106,15 @@ class UTR_RespawnCrates
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Fills or tops up one crate and logs one line: items it held, added, did not fit.
+	static bool TopsUpWhenPrisonOpens(CRF_UpTheRiverCrateStock stock)
+	{
+		return stock && stock.m_bTopUpWhenPrisonOpens;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only. Fills or tops up one crate to its list and logs one line.
 	//! A crate name that is not in the world logs one warning; the other crates still fill.
-	protected static void TopUpCrate(CRF_UpTheRiverRespawnCrate stock, string reason)
+	static void TopUpCrate(CRF_UpTheRiverCrateStock stock, string reason, bool prisonOpening = false)
 	{
 		if (!stock || !stock.m_aPrefabs)
 			return;
@@ -120,7 +126,12 @@ class UTR_RespawnCrates
 		if (!crate)
 		{
 			if (UTR_ThunderAmmo.MarkWarned(s_aWarnedCrates, stock.m_sCrateName))
-				Print(string.Format("%1 No respawn crate named '%2' in the world.", LOG, stock.m_sCrateName), LogLevel.WARNING);
+			{
+				if (prisonOpening)
+					Print(string.Format("%1 No prison crate named '%2' in the world.", LOG, stock.m_sCrateName), LogLevel.WARNING);
+				else
+					Print(string.Format("%1 No respawn crate named '%2' in the world.", LOG, stock.m_sCrateName), LogLevel.WARNING);
+			}
 
 			return;
 		}
@@ -130,7 +141,12 @@ class UTR_RespawnCrates
 		if (!manager || !storage)
 		{
 			if (UTR_ThunderAmmo.MarkWarned(s_aWarnedCrates, stock.m_sCrateName + "|inventory"))
-				Print(string.Format("%1 Respawn crate '%2' has no inventory to fill.", LOG, stock.m_sCrateName), LogLevel.WARNING);
+			{
+				if (prisonOpening)
+					Print(string.Format("%1 Prison crate '%2' has no inventory to fill.", LOG, stock.m_sCrateName), LogLevel.WARNING);
+				else
+					Print(string.Format("%1 Respawn crate '%2' has no inventory to fill.", LOG, stock.m_sCrateName), LogLevel.WARNING);
+			}
 
 			return;
 		}
@@ -154,10 +170,12 @@ class UTR_RespawnCrates
 		PlanCrate(stock, contents, had, toAdd);
 
 		int held, wanted, added;
+		string addedItems;
 		foreach (int i, ResourceName prefab : stock.m_aPrefabs)
 		{
 			held += had[i];
 			wanted += toAdd[i];
+			int addedBefore = added;
 			for (int n = 0; n < toAdd[i]; n++)
 			{
 				if (!manager.TrySpawnPrefabToStorage(prefab, storage))
@@ -165,6 +183,25 @@ class UTR_RespawnCrates
 
 				added++;
 			}
+
+			if (prisonOpening && added > addedBefore)
+			{
+				if (!addedItems.IsEmpty())
+					addedItems += ", ";
+
+				addedItems += string.Format("%1 x%2", UTR_ThunderAmmo.ShortName(prefab), added - addedBefore);
+			}
+		}
+
+		if (prisonOpening)
+		{
+			if (wanted == 0)
+				addedItems = "nothing missing";
+			else if (added == 0)
+				addedItems = "no items added";
+
+			Print(string.Format("%1 Prison crate '%2' (%3): %4; total added %5, did not fit %6.", LOG, stock.m_sCrateName, reason, addedItems, added, wanted - added), LogLevel.NORMAL);
+			return;
 		}
 
 		Print(string.Format("%1 Respawn crate '%2' (%3): held %4 listed items, added %5, did not fit %6.", LOG, stock.m_sCrateName, reason, held, added, wanted - added), LogLevel.NORMAL);

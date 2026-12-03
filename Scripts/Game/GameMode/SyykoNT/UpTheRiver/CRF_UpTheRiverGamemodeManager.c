@@ -42,6 +42,9 @@ class CRF_UpTheRiverCrateStock
 
 	[Attribute("", UIWidgets.Auto, "How many of each item, in the same order as the prefabs. Missing entries count as 1.")]
 	ref array<int> m_aCounts;
+
+	[Attribute("0", UIWidgets.CheckBox, "Top up this crate when the prison phase starts.")]
+	bool m_bTopUpWhenPrisonOpens;
 }
 
 //------------------------------------------------------------------------------------
@@ -1106,6 +1109,15 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 		if (active == 0)
 			Print(string.Format("%1 SETUP PROBLEM: no usable prison cell spawn; a %2 death in the prison phase stays in spectator.", LOG, m_AttackingSide), LogLevel.WARNING);
+
+		if (!Replication.IsServer() || !m_aCrateStocks)
+			return;
+
+		foreach (CRF_UpTheRiverCrateStock stock : m_aCrateStocks)
+		{
+			if (UTR_RespawnCrates.TopsUpWhenPrisonOpens(stock))
+				UTR_RespawnCrates.TopUpCrate(stock, "prison opening", true);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
