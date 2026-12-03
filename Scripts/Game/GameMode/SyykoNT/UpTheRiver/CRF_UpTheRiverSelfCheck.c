@@ -48,6 +48,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckThunderTeleport();
 		CheckThunderAmmo();
 		CheckRespawnCrates();
+		CheckPrisonCrate();
 		CheckTunnelTeleport();
 		CheckBoatFuel();
 
@@ -1339,6 +1340,73 @@ class CRF_UpTheRiverSelfCheck
 		CRF_UpTheRiverRespawnCrate emptyEntry = new CRF_UpTheRiverRespawnCrate();
 		UTR_RespawnCrates.PlanCrate(emptyEntry, crate, had, toAdd);
 		Expect("respawn_crate_no_list_plans_nothing", had.IsEmpty() && toAdd.IsEmpty(), "no prefabs, no plan");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckPrisonCrate()
+	{
+		array<ResourceName> prefabs = {
+			"{41AD4E19A9BDBDCE}Prefabs/Weapons/Rifles/AK47/BC_Rifle_AK47.et",
+			"{067C721F30C8CB92}Prefabs/Weapons/Rifles/Type 56/BC_Rifle_Type56.et",
+			"{D66B57C62D7D503C}Prefabs/Weapons/Magazines/AK/BC_Magazine_762x39_AK_30rnd_Last_5Tracer.et",
+			"{B452629074C5A1C5}Prefabs/Weapons/Rifles/SKS/SKS.et",
+			"{6ADC466FE3F54B64}Prefabs/Weapons/Magazines/SKS mag.et",
+			"{6AA1C567A2F7F8CE}Prefabs/Weapons/Rifles/PPSh41/BC_SMG_PPSh41.et",
+			"{4198718E0E2A3A83}Prefabs/Weapons/Magazines/PPSh41/BC_Magazine_762x25_PPSh41_71rnd_Drum.et"
+		};
+		array<int> counts = {10, 10, 80, 5, 20, 5, 20};
+		CRF_UpTheRiverCrateStock stock = new CRF_UpTheRiverCrateStock();
+		stock.m_sCrateName = "utr_prison_crate";
+		stock.m_aPrefabs = prefabs;
+		stock.m_aCounts = counts;
+		CRF_UpTheRiverRespawnCrate unflagged = new CRF_UpTheRiverRespawnCrate();
+		bool defaultOff = !UTR_RespawnCrates.TopsUpWhenPrisonOpens(stock);
+		stock.m_bTopUpWhenPrisonOpens = true;
+		Expect("prison_crate_selects_flagged_stock", defaultOff && UTR_RespawnCrates.TopsUpWhenPrisonOpens(stock) && !UTR_RespawnCrates.TopsUpWhenPrisonOpens(unflagged) && !UTR_RespawnCrates.TopsUpWhenPrisonOpens(null),
+			"only flagged stock is selected; unflagged stock and null are skipped");
+
+		array<ResourceName> crate = {};
+		array<int> had = {};
+		array<int> toAdd = {};
+		foreach (int i, ResourceName prefab : prefabs)
+			AmmoPut(crate, prefab, counts[i]);
+
+		Expect("prison_crate_stock_list", prefabs.Count() == 7 && counts.Count() == 7 && !UTR_RespawnCrates.HasDuplicatePrefab(prefabs) && crate.Count() == 150,
+			string.Format("%1 listed prefabs, %2 items", prefabs.Count(), crate.Count()));
+
+		UTR_RespawnCrates.PlanCrate(stock, crate, had, toAdd);
+		bool full = toAdd.Count() == 7;
+		foreach (int count : toAdd)
+			full = full && count == 0;
+
+		Expect("prison_crate_full_adds_nothing", full && crate.Count() == 150, "all seven deficits are zero");
+
+		array<int> missing = {1, 2, 6, 3, 5, 4, 7};
+		foreach (int i, ResourceName prefab : prefabs)
+			AmmoTake(crate, prefab, missing[i]);
+
+		UTR_RespawnCrates.PlanCrate(stock, crate, had, toAdd);
+		bool partial = toAdd.Count() == 7;
+		foreach (int i, int deficit : missing)
+		{
+			partial = partial && toAdd[i] == deficit;
+			if (toAdd.IsIndexValid(i))
+				AmmoPut(crate, prefabs[i], toAdd[i]);
+		}
+
+		Expect("prison_crate_partial_adds_exact_deficits", partial && AmmoCounts(crate, prefabs) == "10/10/80/5/20/5/20",
+			"deficits 1/2/6/3/5/4/7; stock after refill " + AmmoCounts(crate, prefabs));
+
+		ResourceName other = "Prefabs/Items/Test/Other_Item.et";
+		AmmoPut(crate, prefabs[0], 3);
+		AmmoPut(crate, other, 2);
+		UTR_RespawnCrates.PlanCrate(stock, crate, had, toAdd);
+		bool overstock = toAdd.Count() == 7;
+		foreach (int count : toAdd)
+			overstock = overstock && count == 0;
+
+		Expect("prison_crate_overstock_and_unrelated_kept", overstock && AmmoCounts(crate, prefabs) == "13/10/80/5/20/5/20" && UTR_ThunderAmmo.CountPrefab(crate, other) == 2 && crate.Count() == 155,
+			"no additions; all 150 listed items, 3 extra rifles and 2 unrelated items stay");
 	}
 
 	//------------------------------------------------------------------------------------------------
