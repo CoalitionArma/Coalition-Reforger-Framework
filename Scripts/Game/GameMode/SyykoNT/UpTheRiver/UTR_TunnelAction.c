@@ -102,7 +102,6 @@ class UTR_TunnelRules
 	static const float FALL_TOLERANCE				= 1.5;		//!< Metres below the landing spot before the guard moves a player
 	static const int GUARD_STAGE_1_MS				= 1500;
 	static const int GUARD_STAGE_2_MS				= 4000;
-	static const float DEBUG_DROP					= 3;		//!< Metres below _land_1 the admin test drops the player
 	static const float BLOCK_RADIUS					= 0.6;		//!< Flat distance at which another character blocks a spot
 	static const float BLOCK_BELOW					= 0.5;		//!< Another character this far below the spot's origin still blocks it
 	static const float BLOCK_ABOVE					= 1.8;		//!< and this far above (a standing character)
@@ -197,13 +196,6 @@ class UTR_TunnelRules
 			return false;
 
 		return userFaction == defendingSide;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! \return True when the debug drop is offered to this player
-	static bool IsDebugAllowed(bool isAdmin)
-	{
-		return isAdmin;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -828,91 +820,5 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerController());
 		if (controller && pUserEntity && pUserEntity == controller.GetControlledEntity())
 			controller.UTR_RequestTravel(GetOwnerSite(), m_iSlot);
-	}
-}
-
-//------------------------------------------------------------------------------------
-//! Admin-only test action: drops the local player DEBUG_DROP metres below _land_1 of the site
-//! the object belongs to, so the fall guard can be watched. Refused for everyone else.
-class UTR_TunnelDebugDropAction : ScriptedUserAction
-{
-	//------------------------------------------------------------------------------------------------
-	protected static bool IsLocalAdmin()
-	{
-		return UTR_TunnelRules.IsDebugAllowed(SCR_Global.IsAdmin(SCR_PlayerController.GetLocalPlayerId()));
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected UTR_TunnelSite GetOwnSite()
-	{
-		IEntity owner = GetOwner();
-		if (!owner)
-			return null;
-
-		UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
-		if (!network)
-			return null;
-
-		UTR_TunnelSite site = network.FindSite(UTR_TunnelRules.SiteOfObject(owner.GetName()));
-		if (site && site.m_bHasLanding1)
-			return site;
-
-		return null;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool GetActionNameScript(out string outName)
-	{
-		outName = "Debug: drop 3 m below the landing spot";
-		return true;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool CanBeShownScript(IEntity user)
-	{
-		return GetGame().InPlayMode() && IsLocalAdmin();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool CanBePerformedScript(IEntity user)
-	{
-		if (!IsLocalAdmin())
-		{
-			SetCannotPerformReason("Admins only");
-			return false;
-		}
-
-		return GetOwnSite() != null;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
-	{
-		if (!IsLocalAdmin())
-		{
-			Print("[UTR_Tunnel] Debug drop refused: not an admin.", LogLevel.WARNING);
-			return;
-		}
-
-		UTR_TunnelSite site = GetOwnSite();
-		if (!site)
-			return;
-
-		vector position = site.m_aLandings[0];
-		position[1] = position[1] - UTR_TunnelRules.DEBUG_DROP;
-		if (UTR_TunnelMover.MoveLocalPlayer(position, site.m_aLandingYaws[0]))
-			UTR_TunnelArrivalGuard.Begin(site.m_iNumber, 0);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool HasLocalEffectOnlyScript()
-	{
-		return true;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool CanBroadcastScript()
-	{
-		return false;
 	}
 }
