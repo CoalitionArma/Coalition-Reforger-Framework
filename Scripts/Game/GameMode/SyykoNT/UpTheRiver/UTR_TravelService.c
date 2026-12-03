@@ -1,3 +1,11 @@
+enum UTR_TravelClaimState
+{
+	KEEP,
+	ARRIVED,
+	RELEASE,
+	NO_ARRIVAL
+}
+
 class UTR_TravelRules
 {
 	static const int COUNTDOWN_MS = 5000;
@@ -5,6 +13,8 @@ class UTR_TravelRules
 	static const int STAGGER_MS = 2000;
 	static const int CLAIM_MS = 5000;
 	static const float ARRIVAL_DISTANCE_SQ = 2.25;
+	static const int QUEUE_WAIT = -1;
+	static const int QUEUE_EXPIRED = -2;
 
 	static bool MovedTooFar(vector start, vector current)
 	{
@@ -16,9 +26,47 @@ class UTR_TravelRules
 		return openId > 0 && openId == incomingId;
 	}
 
-	static bool WaitExpired(int elapsedMs)
+	static int DirectClaim(int waitingCount, array<bool> blocked)
 	{
-		return elapsedMs >= WAIT_MS;
+		if (waitingCount > 0)
+			return -1;
+		return UTR_TunnelRules.FirstFree(blocked);
+	}
+
+	static void PlanQueue(array<bool> blocked, array<int> elapsedMs, array<int> assignments)
+	{
+		int index = UTR_TunnelRules.FirstFree(blocked);
+		foreach (int elapsed : elapsedMs)
+		{
+			if (index >= 0)
+			{
+				blocked[index] = true;
+				assignments.Insert(index);
+				index = UTR_TunnelRules.FirstFree(blocked);
+			}
+			else if (elapsed >= WAIT_MS)
+				assignments.Insert(QUEUE_EXPIRED);
+			else
+				assignments.Insert(QUEUE_WAIT);
+		}
+	}
+
+	static UTR_TravelClaimState ClaimStep(bool arrived, float distanceSq, int elapsedMs)
+	{
+		bool atPoint = distanceSq <= ARRIVAL_DISTANCE_SQ;
+		if (arrived)
+		{
+			if (!atPoint || elapsedMs >= CLAIM_MS)
+				return UTR_TravelClaimState.RELEASE;
+		}
+		else
+		{
+			if (atPoint && elapsedMs <= CLAIM_MS)
+				return UTR_TravelClaimState.ARRIVED;
+			if (elapsedMs >= CLAIM_MS)
+				return UTR_TravelClaimState.NO_ARRIVAL;
+		}
+		return UTR_TravelClaimState.KEEP;
 	}
 
 	static bool CanClaim(bool claimed, bool occupied, bool sentBefore, int sinceMoveMs)
@@ -61,13 +109,6 @@ class UTR_TravelDestination
 	bool HasWaiting()
 	{
 		return !m_aWaiting.IsEmpty();
-	}
-
-	int FirstWaiting()
-	{
-		if (!HasWaiting())
-			return -1;
-		return m_aWaiting[0];
 	}
 
 	void Enqueue(int playerId)
@@ -136,6 +177,7 @@ class UTR_TravelService
 	protected ref UTR_TunnelNetwork m_Network;
 	protected ref map<int, ref UTR_TravelDestination> m_mDestinations = new map<int, ref UTR_TravelDestination>();
 	protected ref map<int, ref UTR_TravelTrip> m_mTrips = new map<int, ref UTR_TravelTrip>();
+	protected ref map<int, ref UTR_TravelTrip> m_mArrivedClaims = new map<int, ref UTR_TravelTrip>();
 
 	void UTR_TravelService()
 	{
@@ -182,9 +224,15 @@ class UTR_TravelService
 
 	void Request(SCR_PlayerController controller, int source, int slot)
 	{
+		if (!controller)
+			return;
+
 		int playerId = controller.GetPlayerId();
 		if (!IsConnected(playerId, controller))
+		{
+			controller.UTR_SendTravelNotice(0, false, "You disconnected");
 			return;
+		}
 
 		IEntity character = controller.GetControlledEntity();
 		string reason = Eligibility(character);
@@ -244,7 +292,10 @@ class UTR_TravelService
 			return reason;
 		if (UTR_TravelRules.MovedTooFar(trip.m_vStart, trip.m_Character.GetOrigin()))
 			return "You moved too far";
-		if (!trip.m_Origin || UTR_TunnelRules.GetSlotDestination(m_Network, trip.m_iSource, trip.m_iSlot) != trip.m_Destination.m_Site.m_iNumber)
+		UTR_TunnelSite site = trip.m_Destination.m_Site;
+		if (!trip.m_Origin || UTR_TunnelRules.GetSlotDestination(m_Network, trip.m_iSource, trip.m_iSlot) != site.m_iNumber)
+			return "That destination is unavailable";
+		if (UTR_TunnelRules.IsRadiusSite(site.m_iNumber) && site.m_aLandings.Count() != UTR_TunnelRules.MAX_LANDINGS)
 			return "That destination is unavailable";
 
 		return "";
@@ -268,39 +319,41 @@ class UTR_TravelService
 		}
 
 		UTR_TravelDestination destination = trip.m_Destination;
-		if (!destination.HasWaiting())
-		{
-			array<bool> blocked = {};
+		int waitingCount = destination.m_aWaiting.Count();
+		array<bool> blocked = {};
+		if (waitingCount == 0)
 			destination.ReadBlocked(now, blocked);
-			int index = UTR_TunnelRules.FirstFree(blocked);
-			if (index >= 0)
-			{
-				Move(trip, index);
-				return;
-			}
 
-			GetGame().GetCallqueue().CallLater(destination.Tick, 1000, true);
+		int index = UTR_TravelRules.DirectClaim(waitingCount, blocked);
+		if (index >= 0)
+		{
+			Move(trip, index);
+			return;
 		}
 
 		trip.m_iQueuedMs = now;
 		destination.Enqueue(trip.m_iPlayerId);
+		if (waitingCount == 0)
+			GetGame().GetCallqueue().CallLater(destination.Tick, 1000, true);
 		trip.m_Controller.UTR_SendTravelNotice(trip.m_iId, true, "Waiting for room at " + trip.m_sLabel);
 	}
 
 	void ServeQueue(UTR_TravelDestination destination)
 	{
 		int now = System.GetTickCount();
+		array<int> elapsedMs = {};
 		int i = 0;
 		while (i < destination.m_aWaiting.Count())
 		{
 			UTR_TravelTrip trip = m_mTrips.Get(destination.m_aWaiting[i]);
 			string reason = TripRefusal(trip);
-			if (reason.IsEmpty() && UTR_TravelRules.WaitExpired(now - trip.m_iQueuedMs))
-				reason = trip.m_sLabel + " is full, try again";
 			if (!reason.IsEmpty())
 				Finish(trip, reason);
 			else
+			{
+				elapsedMs.Insert(now - trip.m_iQueuedMs);
 				i++;
+			}
 		}
 
 		if (!destination.HasWaiting())
@@ -308,16 +361,25 @@ class UTR_TravelService
 
 		array<bool> blocked = {};
 		destination.ReadBlocked(now, blocked);
-		while (destination.HasWaiting())
+		array<int> assignments = {};
+		UTR_TravelRules.PlanQueue(blocked, elapsedMs, assignments);
+		i = 0;
+		foreach (int index : assignments)
 		{
-			int index = UTR_TunnelRules.FirstFree(blocked);
-			if (index < 0)
-				return;
+			if (index == UTR_TravelRules.QUEUE_WAIT)
+			{
+				i++;
+				continue;
+			}
 
-			int playerId = destination.FirstWaiting();
-			RemoveWaiting(destination, playerId);
-			blocked[index] = true;
-			Move(m_mTrips.Get(playerId), index);
+			UTR_TravelTrip waitingTrip = m_mTrips.Get(destination.m_aWaiting[i]);
+			if (index >= 0)
+			{
+				RemoveWaiting(destination, waitingTrip.m_iPlayerId);
+				Move(waitingTrip, index);
+			}
+			else
+				Finish(waitingTrip, waitingTrip.m_sLabel + " is full, try again");
 		}
 	}
 
@@ -355,20 +417,22 @@ class UTR_TravelService
 
 		int now = System.GetTickCount();
 		vector position = trip.m_Destination.m_Site.m_aLandings[trip.m_iClaimIndex];
-		bool atPoint = vector.DistanceSq(trip.m_Character.GetOrigin(), position) <= UTR_TravelRules.ARRIVAL_DISTANCE_SQ;
+		int elapsedMs = now - trip.m_iMoveMs;
 		if (trip.m_bArrived)
-		{
-			if (!atPoint || now - trip.m_iArrivalMs >= UTR_TravelRules.CLAIM_MS)
-				Finish(trip, "");
-		}
-		else if (atPoint && now - trip.m_iMoveMs <= UTR_TravelRules.CLAIM_MS)
+			elapsedMs = now - trip.m_iArrivalMs;
+
+		UTR_TravelClaimState state = UTR_TravelRules.ClaimStep(trip.m_bArrived, vector.DistanceSq(trip.m_Character.GetOrigin(), position), elapsedMs);
+		if (state == UTR_TravelClaimState.ARRIVED)
 		{
 			trip.m_bArrived = true;
 			trip.m_iArrivalMs = now;
+			m_mArrivedClaims.Insert(trip.m_iId, trip);
+			m_mTrips.Remove(trip.m_iPlayerId);
 		}
-		else if (now - trip.m_iMoveMs >= UTR_TravelRules.CLAIM_MS)
+		else if (state != UTR_TravelClaimState.KEEP)
 		{
-			Print(string.Format("[UTR_Travel] Trip %1: no arrival observed at site %2, point %3.", trip.m_iId, trip.m_Destination.m_Site.m_iNumber, trip.m_iClaimIndex + 1), LogLevel.WARNING);
+			if (state == UTR_TravelClaimState.NO_ARRIVAL)
+				Print(string.Format("[UTR_Travel] Trip %1: no arrival observed at site %2, point %3.", trip.m_iId, trip.m_Destination.m_Site.m_iNumber, trip.m_iClaimIndex + 1), LogLevel.WARNING);
 			Finish(trip, "");
 		}
 	}
@@ -397,7 +461,10 @@ class UTR_TravelService
 				trip.m_Controller.UTR_SendTravelNotice(trip.m_iId, false, reason);
 		}
 
-		m_mTrips.Remove(trip.m_iPlayerId);
+		if (trip.m_bArrived)
+			m_mArrivedClaims.Remove(trip.m_iId);
+		else
+			m_mTrips.Remove(trip.m_iPlayerId);
 	}
 
 	void Stop()
@@ -407,5 +474,7 @@ class UTR_TravelService
 
 		while (!m_mTrips.IsEmpty())
 			Finish(m_mTrips.GetElement(0), "The round ended");
+		while (!m_mArrivedClaims.IsEmpty())
+			Finish(m_mArrivedClaims.GetElement(0), "");
 	}
 }

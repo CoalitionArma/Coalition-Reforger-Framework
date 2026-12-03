@@ -1685,20 +1685,29 @@ class CRF_UpTheRiverSelfCheck
 			Expect(string.Format("travel_first_free_%1_blocked", used), UTR_TunnelRules.FirstFree(blocked) == expectedIndex, "skips claimed, occupied and staggered points");
 		}
 		Expect("travel_stagger_boundary", !UTR_TravelRules.CanClaim(false, false, true, 1999) && UTR_TravelRules.CanClaim(false, false, true, 2000), "exactly 2 s reopens the point");
-		Expect("travel_wait_boundary", !UTR_TravelRules.WaitExpired(19999) && UTR_TravelRules.WaitExpired(20000), "exactly 20 s expires");
+		array<bool> queuePoints = {false, false};
+		Expect("travel_queue_empty", UTR_TravelRules.DirectClaim(0, queuePoints) == 0, "empty queue allows direct dispatch");
+		Expect("travel_queue_waiting_before_new", UTR_TravelRules.DirectClaim(2, queuePoints) == -1, "new trip queues even with a free point");
 
-		UTR_TravelDestination queue = new UTR_TravelDestination();
-		Expect("travel_queue_empty", !queue.HasWaiting() && queue.FirstWaiting() == -1, "empty queue allows direct dispatch");
-		queue.Enqueue(42);
-		queue.Enqueue(17);
-		bool waitingBeforeNew = queue.HasWaiting();
-		queue.Enqueue(9);
-		Expect("travel_queue_waiting_before_new", waitingBeforeNew && queue.FirstWaiting() == 42, "new due trip joins behind the two waiting trips");
-		queue.RemoveWaiting(17);
-		queue.RemoveWaiting(42);
-		Expect("travel_queue_fifo_after_cancel", queue.FirstWaiting() == 9, "cancel middle trip without reordering");
-		queue.RemoveWaiting(9);
-		Expect("travel_queue_drained", !queue.HasWaiting(), "no worker needed once queue drains");
+		array<int> elapsedMs = {20000, 4000, 19999};
+		array<int> assignments = {};
+		UTR_TravelRules.PlanQueue(queuePoints, elapsedMs, assignments);
+		bool fullPass = assignments.Count() == elapsedMs.Count();
+		Expect("travel_queue_fifo", fullPass && assignments[0] == 0 && assignments[1] == 1 && assignments[2] == UTR_TravelRules.QUEUE_WAIT, "first two receive points in order and the third waits");
+		Expect("travel_queue_unique_points", fullPass && assignments[0] != assignments[1] && assignments[2] < 0 && queuePoints[0] && queuePoints[1], "no arrival point is served twice in a pass");
+		Expect("travel_queue_serve_at_deadline", fullPass && assignments[0] == 0, "at exactly 20 s a free point is still offered");
+		array<int> expiredMs = {20000, 20001};
+		array<bool> fullPoints = {true, true};
+		array<int> refusals = {};
+		UTR_TravelRules.PlanQueue(fullPoints, expiredMs, refusals);
+		Expect("travel_queue_expire_at_deadline", refusals.Count() == 2 && refusals[0] == UTR_TravelRules.QUEUE_EXPIRED, "at exactly 20 s with no free point, refuse");
+		Expect("travel_queue_expire_past_deadline", refusals.Count() == 2 && refusals[1] == UTR_TravelRules.QUEUE_EXPIRED, "past 20 s with no free point, refuse");
+
+		Expect("travel_claim_arrival_distance", UTR_TravelRules.ClaimStep(false, 2.25, 4999) == UTR_TravelClaimState.ARRIVED && UTR_TravelRules.ClaimStep(false, 2.26, 4999) == UTR_TravelClaimState.KEEP, "1.5 m counts as arrival, farther does not");
+		Expect("travel_claim_arrival_deadline", UTR_TravelRules.ClaimStep(false, 2.25, 5000) == UTR_TravelClaimState.ARRIVED && UTR_TravelRules.ClaimStep(false, 2.25, 5001) == UTR_TravelClaimState.NO_ARRIVAL, "at 5 s arrival still counts, after 5 s it is too late");
+		Expect("travel_claim_release_departure", UTR_TravelRules.ClaimStep(true, 2.26, 1000) == UTR_TravelClaimState.RELEASE, "release when the character leaves the arrival radius");
+		Expect("travel_claim_release_after_arrival", UTR_TravelRules.ClaimStep(true, 2.25, 4999) == UTR_TravelClaimState.KEEP && UTR_TravelRules.ClaimStep(true, 2.25, 5000) == UTR_TravelClaimState.RELEASE, "release at 5 s even if the character remains");
+		Expect("travel_claim_release_unobserved", UTR_TravelRules.ClaimStep(false, 2.26, 5000) == UTR_TravelClaimState.NO_ARRIVAL, "release and warn when no arrival is observed in 5 s");
 
 		Expect("travel_stale_trip_id", UTR_TravelRules.MatchesTrip(4, 4) && !UTR_TravelRules.MatchesTrip(4, 3) && !UTR_TravelRules.MatchesTrip(0, 4), "closed or different id cannot move the owner");
 		Expect("travel_cancel_distance_boundary", !UTR_TravelRules.MovedTooFar(vector.Zero, "0 2 0") && UTR_TravelRules.MovedTooFar(vector.Zero, "0 2.01 0"), "strictly over 2 m in 3D cancels");
