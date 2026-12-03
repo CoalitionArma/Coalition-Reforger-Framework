@@ -968,3 +968,13 @@ UTR_BridgePartEntity utr_skeleton_a : "{572F885D847FC7ED}Prefabs/SyykoNT/UpTheRi
  coords 107.493 11.451 4021.315
  angles 0 -156.177 0
 }
+GenericEntity utr_station_radio_prison : "{5685EEDCF8759800}Prefabs/Props/Military/Radios/CVON_RadioStation_R123M.et" {
+ coords 126.23 12.991 4011.12
+ angles 0 174.063 0
+ components {
+  CVON_StationaryRadioComponent "{1345151FC405F300}" {
+   m_sFactionKeyOverride "OPFOR"
+   m_sStartFrequency "VC LR"
+  }
+ }
+}
