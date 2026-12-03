@@ -20,7 +20,7 @@
 // the manager's POSTFRAME event, so the drawing stays in place while the map is panned and
 // zoomed. When the map closes, the canvas and the frame event are removed.
 //
-// Named entities placed in the world, with site n = 1 to 6, exit j = 1 to 6, route point k = 1, 2, ...:
+// Named entities placed in the world, with site n = 1 to 7, exit j = 1 to 6, route point k = 1, 2, ...:
 //   utr_tun_<n>                 teleport object of site n (red diamond, start of its routes)
 //   utr_tun_<n>_land_1          first landing spot of site n; used as the diamond and the
 //                               start of the routes only when the site has no object
@@ -31,10 +31,10 @@
 //                               line from the start to the exit.
 // A route that continues from another exit (S1: radio room to exit 1, then on to exit 2) lists
 // the earlier route's points and a point on that exit first, then its own points.
-// A site exists when it has an object, a landing spot 1 or any exit. Missing names that break
-// a site (no exit at all, an exit with route points but no exit entity, a hole inside a route
-// or the exit numbers, no start for the routes) are logged once as one warning; whatever
-// exists is drawn. Sites may be absent (fewer than 6 sites is normal).
+// A site exists when it has an object, a landing spot 1 or any exit. Sites 6 and 7 are
+// point-only hatches: no exit is expected, but any placed exits and routes still draw.
+// Other missing names that break a site or its routes are logged once as one warning;
+// whatever exists is drawn. Unplaced sites are not reported.
 //------------------------------------------------------------------------------------
 
 //! Where the tunnel map looks up named entities. The world lookup is used in game, a fixed
@@ -106,7 +106,7 @@ class CRF_UpTheRiverTunnelMap
 	protected static const ResourceName CANVAS_LAYOUT	= "{B8793707B56B2F9F}UI/Map/PolyMapMarkerBase.layout";
 
 	protected static const string LOG					= "[CRF_UpTheRiver]";
-	protected static const int MAX_SITES				= 6;
+	protected static const int MAX_SITES				= 7;
 	protected static const int MAX_EXITS				= 6;	//!< Entrances and exits per site
 	protected static const int MAX_ROUTE_POINTS			= 64;
 	protected static const float ROUTE_WIDTH			= 4;
@@ -167,7 +167,7 @@ class CRF_UpTheRiverTunnelMap
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Reads every site (1 to 6) with its object, exits and routes from the named entities into
+	//! Reads every site (1 to 7) with its object, exits and routes from the named entities into
 	//! network. Each route stays inside its site: it starts at the site's own object (or its
 	//! landing spot 1 when there is no object) and ends at one of the site's own exits.
 	static void BuildNetwork(notnull CRF_UpTheRiverTunnelNameSource names, notnull CRF_UpTheRiverTunnelNetwork network)
@@ -176,6 +176,13 @@ class CRF_UpTheRiverTunnelMap
 		{
 			ReadSite(names, n, network);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The house and Cache C floor hatches have no tunnel exits.
+	protected static bool IsPointOnlySite(int n)
+	{
+		return n == 6 || n == 7;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -198,7 +205,7 @@ class CRF_UpTheRiverTunnelMap
 			}
 		}
 
-		// A site that has no name at all was not placed (fewer than 6 sites is normal)
+		// A site that has no name at all was not placed
 		if (!hasObject && !hasLand && exitNumbers.IsEmpty())
 			return;
 
@@ -213,7 +220,12 @@ class CRF_UpTheRiverTunnelMap
 		network.m_aSiteIconPositions.Insert(startPosition);
 
 		if (exitNumbers.IsEmpty())
+		{
+			if (IsPointOnlySite(n))
+				return;
+
 			AddMissing(network.m_aMissingNames, ExitName(n, 1));
+		}
 
 		if (!hasStart)
 			AddMissing(network.m_aMissingNames, LandName(n));
@@ -294,7 +306,7 @@ class CRF_UpTheRiverTunnelMap
 	static string GetSetupWarning(notnull CRF_UpTheRiverTunnelNetwork network)
 	{
 		if (network.m_aSiteNumbers.IsEmpty())
-			return "Tunnel map: no tunnel sites found (expected utr_tun_1 to utr_tun_6 with utr_tun_<n>_exit_<j>), nothing is drawn.";
+			return "Tunnel map: no tunnel sites found (expected utr_tun_1 to utr_tun_7), nothing is drawn.";
 
 		if (network.m_aMissingNames.IsEmpty())
 			return string.Empty;
