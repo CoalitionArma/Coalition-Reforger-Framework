@@ -978,3 +978,13 @@ GenericEntity utr_station_radio_prison : "{5685EEDCF8759800}Prefabs/Props/Milita
   }
  }
 }
+GenericEntity utr_station_radio_hq : "{5685EEDCF8759800}Prefabs/Props/Military/Radios/CVON_RadioStation_R123M.et" {
+ coords 828.030 179.992 4480.390
+ angles 0 0 0
+ components {
+  CVON_StationaryRadioComponent "{1345151FC405F300}" {
+   m_sFactionKeyOverride "OPFOR"
+   m_sStartFrequency "VC LR"
+  }
+ }
+}
