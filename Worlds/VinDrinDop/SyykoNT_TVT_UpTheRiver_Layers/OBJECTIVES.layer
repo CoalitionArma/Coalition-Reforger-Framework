@@ -109,10 +109,6 @@ $grp GenericEntity {
   coords 493.667 0.42 4116.04
   angles 0 91.939 0
  }
- utr_tun_3_land_3 {
-  coords 494.652 0.42 4112.35
-  angles 0 81.667 0
- }
  utr_tun_3_land_4 {
   coords 493.009 0.442 4118.15
   angles 0 97.357 0
