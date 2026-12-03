@@ -988,3 +988,13 @@ GenericEntity utr_station_radio_hq : "{5685EEDCF8759800}Prefabs/Props/Military/R
   }
  }
 }
+GenericEntity utr_station_radio_firebase : "{5FC6ABB7F5468C00}Prefabs/Props/Military/Radios/CVON_RadioStation_ANPRC77.et" {
+ coords 2746.213 237.214 2144.474
+ angles 0 80.781 0
+ components {
+  CVON_StationaryRadioComponent "{694A4CD3F7CB8400}" {
+   m_sFactionKeyOverride "BLUFOR"
+   m_sStartFrequency "FIRES"
+  }
+ }
+}
