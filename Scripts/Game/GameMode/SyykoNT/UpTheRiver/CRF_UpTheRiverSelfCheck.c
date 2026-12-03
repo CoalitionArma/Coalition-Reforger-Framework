@@ -1,12 +1,9 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverSelfCheck: pure-logic self-check of the Up The River rules.
 //
-// Calls only the static rule functions of CRF_UpTheRiverGamemodeManager,
-// CRF_UpTheRiverTunnelMap (with a fixed name table in place of the world) and
-// UTR_PrefabDeleterEntity (with the peer and prefab facts injected), so it needs no
-// world. The manager runs it once on the server when the mission loads, and a headless
-// Workbench plugin in a test addon can call Run() as well. Prints one PASS or FAIL line
-// per case, tagged [UTR_SELFCHECK].
+// The static rules take their inputs from the cases, so both the mission server
+// and a headless Workbench plugin can call Run() without supplying a world.
+// Prints one PASS or FAIL line per case, tagged [UTR_SELFCHECK].
 //------------------------------------------------------------------------------------
 class CRF_UpTheRiverSelfCheck
 {
@@ -23,6 +20,7 @@ class CRF_UpTheRiverSelfCheck
 
 		CheckCacheOrder();
 		CheckRefusal();
+		CheckCacheFuse();
 		CheckExfilThreshold();
 		CheckMessagesOnce();
 		CheckMessageSuppression();
@@ -109,6 +107,27 @@ class CRF_UpTheRiverSelfCheck
 		Expect("damage_on_current_live", CRF_UpTheRiverGamemodeManager.IsCacheDamageAllowed(0, 0, true), "cache=0 current=0 roundLive=true");
 		Expect("damage_off_later_live", !CRF_UpTheRiverGamemodeManager.IsCacheDamageAllowed(1, 0, true), "cache=1 current=0 roundLive=true");
 		Expect("damage_on_last_cache_live", CRF_UpTheRiverGamemodeManager.IsCacheDamageAllowed(3, 3, true), "cache=3 current=3 roundLive=true");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckCacheFuse()
+	{
+		vector cacheOrigin = "0 0 0";
+		Expect("fuse_recipient_setter", UTR_CacheFuseWarning.IsRecipient(true, true, true, "100 0 0", cacheOrigin), "setter at 100 m");
+		Expect("fuse_recipient_29m", UTR_CacheFuseWarning.IsRecipient(true, false, true, "0 0 29", cacheOrigin), "body at 29 m");
+		Expect("fuse_recipient_30m", UTR_CacheFuseWarning.IsRecipient(true, false, true, "0 30 0", cacheOrigin), "body at 30 m vertically");
+		Expect("fuse_recipient_31m", !UTR_CacheFuseWarning.IsRecipient(true, false, true, "0 31 0", cacheOrigin), "body at 31 m vertically");
+		Expect("fuse_recipient_100m", !UTR_CacheFuseWarning.IsRecipient(true, false, true, "100 0 0", cacheOrigin), "non-setter at 100 m");
+		Expect("fuse_recipient_no_body", !UTR_CacheFuseWarning.IsRecipient(true, false, false, cacheOrigin, cacheOrigin), "non-setter without body");
+		Expect("fuse_recipient_disconnected", !UTR_CacheFuseWarning.IsRecipient(false, true, true, cacheOrigin, cacheOrigin), "disconnected setter");
+
+		int durationMs = UTR_CacheFuseWarning.FuseMilliseconds(2.25);
+		Expect("fuse_nondefault_ms", durationMs == 2250, string.Format("ms=%1 expected=2250", durationMs));
+		Expect("fuse_fractional_first_tick", UTR_CacheFuseWarning.WholeSeconds(durationMs) == 3 && UTR_CacheFuseWarning.NextTickDelay(durationMs, 3) == 250, "3 s for 250 ms");
+		Expect("fuse_nondefault_whole", UTR_CacheFuseWarning.FuseMilliseconds(4) == 4000 && UTR_CacheFuseWarning.WholeSeconds(4000) == 4 && UTR_CacheFuseWarning.NextTickDelay(4000, 4) == 1000, "4 s for 1000 ms");
+		Expect("fuse_last_tick", UTR_CacheFuseWarning.WholeSeconds(1000) == 1 && UTR_CacheFuseWarning.NextTickDelay(1000, 1) == 1000, "1 s until deadline");
+		Expect("fuse_zero", UTR_CacheFuseWarning.FuseMilliseconds(0) == 0 && UTR_CacheFuseWarning.WholeSeconds(0) == 0, "at deadline");
+		Expect("fuse_delayed_zero", UTR_CacheFuseWarning.WholeSeconds(-125) == 0, "past deadline");
 	}
 
 	//------------------------------------------------------------------------------------------------
