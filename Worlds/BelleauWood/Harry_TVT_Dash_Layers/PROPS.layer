@@ -1,22 +1,4 @@
-$grp GenericEntity : "{B31A14BC1A0E7776}Prefabs/Props/Military/Sandbags/Sandbag_01_round_burlap.et" {
- {
-  coords 1609.407 211.487 2534.205
-  angles 0 -62.216 0
- }
- {
-  coords 1609.407 212.07 2534.205
-  angles 0 -62.216 0
- }
- {
-  coords 1610.867 212.07 2530.473
-  angles 0 -157.033 0
- }
- {
-  coords 1610.867 211.487 2530.473
-  angles 0 -157.033 0
- }
-}
-Turret : "{BB2AD03FC075405C}Prefabs/Weapons/Artillery/AntiTank/76mm_M5/AntiTank_76mm_M5.et" {
- coords 1610.552 211.489 2532.538
- angles 0 -110.651 0
+GenericEntity : "{D774D8C83D10DB68}Prefabs/Compositions/Slotted/SlotFlatSmall/SupplyCache_S_USSR_01.et" {
+ coords 2070.738 198.627 3277.705
+ angles 0 150.929 0
 }

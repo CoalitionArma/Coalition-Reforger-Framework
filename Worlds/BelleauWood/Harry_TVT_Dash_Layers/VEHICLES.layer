@@ -30,9 +30,10 @@ $grp SCR_VehicleSpawn {
   respawnDelay 10000
  }
  {
-  coords 2065.01 200.587 3241.585
-  angles 0 -118.736 0
+  coords 2068.642 200.771 3243.686
+  angles 0 -115.189 0
   m_rnPrefab "{16C1F16C9B053801}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport.et"
   respawnDelay 30
+  firstSpawn 900
  }
 }
