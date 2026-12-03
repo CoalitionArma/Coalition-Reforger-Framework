@@ -11,12 +11,14 @@ modded class SCR_PlayerController
 
 	void UTR_RequestTravel(int site, int slot)
 	{
-		if (!m_iUTRTrip && !m_bUTRRequestPending)
+		if (m_iUTRTrip || m_bUTRRequestPending)
 		{
-			m_bUTRRequestPending = true;
-			m_UTRCharacter = GetControlledEntity();
+			SCR_HintManagerComponent.ShowCustomHint("You already have a trip", "Travel", 1, true);
+			return;
 		}
 
+		m_bUTRRequestPending = true;
+		m_UTRCharacter = GetControlledEntity();
 		Rpc(RpcAsk_UTR_TravelRequest, site, slot);
 	}
 
@@ -31,8 +33,9 @@ modded class SCR_PlayerController
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RpcAsk_UTR_TravelCancel(int tripId)
+	protected void RpcAsk_UTR_TravelCancel(int tripId, string reason)
 	{
+		// The owner displays its reason locally; cancellation is keyed only by trip id.
 		UTR_TravelService service = CRF_UpTheRiverGamemodeManager.GetTravelService();
 		if (service)
 			service.Cancel(this, tripId);
@@ -93,13 +96,23 @@ modded class SCR_PlayerController
 		}
 	}
 
-	void UTR_SendTravelMove(int tripId, vector position, float yaw, int site, int index, array<vector> radiusLandings)
+	void UTR_SendTravelMove(int tripId, UTR_TunnelSite site, int index)
 	{
-		Rpc(RpcDo_UTR_TravelMove, tripId, position, yaw, site, index, radiusLandings);
+		array<float> radiusCoordinates = {};
+		if (UTR_TunnelRules.IsRadiusSite(site.m_iNumber))
+		{
+			foreach (vector point : site.m_aLandings)
+			{
+				radiusCoordinates.Insert(point[0]);
+				radiusCoordinates.Insert(point[1]);
+				radiusCoordinates.Insert(point[2]);
+			}
+		}
+		Rpc(RpcDo_UTR_TravelMove, tripId, site.m_aLandings[index], site.m_aLandingYaws[index], site.m_iNumber, index, radiusCoordinates);
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RpcDo_UTR_TravelMove(int tripId, vector position, float yaw, int site, int index, array<vector> radiusLandings)
+	protected void RpcDo_UTR_TravelMove(int tripId, vector position, float yaw, int site, int index, array<float> radiusCoordinates)
 	{
 		if (this != GetGame().GetPlayerController() || !UTR_TravelRules.MatchesTrip(m_iUTRTrip, tripId) || UTR_CancelIfInvalid())
 			return;
@@ -109,7 +122,16 @@ modded class SCR_PlayerController
 			return;
 
 		if (UTR_TunnelRules.IsRadiusSite(site))
+		{
+			if (!radiusCoordinates || radiusCoordinates.Count() != UTR_TunnelRules.MAX_LANDINGS * 3)
+				return;
+
+			array<vector> radiusLandings = {};
+			for (int coord = 0; coord < radiusCoordinates.Count(); coord += 3)
+				radiusLandings.Insert(Vector(radiusCoordinates[coord], radiusCoordinates[coord + 1], radiusCoordinates[coord + 2]));
+
 			UTR_TunnelArrivalGuard.Begin(site, index, radiusLandings);
+		}
 		else
 			UTR_TunnelArrivalGuard.Begin(site, index);
 	}
@@ -145,7 +167,7 @@ modded class SCR_PlayerController
 
 		int tripId = m_iUTRTrip;
 		UTR_StopTrip();
-		Rpc(RpcAsk_UTR_TravelCancel, tripId);
+		Rpc(RpcAsk_UTR_TravelCancel, tripId, reason);
 		SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 3, true);
 		return true;
 	}

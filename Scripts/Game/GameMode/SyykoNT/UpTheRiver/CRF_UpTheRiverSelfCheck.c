@@ -1428,7 +1428,7 @@ class CRF_UpTheRiverSelfCheck
 		Expect("tunnel_owner_site_1", UTR_TunnelRules.SiteOfObject("utr_tun_1") == 1, "utr_tun_1");
 		Expect("tunnel_owner_site_6", UTR_TunnelRules.SiteOfObject("utr_tun_6") == 6, "utr_tun_6");
 		Expect("tunnel_owner_site_not_object", UTR_TunnelRules.SiteOfObject("utr_tun_3_land_1") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_8") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_") == -1 && UTR_TunnelRules.SiteOfObject("") == -1,
-			"a landing spot, site 7, a bare prefix and an empty name are not objects");
+			"a landing spot, site 8, a bare prefix and an empty name are not objects");
 	}
 
 	//------------------------------------------------------------------------------------------------

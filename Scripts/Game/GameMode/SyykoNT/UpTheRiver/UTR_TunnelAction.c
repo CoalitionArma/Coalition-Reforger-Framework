@@ -664,7 +664,7 @@ class UTR_TunnelArrivalGuard
 		bool onAnotherCharacter = stage == 1 && UTR_TunnelCharacterProbe.IsSpotBlocked(position, player);
 		if (m_aRadiusLandings)
 		{
-			if (!onAnotherCharacter)
+			if (!onAnotherCharacter || vector.DistanceSq(position, m_vTarget) > UTR_TravelRules.ARRIVAL_DISTANCE_SQ)
 				return;
 
 			for (int step = 1; step < m_aRadiusLandings.Count(); step++)

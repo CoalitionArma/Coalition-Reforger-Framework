@@ -104,6 +104,7 @@ class UTR_TravelTrip
 	UTR_TravelDestination m_Destination;
 	SCR_PlayerController m_Controller;
 	IEntity m_Character;
+	IEntity m_Origin;
 	vector m_vStart;
 	int m_iId;
 	int m_iPlayerId;
@@ -195,11 +196,12 @@ class UTR_TravelService
 		if (reason.IsEmpty() && !destination)
 			reason = "That destination is unavailable";
 
+		IEntity origin;
 		if (reason.IsEmpty())
 		{
-			UTR_TunnelSite origin = m_Network.FindSite(source);
+			origin = GetGame().GetWorld().FindEntityByName(UTR_TunnelRules.ObjectName(source));
 			// Both action volumes are 2.5 m with an offset of at most 1 m.
-			if (vector.DistanceSq(character.GetOrigin(), origin.m_vObjectPosition) > 16)
+			if (!origin || vector.DistanceSq(character.GetOrigin(), origin.GetOrigin()) > 16)
 				reason = "Move closer to the travel point";
 			else if (m_mTrips.Contains(playerId))
 				reason = "You already have a trip";
@@ -217,6 +219,7 @@ class UTR_TravelService
 		trip.m_iPlayerId = playerId;
 		trip.m_Controller = controller;
 		trip.m_Character = character;
+		trip.m_Origin = origin;
 		trip.m_vStart = character.GetOrigin();
 		trip.m_iSource = source;
 		trip.m_iSlot = slot;
@@ -241,7 +244,7 @@ class UTR_TravelService
 			return reason;
 		if (UTR_TravelRules.MovedTooFar(trip.m_vStart, trip.m_Character.GetOrigin()))
 			return "You moved too far";
-		if (UTR_TunnelRules.GetSlotDestination(m_Network, trip.m_iSource, trip.m_iSlot) != trip.m_Destination.m_Site.m_iNumber)
+		if (!trip.m_Origin || UTR_TunnelRules.GetSlotDestination(m_Network, trip.m_iSource, trip.m_iSlot) != trip.m_Destination.m_Site.m_iNumber)
 			return "That destination is unavailable";
 
 		return "";
@@ -338,12 +341,8 @@ class UTR_TravelService
 		point.m_iLastMoveMs = trip.m_iMoveMs;
 		point.m_bSent = true;
 
-		UTR_TunnelSite site = destination.m_Site;
-		array<vector> radiusLandings = {};
-		if (UTR_TunnelRules.IsRadiusSite(site.m_iNumber))
-			radiusLandings = site.m_aLandings;
 		GetGame().GetCallqueue().CallLater(trip.CheckClaim, 500, true);
-		trip.m_Controller.UTR_SendTravelMove(trip.m_iId, site.m_aLandings[index], site.m_aLandingYaws[index], site.m_iNumber, index, radiusLandings);
+		trip.m_Controller.UTR_SendTravelMove(trip.m_iId, destination.m_Site, index);
 	}
 
 	void CheckClaim(UTR_TravelTrip trip)
@@ -362,7 +361,7 @@ class UTR_TravelService
 			if (!atPoint || now - trip.m_iArrivalMs >= UTR_TravelRules.CLAIM_MS)
 				Finish(trip, "");
 		}
-		else if (atPoint)
+		else if (atPoint && now - trip.m_iMoveMs <= UTR_TravelRules.CLAIM_MS)
 		{
 			trip.m_bArrived = true;
 			trip.m_iArrivalMs = now;
