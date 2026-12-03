@@ -5,6 +5,12 @@ class UTR_FallRules
 	static const float TRACK_RADIUS = 30.0;
 	static const int WARN_MS = 20000;
 	static const float TEST_DROP = 5.0;
+	static const int SAFE_MAX_AGE_MS = 4000;
+
+	static bool IsLastSafeFresh(bool has, int ageMs)
+	{
+		return has && ageMs >= 0 && ageMs <= SAFE_MAX_AGE_MS;
+	}
 
 	// shortcut: landings approximate the floor and bounds, replace with surveyed section marks.
 	static float SectionFloor(array<vector> landings)
@@ -33,8 +39,7 @@ class UTR_FallRules
 
 		foreach (vector point : landings)
 		{
-			point[1] = pos[1];
-			if (vector.DistanceSq(point, pos) <= TRACK_RADIUS * TRACK_RADIUS)
+			if (vector.DistanceXZ(point, pos) <= TRACK_RADIUS)
 				return true;
 		}
 		return false;
@@ -53,7 +58,9 @@ class UTR_FallRules
 
 class UTR_FallBodySource
 {
-	bool Read(int playerId, out vector pos, out bool alive)
+	IEntity m_ReadCharacter;
+
+	bool Read(int playerId, out vector pos, out bool alive, out bool falling)
 	{
 		return false;
 	}
@@ -66,10 +73,10 @@ class UTR_FallBodySource
 
 class UTR_FallWorldBodies : UTR_FallBodySource
 {
-	override bool Read(int playerId, out vector pos, out bool alive)
+	override bool Read(int playerId, out vector pos, out bool alive, out bool falling)
 	{
 		PlayerManager players = GetGame().GetPlayerManager();
-		if (!players)
+		if (!players || !players.IsPlayerConnected(playerId))
 			return false;
 
 		ChimeraCharacter character = ChimeraCharacter.Cast(players.GetPlayerControlledEntity(playerId));
@@ -78,6 +85,8 @@ class UTR_FallWorldBodies : UTR_FallBodySource
 
 		CharacterControllerComponent controller = character.GetCharacterController();
 		alive = controller && !controller.IsDead();
+		falling = controller && controller.IsFalling();
+		m_ReadCharacter = character;
 		pos = character.GetOrigin();
 		return true;
 	}
@@ -85,7 +94,15 @@ class UTR_FallWorldBodies : UTR_FallBodySource
 
 class UTR_FallRescueSink
 {
-	void RequestRescue(int playerId, int site)
+	void RequestRescue(int playerId, int site, bool hasSafe, vector safe, int safeMs)
+	{
+	}
+
+	void CancelRescue(int playerId)
+	{
+	}
+
+	void ObserveLastSafe(int playerId, vector position)
 	{
 	}
 }
@@ -99,6 +116,12 @@ class UTR_FallEntry
 	bool m_bPending;
 	int m_iRequestedMs;
 	bool m_bWarned;
+	bool m_bHasSafe;
+	vector m_vLastSafe;
+	int m_iLastSafeMs;
+	bool m_bMoveSent;
+	bool m_bLastSafeSent;
+	IEntity m_Character;
 }
 
 // Server only. The owner supplies fixed site landings and calls Stop at round end.
@@ -128,7 +151,7 @@ class UTR_FallCatcher
 		return m_mEntries.Count();
 	}
 
-	void Track(int playerId, int site, array<vector> landings)
+	void Track(int playerId, int site, array<vector> landings, IEntity character = null)
 	{
 		if (!UTR_FallRules.IsTrackedSite(site) || !landings || landings.IsEmpty())
 			return;
@@ -136,8 +159,10 @@ class UTR_FallCatcher
 			return;
 
 		UTR_FallEntry existing = m_mEntries.Get(playerId);
-		if (existing && existing.m_iSite == site)
+		if (existing && existing.m_iSite == site && existing.m_Character == character)
 			return;
+		if (existing && existing.m_bPending)
+			m_Sink.CancelRescue(playerId);
 
 		bool first = m_mEntries.IsEmpty();
 		UTR_FallEntry entry = new UTR_FallEntry();
@@ -145,6 +170,7 @@ class UTR_FallCatcher
 		entry.m_iSite = site;
 		entry.m_fFloorY = UTR_FallRules.SectionFloor(landings);
 		entry.m_aLandings = landings;
+		entry.m_Character = character;
 		m_mEntries.Set(playerId, entry);
 		if (first)
 		{
@@ -156,12 +182,23 @@ class UTR_FallCatcher
 
 	void Untrack(int playerId)
 	{
-		if (!m_mEntries.Contains(playerId))
+		UTR_FallEntry entry = m_mEntries.Get(playerId);
+		if (!entry)
 			return;
 
+		bool pending = entry.m_bPending;
 		m_mEntries.Remove(playerId);
 		if (m_mEntries.IsEmpty())
 			RemoveTimer();
+		if (pending)
+			m_Sink.CancelRescue(playerId);
+	}
+
+	void UntrackCharacter(int playerId, IEntity character)
+	{
+		UTR_FallEntry entry = m_mEntries.Get(playerId);
+		if (entry && entry.m_Character == character)
+			Untrack(playerId);
 	}
 
 	void Stop()
@@ -192,25 +229,30 @@ class UTR_FallCatcher
 			UTR_FallEntry entry = m_mEntries.GetElement(index);
 			vector position;
 			bool alive;
+			bool falling;
 			m_iPositionReads++;
-			if (!m_Bodies.Read(entry.m_iPlayerId, position, alive) || !alive)
+			if (!m_Bodies.Read(entry.m_iPlayerId, position, alive, falling) || !alive || m_Bodies.m_ReadCharacter != entry.m_Character)
 			{
 				Untrack(entry.m_iPlayerId);
 				continue;
 			}
 
+			bool below = UTR_FallRules.IsBelow(entry.m_fFloorY, position[1]);
 			if (entry.m_bPending)
 			{
-				if (UTR_FallRules.ShouldWarn(now - entry.m_iRequestedMs, entry.m_bWarned))
+				if (entry.m_bLastSafeSent && !below)
+					m_Sink.ObserveLastSafe(entry.m_iPlayerId, position);
+				else if (!entry.m_bMoveSent && UTR_FallRules.ShouldWarn(now - entry.m_iRequestedMs, entry.m_bWarned))
 				{
 					entry.m_bWarned = true;
 					m_iWarnings++;
 					Print(string.Format("[UTR_Fall] Player %1 waiting for a free arrival point at site %2 for 20 s.", entry.m_iPlayerId, entry.m_iSite), LogLevel.WARNING);
 				}
 			}
-			else if (UTR_FallRules.IsBelow(entry.m_fFloorY, position[1]))
+			else if (below)
 			{
 				entry.m_bPending = true;
+				entry.m_iRequestedMs = now;
 				if (!requests)
 					requests = new array<ref UTR_FallEntry>();
 				requests.Insert(entry);
@@ -218,6 +260,12 @@ class UTR_FallCatcher
 			else if (!UTR_FallRules.InSection(entry.m_aLandings, position))
 			{
 				Untrack(entry.m_iPlayerId);
+			}
+			else if (!falling && position[1] >= entry.m_fFloorY - 0.5)
+			{
+				entry.m_bHasSafe = true;
+				entry.m_vLastSafe = position;
+				entry.m_iLastSafeMs = now;
 			}
 		}
 
@@ -230,10 +278,19 @@ class UTR_FallCatcher
 			if (m_mEntries.Get(request.m_iPlayerId) != request || !request.m_bPending)
 				continue;
 
-			request.m_iRequestedMs = m_Bodies.NowMs();
 			m_iRescueRequests++;
-			m_Sink.RequestRescue(request.m_iPlayerId, request.m_iSite);
+			m_Sink.RequestRescue(request.m_iPlayerId, request.m_iSite, request.m_bHasSafe, request.m_vLastSafe, request.m_iLastSafeMs);
 		}
+	}
+
+	void RescueSent(int playerId, bool lastSafe)
+	{
+		UTR_FallEntry entry = m_mEntries.Get(playerId);
+		if (!entry)
+			return;
+
+		entry.m_bMoveSent = true;
+		entry.m_bLastSafeSent = lastSafe;
 	}
 
 	void RescueDone(int playerId)
@@ -244,5 +301,7 @@ class UTR_FallCatcher
 
 		entry.m_bPending = false;
 		entry.m_bWarned = false;
+		entry.m_bMoveSent = false;
+		entry.m_bLastSafeSent = false;
 	}
 }
