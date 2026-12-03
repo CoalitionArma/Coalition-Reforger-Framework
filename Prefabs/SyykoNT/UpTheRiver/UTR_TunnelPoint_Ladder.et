@@ -22,7 +22,7 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 1
     }
     UTR_TunnelAction "{8D6E1EE909A8CB76}" {
@@ -34,7 +34,7 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 2
     }
     UTR_TunnelAction "{1B38A439A1D2303D}" {
@@ -46,7 +46,7 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 3
     }
     UTR_TunnelAction "{9A23C99B7B34EA1E}" {
@@ -58,7 +58,7 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 4
     }
     UTR_TunnelAction "{8697EFEE90FF5B7A}" {
@@ -70,8 +70,20 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 5
+    }
+    UTR_TunnelAction "{80C104F0B96B87ED}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{8549F8D34DA18EF0}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 6
     }
     UTR_TunnelDebugDropAction "{9297DFB62137F6E9}" {
      ParentContextList {
