@@ -23,7 +23,7 @@ class UTR_CacheFuseWarning
 
 	static int WholeSeconds(int remainingMs)
 	{
-		return Math.Ceil(Math.Max(0, remainingMs) / 1000.0);
+		return (int)Math.Ceil(Math.Max(0, remainingMs) / 1000.0);
 	}
 
 	static int NextTickDelay(int remainingMs, int seconds)
@@ -39,21 +39,36 @@ class UTR_CacheFuseWarning
 		PlayerManager players = GetGame().GetPlayerManager();
 		array<int> ids = {};
 		players.GetPlayers(ids);
+		string decisions;
 		foreach (int playerId : ids)
 		{
+			bool connected = players.IsPlayerConnected(playerId);
 			IEntity body = players.GetPlayerControlledEntity(playerId);
-			bool hasBody = body && !COA_EntityHelper.IsSpectator(body);
 			vector origin;
-			if (hasBody)
+			if (body)
 				origin = body.GetOrigin();
 
-			if (!IsRecipient(players.IsPlayerConnected(playerId), playerId == setterId, hasBody, origin, cacheOrigin))
-				continue;
-
-			COA_PlayerRplToOwnerManager recipient = COA_PlayerRplToOwnerManager.GetForPlayer(playerId);
-			if (recipient)
-				recipient.UTR_SendCacheFuseWarning(cacheName, durationMs);
+			string decision;
+			if (!connected)
+				decision = "skipped(disconnected)";
+			else if (COA_EntityHelper.IsSpectator(body))
+				decision = "skipped(spectator)";
+			else if (!IsRecipient(connected, playerId == setterId, body != null, origin, cacheOrigin))
+				decision = body ? "skipped(outside radius)" : "skipped(no controlled body)";
+			else
+			{
+				COA_PlayerRplToOwnerManager recipient = COA_PlayerRplToOwnerManager.GetForPlayer(playerId);
+				if (recipient)
+				{
+					recipient.UTR_SendCacheFuseWarning(cacheName, durationMs);
+					decision = "sent";
+				}
+				else
+					decision = "skipped(no owner manager)";
+			}
+			decisions += string.Format(" %1=%2", playerId, decision);
 		}
+		Print(string.Format("[UTR_CACHE_FUSE] selection cache=%1 setter=%2 durationMs=%3 players=%4 decisions:%5", cacheName, setterId, durationMs, ids.Count(), decisions));
 	}
 
 	void Start(string cacheName, int durationMs)
@@ -141,7 +156,7 @@ class UTR_CacheFuseWarning
 	}
 }
 
-// Only the mission's accepted-fuse path sends this RPC. No existing owner methods are overridden.
+// Only the mission's accepted-fuse path sends this RPC. OnDelete is the only owner method overridden, for teardown only.
 modded class COA_PlayerRplToOwnerManager
 {
 	protected ref UTR_CacheFuseWarning m_UTRCacheFuseWarning;

@@ -263,7 +263,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (SCR_Global.IsEditMode() || !Replication.IsServer())
 			return;
 
-		CRF_UpTheRiverSelfCheck.Run();
+		CRF_UpTheRiverSelfCheck.Run(m_fDestroyFuseSeconds, true);
 
 		if (m_bRespawnOnCacheDestroyed)
 			Print(string.Format("%1 'Respawn On Cache Destroyed' is on; Up The River ignores it and runs its own waves. Set it to 0.", LOG), LogLevel.WARNING);
@@ -608,17 +608,27 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//! Server check behind the client refusal: a request for a later cache is dropped
 	override void RequestDestroyCache(IEntity cache, int playerId)
 	{
+		CRF_CacheHuntCacheData data;
+		bool wasReady;
 		if (Replication.IsServer() && cache)
 		{
-			CRF_CacheHuntCacheData data = GetCacheDataForEntity(cache);
+			data = GetCacheDataForEntity(cache);
 			if (data && !CanDestroyCache(data.m_iIndex, m_iCurrentCacheIndex))
 			{
 				Print(string.Format("%1 Rejected a Destroy Cache request from player %2 for %3: %4 is current.", LOG, playerId, GetCacheDisplayName(data.m_iIndex), GetCacheDisplayName(m_iCurrentCacheIndex)), LogLevel.NORMAL);
 				return;
 			}
+			wasReady = data && !data.m_bDestroyed && !data.m_bDetonating;
 		}
 
 		super.RequestDestroyCache(cache, playerId);
+
+		if (!wasReady || !data || data.m_bDestroyed || !data.m_bDetonating)
+			return;
+
+		int durationMs = UTR_CacheFuseWarning.FuseMilliseconds(m_fDestroyFuseSeconds);
+		if (durationMs > 0)
+			UTR_CacheFuseWarning.WarnRecipients(playerId, cache.GetOrigin(), GetCacheDisplayName(data.m_iIndex), durationMs);
 	}
 
 	//------------------------------------------------------------------------------------------------

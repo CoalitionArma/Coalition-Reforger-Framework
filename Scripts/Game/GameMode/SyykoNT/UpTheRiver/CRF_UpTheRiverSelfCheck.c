@@ -1,9 +1,12 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverSelfCheck: pure-logic self-check of the Up The River rules.
 //
-// The static rules take their inputs from the cases, so both the mission server
-// and a headless Workbench plugin can call Run() without supplying a world.
-// Prints one PASS or FAIL line per case, tagged [UTR_SELFCHECK].
+// Calls the static rules of CRF_UpTheRiverGamemodeManager, CRF_UpTheRiverTunnelMap
+// (with a fixed name table in place of the world), UTR_PrefabDeleterEntity (with
+// peer and prefab facts injected), and UTR_CacheFuseWarning. The manager runs it
+// once on the server when the mission loads, passing the live fuse setting.
+// A headless Workbench plugin can call Run() without a world or the live setting.
+// Prints one PASS or FAIL line per executed case, tagged [UTR_SELFCHECK].
 //------------------------------------------------------------------------------------
 class CRF_UpTheRiverSelfCheck
 {
@@ -12,7 +15,7 @@ class CRF_UpTheRiverSelfCheck
 
 	//------------------------------------------------------------------------------------------------
 	//! \return Number of failed cases
-	static int Run()
+	static int Run(float liveFuseSeconds = 0, bool hasLiveFuse = false)
 	{
 		s_iPassed = 0;
 		s_iFailed = 0;
@@ -21,6 +24,10 @@ class CRF_UpTheRiverSelfCheck
 		CheckCacheOrder();
 		CheckRefusal();
 		CheckCacheFuse();
+		if (hasLiveFuse)
+			CheckLiveCacheFuse(liveFuseSeconds);
+		else
+			Print("[UTR_SELFCHECK] SKIP fuse_live_attribute | no loaded mission fuse setting");
 		CheckExfilThreshold();
 		CheckMessagesOnce();
 		CheckMessageSuppression();
@@ -128,6 +135,16 @@ class CRF_UpTheRiverSelfCheck
 		Expect("fuse_last_tick", UTR_CacheFuseWarning.WholeSeconds(1000) == 1 && UTR_CacheFuseWarning.NextTickDelay(1000, 1) == 1000, "1 s until deadline");
 		Expect("fuse_zero", UTR_CacheFuseWarning.FuseMilliseconds(0) == 0 && UTR_CacheFuseWarning.WholeSeconds(0) == 0, "at deadline");
 		Expect("fuse_delayed_zero", UTR_CacheFuseWarning.WholeSeconds(-125) == 0, "past deadline");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckLiveCacheFuse(float liveFuseSeconds)
+	{
+		int expectedMs = (int)(liveFuseSeconds * 1000);
+		int expectedSeconds = expectedMs > 0 ? 1 + (expectedMs - 1) / 1000 : 0;
+		int durationMs = UTR_CacheFuseWarning.FuseMilliseconds(liveFuseSeconds);
+		int wholeSeconds = UTR_CacheFuseWarning.WholeSeconds(durationMs);
+		Expect("fuse_live_attribute", durationMs == expectedMs && wholeSeconds == expectedSeconds, string.Format("liveSeconds=%1 ms=%2 expectedMs=%3 wholeSeconds=%4 expectedWholeSeconds=%5", liveFuseSeconds, durationMs, expectedMs, wholeSeconds, expectedSeconds));
 	}
 
 	//------------------------------------------------------------------------------------------------
