@@ -1,0 +1,58 @@
+$grp COA_ManualMarker : "{2C55310F9082A86D}PrefabsMissionMaking/Markers/ObjectiveMarkers/GLOBAL_ObjectiveMarker_et.et" {
+ {
+  coords 8526.413 233.052 7700.063
+  angles 0 0 0
+  m_MarkerColor 1 0 0.024 1
+  m_sQuadName "objective-marker"
+  m_fWorldSize 300
+  m_sDescription "OPFOR FOB"
+ }
+ {
+  coords 11602.496 166.46 11701.946
+  angles 0 0 0
+  m_MarkerColor 1 0 0.024 1
+  m_sQuadName "objective-marker"
+  m_fWorldSize 300
+  m_sDescription "OPFOR FOB"
+ }
+ {
+  coords 7530.793 204.81 10074.132
+  angles 0 76.365 0
+  m_MarkerColor 1 0 0.024 1
+  m_sQuadName "arrow-large"
+  m_fWorldSize 500
+  m_sDescription "Main Convoy"
+ }
+ {
+  coords 9722.497 119.877 9284.341
+  angles 0 0 0
+  m_MarkerColor 0 0 0 1
+  m_sQuadName "mark-question"
+  m_fWorldSize 100
+  m_sDescription "Defector Search Area"
+ }
+ {
+  coords 8532.088 130.859 9126.224
+  angles 0 0 0
+  m_MarkerColor 0 0 0 1
+  m_sQuadName "mark-question"
+  m_fWorldSize 100
+  m_sDescription "Defector Search Area"
+ }
+}
+$grp COA_ShapeMarker : "{B1A844B7FEF4BC41}PrefabsMissionMaking/Markers/ShapeMarkers/ShapeMarker_Base.et" {
+ {
+  coords 9722.425 120.188 9284.224
+  m_MarkerColor 0 0 0 1
+  m_bShowForAnyFaction 1
+  m_fWorldSizeX 1019
+  m_fWorldSizeY 1019
+ }
+ {
+  coords 8531.284 112.015 9129.138
+  m_MarkerColor 0 0 0 1
+  m_bShowForAnyFaction 1
+  m_fWorldSizeX 1019
+  m_fWorldSizeY 1019
+ }
+}
