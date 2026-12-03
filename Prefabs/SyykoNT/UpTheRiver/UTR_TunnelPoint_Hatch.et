@@ -25,7 +25,7 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 1
     }
     UTR_TunnelAction "{3B47718ECF9514BE}" {
@@ -37,7 +37,7 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 2
     }
     UTR_TunnelAction "{4390A2E508F02C9D}" {
@@ -49,7 +49,7 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 3
     }
     UTR_TunnelAction "{BBCF615170BB0F04}" {
@@ -61,7 +61,7 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 4
     }
     UTR_TunnelAction "{B579BFCDBDD94F3D}" {
@@ -73,19 +73,20 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
      }
      ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 2
+     Duration 0
      m_iSlot 5
     }
-    UTR_TunnelDebugDropAction "{7C6F42D4248CEDF5}" {
+    UTR_TunnelAction "{99F9B98AD638E2DF}" {
      ParentContextList {
       "tunnel"
      }
-     UIInfo UIInfo "{18ECCA2343676364}" {
-      Name "Debug drop"
+     UIInfo UIInfo "{A6E8AD6D05DDBB03}" {
+      Name "Tunnel"
      }
-     ActionTitle "Debug drop"
+     ActionTitle "Tunnel"
      VisibilityRange 2.5
-     Duration 1
+     Duration 0
+     m_iSlot 6
     }
    }
   }

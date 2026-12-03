@@ -50,6 +50,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckThunderAmmo();
 		CheckRespawnCrates();
 		CheckTunnelTeleport();
+		CheckTravel();
 		CheckBoatFuel();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
@@ -1501,12 +1502,10 @@ class CRF_UpTheRiverSelfCheck
 		Expect("tunnel_act_hidden_unset_side", !UTR_TunnelRules.ShouldShow("", "", true), "defending side not set");
 		Expect("tunnel_act_follows_defending_side", UTR_TunnelRules.ShouldShow("BLUFOR", "BLUFOR", true) && !UTR_TunnelRules.ShouldShow("OPFOR", "BLUFOR", true), "the side comes from the defending side, not a fixed key");
 
-		Expect("tunnel_debug_admin_only", UTR_TunnelRules.IsDebugAllowed(true) && !UTR_TunnelRules.IsDebugAllowed(false), "admin allowed, anyone else refused");
-
 		Expect("tunnel_owner_site_1", UTR_TunnelRules.SiteOfObject("utr_tun_1") == 1, "utr_tun_1");
 		Expect("tunnel_owner_site_6", UTR_TunnelRules.SiteOfObject("utr_tun_6") == 6, "utr_tun_6");
-		Expect("tunnel_owner_site_not_object", UTR_TunnelRules.SiteOfObject("utr_tun_3_land_1") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_7") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_") == -1 && UTR_TunnelRules.SiteOfObject("") == -1,
-			"a landing spot, site 7, a bare prefix and an empty name are not objects");
+		Expect("tunnel_owner_site_not_object", UTR_TunnelRules.SiteOfObject("utr_tun_3_land_1") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_8") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_") == -1 && UTR_TunnelRules.SiteOfObject("") == -1,
+			"a landing spot, site 8, a bare prefix and an empty name are not objects");
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1698,6 +1697,101 @@ class CRF_UpTheRiverSelfCheck
 		Expect("tunnel_label_renamed", UTR_TunnelRules.GetLabel(1, custom) == "Command post" && UTR_TunnelRules.GetLabel(3, custom) == "Skull cave", "entries 1 and 3 replace the defaults");
 		Expect("tunnel_label_empty_entry_uses_default", UTR_TunnelRules.GetLabel(2, custom) == "Prison camp", "an empty entry keeps the default");
 		Expect("tunnel_label_short_list_uses_default", UTR_TunnelRules.GetLabel(4, custom) == "S1", "a site past the end of the list keeps the default");
+	}
+
+	protected static void CheckTravel()
+	{
+		UTR_TunnelTestSpots names = new UTR_TunnelTestSpots();
+		for (int site = 1; site <= 6; site++)
+			AddTunnelSite(names, site, true, 5, true);
+		AddTunnelSite(names, 7, true, 0, false);
+
+		UTR_TunnelNetwork network = BuildTunnelTestNetwork(names);
+		for (int owner = 1; owner <= 7; owner++)
+		{
+			bool correct = UTR_TunnelRules.GetDestinations(network, owner).Count() == 6;
+			for (int slot = 1; slot <= 6; slot++)
+			{
+				int expected = slot;
+				if (slot >= owner)
+					expected++;
+
+				int actual = UTR_TunnelRules.GetSlotDestination(network, owner, slot);
+				correct = correct && actual == expected;
+				correct = correct && UTR_TunnelRules.ActionLabel(actual, null) == "Travel to " + UTR_TunnelRules.DefaultLabel(expected);
+			}
+			Expect(string.Format("travel_seven_sites_owner_%1", owner), correct, "six slots in site order, never the owner");
+		}
+		Expect("travel_slot_site_7", UTR_TunnelRules.SiteOfObject("utr_tun_7") == 7, "object name resolves");
+		Expect("travel_no_actions_invalid_site", UTR_TunnelRules.GetSlotDestination(network, 8, 1) == -1, "missing origin does not offer travel");
+		Expect("travel_cache_c_label", UTR_TunnelRules.ActionLabel(7, null) == "Travel to Cache C", "default label");
+		array<string> labels = {"HQ", "", "", "", "", "", "Surface cache"};
+		Expect("travel_cache_c_label_override", UTR_TunnelRules.ActionLabel(7, labels) == "Travel to Surface cache", "mission override");
+
+		UTR_TunnelSite radiusSite = network.FindSite(7);
+		bool validRing = radiusSite && radiusSite.IsDestination() && !radiusSite.m_bHasExit && radiusSite.m_aLandings.Count() == 5;
+		if (validRing)
+		{
+			foreach (int index, vector point : radiusSite.m_aLandings)
+			{
+				validRing = validRing && UTR_TunnelRules.IsInArrivalRing(radiusSite.m_vObjectPosition, point);
+				for (int next = index + 1; next < radiusSite.m_aLandings.Count(); next++)
+					validRing = validRing && vector.DistanceSq(point, radiusSite.m_aLandings[next]) >= 1;
+			}
+		}
+		Expect("travel_cache_c_ring", validRing, "five arrivals, 1 to 4 m from hatch, separated by at least 1 m");
+		Expect("travel_radius_snap_ok", UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "3 1 0"), "ground snap may shift half a metre horizontally");
+		Expect("travel_radius_snap_reject", !UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "4.01 0 0") && !UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "0.99 0 0"), "reject displaced snap");
+
+		for (int used = 0; used <= 5; used++)
+		{
+			array<bool> blocked = {};
+			for (int pointIndex = 0; pointIndex < 5; pointIndex++)
+			{
+				bool disabled = pointIndex < used;
+				int obstacle = pointIndex % 3;
+				blocked.Insert(!UTR_TravelRules.CanClaim(disabled && obstacle == 0, disabled && obstacle == 1, disabled && obstacle == 2, 1999));
+			}
+
+			int expectedIndex = used;
+			if (used == 5)
+				expectedIndex = -1;
+			Expect(string.Format("travel_first_free_%1_blocked", used), UTR_TunnelRules.FirstFree(blocked) == expectedIndex, "skips claimed, occupied and staggered points");
+		}
+		Expect("travel_stagger_boundary", !UTR_TravelRules.CanClaim(false, false, true, 1999) && UTR_TravelRules.CanClaim(false, false, true, 2000), "exactly 2 s reopens the point");
+		array<bool> queuePoints = {false, false};
+		Expect("travel_queue_empty", UTR_TravelRules.DirectClaim(0, queuePoints) == 0, "empty queue allows direct dispatch");
+		Expect("travel_queue_waiting_before_new", UTR_TravelRules.DirectClaim(2, queuePoints) == -1, "new trip queues even with a free point");
+
+		array<int> elapsedMs = {20000, 4000, 19999};
+		array<int> assignments = {};
+		UTR_TravelRules.PlanQueue(queuePoints, elapsedMs, assignments);
+		bool fullPass = assignments.Count() == elapsedMs.Count();
+		Expect("travel_queue_fifo", fullPass && assignments[0] == 0 && assignments[1] == 1 && assignments[2] == UTR_TravelRules.QUEUE_WAIT, "first two receive points in order and the third waits");
+		Expect("travel_queue_unique_points", fullPass && assignments[0] != assignments[1] && assignments[2] < 0 && queuePoints[0] && queuePoints[1], "no arrival point is served twice in a pass");
+		Expect("travel_queue_serve_at_deadline", fullPass && assignments[0] == 0, "at exactly 20 s a free point is still offered");
+		array<int> expiredMs = {20000, 20001};
+		array<bool> fullPoints = {true, true};
+		array<int> refusals = {};
+		UTR_TravelRules.PlanQueue(fullPoints, expiredMs, refusals);
+		Expect("travel_queue_expire_at_deadline", refusals.Count() == 2 && refusals[0] == UTR_TravelRules.QUEUE_EXPIRED, "at exactly 20 s with no free point, refuse");
+		Expect("travel_queue_expire_past_deadline", refusals.Count() == 2 && refusals[1] == UTR_TravelRules.QUEUE_EXPIRED, "past 20 s with no free point, refuse");
+
+		Expect("travel_claim_arrival_distance", UTR_TravelRules.ClaimStep(false, 2.25, 4999) == UTR_TravelClaimState.ARRIVED && UTR_TravelRules.ClaimStep(false, 2.26, 4999) == UTR_TravelClaimState.KEEP, "1.5 m counts as arrival, farther does not");
+		Expect("travel_claim_arrival_deadline", UTR_TravelRules.ClaimStep(false, 2.25, 5000) == UTR_TravelClaimState.ARRIVED && UTR_TravelRules.ClaimStep(false, 2.25, 5001) == UTR_TravelClaimState.NO_ARRIVAL, "at 5 s arrival still counts, after 5 s it is too late");
+		Expect("travel_claim_release_departure", UTR_TravelRules.ClaimStep(true, 2.26, 1000) == UTR_TravelClaimState.RELEASE, "release when the character leaves the arrival radius");
+		Expect("travel_claim_release_after_arrival", UTR_TravelRules.ClaimStep(true, 2.25, 4999) == UTR_TravelClaimState.KEEP && UTR_TravelRules.ClaimStep(true, 2.25, 5000) == UTR_TravelClaimState.RELEASE, "release at 5 s even if the character remains");
+		Expect("travel_claim_release_unobserved", UTR_TravelRules.ClaimStep(false, 2.26, 5000) == UTR_TravelClaimState.NO_ARRIVAL, "release and warn when no arrival is observed in 5 s");
+
+		Expect("travel_stale_trip_id", UTR_TravelRules.MatchesTrip(4, 4) && !UTR_TravelRules.MatchesTrip(4, 3) && !UTR_TravelRules.MatchesTrip(0, 4), "closed or different id cannot move the owner");
+		Expect("travel_cancel_distance_boundary", !UTR_TravelRules.MovedTooFar(vector.Zero, "0 2 0") && UTR_TravelRules.MovedTooFar(vector.Zero, "0 2.01 0"), "strictly over 2 m in 3D cancels");
+
+		array<vector> sparse = {"0 0 0", "0 0 1"};
+		array<vector> crowded = {"0 0 0", "0 0 0.5", "0 0 2"};
+		array<vector> clear = {"0 0 0", "0 0 1", "0 0 2"};
+		Expect("travel_warn_too_few_points", UTR_TunnelRules.LandingWarning(sparse) == "fewer than 3 arrival points", "two arrivals are allowed but warned");
+		Expect("travel_warn_close_points", UTR_TunnelRules.LandingWarning(crowded) == "arrival points less than 1 m apart", "0.5 m apart warns");
+		Expect("travel_no_warning_at_one_metre", UTR_TunnelRules.LandingWarning(clear).IsEmpty(), "1 m separation is allowed");
 	}
 }
 
