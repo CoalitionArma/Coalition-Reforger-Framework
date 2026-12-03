@@ -562,10 +562,10 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//! exists, inside the firebase circle. Both are measured flat, height ignored.
 	static bool IsInExfilZones(vector position, vector shipCentre, float shipRadius, bool hasFirebase, vector firebaseCentre, float firebaseRadius)
 	{
-		if (vector.DistanceXZ(position, shipCentre) <= shipRadius)
+		if (shipRadius >= 0 && UTR_FallRules.WithinFlatRadius(position, shipCentre, shipRadius))
 			return true;
 
-		return hasFirebase && vector.DistanceXZ(position, firebaseCentre) <= firebaseRadius;
+		return hasFirebase && firebaseRadius >= 0 && UTR_FallRules.WithinFlatRadius(position, firebaseCentre, firebaseRadius);
 	}
 
 	//------------------------------------------------------------------------------------------------

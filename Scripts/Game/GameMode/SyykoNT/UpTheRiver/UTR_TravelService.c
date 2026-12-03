@@ -16,6 +16,12 @@ class UTR_TravelRules
 	static const int QUEUE_WAIT = -1;
 	static const int QUEUE_EXPIRED = -2;
 	static const int RESCUE_LAST_SAFE = -3;
+	static const int RESCUE_DROP = 0;
+	static const int RESCUE_DEFER = 1;
+	static const int RESCUE_IGNORE = 2;
+	static const int RESCUE_CANCEL_THEN_START = 3;
+	static const int RESCUE_START = 4;
+	static const float SAFE_CLAIM_RADIUS = 1.0;
 
 	static bool MovedTooFar(vector start, vector current)
 	{
@@ -61,12 +67,37 @@ class UTR_TravelRules
 		return DirectClaim(earlierRescues, blocked);
 	}
 
-	static void PlanQueue(array<bool> blocked, array<int> elapsedMs, array<int> assignments, array<bool> waitingIsRescue = null)
+	static int RescueRequestAction(bool usable, bool inVehicle, bool hasOpenRescue, bool hasOpenOrdinary)
+	{
+		if (!usable)
+			return RESCUE_DROP;
+		if (inVehicle)
+			return RESCUE_DEFER;
+		if (hasOpenRescue)
+			return RESCUE_IGNORE;
+		if (hasOpenOrdinary)
+			return RESCUE_CANCEL_THEN_START;
+		return RESCUE_START;
+	}
+
+	static bool NearSpot(vector p, array<vector> spots, float radius)
+	{
+		foreach (vector spot : spots)
+		{
+			if (UTR_FallRules.WithinFlatRadius(p, spot, radius))
+				return true;
+		}
+		return false;
+	}
+
+	static void PlanQueue(array<bool> blocked, array<int> elapsedMs, array<int> assignments, array<bool> waitingIsRescue = null, array<bool> held = null)
 	{
 		int index = UTR_TunnelRules.FirstFree(blocked);
 		foreach (int slot, int elapsed : elapsedMs)
 		{
-			if (index >= 0)
+			if (held && held[slot])
+				assignments.Insert(QUEUE_WAIT);
+			else if (index >= 0)
 			{
 				blocked[index] = true;
 				assignments.Insert(index);
@@ -77,6 +108,13 @@ class UTR_TravelRules
 			else
 				assignments.Insert(QUEUE_WAIT);
 		}
+	}
+
+	static UTR_TravelClaimState LastSafeStep(int elapsedMs)
+	{
+		if (elapsedMs >= CLAIM_MS)
+			return UTR_TravelClaimState.NO_ARRIVAL;
+		return UTR_TravelClaimState.KEEP;
 	}
 
 	static UTR_TravelClaimState ClaimStep(bool arrived, float distanceSq, int elapsedMs)
@@ -133,6 +171,7 @@ class UTR_TravelDestination
 	UTR_TunnelSite m_Site;
 	ref array<ref UTR_TravelPoint> m_aPoints = {};
 	ref array<int> m_aWaiting = {};
+	ref map<int, vector> m_mSafeClaims = new map<int, vector>();
 
 	bool HasWaiting()
 	{
@@ -156,13 +195,25 @@ class UTR_TravelDestination
 		m_Service.ServeQueue(this);
 	}
 
+	void ReadSafeClaims(array<vector> spots, int exceptTripId = 0)
+	{
+		foreach (int tripId, vector spot : m_mSafeClaims)
+		{
+			if (tripId != exceptTripId)
+				spots.Insert(spot);
+		}
+	}
+
 	// A queue tick probes each eligible point once, even if it serves several players.
 	void ReadBlocked(int now, array<bool> blocked)
 	{
+		array<vector> safeClaims = {};
+		ReadSafeClaims(safeClaims);
 		foreach (int index, UTR_TravelPoint point : m_aPoints)
 		{
 			bool unavailable = !UTR_TravelRules.CanClaim(point.m_iClaim != 0, false, point.m_bSent, now - point.m_iLastMoveMs);
-			blocked.Insert(unavailable || UTR_TunnelCharacterProbe.IsSpotBlocked(m_Site.m_aLandings[index], null));
+			vector landing = m_Site.m_aLandings[index];
+			blocked.Insert(unavailable || UTR_TravelRules.NearSpot(landing, safeClaims, UTR_TravelRules.SAFE_CLAIM_RADIUS) || UTR_TunnelCharacterProbe.IsSpotBlocked(landing, null));
 		}
 	}
 }
@@ -303,6 +354,7 @@ class UTR_TravelService
 		IEntity origin;
 		if (reason.IsEmpty())
 		{
+			UTR_TravelTrip open = m_mTrips.Get(playerId);
 			BaseWorld world = GetGame().GetWorld();
 			IEntity originA = world.FindEntityByName(UTR_TunnelRules.ObjectName(source));
 			IEntity originB = world.FindEntityByName(UTR_TunnelRules.ObjectNameB(source));
@@ -323,7 +375,9 @@ class UTR_TravelService
 			// Both action volumes are 2.5 m with an offset of at most 1 m.
 			if (!origin || (pick == 1 && distanceSqA > 16) || (pick == 2 && distanceSqB > 16))
 				reason = "Move closer to the travel point";
-			else if (m_mTrips.Contains(playerId))
+			else if (open && open.m_bRescue)
+				reason = "Travel is not available right now";
+			else if (open)
 				reason = "You already have a trip";
 		}
 
@@ -409,18 +463,25 @@ class UTR_TravelService
 		if (controller)
 			character = controller.GetControlledEntity();
 		UTR_TravelDestination destination = m_mDestinations.Get(site);
-		if (!destination || !IsConnected(playerId, controller) || !IsLivingCharacter(character))
-		{
-			m_Catcher.Untrack(playerId);
-			return;
-		}
-
+		bool usable = destination && IsConnected(playerId, controller) && IsLivingCharacter(character);
+		bool inVehicle = usable && UTR_TunnelAction.IsInVehicle(character);
 		UTR_TravelTrip open = m_mTrips.Get(playerId);
-		if (open)
+		int action = UTR_TravelRules.RescueRequestAction(usable, inVehicle, open && open.m_bRescue, open && !open.m_bRescue);
+		switch (action)
 		{
-			if (open.m_bRescue)
+			case UTR_TravelRules.RESCUE_DROP:
+				m_Catcher.Untrack(playerId);
 				return;
-			Finish(open, "Travel cancelled");
+			case UTR_TravelRules.RESCUE_DEFER:
+				m_Catcher.RescueDone(playerId);
+				return;
+			case UTR_TravelRules.RESCUE_IGNORE:
+				return;
+			case UTR_TravelRules.RESCUE_CANCEL_THEN_START:
+				Finish(open, "Travel cancelled");
+				break;
+			case UTR_TravelRules.RESCUE_START:
+				break;
 		}
 
 		UTR_TravelTrip trip = new UTR_TravelTrip();
@@ -472,6 +533,13 @@ class UTR_TravelService
 		{
 			RemoveWaiting(destination, trip.m_iPlayerId);
 			trip.m_iMoveMs = now;
+			destination.m_mSafeClaims.Insert(trip.m_iId, trip.m_vSafe);
+			// A prior head may already have populated the point snapshot for this queue tick.
+			for (int pointIndex = 0; pointIndex < blocked.Count(); pointIndex++)
+			{
+				if (UTR_FallRules.WithinFlatRadius(destination.m_Site.m_aLandings[pointIndex], trip.m_vSafe, UTR_TravelRules.SAFE_CLAIM_RADIUS))
+					blocked[pointIndex] = true;
+			}
 			m_Catcher.RescueSent(trip.m_iPlayerId, true);
 			GetGame().GetCallqueue().CallLater(trip.CheckClaim, UTR_TravelRules.CLAIM_MS);
 			vector angles = trip.m_Character.GetYawPitchRoll();
@@ -494,13 +562,15 @@ class UTR_TravelService
 			return false;
 
 		UTR_TravelDestination destination = trip.m_Destination;
+		array<vector> reserved = {};
+		destination.ReadSafeClaims(reserved, trip.m_iId);
 		foreach (int index, UTR_TravelPoint point : destination.m_aPoints)
 		{
 			bool unavailable = !UTR_TravelRules.CanClaim(point.m_iClaim != 0, false, point.m_bSent, now - point.m_iLastMoveMs);
-			if (unavailable && UTR_FallRules.WithinFlatRadius(destination.m_Site.m_aLandings[index], trip.m_vSafe, 1.0))
-				return false;
+			if (unavailable)
+				reserved.Insert(destination.m_Site.m_aLandings[index]);
 		}
-		return !UTR_TunnelCharacterProbe.IsSpotBlocked(trip.m_vSafe, trip.m_Character);
+		return !UTR_TravelRules.NearSpot(trip.m_vSafe, reserved, UTR_TravelRules.SAFE_CLAIM_RADIUS) && !UTR_TunnelCharacterProbe.IsSpotBlocked(trip.m_vSafe, trip.m_Character);
 	}
 
 	void CancelRescue(int playerId, bool recovered = false)
@@ -582,31 +652,41 @@ class UTR_TravelService
 		int now = System.GetTickCount();
 		array<int> elapsedMs = {};
 		array<bool> waitingIsRescue = {};
+		array<bool> held = {};
 		array<bool> blocked = {};
+		bool anyReady = false;
 		int i = 0;
 		while (i < destination.m_aWaiting.Count())
 		{
 			UTR_TravelTrip trip = m_mTrips.Get(destination.m_aWaiting[i]);
-			string reason = TripRefusal(trip);
-			if (!reason.IsEmpty())
-				Finish(trip, reason);
-			else if (i == 0 && trip.m_bRescue && TryRescueMove(trip, now, blocked))
-				continue;
+			string reason;
+			if (trip.m_bRescue)
+				reason = TripBodyRefusal(trip);
 			else
+				reason = TripRefusal(trip);
+			if (!reason.IsEmpty())
 			{
-				elapsedMs.Insert(now - trip.m_iQueuedMs);
-				waitingIsRescue.Insert(trip.m_bRescue);
-				i++;
+				Finish(trip, reason);
+				continue;
 			}
+			bool hold = trip.m_bRescue && UTR_TunnelAction.IsInVehicle(trip.m_Character);
+			if (i == 0 && trip.m_bRescue && !hold && TryRescueMove(trip, now, blocked))
+				continue;
+
+			elapsedMs.Insert(now - trip.m_iQueuedMs);
+			waitingIsRescue.Insert(trip.m_bRescue);
+			held.Insert(hold);
+			anyReady = anyReady || !hold;
+			i++;
 		}
 
-		if (!destination.HasWaiting())
+		if (!anyReady)
 			return;
 
 		if (blocked.IsEmpty())
 			destination.ReadBlocked(now, blocked);
 		array<int> assignments = {};
-		UTR_TravelRules.PlanQueue(blocked, elapsedMs, assignments, waitingIsRescue);
+		UTR_TravelRules.PlanQueue(blocked, elapsedMs, assignments, waitingIsRescue, held);
 		i = 0;
 		foreach (int index : assignments)
 		{
@@ -672,9 +752,8 @@ class UTR_TravelService
 		int elapsedMs = now - trip.m_iMoveMs;
 		if (trip.m_iClaimIndex < 0)
 		{
-			int remaining = UTR_TravelRules.CLAIM_MS - elapsedMs;
-			if (remaining > 0)
-				GetGame().GetCallqueue().CallLater(trip.CheckClaim, remaining);
+			if (UTR_TravelRules.LastSafeStep(elapsedMs) == UTR_TravelClaimState.KEEP)
+				GetGame().GetCallqueue().CallLater(trip.CheckClaim, UTR_TravelRules.CLAIM_MS - elapsedMs);
 			else
 			{
 				LogRescue(trip, false, vector.Zero);
@@ -728,6 +807,7 @@ class UTR_TravelService
 		GetGame().GetCallqueue().Remove(trip.Due);
 		GetGame().GetCallqueue().Remove(trip.CheckClaim);
 		UTR_TravelDestination destination = trip.m_Destination;
+		destination.m_mSafeClaims.Remove(trip.m_iId);
 		if (trip.m_iClaimIndex >= 0)
 		{
 			UTR_TravelPoint point = destination.m_aPoints[trip.m_iClaimIndex];

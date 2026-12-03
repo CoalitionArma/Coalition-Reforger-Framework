@@ -31,6 +31,11 @@ class UTR_FallRules
 		return floorY - y > DROP_BELOW;
 	}
 
+	static bool IsRecovered(bool moveSent, bool falling, bool inVehicle, float floorY, float y)
+	{
+		return !moveSent && !falling && !inVehicle && y >= floorY - 0.5;
+	}
+
 	static bool WithinFlatRadius(vector a, vector b, float radius)
 	{
 		float dx = a[0] - b[0];
@@ -66,7 +71,7 @@ class UTR_FallBodySource
 {
 	IEntity m_ReadCharacter;
 
-	bool Read(int playerId, out vector pos, out bool alive, out bool falling)
+	bool Read(int playerId, out vector pos, out bool alive, out bool falling, out bool inVehicle)
 	{
 		return false;
 	}
@@ -79,7 +84,7 @@ class UTR_FallBodySource
 
 class UTR_FallWorldBodies : UTR_FallBodySource
 {
-	override bool Read(int playerId, out vector pos, out bool alive, out bool falling)
+	override bool Read(int playerId, out vector pos, out bool alive, out bool falling, out bool inVehicle)
 	{
 		PlayerManager players = GetGame().GetPlayerManager();
 		if (!players || !players.IsPlayerConnected(playerId))
@@ -92,6 +97,7 @@ class UTR_FallWorldBodies : UTR_FallBodySource
 		CharacterControllerComponent controller = character.GetCharacterController();
 		alive = controller && !controller.IsDead();
 		falling = controller && controller.IsFalling();
+		inVehicle = UTR_TunnelAction.IsInVehicle(character);
 		m_ReadCharacter = character;
 		pos = character.GetOrigin();
 		return true;
@@ -236,8 +242,9 @@ class UTR_FallCatcher
 			vector position;
 			bool alive;
 			bool falling;
+			bool inVehicle;
 			m_iPositionReads++;
-			if (!m_Bodies.Read(entry.m_iPlayerId, position, alive, falling) || !alive || m_Bodies.m_ReadCharacter != entry.m_Character)
+			if (!m_Bodies.Read(entry.m_iPlayerId, position, alive, falling, inVehicle) || !alive || m_Bodies.m_ReadCharacter != entry.m_Character)
 			{
 				Untrack(entry.m_iPlayerId);
 				continue;
@@ -246,9 +253,11 @@ class UTR_FallCatcher
 			bool below = UTR_FallRules.IsBelow(entry.m_fFloorY, position[1]);
 			if (entry.m_bPending)
 			{
+				if (inVehicle)
+					continue;
 				if (entry.m_bLastSafeSent && !below)
 					m_Sink.ObserveLastSafe(entry.m_iPlayerId, position);
-				else if (!entry.m_bMoveSent && !falling && position[1] >= entry.m_fFloorY - 0.5)
+				else if (UTR_FallRules.IsRecovered(entry.m_bMoveSent, falling, inVehicle, entry.m_fFloorY, position[1]))
 					m_Sink.CancelRescue(entry.m_iPlayerId, true);
 				else if (!entry.m_bMoveSent && UTR_FallRules.ShouldWarn(now - entry.m_iRequestedMs, entry.m_bWarned))
 				{
@@ -257,7 +266,7 @@ class UTR_FallCatcher
 					Print(string.Format("[UTR_Fall] Player %1 waiting for a free arrival point at site %2 for 20 s.", entry.m_iPlayerId, entry.m_iSite), LogLevel.WARNING);
 				}
 			}
-			else if (below)
+			else if (below && !inVehicle)
 			{
 				entry.m_bPending = true;
 				entry.m_iRequestedMs = now;
@@ -269,7 +278,7 @@ class UTR_FallCatcher
 			{
 				Untrack(entry.m_iPlayerId);
 			}
-			else if (!falling && position[1] >= entry.m_fFloorY - 0.5)
+			else if (!inVehicle && !falling && position[1] >= entry.m_fFloorY - 0.5)
 			{
 				entry.m_bHasSafe = true;
 				entry.m_vLastSafe = position;

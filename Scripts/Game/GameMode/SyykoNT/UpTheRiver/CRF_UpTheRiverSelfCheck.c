@@ -64,6 +64,8 @@ class CRF_UpTheRiverSelfCheck
 		CheckFallBurst();
 		CheckFallRecovery();
 		CheckStorm();
+		CheckFallTravelRules();
+		CheckFallVehicle();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
@@ -579,6 +581,15 @@ class CRF_UpTheRiverSelfCheck
 		Expect("exfil_firebase_height_ignored", CountInZones(highAbove, true) == 1, "player 400 m above the firebase centre");
 		Expect("exfil_ship_player_counts", CountInZones(atShip, true) == 1, "player at the ship");
 		Expect("exfil_far_player_does_not_count", CountInZones(farAway, true) == 0, "player in neither zone");
+
+		array<vector> shipEdge = {"1180 400 1240"};
+		array<vector> shipOutside = {"1300.01 0 1000"};
+		array<vector> firebaseEdge = {"5030 400 5040"};
+		array<vector> firebaseOutside = {"5050.01 0 5000"};
+		Expect("exfil_ship_exact_radius", CountInZones(shipEdge, true) == 1, "180 and 240 m offsets give exactly 300 m flat");
+		Expect("exfil_ship_just_outside", CountInZones(shipOutside, true) == 0, "300.01 m is outside the ship");
+		Expect("exfil_firebase_exact_radius", CountInZones(firebaseEdge, true) == 1, "30 and 40 m offsets give exactly 50 m flat");
+		Expect("exfil_firebase_just_outside", CountInZones(firebaseOutside, true) == 0, "50.01 m is outside the firebase");
 
 		// N = 48, threshold 24: 10 at the ship, 8 at the firebase, 6 prisoners at the firebase
 		array<vector> mix = {};
@@ -2225,6 +2236,11 @@ class CRF_UpTheRiverSelfCheck
 			tunnelsTracked = tunnelsTracked && UTR_FallRules.IsTrackedSite(site);
 		Expect("travel_river_not_fall_tracked", tunnelsTracked && !UTR_FallRules.IsTrackedSite(0) && !UTR_FallRules.IsTrackedSite(7) && UTR_FallRules.IsTrackedSite(8) && !UTR_FallRules.IsTrackedSite(9), "track sites 1 to 6 and 8 only");
 		Expect("fall_warning_boundary", !UTR_FallRules.ShouldWarn(19999, false) && UTR_FallRules.ShouldWarn(20000, false) && !UTR_FallRules.ShouldWarn(22000, true), "warn once at 20 s");
+		Expect("fall_recovered_at_boundary", UTR_FallRules.IsRecovered(false, false, false, 10, 9.5), "grounded on foot at floor minus 0.5 m before any move");
+		Expect("fall_recovered_move_sent", !UTR_FallRules.IsRecovered(true, false, false, 10, 9.5), "already sent a move");
+		Expect("fall_recovered_still_falling", !UTR_FallRules.IsRecovered(false, true, false, 10, 9.5), "still falling");
+		Expect("fall_recovered_in_vehicle", !UTR_FallRules.IsRecovered(false, false, true, 10, 9.5), "in a vehicle");
+		Expect("fall_recovered_too_low", !UTR_FallRules.IsRecovered(false, false, false, 10, 9.49), "below floor minus 0.5 m");
 	}
 
 	protected static void CheckFallTracking()
@@ -2460,6 +2476,74 @@ class CRF_UpTheRiverSelfCheck
 		Expect("fall_waiting_rescue_cancelled", stillPending && sink.m_iCancels == cancelsBefore + 1 && sink.m_bLastRecovered && sink.m_iObservations == 1 && catcher.EntryCount() == 1, "grounded at floor minus 0.5 m cancels the pending rescue once without a move and keeps tracking");
 		catcher.Stop();
 	}
+
+	protected static void CheckFallTravelRules()
+	{
+		array<bool> blocked = {false};
+		array<int> elapsedMs = {25000, 1000};
+		array<bool> rescues = {true, false};
+		array<bool> held = {true, false};
+		array<int> assignments = {};
+		UTR_TravelRules.PlanQueue(blocked, elapsedMs, assignments, rescues, held);
+		Expect("fall_held_head_passes_point", assignments.Count() == 2 && assignments[0] == UTR_TravelRules.QUEUE_WAIT && assignments[1] == 0, "held head keeps its place while slot two takes the only point");
+		array<int> full = {};
+		UTR_TravelRules.PlanQueue(blocked, elapsedMs, full, rescues, held);
+		Expect("fall_held_head_never_expires", full.Count() == 2 && full[0] == UTR_TravelRules.QUEUE_WAIT, "held rescue still waits when full past 20 s");
+		blocked[0] = false;
+		held[0] = false;
+		array<int> ready = {};
+		UTR_TravelRules.PlanQueue(blocked, elapsedMs, ready, rescues, held);
+		Expect("fall_held_head_resumes", ready.Count() == 2 && ready[0] == 0 && ready[1] == UTR_TravelRules.QUEUE_WAIT, "head gets the next free point once no longer held");
+
+		Expect("fall_request_drop", UTR_TravelRules.RescueRequestAction(false, true, false, true) == UTR_TravelRules.RESCUE_DROP, "unusable body drops tracking before handling the vehicle");
+		Expect("fall_request_defer", UTR_TravelRules.RescueRequestAction(true, true, false, true) == UTR_TravelRules.RESCUE_DEFER, "vehicle leaves ordinary trip untouched");
+		Expect("fall_request_ignore", UTR_TravelRules.RescueRequestAction(true, false, true, false) == UTR_TravelRules.RESCUE_IGNORE, "existing rescue stays open");
+		Expect("fall_request_cancel_then_start", UTR_TravelRules.RescueRequestAction(true, false, false, true) == UTR_TravelRules.RESCUE_CANCEL_THEN_START, "on foot cancels ordinary trip before rescue");
+		Expect("fall_request_start", UTR_TravelRules.RescueRequestAction(true, false, false, false) == UTR_TravelRules.RESCUE_START, "on foot without an open trip starts rescue");
+
+		array<vector> spots = {"3 0 0", "0 0 0"};
+		array<vector> empty = {};
+		Expect("fall_spot_at_one_metre", UTR_TravelRules.NearSpot("1 50 0", spots, UTR_TravelRules.SAFE_CLAIM_RADIUS), "exactly 1 m flat matches regardless of height");
+		Expect("fall_spot_beyond_one_metre", !UTR_TravelRules.NearSpot("0 0 1.01", spots, UTR_TravelRules.SAFE_CLAIM_RADIUS), "1.01 m flat does not match");
+		Expect("fall_spot_no_claims", !UTR_TravelRules.NearSpot(vector.Zero, empty, UTR_TravelRules.SAFE_CLAIM_RADIUS), "no spots means no match");
+
+		Expect("fall_last_safe_keep", UTR_TravelRules.LastSafeStep(4999) == UTR_TravelClaimState.KEEP, "keep the claim at 4999 ms");
+		Expect("fall_last_safe_timeout", UTR_TravelRules.LastSafeStep(5000) == UTR_TravelClaimState.NO_ARRIVAL, "release an unobserved claim at 5000 ms");
+	}
+
+	protected static void CheckFallVehicle()
+	{
+		UTR_FallTestBodies bodies = new UTR_FallTestBodies();
+		UTR_FallTestSink sink = new UTR_FallTestSink();
+		UTR_FallCatcher catcher = new UTR_FallCatcher(bodies, sink, false);
+		array<vector> landings = {"0 10 0"};
+		catcher.Track(1, 1, landings);
+		bodies.m_bInVehicle = true;
+		bodies.m_mPositions.Set(1, "0 10 0");
+		catcher.Tick();
+		bodies.m_mPositions.Set(1, "0 6 0");
+		for (int tick = 0; tick < 5; tick++)
+		{
+			bodies.m_iNowMs += UTR_FallRules.TICK_MS;
+			catcher.Tick();
+		}
+		Expect("fall_vehicle_no_request", catcher.EntryCount() == 1 && catcher.m_iRescueRequests == 0 && sink.m_aPlayers.IsEmpty(), "tracked in a vehicle below the floor for five ticks without a request");
+
+		bodies.m_bInVehicle = false;
+		catcher.Tick();
+		Expect("fall_vehicle_exit_requests", catcher.m_iRescueRequests == 1 && sink.m_aPlayers.Count() == 1 && !sink.m_bLastHasSafe, "exiting the vehicle sends one request without a vehicle sample");
+
+		bodies.m_bInVehicle = true;
+		bodies.m_iNowMs += UTR_FallRules.WARN_MS;
+		bodies.m_mPositions.Set(1, "31 10 0");
+		catcher.Tick();
+		Expect("fall_vehicle_pending_untouched", catcher.EntryCount() == 1 && sink.m_iCancels == 0 && catcher.m_iWarnings == 0 && catcher.m_iRescueRequests == 1, "pending grounded body outside the radius in a vehicle neither recovers nor warns");
+
+		catcher.RescueDone(1);
+		bodies.m_mPositions.Set(1, "31 6 0");
+		catcher.Tick();
+		Expect("fall_vehicle_radius_exit", catcher.EntryCount() == 0 && catcher.m_iRescueRequests == 1, "non-pending vehicle outside the section untracks even below the floor");
+	}
 }
 
 //------------------------------------------------------------------------------------
@@ -2526,11 +2610,13 @@ class UTR_FallTestBodies : UTR_FallBodySource
 	int m_iDeadPlayer;
 	int m_iNowMs;
 	bool m_bFalling;
+	bool m_bInVehicle;
 
-	override bool Read(int playerId, out vector pos, out bool alive, out bool falling)
+	override bool Read(int playerId, out vector pos, out bool alive, out bool falling, out bool inVehicle)
 	{
 		alive = playerId != m_iDeadPlayer;
 		falling = m_bFalling;
+		inVehicle = m_bInVehicle;
 		return m_mPositions.Find(playerId, pos);
 	}
 
