@@ -235,6 +235,8 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 
 	//! Client only (any machine that renders): the tunnel map overlay
 	protected ref CRF_UpTheRiverTunnelMap m_TunnelMap;
+	protected ref UTR_TravelService m_TravelService;
+	protected COA_Gamemode m_TravelGamemode;
 
 	//===================================================================================
 	// LIFECYCLE
@@ -263,6 +265,13 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (SCR_Global.IsEditMode() || !Replication.IsServer())
 			return;
 
+		m_TravelGamemode = COA_Gamemode.GetInstance();
+		if (m_TravelGamemode)
+		{
+			m_TravelGamemode.GetOnStateChanged().Insert(OnTravelGamemodeStateChanged);
+			OnTravelGamemodeStateChanged();
+		}
+
 		CRF_UpTheRiverSelfCheck.Run();
 
 		if (m_bRespawnOnCacheDestroyed)
@@ -277,6 +286,10 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//------------------------------------------------------------------------------------------------
 	override void OnDelete(IEntity owner)
 	{
+		if (m_TravelGamemode)
+			m_TravelGamemode.GetOnStateChanged().Remove(OnTravelGamemodeStateChanged);
+		StopTravelService();
+
 		if (GetGame())
 		{
 			GetGame().GetCallqueue().Remove(ServerPoll);
@@ -298,6 +311,32 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		}
 
 		super.OnDelete(owner);
+	}
+
+	protected void OnTravelGamemodeStateChanged()
+	{
+		if (m_TravelGamemode.m_GamemodeState != COA_EGamemodeState.GAME)
+			StopTravelService();
+		else if (!m_TravelService)
+			m_TravelService = new UTR_TravelService();
+	}
+
+	protected void StopTravelService()
+	{
+		if (!m_TravelService)
+			return;
+
+		m_TravelService.Stop();
+		m_TravelService = null;
+	}
+
+	static UTR_TravelService GetTravelService()
+	{
+		CRF_UpTheRiverGamemodeManager manager = CRF_UpTheRiverGamemodeManager.Cast(CRF_CacheHuntGamemodeManager.GetInstance());
+		if (Replication.IsServer() && manager)
+			return manager.m_TravelService;
+
+		return null;
 	}
 
 	//------------------------------------------------------------------------------------------------

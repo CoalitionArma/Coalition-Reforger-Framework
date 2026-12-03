@@ -1,35 +1,6 @@
 //------------------------------------------------------------------------------------
-// UTR_TunnelAction: the VC tunnel teleport (Up The River).
-//
-// A tunnel site n (1 to 6) is described by named entities that placement puts in the world:
-//   utr_tun_<n>                 the object that carries the actions (optional)
-//   utr_tun_<n>_land_1 .. _5    landing spots, in order of preference (at least _land_1 for a
-//                               site to be a destination)
-//   utr_tun_<n>_exit_<j>        surface entrances or exits (this file only reads _exit_1)
-// A site with an object offers one action per OTHER site that has _land_1, in site order: the
-// action slot k of the object goes to the k-th other destination, so the prefab holds 5 slots for
-// up to 6 sites and nothing is wired per object. Unused slots are hidden. A site with landing
-// spots and no object is a destination only.
-//
-// Who and when: only the defending side (the Cache Hunt defender, VC), only once the round is
-// live (safe start over), no cooldown. Everyone else does not see the actions.
-//
-// Landing: the exact position and heading of the chosen landing spot, never the terrain finder
-// the CRF teleport uses (it lifts an underground spot to the surface). The character is moved
-// with ChimeraCharacter.Teleport on the owning client, as SCR_Global.TeleportPlayer does.
-// Obstruction: a character-sized check at each landing spot in order; the first free spot is
-// used and "Tunnel exit blocked" refuses the action when every spot is taken. The check sees only
-// characters this client has streamed in, so the arrival guard repeats it after landing.
-// Fall guard: about 1.5 s and 4 s after arrival, a player that is more than 1.5 m below the spot
-// or still falling moves to the next free landing spot, then to the site's _exit_1 (or _land_1
-// when the site has no exit). At the 1.5 s check only, a player standing on another character
-// moves as well.
-// Debug: an admin-only action drops the local player 3 m below _land_1 of the site it sits on,
-// so the fall guard can be tested.
-//
-// Every decision that needs no world is a static function checked by CRF_UpTheRiverSelfCheck.
-// Entity names are read behind UTR_TunnelSpotSource, so the network builds in the
-// headless self-check from a fixed name table.
+// VC travel network, local action and arrival guard. The server assigns travel points;
+// the owner moves. Tunnel landings use named transforms, never the terrain finder.
 //------------------------------------------------------------------------------------
 
 //------------------------------------------------------------------------------------
@@ -45,6 +16,12 @@ class UTR_TunnelSpotSource
 	bool Find(string entityName, out vector position, out float yaw)
 	{
 		return false;
+	}
+
+	void BuildRadiusLandings(vector hatch, array<vector> landings)
+	{
+		for (int i = 0; i < UTR_TunnelRules.MAX_LANDINGS; i++)
+			landings.Insert(UTR_TunnelRules.RingPoint(hatch, i));
 	}
 }
 
@@ -67,6 +44,25 @@ class UTR_TunnelWorldSpots : UTR_TunnelSpotSource
 		yaw = entity.GetYawPitchRoll()[0];
 		return true;
 	}
+
+	override void BuildRadiusLandings(vector hatch, array<vector> landings)
+	{
+		// Clients need the site for action labels, not the server's terrain search.
+		if (!Replication.IsServer())
+			return;
+
+		BaseWorld world = GetGame().GetWorld();
+		super.BuildRadiusLandings(hatch, landings);
+		foreach (int index, vector raw : landings)
+		{
+			raw[1] = world.GetSurfaceY(raw[0], raw[2]);
+			vector snapped;
+			if (SCR_WorldTools.FindEmptyTerrainPosition(snapped, raw, 0.5) && UTR_TunnelRules.IsValidRadiusSnap(hatch, raw, snapped))
+				landings[index] = snapped;
+			else
+				landings[index] = raw;
+		}
+	}
 }
 
 //------------------------------------------------------------------------------------
@@ -75,6 +71,7 @@ class UTR_TunnelSite
 {
 	int m_iNumber;
 	bool m_bHasObject;							//!< utr_tun_<n> exists
+	vector m_vObjectPosition;
 	bool m_bHasLanding1;						//!< utr_tun_<n>_land_1 exists: the site is a destination
 	ref array<vector> m_aLandings = {};			//!< Landing spots that exist, in order
 	ref array<float> m_aLandingYaws = {};
@@ -86,6 +83,9 @@ class UTR_TunnelSite
 	//! \return True when players can be sent here
 	bool IsDestination()
 	{
+		if (UTR_TunnelRules.IsRadiusSite(m_iNumber))
+			return m_bHasObject;
+
 		return m_bHasLanding1 && !m_aLandings.IsEmpty();
 	}
 }
@@ -94,8 +94,10 @@ class UTR_TunnelSite
 //! Pure rules of the tunnel network. No world, no player.
 class UTR_TunnelRules
 {
-	static const int MAX_SITES						= 6;
+	static const int MAX_SITES						= 7;
 	static const int MAX_LANDINGS					= 5;
+	static const int RADIUS_SITE						= 7;
+	static const float ARRIVAL_RADIUS				= 4;
 	static const int RESCUE_EXIT					= -1;		//!< ChooseRescue: go to the site's exit
 	static const float FALL_TOLERANCE				= 1.5;		//!< Metres below the landing spot before the guard moves a player
 	static const int GUARD_STAGE_1_MS				= 1500;
@@ -104,8 +106,54 @@ class UTR_TunnelRules
 	static const float BLOCK_RADIUS					= 0.6;		//!< Flat distance at which another character blocks a spot
 	static const float BLOCK_BELOW					= 0.5;		//!< Another character this far below the spot's origin still blocks it
 	static const float BLOCK_ABOVE					= 1.8;		//!< and this far above (a standing character)
-	static const string REASON_BLOCKED				= "Tunnel exit blocked";
 	static const string REASON_VEHICLE				= "Leave the vehicle first";
+
+	static bool IsRadiusSite(int site)
+	{
+		return site == RADIUS_SITE;
+	}
+
+	static vector RingPoint(vector hatch, int index)
+	{
+		float angle = Math.PI2 * index / MAX_LANDINGS;
+		return hatch + Vector(Math.Cos(angle) * 2.5, 0, Math.Sin(angle) * 2.5);
+	}
+
+	static bool IsInArrivalRing(vector hatch, vector point)
+	{
+		hatch[1] = point[1];
+		float distanceSq = vector.DistanceSq(hatch, point);
+		return distanceSq >= 1 && distanceSq <= ARRIVAL_RADIUS * ARRIVAL_RADIUS;
+	}
+
+	static bool IsValidRadiusSnap(vector hatch, vector raw, vector snapped)
+	{
+		// Limit the horizontal shift so two neighbouring points cannot snap together.
+		raw[1] = snapped[1];
+		return vector.DistanceSq(raw, snapped) <= 0.25 && IsInArrivalRing(hatch, snapped);
+	}
+
+	static string LandingWarning(array<vector> points)
+	{
+		string warning;
+		if (points.Count() < 3)
+			warning = "fewer than 3 arrival points";
+
+		foreach (int i, vector point : points)
+		{
+			for (int j = i + 1; j < points.Count(); j++)
+			{
+				if (vector.DistanceSq(point, points[j]) >= 1)
+					continue;
+
+				if (!warning.IsEmpty())
+					warning += "; ";
+				return warning + "arrival points less than 1 m apart";
+			}
+		}
+
+		return warning;
+	}
 
 	//------------------------------------------------------------------------------------------------
 	static string ObjectName(int site)
@@ -168,6 +216,7 @@ class UTR_TunnelRules
 			case 3: return "Bone cave";
 			case 4: return "S1";
 			case 5: return "S3";
+			case RADIUS_SITE: return "Cache C";
 		}
 
 		return string.Format("Site %1", site);
@@ -184,15 +233,23 @@ class UTR_TunnelRules
 		return DefaultLabel(site);
 	}
 
+	static string ActionLabel(int site, array<string> labels)
+	{
+		if (site < 1)
+			return "Travel";
+
+		return "Travel to " + GetLabel(site, labels);
+	}
+
 	//------------------------------------------------------------------------------------------------
-	//! Destination sites an object offers, in site order: every other site that has _land_1.
+	//! Destination sites an object offers, in site order.
 	//! A site that has no object offers nothing (it is a destination only).
 	static array<int> GetDestinations(notnull UTR_TunnelNetwork network, int ownerSite)
 	{
 		array<int> destinations = {};
 
 		UTR_TunnelSite owner = network.FindSite(ownerSite);
-		if (owner && !owner.m_bHasObject)
+		if (!owner || !owner.m_bHasObject)
 			return destinations;
 
 		foreach (UTR_TunnelSite site : network.m_aSites)
@@ -205,7 +262,7 @@ class UTR_TunnelRules
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \return The site number the given action slot (1 to 5) goes to, or -1 when the slot is unused
+	//! \return The site number the given action slot (1 to 6) goes to, or -1 when the slot is unused
 	static int GetSlotDestination(notnull UTR_TunnelNetwork network, int ownerSite, int slot)
 	{
 		array<int> destinations = GetDestinations(network, ownerSite);
@@ -323,6 +380,19 @@ class UTR_TunnelNetwork
 			vector position;
 			float yaw;
 			site.m_bHasObject = source.Find(UTR_TunnelRules.ObjectName(number), position, yaw);
+			site.m_vObjectPosition = position;
+
+			if (UTR_TunnelRules.IsRadiusSite(number))
+			{
+				if (!site.m_bHasObject)
+					continue;
+
+				source.BuildRadiusLandings(position, site.m_aLandings);
+				foreach (vector point : site.m_aLandings)
+					site.m_aLandingYaws.Insert(yaw);
+				network.m_aSites.Insert(site);
+				continue;
+			}
 
 			int highestFound = 0;
 			array<int> missing = {};
@@ -389,6 +459,19 @@ class UTR_TunnelNetwork
 		Build(new UTR_TunnelWorldSpots(), network);
 		s_Shared = network;
 		s_SharedWorld = world;
+
+		if (Replication.IsServer())
+		{
+			foreach (UTR_TunnelSite site : network.m_aSites)
+			{
+				if (!site.IsDestination())
+					continue;
+
+				string warning = UTR_TunnelRules.LandingWarning(site.m_aLandings);
+				if (!warning.IsEmpty())
+					Print(string.Format("[UTR_Travel] Site %1: %2.", site.m_iNumber, warning), LogLevel.WARNING);
+			}
+		}
 
 		if (!network.m_aMissingNames.IsEmpty())
 		{
@@ -523,18 +606,27 @@ class UTR_TunnelArrivalGuard
 	protected int m_iSpot;			//!< Landing index the player is on, -1 at the exit
 	protected int m_iRescues;
 	protected vector m_vTarget;		//!< Where the player should be standing
+	protected IEntity m_Character;
+	protected ref array<vector> m_aRadiusLandings;
 
 	//------------------------------------------------------------------------------------------------
 	//! Starts watching a player who just landed on landing spot "spotIndex" of the site. A new trip
 	//! replaces the watch of an earlier one.
-	static void Begin(int site, int spotIndex)
+	static void Begin(int site, int spotIndex, array<vector> radiusLandings = null)
 	{
-		UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
-		if (!network)
-			return;
+		array<vector> landings = radiusLandings;
+		if (!radiusLandings)
+		{
+			UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
+			if (!network)
+				return;
 
-		UTR_TunnelSite siteData = network.FindSite(site);
-		if (!siteData || spotIndex < 0 || spotIndex >= siteData.m_aLandings.Count())
+			UTR_TunnelSite siteData = network.FindSite(site);
+			if (!siteData)
+				return;
+			landings = siteData.m_aLandings;
+		}
+		if (spotIndex < 0 || spotIndex >= landings.Count())
 			return;
 
 		if (s_Active)
@@ -543,11 +635,14 @@ class UTR_TunnelArrivalGuard
 		UTR_TunnelArrivalGuard guard = new UTR_TunnelArrivalGuard();
 		guard.m_iSite = site;
 		guard.m_iSpot = spotIndex;
-		guard.m_vTarget = siteData.m_aLandings[spotIndex];
+		guard.m_vTarget = landings[spotIndex];
+		guard.m_Character = SCR_PlayerController.GetLocalControlledEntity();
+		guard.m_aRadiusLandings = radiusLandings;
 		s_Active = guard;
 
 		GetGame().GetCallqueue().CallLater(guard.OnStage, UTR_TunnelRules.GUARD_STAGE_1_MS, false, 1);
-		GetGame().GetCallqueue().CallLater(guard.OnStage, UTR_TunnelRules.GUARD_STAGE_2_MS, false, 2);
+		if (!radiusLandings)
+			GetGame().GetCallqueue().CallLater(guard.OnStage, UTR_TunnelRules.GUARD_STAGE_2_MS, false, 2);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -558,12 +653,32 @@ class UTR_TunnelArrivalGuard
 
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 		ChimeraCharacter character = ChimeraCharacter.Cast(player);
-		if (!character)
+		if (!character || player != m_Character)
 			return;
 
 		CharacterControllerComponent controller = character.GetCharacterController();
 		if (!controller || controller.IsDead())
 			return;
+
+		vector position = player.GetOrigin();
+		bool onAnotherCharacter = stage == 1 && UTR_TunnelCharacterProbe.IsSpotBlocked(position, player);
+		if (m_aRadiusLandings)
+		{
+			if (!onAnotherCharacter)
+				return;
+
+			for (int step = 1; step < m_aRadiusLandings.Count(); step++)
+			{
+				int next = (m_iSpot + step) % m_aRadiusLandings.Count();
+				vector candidate = m_aRadiusLandings[next];
+				if (!UTR_TunnelCharacterProbe.IsSpotBlocked(candidate, player))
+				{
+					UTR_TunnelMover.MoveLocalPlayer(candidate, player.GetYawPitchRoll()[0]);
+					return;
+				}
+			}
+			return;
+		}
 
 		UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
 		if (!network)
@@ -573,9 +688,7 @@ class UTR_TunnelArrivalGuard
 		if (!site)
 			return;
 
-		vector position = player.GetOrigin();
 		bool falling = controller.IsFalling();
-		bool onAnotherCharacter = UTR_TunnelCharacterProbe.IsSpotBlocked(position, player);
 		if (!UTR_TunnelRules.NeedsRescue(stage, m_vTarget[1], position[1], falling, onAnotherCharacter))
 			return;
 
@@ -615,15 +728,11 @@ class UTR_TunnelArrivalGuard
 }
 
 //------------------------------------------------------------------------------------
-//! One tunnel action slot. The prefab carries slots 1 to 5: slot k goes to the k-th other
-//! site that has a landing spot.
+//! Slot k goes to the k-th other destination, in site order.
 class UTR_TunnelAction : CRF_TeleportPlayerAction
 {
-	[Attribute("1", UIWidgets.Slider, "Which destination this slot offers: the k-th other site that has a landing spot, in site order. Slots with no site are hidden.", params: "1 5 1", category: "UTR Tunnel")]
+	[Attribute("1", UIWidgets.Slider, "The k-th other destination, in site order. Unused slots are hidden.", params: "1 6 1", category: "UTR Tunnel")]
 	int m_iSlot;
-
-	protected int m_iBlockedCheckMs = -100000;
-	protected bool m_bBlockedCached;
 
 	//------------------------------------------------------------------------------------------------
 	//! Read at use time: the owner's name may not be set when the action initialises
@@ -653,10 +762,11 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static bool IsRoundLive()
+	static bool IsRoundLive()
 	{
+		COA_Gamemode gamemode = COA_Gamemode.GetInstance();
 		COA_SafestartManager safestartManager = COA_SafestartManager.GetInstance();
-		return !safestartManager || safestartManager.IsRoundLive();
+		return gamemode && gamemode.m_GamemodeState == COA_EGamemodeState.GAME && safestartManager && safestartManager.IsRoundLive() && !safestartManager.GetSafestartStatus();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -671,7 +781,7 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static array<string> GetLabelList()
+	static array<string> GetLabelList()
 	{
 		CRF_UpTheRiverGamemodeManager manager = CRF_UpTheRiverGamemodeManager.Cast(CRF_CacheHuntGamemodeManager.GetInstance());
 		if (manager)
@@ -681,7 +791,7 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static bool IsInVehicle(IEntity user)
+	static bool IsInVehicle(IEntity user)
 	{
 		if (!user)
 			return false;
@@ -691,28 +801,9 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Landing spot check, repeated at most twice a second however often the action is asked
-	//! \return True when every landing spot of the destination is taken
-	protected bool AreAllSpotsBlocked(UTR_TunnelSite site, IEntity user)
-	{
-		int now = System.GetTickCount();
-		if (now - m_iBlockedCheckMs < 500)
-			return m_bBlockedCached;
-
-		m_iBlockedCheckMs = now;
-		m_bBlockedCached = UTR_TunnelRules.FirstFree(UTR_TunnelCharacterProbe.GetBlockedFlags(site, user)) < 0;
-		return m_bBlockedCached;
-	}
-
-	//------------------------------------------------------------------------------------------------
 	override bool GetActionNameScript(out string outName)
 	{
-		int destination = GetDestinationSite();
-		if (destination < 0)
-			outName = "Tunnel";
-		else
-			outName = "Tunnel to " + UTR_TunnelRules.GetLabel(destination, GetLabelList());
-
+		outName = UTR_TunnelRules.ActionLabel(GetDestinationSite(), GetLabelList());
 		return true;
 	}
 
@@ -728,59 +819,15 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBePerformedScript(IEntity user)
 	{
-		if (!MayUse(user))
-			return false;
-
-		UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
-		int destination = GetDestinationSite();
-		if (!network || destination < 0)
-			return false;
-
-		UTR_TunnelSite site = network.FindSite(destination);
-		if (!site)
-			return false;
-
-		if (IsInVehicle(user))
-		{
-			SetCannotPerformReason(UTR_TunnelRules.REASON_VEHICLE);
-			return false;
-		}
-
-		if (AreAllSpotsBlocked(site, user))
-		{
-			SetCannotPerformReason(UTR_TunnelRules.REASON_BLOCKED);
-			return false;
-		}
-
-		return true;
+		return MayUse(user) && GetDestinationSite() > 0;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
 	{
-		if (!pOwnerEntity || !pUserEntity || !MayUse(pUserEntity) || IsInVehicle(pUserEntity))
-			return;
-
-		UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
-		int destination = GetDestinationSite();
-		if (!network || destination < 0)
-			return;
-
-		UTR_TunnelSite site = network.FindSite(destination);
-		if (!site)
-			return;
-
-		array<bool> blocked = UTR_TunnelCharacterProbe.GetBlockedFlags(site, pUserEntity);
-		int index = UTR_TunnelRules.FirstFree(blocked);
-		if (index < 0)
-		{
-			Print(string.Format("[UTR_Tunnel] %1: site %2.", UTR_TunnelRules.REASON_BLOCKED, destination), LogLevel.WARNING);
-			return;
-		}
-
-		// The exact transform of the chosen landing spot, no terrain finder
-		if (UTR_TunnelMover.MoveLocalPlayer(site.m_aLandings[index], site.m_aLandingYaws[index]))
-			UTR_TunnelArrivalGuard.Begin(destination, index);
+		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerController());
+		if (controller && pUserEntity && pUserEntity == controller.GetControlledEntity())
+			controller.UTR_RequestTravel(GetOwnerSite(), m_iSlot);
 	}
 }
 
@@ -807,7 +854,7 @@ class UTR_TunnelDebugDropAction : ScriptedUserAction
 			return null;
 
 		UTR_TunnelSite site = network.FindSite(UTR_TunnelRules.SiteOfObject(owner.GetName()));
-		if (site && site.IsDestination())
+		if (site && site.m_bHasLanding1)
 			return site;
 
 		return null;

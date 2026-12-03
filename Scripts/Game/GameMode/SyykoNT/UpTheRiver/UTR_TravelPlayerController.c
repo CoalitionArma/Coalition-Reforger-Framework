@@ -1,0 +1,163 @@
+modded class SCR_PlayerController
+{
+	protected int m_iUTRTrip;
+	protected int m_iUTRLastTrip;
+	protected int m_iUTRSeconds;
+	protected bool m_bUTRRequestPending;
+	protected IEntity m_UTRCharacter;
+	protected vector m_vUTRStart;
+	protected string m_sUTRLabel;
+	protected ref SCR_HintUIInfo m_UTRHint;
+
+	void UTR_RequestTravel(int site, int slot)
+	{
+		if (!m_iUTRTrip && !m_bUTRRequestPending)
+		{
+			m_bUTRRequestPending = true;
+			m_UTRCharacter = GetControlledEntity();
+		}
+
+		Rpc(RpcAsk_UTR_TravelRequest, site, slot);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_UTR_TravelRequest(int site, int slot)
+	{
+		UTR_TravelService service = CRF_UpTheRiverGamemodeManager.GetTravelService();
+		if (service)
+			service.Request(this, site, slot);
+		else
+			UTR_SendTravelNotice(0, false, "Travel is only available during the live round");
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_UTR_TravelCancel(int tripId)
+	{
+		UTR_TravelService service = CRF_UpTheRiverGamemodeManager.GetTravelService();
+		if (service)
+			service.Cancel(this, tripId);
+	}
+
+	void UTR_SendTravelStart(int tripId, string label, vector start)
+	{
+		Rpc(RpcDo_UTR_TravelStart, tripId, label, start);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_UTR_TravelStart(int tripId, string label, vector start)
+	{
+		if (this != GetGame().GetPlayerController() || !m_bUTRRequestPending || tripId <= m_iUTRLastTrip)
+			return;
+
+		m_bUTRRequestPending = false;
+		m_iUTRLastTrip = tripId;
+		m_iUTRTrip = tripId;
+		m_vUTRStart = start;
+		m_sUTRLabel = label;
+		m_iUTRSeconds = 5;
+		UTR_CountdownTick();
+		if (m_iUTRTrip)
+			GetGame().GetCallqueue().CallLater(UTR_CountdownTick, 1000, true);
+	}
+
+	void UTR_SendTravelNotice(int tripId, bool waiting, string reason)
+	{
+		Rpc(RpcDo_UTR_TravelNotice, tripId, waiting, reason);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_UTR_TravelNotice(int tripId, bool waiting, string reason)
+	{
+		if (this != GetGame().GetPlayerController())
+			return;
+
+		if (!tripId)
+		{
+			m_bUTRRequestPending = false;
+			SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 2, true);
+			return;
+		}
+
+		if (!UTR_TravelRules.MatchesTrip(m_iUTRTrip, tripId))
+			return;
+
+		if (waiting)
+		{
+			m_iUTRSeconds = 0;
+			UTR_ShowTripHint(reason, -1);
+		}
+		else
+		{
+			UTR_StopTrip();
+			SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 3, true);
+		}
+	}
+
+	void UTR_SendTravelMove(int tripId, vector position, float yaw, int site, int index, array<vector> radiusLandings)
+	{
+		Rpc(RpcDo_UTR_TravelMove, tripId, position, yaw, site, index, radiusLandings);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_UTR_TravelMove(int tripId, vector position, float yaw, int site, int index, array<vector> radiusLandings)
+	{
+		if (this != GetGame().GetPlayerController() || !UTR_TravelRules.MatchesTrip(m_iUTRTrip, tripId) || UTR_CancelIfInvalid())
+			return;
+
+		UTR_StopTrip();
+		if (!UTR_TunnelMover.MoveLocalPlayer(position, yaw))
+			return;
+
+		if (UTR_TunnelRules.IsRadiusSite(site))
+			UTR_TunnelArrivalGuard.Begin(site, index, radiusLandings);
+		else
+			UTR_TunnelArrivalGuard.Begin(site, index);
+	}
+
+	protected void UTR_ShowTripHint(string text, float duration)
+	{
+		m_UTRHint = SCR_HintUIInfo.CreateInfo(text, "Travel", duration, EHint.UNDEFINED, EFieldManualEntryId.NONE, false);
+		SCR_HintManagerComponent.ShowHint(m_UTRHint, true);
+	}
+
+	protected void UTR_CountdownTick()
+	{
+		if (UTR_CancelIfInvalid() || m_iUTRSeconds <= 0)
+			return;
+
+		UTR_ShowTripHint(string.Format("Travelling to %1 in %2", m_sUTRLabel, m_iUTRSeconds), 1);
+		m_iUTRSeconds--;
+	}
+
+	protected bool UTR_CancelIfInvalid()
+	{
+		IEntity character = GetControlledEntity();
+		string reason;
+		if (!character || character != m_UTRCharacter)
+			reason = "Your character changed";
+		else
+			reason = UTR_TravelRules.CharacterRefusal(character);
+
+		if (reason.IsEmpty() && UTR_TravelRules.MovedTooFar(m_vUTRStart, character.GetOrigin()))
+			reason = "You moved too far";
+		if (reason.IsEmpty())
+			return false;
+
+		int tripId = m_iUTRTrip;
+		UTR_StopTrip();
+		Rpc(RpcAsk_UTR_TravelCancel, tripId);
+		SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 3, true);
+		return true;
+	}
+
+	protected void UTR_StopTrip()
+	{
+		GetGame().GetCallqueue().Remove(UTR_CountdownTick);
+		if (m_UTRHint)
+			SCR_HintManagerComponent.HideHint(m_UTRHint);
+
+		m_UTRHint = null;
+		m_UTRCharacter = null;
+		m_iUTRTrip = 0;
+	}
+}
