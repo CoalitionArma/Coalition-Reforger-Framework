@@ -766,7 +766,7 @@ class UTR_TunnelAction : CRF_TeleportPlayerAction
 	{
 		COA_Gamemode gamemode = COA_Gamemode.GetInstance();
 		COA_SafestartManager safestartManager = COA_SafestartManager.GetInstance();
-		return gamemode && gamemode.m_GamemodeState == COA_EGamemodeState.GAME && safestartManager && safestartManager.IsRoundLive() && !safestartManager.GetSafestartStatus();
+		return gamemode && gamemode.m_GamemodeState == COA_EGamemodeState.GAME && (!safestartManager || (safestartManager.IsRoundLive() && !safestartManager.GetSafestartStatus()));
 	}
 
 	//------------------------------------------------------------------------------------------------

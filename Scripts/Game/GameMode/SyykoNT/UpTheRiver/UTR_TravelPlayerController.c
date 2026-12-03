@@ -117,15 +117,19 @@ modded class SCR_PlayerController
 		if (this != GetGame().GetPlayerController() || !UTR_TravelRules.MatchesTrip(m_iUTRTrip, tripId) || UTR_CancelIfInvalid())
 			return;
 
+		bool radiusSite = UTR_TunnelRules.IsRadiusSite(site);
+		if (radiusSite && (!radiusCoordinates || radiusCoordinates.Count() != UTR_TunnelRules.MAX_LANDINGS * 3))
+		{
+			UTR_CancelTrip("That destination is unavailable");
+			return;
+		}
+
 		UTR_StopTrip();
 		if (!UTR_TunnelMover.MoveLocalPlayer(position, yaw))
 			return;
 
-		if (UTR_TunnelRules.IsRadiusSite(site))
+		if (radiusSite)
 		{
-			if (!radiusCoordinates || radiusCoordinates.Count() != UTR_TunnelRules.MAX_LANDINGS * 3)
-				return;
-
 			array<vector> radiusLandings = {};
 			for (int coord = 0; coord < radiusCoordinates.Count(); coord += 3)
 				radiusLandings.Insert(Vector(radiusCoordinates[coord], radiusCoordinates[coord + 1], radiusCoordinates[coord + 2]));
@@ -165,11 +169,16 @@ modded class SCR_PlayerController
 		if (reason.IsEmpty())
 			return false;
 
+		UTR_CancelTrip(reason);
+		return true;
+	}
+
+	protected void UTR_CancelTrip(string reason)
+	{
 		int tripId = m_iUTRTrip;
 		UTR_StopTrip();
 		Rpc(RpcAsk_UTR_TravelCancel, tripId, reason);
 		SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 3, true);
-		return true;
 	}
 
 	protected void UTR_StopTrip()
