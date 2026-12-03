@@ -141,7 +141,9 @@ class CRF_UpTheRiverSelfCheck
 	protected static void CheckLiveCacheFuse(float liveFuseSeconds)
 	{
 		int expectedMs = (int)(liveFuseSeconds * 1000);
-		int expectedSeconds = expectedMs > 0 ? 1 + (expectedMs - 1) / 1000 : 0;
+		int expectedSeconds = 0;
+		if (expectedMs > 0)
+			expectedSeconds = 1 + (expectedMs - 1) / 1000;
 		int durationMs = UTR_CacheFuseWarning.FuseMilliseconds(liveFuseSeconds);
 		int wholeSeconds = UTR_CacheFuseWarning.WholeSeconds(durationMs);
 		Expect("fuse_live_attribute", durationMs == expectedMs && wholeSeconds == expectedSeconds, string.Format("liveSeconds=%1 ms=%2 expectedMs=%3 wholeSeconds=%4 expectedWholeSeconds=%5", liveFuseSeconds, durationMs, expectedMs, wholeSeconds, expectedSeconds));

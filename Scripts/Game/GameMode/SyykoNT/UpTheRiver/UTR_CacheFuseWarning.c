@@ -54,7 +54,12 @@ class UTR_CacheFuseWarning
 			else if (COA_EntityHelper.IsSpectator(body))
 				decision = "skipped(spectator)";
 			else if (!IsRecipient(connected, playerId == setterId, body != null, origin, cacheOrigin))
-				decision = body ? "skipped(outside radius)" : "skipped(no controlled body)";
+			{
+				if (body)
+					decision = "skipped(outside radius)";
+				else
+					decision = "skipped(no controlled body)";
+			}
 			else
 			{
 				COA_PlayerRplToOwnerManager recipient = COA_PlayerRplToOwnerManager.GetForPlayer(playerId);
