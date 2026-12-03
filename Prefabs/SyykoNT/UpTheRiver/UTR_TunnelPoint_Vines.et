@@ -1,0 +1,110 @@
+GameEntity {
+ ID "F8DD1CF5288D33EB"
+ components {
+  ActionsManagerComponent "{598EC4D57B702B95}" {
+   ActionContexts {
+    UserActionContext "{B367149C2133AA60}" {
+     ContextName "tunnel"
+     Position PointInfo "{B40AB5AA3BF120A3}" {
+      Offset 0 1 0
+     }
+     Radius 2.5
+     Height 0
+    }
+   }
+   additionalActions {
+    UTR_TunnelAction "{69A6EEE9308F68AD}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{B75F384D32B9BD23}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 1
+    }
+    UTR_TunnelAction "{E91200FC18AE59E6}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{366A8EC5E0B798CA}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 2
+    }
+    UTR_TunnelAction "{B333E6F0D3A69B9F}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{1B69A0EE70D62D25}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 3
+    }
+    UTR_TunnelAction "{D851EFC2B3D181F5}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{302D619C3A25D189}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 4
+    }
+    UTR_TunnelAction "{5F692FEE03924E06}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{575DC09C6AA79861}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 5
+    }
+    UTR_TunnelAction "{DB52FE72F4F6B754}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{E308CE7C9D121B26}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 6
+    }
+    UTR_TunnelDebugDropAction "{96C0E93FB25573B6}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{C4985E58CFA1D420}" {
+      Name "Debug drop"
+     }
+     ActionTitle "Debug drop"
+     VisibilityRange 2.5
+     Duration 1
+    }
+   }
+  }
+  RplComponent "{BA38AED8DF409A33}" {
+  }
+  Hierarchy "{3A9469D1595292FB}" {
+  }
+ }
+ coords 0 0 0
+ angleX 0
+ angleY 0
+ angleZ 0
+}
