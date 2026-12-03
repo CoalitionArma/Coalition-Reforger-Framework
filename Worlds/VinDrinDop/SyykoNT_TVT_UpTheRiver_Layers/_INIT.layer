@@ -69,7 +69,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_sCache1Message "Cache A is down. Both sides reinforce."
    m_sCache2Message "Cache B is down. Both sides reinforce."
    m_sCache3Message "Cache C is down. Both sides reinforce. From now on, BLUFOR who die are taken prisoner."
-   m_sLastCacheMessage "All caches destroyed. BLUFOR, get back to the ship or the firebase."
+   m_sLastCacheMessage "All caches destroyed. No more reinforcements. BLUFOR, get back to the ship or the firebase."
    m_sExfilWinMessage "BLUFOR wins. Enough of the force made it back to the ship or the firebase."
    m_sTimeLimitWinMessage "The Viet Cong win. Time is up and BLUFOR did not get out."
    m_aCrateStocks {
@@ -268,25 +268,23 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_aMissionDescriptors {
   COA_MissionDescriptor "{6ADAF2D1ADB70960}" {
    m_sTitle "Mission: Situation"
-   m_sTextData "Heavy rain has grounded all air support. The Americans are moving up the river by boat. Viet Cong units hold the river and keep weapons caches along its banks."\
-   "Read your side briefing for your mission."
+   m_sTextData "Navy Riverine forces transport SEALs and Army Infantry up the river to hunt for Viet Cong weapons caches along the river bank and free any POWs they find. Heavy rain has grounded all air support."
    m_bShowForAnyFaction 1
   }
   COA_MissionDescriptor "{6ADAF2D1A360C381}" {
    m_sTitle "BLUFOR Briefing"
    m_sTextData "SITUATION"\
-   "Heavy rain has grounded all air support. Viet Cong units hold the river upstream of our anchorage and keep weapons caches along its banks. They are holding American prisoners at a camp on the river."\
-   ""\
-   "MISSION"\
-   "The Mobile Riverine Force moves upriver by PBR from the battleship, destroys four VC weapons caches in order, frees the prisoners at the last one, the prison camp, and gets back out."\
-   ""\
-   "EXECUTION"\
-   "Destroy caches A, B, C and D in that order. Only the current cache can be destroyed, and a search circle on the map marks it. Use the cache's Destroy Cache action: hold it for 15 seconds and the charge is set. Explosives and gunfire will not destroy a cache. Every cache that goes down brings a reinforcement wave for both sides."\
-   "Panther 1 to 3 ride boats 1 to 3, crewed by Tiger 1 to 3. Barracuda rides boat 4, crewed by Tiger 4. Tiger 5 crews the HQ boat and carries 1PLT."\
-   "THUNDER can use the flag pole on the quay to move to the firebase on the high ground and back at any time. The ammo crate at the firebase is topped back up every time a cache is destroyed."\
-   "After cache C, anyone who dies is taken prisoner and wakes up in a cage at the prison camp. Anyone outside a cage can open its gate."\
-   "After cache D, get at least half of the force that started back to the ship or to the firebase. Use the PBRs you still have and the sampans near the prison camp."\
-   "Only RTOs, the SEAL Radioman and the THUNDER commander carry radios."
+    "Heavy rain has grounded all air support. Viet Cong units hold the river upstream of our anchorage and keep weapons caches along its banks. They are holding American prisoners at a camp on the river."\
+    ""\
+    "MISSION"\
+    "The Mobile Riverine Force moves upriver by PBR from the battleship, destroys four VC weapons caches in order, searches for and frees any POWs, and extracts."\
+    ""\
+    "EXECUTION"\
+    "Destroy caches A, B, C and D in that order. Only the current cache can be destroyed, and a search circle on the map marks it. Use the cache's Destroy Cache action: hold it for 15 seconds and the charge is set; it blows 6 seconds later, so get clear. Explosives and gunfire will not destroy a cache. Caches A, B and C each bring a reinforcement wave for both sides. After cache D nobody respawns."\
+    "Panther 1 to 3 ride boats 1 to 3, crewed by Tiger 1 to 3. Barracuda rides boat 4, crewed by Tiger 4. 1PLT rides the HQ boat."\
+    "THUNDER can use the flag pole on the quay to travel to the firebase on the high ground and back at any time. The trip takes 5 seconds after you press F; moving away cancels it. The ammo crate at the firebase is topped back up every time a cache is destroyed."\
+    "After cache D, get at least half of the force that started back to the ship or to the firebase. "\
+    "Only RTOs and the SEAL Radioman carry radios."
    m_aFactionKeys {
     "BLUFOR"
    }
@@ -295,17 +293,17 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   COA_MissionDescriptor "{6ADAF2D1988D24E8}" {
    m_sTitle "OPFOR Briefing"
    m_sTextData "SITUATION"\
-   "The Americans are coming up the river by boat. Their aircraft cannot fly in this rain."\
-   ""\
-   "MISSION"\
-   "Defend the four weapons caches. The Americans must destroy them in order: A, B, C, and last the prison camp, D. Keep them from getting back to their ship before time runs out."\
-   ""\
-   "EXECUTION"\
-   "Every VC carries a tunnel map. After safe start, use the tunnel objects at the HQ bunker, the prison camp and the bone cave to move between tunnel sites. The map shows the tunnels."\
-   "The flag at your home base also takes you to the flag at any cache still standing, unless Americans are near either flag."\
-   "Every cache that falls brings a reinforcement wave."\
-   "Americans who die after cache C wake up as prisoners in the cages. Keep the gates shut."\
-   "Only RTOs carry radios. Your squad leaders show on the map."
+    "The Americans are coming up the river by boat. Their aircraft cannot fly in this rain."\
+    ""\
+    "MISSION"\
+    "Defend the four weapons caches. The Americans must destroy them in order: A, B, C, and last the prison camp, D. Keep them from getting back to their ship before time runs out."\
+    ""\
+    "EXECUTION"\
+    "Every VC carries a tunnel map. After safe start, use the tunnel objects at the HQ bunker and each tunnel or village to move between tunnel sites. The map shows the tunnels and travel points."\
+    "The flag at your home base also takes you to the flag at any cache still standing, unless Americans are near either flag."\
+    "Every cache that falls brings a reinforcement wave."\
+    "Americans who die after cache C wake up as prisoners in the cages. Keep the gates shut. Do not kill any prisoners."\
+    "Only RTOs carry radios. Your squad and platoon leaders show on the map to reflect the VC's intimate jungle knowledge and thorough planning."
    m_aFactionKeys {
     "OPFOR"
    }
@@ -321,7 +319,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
   COA_MissionDescriptor "{6ADAF2D19FDE78AC}" {
    m_sTitle "Administration"
-   m_sTextData "It rains for the whole mission. Only RTOs, the SEAL Radioman and the THUNDER commander carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp."
+   m_sTextData "It rains for the whole mission. Only RTOs and the SEAL Radioman carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp. Station radios are placed in the VC HQ bunker, at the prison camp HQ, and at THUNDER's firebase."
    m_aFactionKeys {
     "BLUFOR"
     "OPFOR"
