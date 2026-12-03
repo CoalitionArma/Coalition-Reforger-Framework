@@ -968,3 +968,37 @@ UTR_BridgePartEntity utr_skeleton_a : "{572F885D847FC7ED}Prefabs/SyykoNT/UpTheRi
  coords 107.493 11.451 4021.315
  angles 0 -156.177 0
 }
+GenericEntity utr_station_radio_prison : "{5685EEDCF8759800}Prefabs/Props/Military/Radios/CVON_RadioStation_R123M.et" {
+ coords 126.23 12.991 4011.12
+ angles 0 174.063 0
+ components {
+  CVON_StationaryRadioComponent "{1345151FC405F300}" {
+   m_sFactionKeyOverride "OPFOR"
+   m_sStartFrequency "VC LR"
+  }
+ }
+}
+GenericEntity utr_station_radio_hq : "{5685EEDCF8759800}Prefabs/Props/Military/Radios/CVON_RadioStation_R123M.et" {
+ coords 828.030 179.992 4480.390
+ angles 0 0 0
+ components {
+  CVON_StationaryRadioComponent "{1345151FC405F300}" {
+   m_sFactionKeyOverride "OPFOR"
+   m_sStartFrequency "VC LR"
+  }
+ }
+}
+GenericEntity utr_station_radio_firebase : "{5FC6ABB7F5468C00}Prefabs/Props/Military/Radios/CVON_RadioStation_ANPRC77.et" {
+ coords 2739.390 233.269 2211.656
+ angles 0 243 0
+ components {
+  CVON_StationaryRadioComponent "{694A4CD3F7CB8400}" {
+   m_sFactionKeyOverride "BLUFOR"
+   m_sStartFrequency "FIRES"
+  }
+ }
+}
+GenericEntity utr_station_table_firebase : "{7762F50A860DD074}Prefabs/Props/Military/Furniture/TableMilitary_US_01.et" {
+ coords 2739.346 232.369 2211.624
+ angles 0 30 0
+}
