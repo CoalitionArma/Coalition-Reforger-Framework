@@ -261,7 +261,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_iRespawnCutoffMinutes 0
  m_eRespawnMode 0
  m_iTimeLimitMinutes 75
- m_bLockUnusedSlots 0
+ m_bLockUnusedSlots 1
  m_bUseSafestartTimeLimit 1
  m_iSafestartTimeLimit 15
  m_bUseCVON 1
