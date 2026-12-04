@@ -33,7 +33,7 @@
 //                               line from the start to the exit.
 // A route that continues from another exit (S1: radio room to exit 1, then on to exit 2) lists
 // the earlier route's points and a point on that exit first, then its own points.
-// A site exists when it has an object, a landing spot 1 or any exit. Sites 6, 7 and 9 are
+// A site exists when it has an object, a landing spot 1 or any exit. Sites 2, 6 and 7 are
 // point-only hatches: no exit is expected, but any placed exits and routes still draw.
 // Other missing names that break a site or its routes are logged once as one warning;
 // whatever exists is drawn. Unplaced sites are not reported.
@@ -122,6 +122,10 @@ class CRF_UpTheRiverTunnelMap
 	protected static const int MAX_SITES				= UTR_TunnelRules.MAX_SITES;
 	protected static const int MAX_EXITS				= 6;	//!< Entrances and exits per site
 	protected static const int MAX_ROUTE_POINTS			= 64;
+	// OBJECTIVES has eight sites, with 1/1/2/3/1 exits at sites 1/3/4/5/8 and one route per exit.
+	protected static const int PROBE_SITES = 8;
+	protected static const int PROBE_EXITS = 8;
+	protected static const int PROBE_ROUTES = 8;
 	protected static const float ROUTE_WIDTH			= 4;
 	protected static const float OUTLINE_WIDTH			= 2;
 	protected static const float POINT_HALF_SIZE		= 9;
@@ -215,10 +219,10 @@ class CRF_UpTheRiverTunnelMap
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The house and cache floor hatches have no tunnel exits.
+	//! The prison camp HQ hut hatch and the house and cache floor hatches need no exit.
 	protected static bool IsPointOnlySite(int n)
 	{
-		return n == 6 || n == 7;
+		return n == 2 || n == 6 || n == 7;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -750,13 +754,14 @@ class CRF_UpTheRiverTunnelMap
 		BuildNetwork(new CRF_UpTheRiverTunnelWorldNames(), network);
 		int sites = network.m_aSiteNumbers.Count();
 		int exits = network.m_aExitPositions.Count();
+		int routes = network.m_aRouteLines.Count();
 		int icons = exits + network.m_aExtraIconPositions.Count();
 		foreach (bool hasIcon : network.m_aSiteHasIcon)
 		{
 			if (hasIcon)
 				icons++;
 		}
-		Print(string.Format("[UTR_TUNNELMAP_PROBE] world sites=%1 exits=%2 routes=%3 icons=%4 missing=%5", sites, exits, network.m_aRouteLines.Count(), icons, string.Join(" ", network.m_aMissingNames, true)), LogLevel.NORMAL);
+		Print(string.Format("[UTR_TUNNELMAP_PROBE] world sites=%1 exits=%2 routes=%3 icons=%4 missing=%5", sites, exits, routes, icons, string.Join(" ", network.m_aMissingNames, true)), LogLevel.NORMAL);
 
 		ResourceName prefabName;
 		bool component, recognised, parentRecognised;
@@ -768,7 +773,9 @@ class CRF_UpTheRiverTunnelMap
 		bool prisoner = ShouldDraw("CIV", "CIV", vcFaction, true, true);
 		bool noItem = ShouldDraw("OPFOR", "OPFOR", vcFaction, true, false);
 		Print(string.Format("[UTR_TUNNELMAP_PROBE] decision opfor_carrier=%1 blufor_carrier=%2 prisoner_carrier=%3 opfor_no_item=%4", opfor.ToString(true), blufor.ToString(true), prisoner.ToString(true), noItem.ToString(true)), LogLevel.NORMAL);
-		bool ok = sites >= 7 && exits >= 7 && recognised && parentSpawned && !parentRecognised && opfor && !blufor && !prisoner && !noItem;
+		bool ok = sites == PROBE_SITES && exits == PROBE_EXITS && routes == PROBE_ROUTES && network.m_aMissingNames.IsEmpty()
+			&& recognised && parentSpawned && !parentRecognised && opfor && !blufor && !prisoner && !noItem;
+		Print(string.Format("[UTR_TUNNELMAP_PROBE] expect sites=%1 exits=%2 routes=%3 missing=none got sites=%4 exits=%5 routes=%6 missing=%7", PROBE_SITES, PROBE_EXITS, PROBE_ROUTES, sites, exits, routes, network.m_aMissingNames.Count()), LogLevel.NORMAL);
 		Print("[UTR_TUNNELMAP_PROBE] DONE ok=" + ok.ToString(true), LogLevel.NORMAL);
 	}
 

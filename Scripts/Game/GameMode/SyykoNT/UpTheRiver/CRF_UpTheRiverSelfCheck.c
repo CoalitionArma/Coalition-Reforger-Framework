@@ -1047,9 +1047,28 @@ class CRF_UpTheRiverSelfCheck
 		objectives.Add("utr_tun_5_exit_3", Vector(500, 0, 140));
 		objectives.Add("utr_tun_6", sixPosition);
 		objectives.Add("utr_tun_6_land_1", Vector(610, 0, 100));
+		objectives.Add("utr_tun_7", sevenPosition);
+		objectives.Add("utr_tun_8", Vector(800, 0, 100));
+		objectives.Add("utr_tun_8_land_1", Vector(810, 0, 100));
+		objectives.Add("utr_tun_8_exit_1", Vector(840, 0, 100));
+		objectives.Add("utr_tun_8_route_1_1", Vector(820, 0, 110));
+		objectives.Add("utr_tun_8_route_1_2", Vector(830, 0, 110));
 		net = BuildTestNetwork(objectives);
 		string warning = CRF_UpTheRiverTunnelMap.GetSetupWarning(net);
-		Expect("tunnel_layer_only_site_2_exit_missing", net.m_aSiteNumbers.Count() == 6 && net.m_aExitNumbers.Count() == 7 && net.m_aMissingNames.Count() == 1 && net.m_aMissingNames[0] == "utr_tun_2_exit_1" && warning.Contains("utr_tun_2_exit_1"), warning);
+		Expect("tunnel_layer_sites_exits", net.m_aSiteNumbers.Count() == 8 && net.m_aExitNumbers.Count() == 8 && net.m_aRouteLines.Count() == 8 && net.m_aMissingNames.IsEmpty() && warning.IsEmpty(), warning);
+
+		CRF_UpTheRiverTunnelTestNames hatchTwo = new CRF_UpTheRiverTunnelTestNames();
+		vector twoPosition = Vector(200, 0, 100);
+		hatchTwo.Add("utr_tun_2", twoPosition);
+		hatchTwo.Add("utr_tun_2_land_1", Vector(210, 0, 100));
+		net = BuildTestNetwork(hatchTwo);
+		Expect("tunnel_site_2_hatch_only", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 2 && net.m_aSiteHasIcon[0] && vector.DistanceSq(net.m_aSiteIconPositions[0], twoPosition) < 0.0001
+			&& net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "prison camp HQ hut hatch diamond only");
+
+		hatchTwo.Add("utr_tun_2_exit_1", Vector(240, 0, 100));
+		net = BuildTestNetwork(hatchTwo);
+		Expect("tunnel_site_2_placed_exit", net.m_aExitNumbers.Count() == 1 && net.m_aExitNumbers[0] == 1 && net.m_aExitSites[0] == 2
+			&& net.m_aRouteLines.Count() == 1 && net.m_aRouteSites[0] == 2 && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "prison camp hatch with exit 1 and its route");
 	}
 
 	//------------------------------------------------------------------------------------------------
