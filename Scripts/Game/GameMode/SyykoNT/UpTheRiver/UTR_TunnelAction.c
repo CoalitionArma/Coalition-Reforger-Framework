@@ -113,9 +113,16 @@ class UTR_TunnelRules
 	static const float BLOCK_ABOVE					= 1.8;		//!< and this far above (a standing character)
 	static const string REASON_VEHICLE				= "Leave the vehicle first";
 
-	static bool IsRadiusSite(int site)
+	// Retired on 2026-12-03. Keep the number free so site 8 keeps its entity names.
+	static bool IsRemovedSite(int site)
 	{
 		return site == 7;
+	}
+
+	// No radius site remains after site 7 was removed.
+	static bool IsRadiusSite(int site)
+	{
+		return false;
 	}
 
 	static vector RingPoint(vector hatch, int index)
@@ -189,6 +196,9 @@ class UTR_TunnelRules
 	{
 		for (int site = 1; site <= MAX_SITES; site++)
 		{
+			if (IsRemovedSite(site))
+				continue;
+
 			if (entityName == ObjectName(site) || entityName == ObjectNameB(site))
 				return site;
 		}
@@ -220,7 +230,6 @@ class UTR_TunnelRules
 			case 4: return "Cache A Tunnels";
 			case 5: return "Cache B Tunnels";
 			case 6: return "Hill House";
-			case 7: return "Cache C Hutts Tunnels";
 			case 8: return "Cache C Tunnels";
 		}
 
@@ -373,6 +382,9 @@ class UTR_TunnelNetwork
 	{
 		for (int number = 1; number <= UTR_TunnelRules.MAX_SITES; number++)
 		{
+			if (UTR_TunnelRules.IsRemovedSite(number))
+				continue;
+
 			UTR_TunnelSite site = new UTR_TunnelSite();
 			site.m_iNumber = number;
 
