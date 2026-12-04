@@ -221,18 +221,6 @@ $grp GenericEntity {
   coords 1377.215 0.13 3963.145
   angles 0 137.9 0
  }
- utr_tun_9_land_1 {
-  coords 621.486 0.24 3277.51
- }
- utr_tun_9_land_2 {
-  coords 620.848 0.453 3269.31
- }
- utr_tun_9_land_3 {
-  coords 620.321 0.53 3265.07
- }
- utr_tun_9_land_4 {
-  coords 619.753 1.467 3259.12
- }
 }
 GenericEntity utr_tun_1 : "{F38DB4BE0DBE7FF6}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Ladder.et" {
  coords 825.221 180.38 4471.91
@@ -266,7 +254,7 @@ GenericEntity utr_tun_8 : "{09503BC7F1615093}Prefabs/SyykoNT/UpTheRiver/UTR_Tunn
  coords 1380.90 0.27 3954.87
  angles 0 44.6 0
 }
-GenericEntity utr_tun_9 : "{E6950128FC8A2009}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Hatch.et" {
+GenericEntity utr_tun_5_b : "{E6950128FC8A2009}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Hatch.et" {
  coords 620.45 0.63 3290.71
  angles 90 0 0
 }
