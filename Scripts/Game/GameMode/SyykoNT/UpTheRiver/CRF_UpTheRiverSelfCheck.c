@@ -47,7 +47,6 @@ class CRF_UpTheRiverSelfCheck
 		CheckTunnelNetwork();
 		CheckTunnelIcons();
 		CheckTunnelSevenSites();
-		CheckTunnelMapItem();
 		CheckDeleterArm();
 		CheckDeleterDecision();
 		CheckDeleterRadius();
@@ -679,6 +678,54 @@ class CRF_UpTheRiverSelfCheck
 		}
 
 		Expect("tunnel_recheck_each_open", seen == "101", string.Format("opens=%1 drawn=%2", carried.Count(), seen));
+		CheckTunnelMapItem();
+		CheckTunnelExtraObjects();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelExtraObjects()
+	{
+		CRF_UpTheRiverTunnelTestNames names = new CRF_UpTheRiverTunnelTestNames();
+		vector vines = "100 0 100";
+		vector hatch = "110 0 100";
+		vector surface = "150 0 120";
+		names.Add("utr_tun_5", vines);
+		names.Add("utr_tun_5_exit_1", surface);
+		CRF_UpTheRiverTunnelNetwork net = BuildTestNetwork(names);
+		array<vector> diamonds = {};
+		map<int, ref TextDrawCommand> labels = new map<int, ref TextDrawCommand>();
+		CRF_UpTheRiverTunnelMap.CollectDiamonds(net, diamonds, labels);
+		Expect("tunnel_extra_object_absent", net.m_aSiteNumbers.Count() == 1 && diamonds.Count() == 1 && diamonds[0] == vines && net.m_aRouteLines.Count() == 1 && net.m_aMissingNames.IsEmpty(), "main diamond and one route, no optional names required");
+
+		names.Add("utr_tun_5_b", hatch);
+		net = BuildTestNetwork(names);
+		diamonds.Clear();
+		labels.Clear();
+		CRF_UpTheRiverTunnelMap.CollectDiamonds(net, diamonds, labels);
+		array<vector> direct = {};
+		direct.Insert(vines);
+		direct.Insert(surface);
+		Expect("tunnel_extra_object_same_site", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 5 && diamonds.Count() == 2 && diamonds[0] == vines && diamonds[1] == hatch && net.m_aRouteLines.Count() == 1 && SameLine(net.m_aRouteLines[0], direct) && net.m_aMissingNames.IsEmpty(), "two diamonds, route from vines only");
+		TextDrawCommand label = labels.Get(0);
+		Expect("tunnel_one_label_per_site", labels.Count() == 1 && label && label.m_sText == "Cache B Tunnels", "one label on the first diamond");
+
+		names = new CRF_UpTheRiverTunnelTestNames();
+		names.Add("utr_tun_5_b", hatch);
+		net = BuildTestNetwork(names);
+		diamonds.Clear();
+		labels.Clear();
+		CRF_UpTheRiverTunnelMap.CollectDiamonds(net, diamonds, labels);
+		label = labels.Get(0);
+		Expect("tunnel_extra_object_alone", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 5 && diamonds.Count() == 1 && diamonds[0] == hatch && net.m_aRouteLines.IsEmpty() && label && label.m_sText == "Cache B Tunnels", "hatch carries the site label but starts no route");
+
+		array<string> expected = {"HQ bunker", "Prison camp", "Bone cave", "Cache A Tunnels", "Cache B Tunnels", "Hill House", "Cache C Hutts Tunnels", "Cache C Tunnels", ""};
+		bool match = true;
+		foreach (int i, string text : expected)
+		{
+			if (CRF_UpTheRiverTunnelMap.GetSiteLabel(i + 1) != text)
+				match = false;
+		}
+		Expect("tunnel_labels_final", match, "eight named sites, no label for site nine");
 	}
 
 	//------------------------------------------------------------------------------------------------

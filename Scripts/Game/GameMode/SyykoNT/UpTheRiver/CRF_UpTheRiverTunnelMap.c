@@ -13,6 +13,9 @@
 // is identified by its marker component, prefab name or prefab chain. Every open logs
 // what was drawn or why nothing was drawn.
 //
+// Optional departures utr_tun_<n>_b..d add diamonds to the same site, never routes.
+// Each named site shows one label beside its first diamond, even if only an extra exists.
+//
 // The overlay draws on its own CanvasWidget made from the Lobby's full-size canvas layout
 // (the COA_BorderBase pattern) and never calls SetDrawCommands on a canvas it does not own.
 // Screen positions are worked out again every frame with SCR_MapEntity.WorldToScreen, from
@@ -93,6 +96,8 @@ class CRF_UpTheRiverTunnelNetwork
 	ref array<bool> m_aSiteHasObject = {};			//!< True when utr_tun_<n> exists
 	ref array<bool> m_aSiteHasIcon = {};			//!< True when the site shows a diamond (object, else landing spot 1)
 	ref array<vector> m_aSiteIconPositions = {};	//!< Where that diamond goes
+	ref array<int> m_aExtraIconSites = {};
+	ref array<vector> m_aExtraIconPositions = {};
 	ref array<int> m_aExitSites = {};				//!< Site n of each entrance or exit
 	ref array<int> m_aExitNumbers = {};				//!< j of each entrance or exit
 	ref array<vector> m_aExitPositions = {};
@@ -135,6 +140,7 @@ class CRF_UpTheRiverTunnelMap
 	protected ref array<ref LineDrawCommand> m_aIconOutlines = {};
 	protected ref array<vector> m_aIconPositions = {};
 	protected ref array<bool> m_aIconIsExit = {};
+	protected ref map<int, ref TextDrawCommand> m_mIconLabels = new map<int, ref TextDrawCommand>();
 
 	//===================================================================================
 	// PURE RULES (static, checked by CRF_UpTheRiverSelfCheck)
@@ -160,6 +166,28 @@ class CRF_UpTheRiverTunnelMap
 	static string LandName(int n)
 	{
 		return string.Format("utr_tun_%1_land_1", n);
+	}
+
+	static string ExtraPointName(int n, int index)
+	{
+		string suffixes = "bcd";
+		return PointName(n) + "_" + suffixes.Substring(index, 1);
+	}
+
+	static string GetSiteLabel(int n)
+	{
+		switch (n)
+		{
+			case 1: return "HQ bunker";
+			case 2: return "Prison camp";
+			case 3: return "Bone cave";
+			case 4: return "Cache A Tunnels";
+			case 5: return "Cache B Tunnels";
+			case 6: return "Hill House";
+			case 7: return "Cache C Hutts Tunnels";
+			case 8: return "Cache C Tunnels";
+		}
+		return string.Empty;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -200,6 +228,17 @@ class CRF_UpTheRiverTunnelMap
 		vector landPosition = vector.Zero;
 		bool hasObject = names.FindPosition(PointName(n), objectPosition);
 		bool hasLand = names.FindPosition(LandName(n), landPosition);
+		bool hasExtra;
+		for (int extra = 0; extra < 3; extra++)
+		{
+			vector extraPosition;
+			if (names.FindPosition(ExtraPointName(n, extra), extraPosition))
+			{
+				network.m_aExtraIconSites.Insert(n);
+				network.m_aExtraIconPositions.Insert(extraPosition);
+				hasExtra = true;
+			}
+		}
 
 		array<int> exitNumbers = {};
 		array<vector> exitPositions = {};
@@ -214,7 +253,7 @@ class CRF_UpTheRiverTunnelMap
 		}
 
 		// A site that has no name at all was not placed
-		if (!hasObject && !hasLand && exitNumbers.IsEmpty())
+		if (!hasObject && !hasLand && !hasExtra && exitNumbers.IsEmpty())
 			return;
 
 		bool hasStart = hasObject || hasLand;
@@ -451,7 +490,7 @@ class CRF_UpTheRiverTunnelMap
 		m_wCanvas.SetDrawCommands(m_aCommands);
 		Update();
 		m_Manager.SetTunnelMapFrameUpdates(true);
-		Print(string.Format("%1 Tunnel map: shown sites=%2 exits=%3 routes=%4 icons=%5", LOG, m_Network.m_aSiteNumbers.Count(), m_Network.m_aExitPositions.Count(), m_aRouteCommands.Count(), m_aIconPositions.Count()), LogLevel.NORMAL);
+		Print(string.Format("%1 Tunnel map: shown sites=%2 exits=%3 routes=%4 icons=%5 labels=%6", LOG, m_Network.m_aSiteNumbers.Count(), m_Network.m_aExitPositions.Count(), m_aRouteCommands.Count(), m_aIconPositions.Count(), m_mIconLabels.Count()), LogLevel.NORMAL);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -477,6 +516,7 @@ class CRF_UpTheRiverTunnelMap
 		m_aIconOutlines.Clear();
 		m_aIconPositions.Clear();
 		m_aIconIsExit.Clear();
+		m_mIconLabels.Clear();
 		m_Network = null;
 	}
 
@@ -520,6 +560,9 @@ class CRF_UpTheRiverTunnelMap
 			{
 				GetDiamond(screenX, screenY, POINT_HALF_SIZE, m_aIconFills[j].m_Vertices);
 				GetDiamond(screenX, screenY, POINT_HALF_SIZE, m_aIconOutlines[j].m_Vertices);
+				TextDrawCommand label = m_mIconLabels.Get(j);
+				if (label)
+					label.m_Position = Vector(screenX + POINT_HALF_SIZE + 3, screenY - 7, 0);
 			}
 		}
 	}
@@ -540,15 +583,43 @@ class CRF_UpTheRiverTunnelMap
 			m_aCommands.Insert(route);
 		}
 
-		foreach (int i, vector sitePosition : m_Network.m_aSiteIconPositions)
-		{
-			if (m_Network.m_aSiteHasIcon[i])
-				AddIcon(sitePosition, false);
-		}
+		array<vector> diamonds = {};
+		CollectDiamonds(m_Network, diamonds, m_mIconLabels);
+		foreach (vector diamond : diamonds)
+			AddIcon(diamond, false);
 
 		foreach (vector exitPosition : m_Network.m_aExitPositions)
 		{
 			AddIcon(exitPosition, true);
+		}
+
+		foreach (int iconIndex, TextDrawCommand label : m_mIconLabels)
+			m_aCommands.Insert(label);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void CollectDiamonds(notnull CRF_UpTheRiverTunnelNetwork network, notnull array<vector> diamonds, notnull map<int, ref TextDrawCommand> labels)
+	{
+		foreach (int i, int site : network.m_aSiteNumbers)
+		{
+			int first = diamonds.Count();
+			if (network.m_aSiteHasIcon[i])
+				diamonds.Insert(network.m_aSiteIconPositions[i]);
+			foreach (int j, int extraSite : network.m_aExtraIconSites)
+			{
+				if (extraSite == site)
+					diamonds.Insert(network.m_aExtraIconPositions[j]);
+			}
+
+			string text = GetSiteLabel(site);
+			if (diamonds.Count() == first || text.IsEmpty())
+				continue;
+
+			TextDrawCommand label = new TextDrawCommand();
+			label.m_sText = text;
+			label.m_iColor = ARGB(255, 240, 240, 240);
+			label.m_fSize = 14;
+			labels.Set(first, label);
 		}
 	}
 
@@ -679,7 +750,7 @@ class CRF_UpTheRiverTunnelMap
 		BuildNetwork(new CRF_UpTheRiverTunnelWorldNames(), network);
 		int sites = network.m_aSiteNumbers.Count();
 		int exits = network.m_aExitPositions.Count();
-		int icons = exits;
+		int icons = exits + network.m_aExtraIconPositions.Count();
 		foreach (bool hasIcon : network.m_aSiteHasIcon)
 		{
 			if (hasIcon)
