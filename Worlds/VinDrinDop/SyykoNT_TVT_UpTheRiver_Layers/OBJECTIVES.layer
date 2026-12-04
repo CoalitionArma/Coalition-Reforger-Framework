@@ -218,6 +218,31 @@ $grp GenericEntity {
   coords 1377.215 0.13 3963.145
   angles 0 137.9 0
  }
+ utr_tun_8_exit_1 {
+  coords 1388.9 2.295703125 4009.3
+  angles 0 3.7 0
+ }
+ utr_tun_8_route_1_1 {
+  coords 1384.2 0.5232 3958.8
+ }
+ utr_tun_8_route_1_2 {
+  coords 1389.3 0.7764 3963.9
+ }
+ utr_tun_8_route_1_3 {
+  coords 1391.8 1.0296 3971.8
+ }
+ utr_tun_8_route_1_4 {
+  coords 1391.0 1.2829 3978.1
+ }
+ utr_tun_8_route_1_5 {
+  coords 1390.0 1.5361 3988.9
+ }
+ utr_tun_8_route_1_6 {
+  coords 1389.3 1.7893 3996.7
+ }
+ utr_tun_8_route_1_7 {
+  coords 1388.5 2.0425 4003.1
+ }
 }
 GenericEntity utr_tun_1 : "{F38DB4BE0DBE7FF6}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Ladder.et" {
  coords 825.221 180.38 4471.91
