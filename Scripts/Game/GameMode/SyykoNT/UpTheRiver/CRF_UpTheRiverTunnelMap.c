@@ -3,7 +3,7 @@
 // Search managed storages and their nested pockets. After spawn gear settles, the server
 // logs the give call for living defenders and checks successful calls again 1.5 s later.
 // Clients log inventory once per new character. On a test server, -utrTunnelItemProbe
-// compares the walk against the default canteen and logs insert eligibility and late possession.
+// compares map, folder and canteen insert callbacks, late inventory counts and nearby drops.
 //
 // Client overlay. When the 2D map opens, a living player of the defending side (VC,
 // OPFOR) who carries UTR_TunnelMap.et anywhere in the inventory sees the tunnel network on
@@ -52,6 +52,63 @@ class UTR_TunnelMapItemComponent : ScriptComponent
 {
 }
 
+class CRF_UpTheRiverTunnelInsert : ScriptedInventoryOperationCallback
+{
+	string prefix;
+	string variant;
+	ResourceName prefab;
+	IEntity spawned;
+	bool closed;
+	bool reportedStorage;
+	int beforeCount;
+
+	void Result(string result)
+	{
+		RplId id = GetItem();
+		RplComponent rpl;
+		if (id.IsValid())
+			rpl = RplComponent.Cast(Replication.FindItem(id));
+		if (rpl)
+			spawned = rpl.GetEntity();
+		if (!prefix.IsEmpty())
+			Print(prefix + " callback=" + result, LogLevel.NORMAL);
+		if (variant == "map")
+		{
+			string storage = "none";
+			InventoryItemComponent item;
+			if (spawned)
+				item = InventoryItemComponent.Cast(spawned.FindComponent(InventoryItemComponent));
+			if (item && item.GetParentSlot() && item.GetParentSlot().GetStorage())
+				storage = item.GetParentSlot().GetStorage().Type().ToString();
+			Print(prefix + " storage=" + storage, LogLevel.NORMAL);
+			reportedStorage = true;
+		}
+		if (closed && spawned)
+			SCR_EntityHelper.DeleteEntityAndChildren(spawned);
+	}
+
+	override protected void OnComplete()
+	{
+		Result("complete");
+	}
+
+	override protected void OnFailed()
+	{
+		Result("failed");
+	}
+
+	int CountPrefab(array<IEntity> items)
+	{
+		int count;
+		foreach (IEntity item : items)
+		{
+			if (item && item.GetPrefabData() && item.GetPrefabData().GetPrefabName() == prefab)
+				count++;
+		}
+		return count;
+	}
+}
+
 class CRF_UpTheRiverTunnelRoleProbe
 {
 	ref array<COA_EGearRole> roles = {};
@@ -63,6 +120,21 @@ class CRF_UpTheRiverTunnelRoleProbe
 	int afterCount;
 	int canteenFound;
 	int canInsertCount;
+	int mapHeld;
+	int parentHeld;
+	int canteenAdded;
+	int mapNearby;
+	ref array<ref CRF_UpTheRiverTunnelInsert> inserts = {};
+	ref array<IEntity> heldItems = {};
+	ref array<IEntity> nearby = {};
+
+	bool CollectNearby(IEntity item)
+	{
+		InventoryItemComponent component = InventoryItemComponent.Cast(item.FindComponent(InventoryItemComponent));
+		if (component && !component.GetParentSlot() && !heldItems.Contains(item) && !nearby.Contains(item))
+			nearby.Insert(item);
+		return true;
+	}
 }
 
 //! Where the tunnel map looks up named entities. The world lookup is used in game, a fixed
@@ -815,12 +887,12 @@ class CRF_UpTheRiverTunnelMap
 		return alive && !vcFaction.IsEmpty() && characterFaction == vcFaction && !carries;
 	}
 
-	protected static bool GiveIfMissing(IEntity character, FactionKey vcFaction, bool had)
+	protected static bool GiveIfMissing(IEntity character, FactionKey vcFaction, bool had, InventoryOperationCallback cb = null)
 	{
 		if (!character || !ShouldGiveItem(CRF_CacheHuntGamemodeManager.GetEntityFactionKey(character), vcFaction, IsAlive(character), had))
 			return false;
 		SCR_InventoryStorageManagerComponent inventory = SCR_InventoryStorageManagerComponent.Cast(character.FindComponent(SCR_InventoryStorageManagerComponent));
-		return inventory && inventory.TrySpawnPrefabToStorage(ITEM_PREFAB);
+		return inventory && inventory.TrySpawnPrefabToStorage(ITEM_PREFAB, null, -1, EStoragePurpose.PURPOSE_ANY, cb);
 	}
 
 	static void EnsureItem(int playerId, IEntity character, FactionKey vcFaction)
@@ -964,7 +1036,8 @@ class CRF_UpTheRiverTunnelMap
 		if (probe.index >= count)
 		{
 			bool ok = count > 0 && probe.afterCount == count;
-			Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] DONE roles=%1 deepBefore=%2 shallowBefore=%3 after=%4 canteenFound=%5 canInsert=%6 ok=%7", count, probe.deepBefore, probe.shallowBefore, probe.afterCount, probe.canteenFound, probe.canInsertCount, ok.ToString(true)), LogLevel.NORMAL);
+			string totals = string.Format(" mapHeld=%1 parentHeld=%2 canteenAdded=%3 mapNearby=%4", probe.mapHeld, probe.parentHeld, probe.canteenAdded, probe.mapNearby);
+			Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] DONE roles=%1 deepBefore=%2 shallowBefore=%3 after=%4 canteenFound=%5 canInsert=%6 ok=%7", count, probe.deepBefore, probe.shallowBefore, probe.afterCount, probe.canteenFound, probe.canInsertCount, ok.ToString(true)) + totals, LogLevel.NORMAL);
 			return;
 		}
 
@@ -1028,7 +1101,9 @@ class CRF_UpTheRiverTunnelMap
 				storage = component.GetParentSlot().GetStorage().Type().ToString();
 		}
 		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 deep=%2 shallow=%3 storage=%4", name, deep.ToString(true), shallow.ToString(true), storage), LogLevel.NORMAL);
-		bool given = GiveIfMissing(character, probe.side, deep);
+		CRF_UpTheRiverTunnelInsert initial = new CRF_UpTheRiverTunnelInsert();
+		probe.inserts.Insert(initial);
+		bool given = GiveIfMissing(character, probe.side, deep, initial);
 		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 giveCall=%2", name, given.ToString(true)), LogLevel.NORMAL);
 		if (deep)
 			probe.deepBefore++;
@@ -1043,6 +1118,68 @@ class CRF_UpTheRiverTunnelMap
 		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 after=%2", name, after.ToString(true)), LogLevel.NORMAL);
 		if (after)
 			probe.afterCount++;
+		array<IEntity> before = {};
+		CollectInventoryItems(character, before);
+		array<string> variants = {"map", "parent", "canteen"};
+		array<ResourceName> prefabs = {ITEM_PREFAB, "{6D56FED1E55A8F84}Prefabs/Items/Misc/IntelligenceFolder_E_01/IntelligenceFolder_E_01.et", "{70BC751317551D9B}Prefabs/Items/Equipment/Canteens/Canteen_Soviet_01.et"};
+		InventoryStorageManagerComponent inventory = GetInventory(character);
+		foreach (int i, string variant : variants)
+		{
+			CRF_UpTheRiverTunnelInsert cb = new CRF_UpTheRiverTunnelInsert();
+			cb.variant = variant;
+			cb.prefab = prefabs[i];
+			cb.prefix = string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 variant=%2", name, variant);
+			cb.beforeCount = cb.CountPrefab(before);
+			probe.inserts.Insert(cb);
+			bool canInsert = inventory && inventory.CanInsertResource(cb.prefab, EStoragePurpose.PURPOSE_ANY);
+			Print(cb.prefix + " canInsert=" + canInsert.ToString(true), LogLevel.NORMAL);
+			bool requested = inventory && inventory.TrySpawnPrefabToStorage(cb.prefab, null, -1, EStoragePurpose.PURPOSE_ANY, cb);
+			if (!requested)
+				Print(cb.prefix + " giveCall=0", LogLevel.NORMAL);
+		}
+		GetGame().GetCallqueue().CallLater(CheckProbeInserts, 1500, false, probe, character);
+	}
+
+	protected static void CheckProbeInserts(CRF_UpTheRiverTunnelRoleProbe probe, IEntity character)
+	{
+		CollectInventoryItems(character, probe.heldItems);
+		if (character)
+			GetGame().GetWorld().QueryEntitiesBySphere(character.GetOrigin(), 5, probe.CollectNearby);
+		foreach (CRF_UpTheRiverTunnelInsert cb : probe.inserts)
+		{
+			if (cb.variant.IsEmpty())
+				continue;
+			int held = cb.CountPrefab(probe.heldItems);
+			int nearby = cb.CountPrefab(probe.nearby);
+			string counts = string.Format(" held=%1", held);
+			if (cb.variant == "canteen")
+			{
+				int added = held - cb.beforeCount;
+				counts += string.Format(" added=%1", added);
+				probe.canteenAdded += added;
+			}
+			else if (cb.variant == "map")
+			{
+				probe.mapHeld += held;
+				probe.mapNearby += nearby;
+				if (!cb.reportedStorage)
+					Print(cb.prefix + " storage=none", LogLevel.NORMAL);
+			}
+			else
+				probe.parentHeld += held;
+			Print(cb.prefix + counts, LogLevel.NORMAL);
+			Print(cb.prefix + string.Format(" nearby=%1", nearby), LogLevel.NORMAL);
+		}
+		// Delete by operation identity, not proximity: an unrelated loose canteen is not ours.
+		foreach (CRF_UpTheRiverTunnelInsert insert : probe.inserts)
+		{
+			insert.closed = true;
+			if (insert.spawned)
+				SCR_EntityHelper.DeleteEntityAndChildren(insert.spawned);
+		}
+		probe.inserts.Clear();
+		probe.heldItems.Clear();
+		probe.nearby.Clear();
 		if (character)
 			SCR_EntityHelper.DeleteEntityAndChildren(character);
 		probe.index++;
