@@ -725,7 +725,7 @@ class CRF_UpTheRiverSelfCheck
 			if (CRF_UpTheRiverTunnelMap.GetSiteLabel(i + 1) != text)
 				match = false;
 		}
-		Expect("tunnel_labels_final", match, "seven named sites, no label for sites seven and nine");
+		Expect("tunnel_labels_final", match, "sites 1 through 6 and site 8 have labels; sites 7 and 9 do not");
 	}
 
 	//------------------------------------------------------------------------------------------------

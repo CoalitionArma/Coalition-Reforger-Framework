@@ -33,8 +33,9 @@
 //                               line from the start to the exit.
 // A route that continues from another exit (S1: radio room to exit 1, then on to exit 2) lists
 // the earlier route's points and a point on that exit first, then its own points.
-// A site exists when it has an object, a landing spot 1 or any exit. Sites 2, 6 and 7 are
+// A site exists when it has an object, a landing spot 1 or any exit. Sites 2 and 6 are
 // point-only hatches: no exit is expected, but any placed exits and routes still draw.
+// Site 7 is retired (UTR_TunnelRules.IsRemovedSite) and never read; site 8 keeps its number.
 // Other missing names that break a site or its routes are logged once as one warning;
 // whatever exists is drawn. Unplaced sites are not reported.
 //------------------------------------------------------------------------------------
