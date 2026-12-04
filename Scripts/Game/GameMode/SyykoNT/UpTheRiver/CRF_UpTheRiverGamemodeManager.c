@@ -1598,6 +1598,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		FindNamedEntity(m_sExfilCentreName, "exfil centre");
 		if (!m_sExfilFirebaseName.IsEmpty())
 			FindNamedEntity(m_sExfilFirebaseName, "firebase exfil centre");
+		CRF_UpTheRiverTunnelMap.RunServerProbe(m_DefendingSide);
 	}
 
 	//------------------------------------------------------------------------------------------------

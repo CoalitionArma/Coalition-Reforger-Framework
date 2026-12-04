@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverTunnelMap: the VC tunnel map item.
 //
-// Client side only. When the 2D map opens, a living player of the defending side (VC,
+// Client overlay. When the 2D map opens, a living player of the defending side (VC,
 // OPFOR) who carries UTR_TunnelMap.et anywhere in the inventory sees the tunnel network on
 // the map. Each tunnel site is drawn on its own: a red diamond at the site's teleport
 // object, a yellow triangle at each of its surface entrances or exits and a red line from the
@@ -9,10 +9,12 @@
 // even with the item. The check runs again on every map open (the item may have been dropped
 // or picked up).
 //
-// The faction is the local character's own faction (its FactionAffiliationComponent, read
-// with CRF_CacheHuntGamemodeManager.GetEntityFactionKey, as Cache Hunt does). It is on every
-// client with the character, it follows the Lobby slot (a prisoner on the CIV slot is CIV),
-// and a dead or spectating player has no character, so nothing is drawn for them.
+// Either the local player's Lobby faction or the character's faction must match. The item
+// is identified by its marker component, prefab name or prefab chain. Every open logs
+// what was drawn or why nothing was drawn.
+//
+// Optional departures utr_tun_<n>_b..d add diamonds to the same site, never routes.
+// Each named site shows one label beside its first diamond, even if only an extra exists.
 //
 // The overlay draws on its own CanvasWidget made from the Lobby's full-size canvas layout
 // (the COA_BorderBase pattern) and never calls SetDrawCommands on a canvas it does not own.
@@ -36,6 +38,15 @@
 // Other missing names that break a site or its routes are logged once as one warning;
 // whatever exists is drawn. Unplaced sites are not reported.
 //------------------------------------------------------------------------------------
+
+[ComponentEditorProps(category: "SyykoNT/UpTheRiver", description: "Marks the VC tunnel map item")]
+class UTR_TunnelMapItemComponentClass : ScriptComponentClass
+{
+}
+
+class UTR_TunnelMapItemComponent : ScriptComponent
+{
+}
 
 //! Where the tunnel map looks up named entities. The world lookup is used in game, a fixed
 //! table in the self-check.
@@ -85,6 +96,8 @@ class CRF_UpTheRiverTunnelNetwork
 	ref array<bool> m_aSiteHasObject = {};			//!< True when utr_tun_<n> exists
 	ref array<bool> m_aSiteHasIcon = {};			//!< True when the site shows a diamond (object, else landing spot 1)
 	ref array<vector> m_aSiteIconPositions = {};	//!< Where that diamond goes
+	ref array<int> m_aExtraIconSites = {};
+	ref array<vector> m_aExtraIconPositions = {};
 	ref array<int> m_aExitSites = {};				//!< Site n of each entrance or exit
 	ref array<int> m_aExitNumbers = {};				//!< j of each entrance or exit
 	ref array<vector> m_aExitPositions = {};
@@ -127,6 +140,7 @@ class CRF_UpTheRiverTunnelMap
 	protected ref array<ref LineDrawCommand> m_aIconOutlines = {};
 	protected ref array<vector> m_aIconPositions = {};
 	protected ref array<bool> m_aIconIsExit = {};
+	protected ref map<int, ref TextDrawCommand> m_mIconLabels = new map<int, ref TextDrawCommand>();
 
 	//===================================================================================
 	// PURE RULES (static, checked by CRF_UpTheRiverSelfCheck)
@@ -134,12 +148,12 @@ class CRF_UpTheRiverTunnelMap
 
 	//------------------------------------------------------------------------------------------------
 	//! \return True when the local player gets the tunnel overlay
-	static bool ShouldDraw(FactionKey playerFaction, FactionKey vcFaction, bool alive, bool hasItem)
+	static bool ShouldDraw(FactionKey playerFaction, FactionKey characterFaction, FactionKey vcFaction, bool alive, bool hasItem)
 	{
 		if (!alive || !hasItem || vcFaction.IsEmpty())
 			return false;
 
-		return playerFaction == vcFaction;
+		return playerFaction == vcFaction || characterFaction == vcFaction;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -152,6 +166,28 @@ class CRF_UpTheRiverTunnelMap
 	static string LandName(int n)
 	{
 		return string.Format("utr_tun_%1_land_1", n);
+	}
+
+	static string ExtraPointName(int n, int index)
+	{
+		string suffixes = "bcd";
+		return PointName(n) + "_" + suffixes.Substring(index, 1);
+	}
+
+	static string GetSiteLabel(int n)
+	{
+		switch (n)
+		{
+			case 1: return "HQ bunker";
+			case 2: return "Prison camp";
+			case 3: return "Bone cave";
+			case 4: return "Cache A Tunnels";
+			case 5: return "Cache B Tunnels";
+			case 6: return "Hill House";
+			case 7: return "Cache C Hutts Tunnels";
+			case 8: return "Cache C Tunnels";
+		}
+		return string.Empty;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -192,6 +228,17 @@ class CRF_UpTheRiverTunnelMap
 		vector landPosition = vector.Zero;
 		bool hasObject = names.FindPosition(PointName(n), objectPosition);
 		bool hasLand = names.FindPosition(LandName(n), landPosition);
+		bool hasExtra;
+		for (int extra = 0; extra < 3; extra++)
+		{
+			vector extraPosition;
+			if (names.FindPosition(ExtraPointName(n, extra), extraPosition))
+			{
+				network.m_aExtraIconSites.Insert(n);
+				network.m_aExtraIconPositions.Insert(extraPosition);
+				hasExtra = true;
+			}
+		}
 
 		array<int> exitNumbers = {};
 		array<vector> exitPositions = {};
@@ -206,7 +253,7 @@ class CRF_UpTheRiverTunnelMap
 		}
 
 		// A site that has no name at all was not placed
-		if (!hasObject && !hasLand && exitNumbers.IsEmpty())
+		if (!hasObject && !hasLand && !hasExtra && exitNumbers.IsEmpty())
 			return;
 
 		bool hasStart = hasObject || hasLand;
@@ -380,23 +427,41 @@ class CRF_UpTheRiverTunnelMap
 		// A close that never arrived must not leave an old canvas behind
 		RemoveOverlay();
 
-		if (!m_Manager)
-			return;
-
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 		bool alive = IsAlive(player);
-		bool hasItem = alive && CarriesItem(player);
-		FactionKey faction = CRF_CacheHuntGamemodeManager.GetEntityFactionKey(player);
-		if (!ShouldDraw(faction, m_Manager.m_DefendingSide, alive, hasItem))
+		bool hasItem = player && CarriesItem(player);
+		FactionKey characterFaction = CRF_CacheHuntGamemodeManager.GetEntityFactionKey(player);
+		FactionKey playerFaction;
+		SCR_FactionManager factionManager = SCR_FactionManager.Cast(GetGame().GetFactionManager());
+		Faction localFaction;
+		if (factionManager)
+			localFaction = factionManager.GetLocalPlayerFaction();
+		if (localFaction)
+			playerFaction = localFaction.GetFactionKey();
+
+		bool hasManager = m_Manager != null;
+		FactionKey side;
+		if (m_Manager)
+			side = m_Manager.m_DefendingSide;
+		if (!ShouldDraw(playerFaction, characterFaction, side, alive, hasItem))
+		{
+			Print(string.Format("%1 Tunnel map: hidden (manager=%2 alive=%3 item=%4 player=%5 character=%6 side=%7)", LOG, hasManager.ToString(true), alive.ToString(true), hasItem.ToString(true), playerFaction, characterFaction, side), LogLevel.NORMAL);
 			return;
+		}
 
 		SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance();
 		if (!mapEntity)
+		{
+			Print(LOG + " Tunnel map: not drawn: no map entity", LogLevel.NORMAL);
 			return;
+		}
 
 		Widget mapRoot = mapEntity.GetMapMenuRoot();
 		if (!mapRoot)
+		{
+			Print(LOG + " Tunnel map: not drawn: no map root", LogLevel.NORMAL);
 			return;
+		}
 
 		Widget mapFrame = mapRoot.FindAnyWidget(SCR_MapConstants.MAP_FRAME_NAME);
 		if (!mapFrame)
@@ -408,6 +473,7 @@ class CRF_UpTheRiverTunnelMap
 
 		if (m_Network.m_aSiteNumbers.IsEmpty())
 		{
+			Print(LOG + " Tunnel map: not drawn: no sites", LogLevel.NORMAL);
 			m_Network = null;
 			return;
 		}
@@ -415,7 +481,7 @@ class CRF_UpTheRiverTunnelMap
 		m_wCanvas = CanvasWidget.Cast(GetGame().GetWorkspace().CreateWidgets(CANVAS_LAYOUT, mapFrame));
 		if (!m_wCanvas)
 		{
-			Print(string.Format("%1 Tunnel map: could not create the overlay canvas.", LOG), LogLevel.WARNING);
+			Print(LOG + " Tunnel map: not drawn: no canvas", LogLevel.NORMAL);
 			m_Network = null;
 			return;
 		}
@@ -424,6 +490,7 @@ class CRF_UpTheRiverTunnelMap
 		m_wCanvas.SetDrawCommands(m_aCommands);
 		Update();
 		m_Manager.SetTunnelMapFrameUpdates(true);
+		Print(string.Format("%1 Tunnel map: shown sites=%2 exits=%3 routes=%4 icons=%5 labels=%6", LOG, m_Network.m_aSiteNumbers.Count(), m_Network.m_aExitPositions.Count(), m_aRouteCommands.Count(), m_aIconPositions.Count(), m_mIconLabels.Count()), LogLevel.NORMAL);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -449,6 +516,7 @@ class CRF_UpTheRiverTunnelMap
 		m_aIconOutlines.Clear();
 		m_aIconPositions.Clear();
 		m_aIconIsExit.Clear();
+		m_mIconLabels.Clear();
 		m_Network = null;
 	}
 
@@ -492,6 +560,9 @@ class CRF_UpTheRiverTunnelMap
 			{
 				GetDiamond(screenX, screenY, POINT_HALF_SIZE, m_aIconFills[j].m_Vertices);
 				GetDiamond(screenX, screenY, POINT_HALF_SIZE, m_aIconOutlines[j].m_Vertices);
+				TextDrawCommand label = m_mIconLabels.Get(j);
+				if (label)
+					label.m_Position = Vector(screenX + POINT_HALF_SIZE + 3, screenY - 7, 0);
 			}
 		}
 	}
@@ -512,15 +583,43 @@ class CRF_UpTheRiverTunnelMap
 			m_aCommands.Insert(route);
 		}
 
-		foreach (int i, vector sitePosition : m_Network.m_aSiteIconPositions)
-		{
-			if (m_Network.m_aSiteHasIcon[i])
-				AddIcon(sitePosition, false);
-		}
+		array<vector> diamonds = {};
+		CollectDiamonds(m_Network, diamonds, m_mIconLabels);
+		foreach (vector diamond : diamonds)
+			AddIcon(diamond, false);
 
 		foreach (vector exitPosition : m_Network.m_aExitPositions)
 		{
 			AddIcon(exitPosition, true);
+		}
+
+		foreach (int iconIndex, TextDrawCommand label : m_mIconLabels)
+			m_aCommands.Insert(label);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void CollectDiamonds(notnull CRF_UpTheRiverTunnelNetwork network, notnull array<vector> diamonds, notnull map<int, ref TextDrawCommand> labels)
+	{
+		foreach (int i, int site : network.m_aSiteNumbers)
+		{
+			int first = diamonds.Count();
+			if (network.m_aSiteHasIcon[i])
+				diamonds.Insert(network.m_aSiteIconPositions[i]);
+			foreach (int j, int extraSite : network.m_aExtraIconSites)
+			{
+				if (extraSite == site)
+					diamonds.Insert(network.m_aExtraIconPositions[j]);
+			}
+
+			string text = GetSiteLabel(site);
+			if (diamonds.Count() == first || text.IsEmpty())
+				continue;
+
+			TextDrawCommand label = new TextDrawCommand();
+			label.m_sText = text;
+			label.m_iColor = ARGB(255, 240, 240, 240);
+			label.m_fSize = 14;
+			labels.Set(first, label);
 		}
 	}
 
@@ -575,15 +674,102 @@ class CRF_UpTheRiverTunnelMap
 		inventory.GetItems(items, EStoragePurpose.PURPOSE_ANY);
 		foreach (IEntity item : items)
 		{
-			if (!item)
-				continue;
-
-			EntityPrefabData prefabData = item.GetPrefabData();
-			if (prefabData && prefabData.GetPrefabName() == ITEM_PREFAB)
+			if (IsTunnelMapItem(item))
 				return true;
 		}
 
 		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static bool IsTunnelMapItem(IEntity item)
+	{
+		if (!item)
+			return false;
+		if (item.FindComponent(UTR_TunnelMapItemComponent))
+			return true;
+
+		EntityPrefabData data = item.GetPrefabData();
+		if (!data)
+			return false;
+		if (data.GetPrefabName() == ITEM_PREFAB)
+			return true;
+
+		BaseContainer container = data.GetPrefab();
+		while (container)
+		{
+			if (container.GetResourceName() == ITEM_PREFAB)
+				return true;
+			container = container.GetAncestor();
+		}
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static IEntity SpawnProbeItem(ResourceName name)
+	{
+		Resource resource = Resource.Load(name);
+		if (!resource || !resource.IsValid())
+			return null;
+
+		EntitySpawnParams params = new EntitySpawnParams();
+		params.TransformMode = ETransformMode.WORLD;
+		params.Transform[3] = "0 -1000 0";
+		return GetGame().SpawnEntityPrefab(resource, GetGame().GetWorld(), params);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Returns false when the negative control could not be spawned.
+	static bool CheckProbeItems(out ResourceName prefabName, out bool component, out bool recognised, out bool parentRecognised)
+	{
+		IEntity item = SpawnProbeItem(ITEM_PREFAB);
+		IEntity parent = SpawnProbeItem("{6D56FED1E55A8F84}Prefabs/Items/Misc/IntelligenceFolder_E_01/IntelligenceFolder_E_01.et");
+		bool parentSpawned = parent != null;
+		recognised = IsTunnelMapItem(item);
+		parentRecognised = IsTunnelMapItem(parent);
+		if (item)
+		{
+			component = item.FindComponent(UTR_TunnelMapItemComponent) != null;
+			EntityPrefabData data = item.GetPrefabData();
+			if (data)
+				prefabName = data.GetPrefabName();
+			SCR_EntityHelper.DeleteEntityAndChildren(item);
+		}
+		if (parent)
+			SCR_EntityHelper.DeleteEntityAndChildren(parent);
+		return parentSpawned;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void RunServerProbe(FactionKey vcFaction)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		CRF_UpTheRiverTunnelNetwork network = new CRF_UpTheRiverTunnelNetwork();
+		BuildNetwork(new CRF_UpTheRiverTunnelWorldNames(), network);
+		int sites = network.m_aSiteNumbers.Count();
+		int exits = network.m_aExitPositions.Count();
+		int icons = exits + network.m_aExtraIconPositions.Count();
+		foreach (bool hasIcon : network.m_aSiteHasIcon)
+		{
+			if (hasIcon)
+				icons++;
+		}
+		Print(string.Format("[UTR_TUNNELMAP_PROBE] world sites=%1 exits=%2 routes=%3 icons=%4 missing=%5", sites, exits, network.m_aRouteLines.Count(), icons, string.Join(" ", network.m_aMissingNames, true)), LogLevel.NORMAL);
+
+		ResourceName prefabName;
+		bool component, recognised, parentRecognised;
+		bool parentSpawned = CheckProbeItems(prefabName, component, recognised, parentRecognised);
+		Print(string.Format("[UTR_TUNNELMAP_PROBE] item prefabName='%1' component=%2 recognised=%3 parentRecognised=%4", prefabName, component.ToString(true), recognised.ToString(true), parentRecognised.ToString(true)), LogLevel.NORMAL);
+
+		bool opfor = ShouldDraw("OPFOR", "OPFOR", vcFaction, true, true);
+		bool blufor = ShouldDraw("BLUFOR", "BLUFOR", vcFaction, true, true);
+		bool prisoner = ShouldDraw("CIV", "CIV", vcFaction, true, true);
+		bool noItem = ShouldDraw("OPFOR", "OPFOR", vcFaction, true, false);
+		Print(string.Format("[UTR_TUNNELMAP_PROBE] decision opfor_carrier=%1 blufor_carrier=%2 prisoner_carrier=%3 opfor_no_item=%4", opfor.ToString(true), blufor.ToString(true), prisoner.ToString(true), noItem.ToString(true)), LogLevel.NORMAL);
+		bool ok = sites >= 7 && exits >= 7 && recognised && parentSpawned && !parentRecognised && opfor && !blufor && !prisoner && !noItem;
+		Print("[UTR_TUNNELMAP_PROBE] DONE ok=" + ok.ToString(true), LogLevel.NORMAL);
 	}
 
 	//------------------------------------------------------------------------------------------------

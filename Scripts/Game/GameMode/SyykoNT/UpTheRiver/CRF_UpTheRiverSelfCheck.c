@@ -652,28 +652,93 @@ class CRF_UpTheRiverSelfCheck
 	//! Tunnel map: who gets the overlay
 	protected static void CheckTunnelMapDraw()
 	{
-		Expect("tunnel_draw_opfor_with_item", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, true), "faction=OPFOR alive item");
-		Expect("tunnel_none_opfor_without_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, false), "faction=OPFOR alive no item");
-		Expect("tunnel_none_blufor_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "OPFOR", true, true), "faction=BLUFOR alive item");
-		Expect("tunnel_none_prisoner_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "OPFOR", true, true), "faction=CIV (prisoner) alive item");
-		Expect("tunnel_none_dead_opfor", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", false, true), "faction=OPFOR dead item");
-		Expect("tunnel_none_no_character", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "OPFOR", false, false), "no character (spectator)");
-		Expect("tunnel_none_unset_side", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", true, true), "defending side not set");
-		Expect("tunnel_none_blufor_prisoner", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "OPFOR", true, true), "BLUFOR prisoner on the CIV slot, alive with item");
-		Expect("tunnel_none_blufor_dead_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "OPFOR", false, true), "faction=BLUFOR dead item");
+		Expect("tunnel_draw_opfor_with_item", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", true, true), "faction=OPFOR alive item");
+		Expect("tunnel_none_opfor_without_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", true, false), "faction=OPFOR alive no item");
+		Expect("tunnel_none_blufor_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "", "OPFOR", true, true), "faction=BLUFOR alive item");
+		Expect("tunnel_none_prisoner_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "CIV", "OPFOR", true, true), "faction=CIV (prisoner) alive item");
+		Expect("tunnel_none_dead_opfor", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", false, true), "faction=OPFOR dead item");
+		Expect("tunnel_none_no_character", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", "OPFOR", false, false), "no character (spectator)");
+		Expect("tunnel_none_unset_side", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", "", true, true), "defending side not set");
+		Expect("tunnel_none_blufor_prisoner", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "CIV", "OPFOR", true, true), "BLUFOR prisoner on the CIV slot, alive with item");
+		Expect("tunnel_none_blufor_dead_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "BLUFOR", "OPFOR", false, true), "faction=BLUFOR dead item");
+		Expect("tunnel_draw_lobby_opfor_char_other", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "USSR", "OPFOR", true, true), "Lobby OPFOR, character USSR");
+		Expect("tunnel_draw_lobby_empty_char_opfor", CRF_UpTheRiverTunnelMap.ShouldDraw("", "OPFOR", "OPFOR", true, true), "no Lobby faction, character OPFOR");
+		Expect("tunnel_none_prisoner_lobby_blufor", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "CIV", "OPFOR", true, true), "Lobby BLUFOR, character CIV");
+		Expect("tunnel_none_blufor_both", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "BLUFOR", "OPFOR", true, true), "Lobby and character BLUFOR");
 
 		// Re-checked on every map open: item carried, dropped, picked up again
 		array<bool> carried = {true, false, true};
 		string seen;
 		foreach (bool hasItem : carried)
 		{
-			if (CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, hasItem))
+			if (CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", true, hasItem))
 				seen += "1";
 			else
 				seen += "0";
 		}
 
 		Expect("tunnel_recheck_each_open", seen == "101", string.Format("opens=%1 drawn=%2", carried.Count(), seen));
+		CheckTunnelMapItem();
+		CheckTunnelExtraObjects();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelExtraObjects()
+	{
+		CRF_UpTheRiverTunnelTestNames names = new CRF_UpTheRiverTunnelTestNames();
+		vector vines = "100 0 100";
+		vector hatch = "110 0 100";
+		vector surface = "150 0 120";
+		names.Add("utr_tun_5", vines);
+		names.Add("utr_tun_5_exit_1", surface);
+		CRF_UpTheRiverTunnelNetwork net = BuildTestNetwork(names);
+		array<vector> diamonds = {};
+		map<int, ref TextDrawCommand> labels = new map<int, ref TextDrawCommand>();
+		CRF_UpTheRiverTunnelMap.CollectDiamonds(net, diamonds, labels);
+		Expect("tunnel_extra_object_absent", net.m_aSiteNumbers.Count() == 1 && diamonds.Count() == 1 && diamonds[0] == vines && net.m_aRouteLines.Count() == 1 && net.m_aMissingNames.IsEmpty(), "main diamond and one route, no optional names required");
+
+		names.Add("utr_tun_5_b", hatch);
+		net = BuildTestNetwork(names);
+		diamonds.Clear();
+		labels.Clear();
+		CRF_UpTheRiverTunnelMap.CollectDiamonds(net, diamonds, labels);
+		array<vector> direct = {};
+		direct.Insert(vines);
+		direct.Insert(surface);
+		Expect("tunnel_extra_object_same_site", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 5 && diamonds.Count() == 2 && diamonds[0] == vines && diamonds[1] == hatch && net.m_aRouteLines.Count() == 1 && SameLine(net.m_aRouteLines[0], direct) && net.m_aMissingNames.IsEmpty(), "two diamonds, route from vines only");
+		TextDrawCommand label = labels.Get(0);
+		Expect("tunnel_one_label_per_site", labels.Count() == 1 && label && label.m_sText == "Cache B Tunnels", "one label on the first diamond");
+
+		names = new CRF_UpTheRiverTunnelTestNames();
+		names.Add("utr_tun_5_b", hatch);
+		net = BuildTestNetwork(names);
+		diamonds.Clear();
+		labels.Clear();
+		CRF_UpTheRiverTunnelMap.CollectDiamonds(net, diamonds, labels);
+		label = labels.Get(0);
+		Expect("tunnel_extra_object_alone", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 5 && diamonds.Count() == 1 && diamonds[0] == hatch && net.m_aRouteLines.IsEmpty() && label && label.m_sText == "Cache B Tunnels", "hatch carries the site label but starts no route");
+
+		array<string> expected = {"HQ bunker", "Prison camp", "Bone cave", "Cache A Tunnels", "Cache B Tunnels", "Hill House", "Cache C Hutts Tunnels", "Cache C Tunnels", ""};
+		bool match = true;
+		foreach (int i, string text : expected)
+		{
+			if (CRF_UpTheRiverTunnelMap.GetSiteLabel(i + 1) != text)
+				match = false;
+		}
+		Expect("tunnel_labels_final", match, "eight named sites, no label for site nine");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelMapItem()
+	{
+		if (!Replication.IsServer() || !GetGame().GetWorld())
+			return;
+
+		ResourceName prefabName;
+		bool component, recognised, parentRecognised;
+		bool parentSpawned = CRF_UpTheRiverTunnelMap.CheckProbeItems(prefabName, component, recognised, parentRecognised);
+		Expect("tunnel_item_recognised", recognised, string.Format("prefab='%1' component=%2", prefabName, component));
+		Expect("tunnel_item_parent_not_recognised", parentSpawned && !parentRecognised, string.Format("parent spawned=%1 recognised=%2", parentSpawned, parentRecognised));
 	}
 
 	//------------------------------------------------------------------------------------------------
