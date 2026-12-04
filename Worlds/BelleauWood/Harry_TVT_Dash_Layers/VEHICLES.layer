@@ -1,0 +1,39 @@
+$grp SCR_VehicleSpawn {
+ {
+  coords 208.576 203.054 899.985
+  m_rnPrefab "{643B522BD7FE55F7}Prefabs/Vehicles/HalfTracked/SDKFZ_251/Variants/SDKFZ_251_10/SDKFZ_251_10_Grey.et"
+  respawnDelay 10000
+ }
+ {
+  coords 190.592 203.335 901.33
+  m_rnPrefab "{80A082EBDDAF2B82}Prefabs/Vehicles/HalfTracked/SDKFZ_251/Variants/SDKFZ_251_1/SDKFZ_251_1_Grey.et"
+  respawnDelay 10000
+ }
+ {
+  coords 177.366 203.513 901.296
+  m_rnPrefab "{80A082EBDDAF2B82}Prefabs/Vehicles/HalfTracked/SDKFZ_251/Variants/SDKFZ_251_1/SDKFZ_251_1_Grey.et"
+  respawnDelay 10000
+ }
+ {
+  coords 161.248 203.999 901.787
+  m_rnPrefab "{80A082EBDDAF2B82}Prefabs/Vehicles/HalfTracked/SDKFZ_251/Variants/SDKFZ_251_1/SDKFZ_251_1_Grey.et"
+  respawnDelay 10000
+ }
+ {
+  coords 145.277 204.774 902.602
+  m_rnPrefab "{80A082EBDDAF2B82}Prefabs/Vehicles/HalfTracked/SDKFZ_251/Variants/SDKFZ_251_1/SDKFZ_251_1_Grey.et"
+  respawnDelay 10000
+ }
+ {
+  coords 130.82 205.244 903.392
+  m_rnPrefab "{80A082EBDDAF2B82}Prefabs/Vehicles/HalfTracked/SDKFZ_251/Variants/SDKFZ_251_1/SDKFZ_251_1_Grey.et"
+  respawnDelay 10000
+ }
+ {
+  coords 2068.642 200.771 3243.686
+  angles 0 -115.189 0
+  m_rnPrefab "{16C1F16C9B053801}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport.et"
+  respawnDelay 30
+  firstSpawn 900
+ }
+}
