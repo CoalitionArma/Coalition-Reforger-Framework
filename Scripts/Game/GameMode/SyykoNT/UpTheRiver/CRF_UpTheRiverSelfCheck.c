@@ -1838,6 +1838,12 @@ class CRF_UpTheRiverSelfCheck
 		Expect("tunnel_read_exit_and_object", site && site.m_bHasObject && site.m_bHasExit && float.AlmostEqual(site.m_vExit[0], 250) && float.AlmostEqual(site.m_fExitYaw, 90), "object and _exit_1 read");
 		Expect("tunnel_read_complete_site_no_warning", fullNetwork.m_aMissingNames.IsEmpty(), "complete site gives no warning");
 
+		UTR_TunnelTestSpots cacheA = new UTR_TunnelTestSpots();
+		AddTunnelSite(cacheA, 4, true, 15, true);
+		UTR_TunnelNetwork cacheNetwork = BuildTunnelTestNetwork(cacheA);
+		UTR_TunnelSite cacheSite = cacheNetwork.FindSite(4);
+		Expect("tunnel_read_fifteenth_landing", cacheSite && cacheSite.m_iNamedLandings == 15 && float.AlmostEqual(cacheSite.m_aLandings[14][0], 415), "Cache A reads landing 15 in order");
+
 		// A missing _land_1: that site is not a destination, the others still work, one name is reported
 		UTR_TunnelTestSpots noFirst = new UTR_TunnelTestSpots();
 		AddTunnelSite(noFirst, 1, true, 3, true);
@@ -1979,7 +1985,8 @@ class CRF_UpTheRiverSelfCheck
 		for (int size = 1; size <= 13; size++)
 			valid = valid && UTR_TunnelRules.ValidCoordinateList(size * 3, size - 1);
 		Expect("prison_rpc_valid", valid, "one through thirteen coordinate triples");
-		Expect("prison_rpc_length", !UTR_TunnelRules.ValidCoordinateList(0, 0) && !UTR_TunnelRules.ValidCoordinateList(4, 0) && !UTR_TunnelRules.ValidCoordinateList(42, 0), "reject empty, partial and oversized lists");
+		Expect("travel_rpc_fifteenth_landing", UTR_TunnelRules.ValidCoordinateList(45, 14), "last of fifteen coordinate triples");
+		Expect("prison_rpc_length", !UTR_TunnelRules.ValidCoordinateList(0, 0) && !UTR_TunnelRules.ValidCoordinateList(4, 0) && !UTR_TunnelRules.ValidCoordinateList(46, 0) && !UTR_TunnelRules.ValidCoordinateList(48, 0), "reject empty, partial and oversized lists");
 		Expect("prison_rpc_index", !UTR_TunnelRules.ValidCoordinateList(39, 13) && !UTR_TunnelRules.ValidCoordinateList(3, -1), "both index bounds enforced");
 	}
 

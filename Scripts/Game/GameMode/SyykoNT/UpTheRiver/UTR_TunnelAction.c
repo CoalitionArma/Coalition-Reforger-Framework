@@ -120,6 +120,7 @@ class UTR_TunnelRules
 {
 	static const int MAX_SITES						= 8;
 	static const int MAX_LANDINGS					= 5;
+	static const int MAX_NAMED_LANDINGS				= 15;
 
 	static const float ARRIVAL_RADIUS				= 4;
 	static const int FALLBACK_RING_COUNT = 8;
@@ -178,7 +179,7 @@ class UTR_TunnelRules
 
 	static bool ValidCoordinateList(int count, int index)
 	{
-		return count > 0 && count <= (MAX_LANDINGS + FALLBACK_RING_COUNT) * 3 && count % 3 == 0 && index >= 0 && index < count / 3;
+		return count > 0 && count <= Math.Max(MAX_NAMED_LANDINGS, MAX_LANDINGS + FALLBACK_RING_COUNT) * 3 && count % 3 == 0 && index >= 0 && index < count / 3;
 	}
 
 	static bool IsInArrivalRing(vector hatch, vector point)
@@ -467,7 +468,7 @@ class UTR_TunnelNetwork
 
 			int highestFound = 0;
 			array<int> missing = {};
-			for (int landing = 1; landing <= UTR_TunnelRules.MAX_LANDINGS; landing++)
+			for (int landing = 1; landing <= UTR_TunnelRules.MAX_NAMED_LANDINGS; landing++)
 			{
 				if (source.Find(UTR_TunnelRules.LandingName(number, landing), position, yaw))
 				{
