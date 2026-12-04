@@ -328,7 +328,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
  }
  m_iFactionOneRatio 49
- m_iFactionTwoRatio 29
+ m_iFactionTwoRatio 30
  m_sFactionOneKey "BLU"
  m_sFactionTwoKey "OPF"
  m_BLUFORSlots {
@@ -476,6 +476,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_FlagType SIGNAL
    m_aSlots {
     PLATOON_LEADER
+    PLATOON_SERGEANT
     RADIO_TELEPHONE_OPERATOR
     MEDIUM_ANTITANK
     ASSISTANT_MEDIUM_ANTITANK
