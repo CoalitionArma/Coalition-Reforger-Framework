@@ -46,7 +46,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckTunnelMapDraw();
 		CheckTunnelNetwork();
 		CheckTunnelIcons();
-		CheckTunnelSevenSites();
+		CheckTunnelEightSites();
 		CheckDeleterArm();
 		CheckDeleterDecision();
 		CheckDeleterRadius();
@@ -879,20 +879,20 @@ class CRF_UpTheRiverSelfCheck
 		net = BuildTestNetwork(oldNames);
 		Expect("tunnel_old_names_dropped", net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && net.m_aMissingNames.Contains("utr_tun_1_exit_1"), string.Format("exits=%1 routes=%2", net.m_aExitNumbers.Count(), net.m_aRouteLines.Count()));
 
-		// Only sites 1 to 7 are read, and a site's exits stop at 6
+		// Only sites 1 to 8 are read, and a site's exits stop at 6
 		CRF_UpTheRiverTunnelTestNames beyond = new CRF_UpTheRiverTunnelTestNames();
-		beyond.Add("utr_tun_7", Vector(700, 0, 100));
-		beyond.Add("utr_tun_7_exit_6", Vector(740, 0, 100));
-		beyond.Add("utr_tun_7_exit_7", Vector(750, 0, 100));
 		beyond.Add("utr_tun_8", Vector(800, 0, 100));
-		beyond.Add("utr_tun_8_exit_1", Vector(840, 0, 100));
+		beyond.Add("utr_tun_8_exit_6", Vector(840, 0, 100));
+		beyond.Add("utr_tun_8_exit_7", Vector(850, 0, 100));
+		beyond.Add("utr_tun_9", Vector(900, 0, 100));
+		beyond.Add("utr_tun_9_exit_1", Vector(940, 0, 100));
 		net = BuildTestNetwork(beyond);
-		Expect("tunnel_limits_site_7_exit_6", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 7 && net.m_aExitNumbers.Count() == 1 && net.m_aExitNumbers[0] == 6, string.Format("sites=%1 exits=%2", net.m_aSiteNumbers.Count(), net.m_aExitNumbers.Count()));
+		Expect("tunnel_limits_site_8_exit_6", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 8 && net.m_aExitNumbers.Count() == 1 && net.m_aExitNumbers[0] == 6, string.Format("sites=%1 exits=%2", net.m_aSiteNumbers.Count(), net.m_aExitNumbers.Count()));
 
 		// Nothing placed: no crash, nothing drawn, one warning
 		net = BuildTestNetwork(new CRF_UpTheRiverTunnelTestNames());
 		string warning = CRF_UpTheRiverTunnelMap.GetSetupWarning(net);
-		Expect("tunnel_empty_world", net.m_aSiteNumbers.IsEmpty() && net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && warning.Contains("utr_tun_1 to utr_tun_7"), warning);
+		Expect("tunnel_empty_world", net.m_aSiteNumbers.IsEmpty() && net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && warning.Contains("utr_tun_1 to utr_tun_8"), warning);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -908,13 +908,13 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static void CheckTunnelSevenSites()
+	protected static void CheckTunnelEightSites()
 	{
 		CRF_UpTheRiverTunnelTestNames full = new CRF_UpTheRiverTunnelTestNames();
-		for (int site = 1; site <= 7; site++)
+		for (int site = 1; site <= 8; site++)
 		{
 			full.Add(string.Format("utr_tun_%1", site), Vector(site * 100, 0, 100));
-			if (site <= 5)
+			if (site <= 5 || site == 8)
 				full.Add(string.Format("utr_tun_%1_exit_1", site), Vector(site * 100 + 40, 0, 100));
 		}
 		full.Add("utr_tun_5_exit_2", Vector(540, 0, 140));
@@ -925,7 +925,7 @@ class CRF_UpTheRiverSelfCheck
 			if (hasIcon && net.m_aSiteNumbers[index] == index + 1)
 				diamondCount++;
 		}
-		Expect("tunnel_full_seven_sites", net.m_aSiteNumbers.Count() == 7 && diamondCount == 7 && net.m_aExitNumbers.Count() == 6 && net.m_aMissingNames.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(),
+		Expect("tunnel_full_eight_sites", net.m_aSiteNumbers.Count() == 8 && diamondCount == 8 && net.m_aExitNumbers.Count() == 7 && net.m_aMissingNames.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(),
 			string.Format("sites=%1 diamonds=%2 exits=%3 missing=%4", net.m_aSiteNumbers.Count(), diamondCount, net.m_aExitNumbers.Count(), net.m_aMissingNames.Count()));
 
 		CRF_UpTheRiverTunnelTestNames hatchSeven = new CRF_UpTheRiverTunnelTestNames();
@@ -941,6 +941,11 @@ class CRF_UpTheRiverSelfCheck
 		net = BuildTestNetwork(hatchSix);
 		Expect("tunnel_site_6_hatch_only", net.m_aSiteNumbers.Count() == 1 && net.m_aSiteNumbers[0] == 6 && net.m_aSiteHasIcon[0] && vector.DistanceSq(net.m_aSiteIconPositions[0], sixPosition) < 0.0001
 			&& net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty() && CRF_UpTheRiverTunnelMap.GetSetupWarning(net).IsEmpty(), "house hatch diamond only");
+
+		CRF_UpTheRiverTunnelTestNames hatchNine = new CRF_UpTheRiverTunnelTestNames();
+		hatchNine.Add("utr_tun_9", Vector(900, 0, 100));
+		net = BuildTestNetwork(hatchNine);
+		Expect("tunnel_out_of_bounds_hatch_ignored", net.m_aSiteNumbers.IsEmpty() && net.m_aExitNumbers.IsEmpty() && net.m_aRouteLines.IsEmpty(), "site 9 does not draw");
 
 		vector sevenExit = Vector(740, 0, 100);
 		vector sevenRoutePoint = Vector(720, 0, 110);
@@ -1614,8 +1619,12 @@ class CRF_UpTheRiverSelfCheck
 
 		Expect("tunnel_owner_site_1", UTR_TunnelRules.SiteOfObject("utr_tun_1") == 1, "utr_tun_1");
 		Expect("tunnel_owner_site_6", UTR_TunnelRules.SiteOfObject("utr_tun_6") == 6, "utr_tun_6");
-		Expect("tunnel_owner_site_not_object", UTR_TunnelRules.SiteOfObject("utr_tun_3_land_1") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_8") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_") == -1 && UTR_TunnelRules.SiteOfObject("") == -1,
-			"a landing spot, site 8, a bare prefix and an empty name are not objects");
+		Expect("tunnel_owner_site_5_b", UTR_TunnelRules.SiteOfObject("utr_tun_5_b") == 5, "second Cache B object");
+		Expect("tunnel_owner_out_of_bounds", UTR_TunnelRules.SiteOfObject("utr_tun_9") == -1, "site 9 is outside the network");
+		Expect("tunnel_owner_b_out_of_bounds", UTR_TunnelRules.SiteOfObject("utr_tun_9_b") == -1, "site 9 is outside the network");
+		Expect("tunnel_owner_bad_suffix", UTR_TunnelRules.SiteOfObject("utr_tun_5_c") == -1, "only the _b suffix identifies a second object");
+		Expect("tunnel_owner_site_not_object", UTR_TunnelRules.SiteOfObject("utr_tun_3_land_1") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_11") == -1 && UTR_TunnelRules.SiteOfObject("utr_tun_") == -1 && UTR_TunnelRules.SiteOfObject("") == -1,
+			"a landing spot, site 11, a bare prefix and an empty name are not objects");
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1795,14 +1804,47 @@ class CRF_UpTheRiverSelfCheck
 	//------------------------------------------------------------------------------------------------
 	protected static void CheckTunnelLabels()
 	{
-		Expect("tunnel_label_defaults", UTR_TunnelRules.GetLabel(1, null) == "HQ bunker" && UTR_TunnelRules.GetLabel(2, null) == "Prison camp" && UTR_TunnelRules.GetLabel(3, null) == "Bone cave" && UTR_TunnelRules.GetLabel(4, null) == "S1" && UTR_TunnelRules.GetLabel(5, null) == "S3",
-			"default labels of the five sites");
-		Expect("tunnel_label_site_6_default", UTR_TunnelRules.GetLabel(6, null) == "Site 6", "site 6 default");
+		Expect("tunnel_label_defaults", UTR_TunnelRules.GetLabel(1, null) == "HQ bunker" && UTR_TunnelRules.GetLabel(2, null) == "Prison camp" && UTR_TunnelRules.GetLabel(3, null) == "Bone cave" && UTR_TunnelRules.GetLabel(4, null) == "Cache A Tunnels" && UTR_TunnelRules.GetLabel(5, null) == "Cache B Tunnels",
+			"default labels of sites 1 to 5");
+		Expect("tunnel_label_sites_7_8", UTR_TunnelRules.GetLabel(7, null) == "Cache C Hutts Tunnels" && UTR_TunnelRules.GetLabel(8, null) == "Cache C Tunnels", "site 7 and 8 defaults");
+		Expect("tunnel_label_site_6_default", UTR_TunnelRules.GetLabel(6, null) == "Hill House", "site 6 default");
+
+		array<string> defaults = {};
+		for (int site = 1; site <= 8; site++)
+		{
+			string label = UTR_TunnelRules.GetLabel(site, null);
+			if (!defaults.Contains(label))
+				defaults.Insert(label);
+		}
+		Expect("tunnel_label_defaults_distinct", defaults.Count() == 8, "eight distinct default destination labels");
+		Expect("tunnel_label_unknown_site_fallback", UTR_TunnelRules.GetLabel(0, null) == "Site 0", "unknown site uses Site <n>");
 
 		array<string> custom = {"Command post", "", "Skull cave"};
 		Expect("tunnel_label_renamed", UTR_TunnelRules.GetLabel(1, custom) == "Command post" && UTR_TunnelRules.GetLabel(3, custom) == "Skull cave", "entries 1 and 3 replace the defaults");
 		Expect("tunnel_label_empty_entry_uses_default", UTR_TunnelRules.GetLabel(2, custom) == "Prison camp", "an empty entry keeps the default");
-		Expect("tunnel_label_short_list_uses_default", UTR_TunnelRules.GetLabel(4, custom) == "S1", "a site past the end of the list keeps the default");
+		Expect("tunnel_label_short_list_uses_default", UTR_TunnelRules.GetLabel(4, custom) == "Cache A Tunnels", "a site past the end of the list keeps the default");
+	}
+
+	protected static bool HasSevenTravelDestinations(notnull UTR_TunnelNetwork network, int owner)
+	{
+		array<int> destinations = UTR_TunnelRules.GetDestinations(network, owner);
+		if (destinations.Count() != 7 || UTR_TunnelRules.GetSlotDestination(network, owner, 8) != -1 || UTR_TunnelRules.GetSlotDestination(network, owner, 9) != -1)
+			return false;
+
+		array<string> shown = {};
+		for (int slot = 1; slot <= 7; slot++)
+		{
+			int expected = slot;
+			if (slot >= owner)
+				expected++;
+
+			int actual = UTR_TunnelRules.GetSlotDestination(network, owner, slot);
+			string label = UTR_TunnelRules.ActionLabel(actual, null);
+			if (destinations[slot - 1] != expected || actual != expected || label != "Travel to " + UTR_TunnelRules.DefaultLabel(expected) || shown.Contains(label))
+				return false;
+			shown.Insert(label);
+		}
+		return true;
 	}
 
 	protected static void CheckTravel()
@@ -1811,29 +1853,30 @@ class CRF_UpTheRiverSelfCheck
 		for (int site = 1; site <= 6; site++)
 			AddTunnelSite(names, site, true, 5, true);
 		AddTunnelSite(names, 7, true, 0, false);
+		AddTunnelSite(names, 8, true, 2, false);
+		AddTunnelSite(names, 9, true, 4, false);
+		vector cacheBHatch = Vector(505.6, 0, 0);
+		names.Add("utr_tun_5_b", cacheBHatch, 0);
 
 		UTR_TunnelNetwork network = BuildTunnelTestNetwork(names);
-		for (int owner = 1; owner <= 7; owner++)
+		for (int siteIndex = 1; siteIndex <= 8; siteIndex++)
 		{
-			bool correct = UTR_TunnelRules.GetDestinations(network, owner).Count() == 6;
-			for (int slot = 1; slot <= 6; slot++)
-			{
-				int expected = slot;
-				if (slot >= owner)
-					expected++;
-
-				int actual = UTR_TunnelRules.GetSlotDestination(network, owner, slot);
-				correct = correct && actual == expected;
-				correct = correct && UTR_TunnelRules.ActionLabel(actual, null) == "Travel to " + UTR_TunnelRules.DefaultLabel(expected);
-			}
-			Expect(string.Format("travel_seven_sites_owner_%1", owner), correct, "six slots in site order, never the owner");
+			int owner = UTR_TunnelRules.SiteOfObject(UTR_TunnelRules.ObjectName(siteIndex));
+			Expect(string.Format("travel_eight_sites_owner_%1", siteIndex), owner == siteIndex && HasSevenTravelDestinations(network, owner), "seven distinct destinations in site order, never the owner");
 		}
+		UTR_TunnelSite cacheB = network.FindSite(5);
+		int hatchOwner = UTR_TunnelRules.SiteOfObject("utr_tun_5_b");
+		Expect("travel_eight_sites_owner_5_b", cacheB && cacheB.m_bHasObject && cacheB.m_bHasObjectB && vector.DistanceSq(cacheB.m_vObjectPositionB, cacheBHatch) < 0.0001
+			&& hatchOwner == 5 && HasSevenTravelDestinations(network, hatchOwner), "Cache B hatch offers the same seven destinations as the vines");
 		Expect("travel_slot_site_7", UTR_TunnelRules.SiteOfObject("utr_tun_7") == 7, "object name resolves");
-		Expect("travel_no_actions_invalid_site", UTR_TunnelRules.GetSlotDestination(network, 8, 1) == -1, "missing origin does not offer travel");
-		Expect("travel_cache_c_label", UTR_TunnelRules.ActionLabel(7, null) == "Travel to Cache C", "default label");
+		Expect("travel_no_actions_invalid_site", !network.FindSite(9) && UTR_TunnelRules.GetSlotDestination(network, 9, 1) == -1, "out-of-bounds object and landings do not add a site");
+		Expect("travel_cache_c_label", UTR_TunnelRules.ActionLabel(7, null) == "Travel to Cache C Hutts Tunnels", "default label");
+		Expect("travel_site_8_label", UTR_TunnelRules.ActionLabel(8, null) == "Travel to Cache C Tunnels", "default label");
 		array<string> labels = {"HQ", "", "", "", "", "", "Surface cache"};
 		Expect("travel_cache_c_label_override", UTR_TunnelRules.ActionLabel(7, labels) == "Travel to Surface cache", "mission override");
 
+		Expect("travel_hint_heading", SCR_PlayerController.UTR_TRAVEL_HEADING == "VC Tunnel Travel", "shared travel heading");
+		Expect("travel_radius_sites", UTR_TunnelRules.IsRadiusSite(7) && !UTR_TunnelRules.IsRadiusSite(8) && !UTR_TunnelRules.IsRadiusSite(5), "only site 7 uses the ring");
 		UTR_TunnelSite radiusSite = network.FindSite(7);
 		bool validRing = radiusSite && radiusSite.IsDestination() && !radiusSite.m_bHasExit && radiusSite.m_aLandings.Count() == 5;
 		if (validRing)
@@ -1845,9 +1888,23 @@ class CRF_UpTheRiverSelfCheck
 					validRing = validRing && vector.DistanceSq(point, radiusSite.m_aLandings[next]) >= 1;
 			}
 		}
-		Expect("travel_cache_c_ring", validRing, "five arrivals, 1 to 4 m from hatch, separated by at least 1 m");
+		Expect("travel_radius_ring_7", validRing, "five arrivals, 1 to 4 m from hatch, separated by at least 1 m");
+		bool namedLandings = cacheB && cacheB.IsDestination() && cacheB.m_aLandings.Count() == 5;
+		if (namedLandings)
+		{
+			foreach (int i, vector landing : cacheB.m_aLandings)
+				namedLandings = namedLandings && vector.DistanceSq(landing, Vector(501 + i, 0, 0)) < 0.0001;
+		}
+		Expect("travel_cache_b_named_landings", namedLandings, "five named arrivals in landing order, neither departure object");
 		Expect("travel_radius_snap_ok", UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "3 1 0"), "ground snap may shift half a metre horizontally");
 		Expect("travel_radius_snap_reject", !UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "4.01 0 0") && !UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "0.99 0 0"), "reject displaced snap");
+
+		CheckTravelSecondaryDeparture();
+		Expect("travel_origin_only_a", UTR_TravelRules.PickOrigin(true, 4, false, 0) == 1, "only A exists");
+		Expect("travel_origin_only_b", UTR_TravelRules.PickOrigin(false, 0, true, 4) == 2, "only B exists");
+		Expect("travel_origin_nearer", UTR_TravelRules.PickOrigin(true, 31.36, true, 16) == 2 && UTR_TravelRules.PickOrigin(true, 16, true, 31.36) == 1
+			&& UTR_TravelRules.PickOrigin(true, 16, true, 16) == 1, "nearest object wins, A wins ties");
+		Expect("travel_origin_neither", UTR_TravelRules.PickOrigin(false, 0, false, 0) == 0, "no object exists");
 
 		for (int used = 0; used <= 5; used++)
 		{
@@ -1900,6 +1957,24 @@ class CRF_UpTheRiverSelfCheck
 		Expect("travel_no_warning_at_one_metre", UTR_TunnelRules.LandingWarning(clear).IsEmpty(), "1 m separation is allowed");
 	}
 
+	protected static void CheckTravelSecondaryDeparture()
+	{
+		UTR_TunnelTestSpots spots = new UTR_TunnelTestSpots();
+		AddTunnelSite(spots, 1, true, 1, false);
+		AddTunnelSite(spots, 5, false, 1, false);
+		spots.Add("utr_tun_5_b", Vector(505.6, 0, 0), 0);
+		spots.Add("utr_tun_6_b", Vector(600, 0, 0), 0);
+		spots.Add("utr_tun_7_b", Vector(700, 0, 0), 0);
+		UTR_TunnelNetwork network = BuildTunnelTestNetwork(spots);
+		UTR_TunnelSite cacheB = network.FindSite(5);
+		Expect("travel_secondary_only_with_landings", cacheB && !cacheB.m_bHasObject && cacheB.m_bHasObjectB && cacheB.HasDeparture() && cacheB.IsDestination()
+			&& UTR_TunnelRules.GetSlotDestination(network, 5, 1) == 1 && UTR_TunnelRules.GetSlotDestination(network, 1, 1) == 5, "site can send and receive without the base object");
+		UTR_TunnelSite house = network.FindSite(6);
+		UTR_TunnelSite radius = network.FindSite(7);
+		Expect("travel_secondary_only_departure", house && house.HasDeparture() && !house.IsDestination() && UTR_TunnelRules.GetSlotDestination(network, 6, 1) == 1
+			&& radius && radius.HasDeparture() && !radius.IsDestination() && radius.m_aLandings.IsEmpty() && UTR_TunnelRules.GetSlotDestination(network, 7, 1) == 1, "secondary-only sites can send even without named landings or a base for the radius ring");
+	}
+
 	protected static void CheckFallRules()
 	{
 		array<vector> heights = {"0 12 0", "1 10 0", "2 11 0"};
@@ -1913,7 +1988,7 @@ class CRF_UpTheRiverSelfCheck
 		bool tunnelsTracked = true;
 		for (int site = 1; site <= 6; site++)
 			tunnelsTracked = tunnelsTracked && UTR_FallRules.IsTrackedSite(site);
-		Expect("fall_tracked_sites", tunnelsTracked && !UTR_FallRules.IsTrackedSite(0) && !UTR_FallRules.IsTrackedSite(7) && !UTR_FallRules.IsTrackedSite(8), "only sites 1 through 6");
+		Expect("fall_tracked_sites", tunnelsTracked && !UTR_FallRules.IsTrackedSite(0) && !UTR_FallRules.IsTrackedSite(7) && UTR_FallRules.IsTrackedSite(8) && !UTR_FallRules.IsTrackedSite(9), "track sites 1 to 6 and 8, not radius site 7 or out-of-bounds site 9");
 		Expect("fall_warning_boundary", !UTR_FallRules.ShouldWarn(19999, false) && UTR_FallRules.ShouldWarn(20000, false) && !UTR_FallRules.ShouldWarn(22000, true), "warn once at 20 s");
 	}
 
@@ -1927,14 +2002,14 @@ class CRF_UpTheRiverSelfCheck
 		catcher.Track(1, 1, empty);
 		catcher.Track(1, 0, landings);
 		catcher.Track(1, 7, landings);
-		catcher.Track(1, 8, landings);
+		catcher.Track(1, 9, landings);
 		catcher.Tick();
 		Expect("fall_idle", catcher.EntryCount() == 0 && catcher.m_iCallqueueArms == 0 && catcher.m_iPositionReads == 0, "bad sites and empty landings leave the tracker idle");
 
 		array<vector> higher = {"0 20 0"};
 		bodies.m_mPositions.Set(1, "0 10 0");
-		catcher.Track(1, 1, landings);
-		catcher.Track(1, 1, higher);
+		catcher.Track(1, 8, landings);
+		catcher.Track(1, 8, higher);
 		catcher.Tick();
 		Expect("fall_duplicate_track", catcher.EntryCount() == 1 && catcher.m_iCallqueueArms == 1 && catcher.m_iPositionReads == 1 && sink.m_aPlayers.IsEmpty(), "one entry, arm and read; duplicate cannot replace the floor");
 		catcher.Untrack(1);

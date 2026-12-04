@@ -88,6 +88,42 @@ GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/B
      Duration 0
      m_iSlot 6
     }
+    UTR_TunnelAction "{231BEAD821D81579}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{1DE89AEFB8B576E1}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 7
+    }
+    UTR_TunnelAction "{D6FB08FFD67E6D84}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{844388B9C4A069F8}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 8
+    }
+    UTR_TunnelAction "{0D10454D9C3989FC}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{908D96EE2AE91CB4}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 9
+    }
    }
   }
  }

@@ -202,7 +202,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("", UIWidgets.Auto, "Cap per round type, in the same order as the prefabs. A top-up adds rounds until the crate holds this many of that type (rounds put back count) and never goes above it. A missing entry counts as 0.", category: "Up The River - Artillery")]
 	ref array<int> m_aThunderAmmoCaps;
 
-	[Attribute("", UIWidgets.Auto, "Names shown on the tunnel teleport actions, entry 1 for tunnel site 1 and so on (utr_tun_<n>). An empty or missing entry uses the default: HQ bunker, Prison camp, Bone cave, S1, S3.", category: "Up The River - Tunnels")]
+	[Attribute("", UIWidgets.Auto, "Names shown on the tunnel teleport actions, entry 1 for tunnel site 1 and so on (utr_tun_<n>). An empty or missing entry uses the default: HQ bunker, Prison camp, Bone cave, Cache A Tunnels, Cache B Tunnels, Hill House, Cache C Hutts Tunnels, Cache C Tunnels, then Site <n>.", category: "Up The River - Tunnels")]
 	ref array<string> m_aTunnelSiteLabels;
 
 	//===================================================================================

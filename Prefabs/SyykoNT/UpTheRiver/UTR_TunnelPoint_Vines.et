@@ -85,6 +85,42 @@ GameEntity {
      Duration 0
      m_iSlot 6
     }
+    UTR_TunnelAction "{E9811DC632F928EE}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{AEBC5CFEEE8C4301}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 7
+    }
+    UTR_TunnelAction "{25293D396A910F5E}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{1A2CD82AC7C534C8}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 8
+    }
+    UTR_TunnelAction "{5752F3C71BD0DA66}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{B7198E83F1A4150E}" {
+      Name "Travel"
+     }
+     ActionTitle "Travel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 9
+    }
    }
   }
   RplComponent "{BA38AED8DF409A33}" {

@@ -85,6 +85,42 @@ GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder
      Duration 0
      m_iSlot 6
     }
+    UTR_TunnelAction "{76AFB602D11CF929}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{A9B7808DF5FB02C8}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 7
+    }
+    UTR_TunnelAction "{C66798043F1C6FFE}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{E08780BA27D444F3}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 8
+    }
+    UTR_TunnelAction "{A4A240A585BCC319}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{BBB02D71563C03A1}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 9
+    }
    }
   }
  }

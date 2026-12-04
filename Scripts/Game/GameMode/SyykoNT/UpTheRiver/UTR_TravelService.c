@@ -22,6 +22,16 @@ class UTR_TravelRules
 		return vector.DistanceSq(start, current) > 4;
 	}
 
+	// Returns 1 for A, 2 for B, or 0 when neither exists. Ties keep A.
+	static int PickOrigin(bool hasA, float distanceSqA, bool hasB, float distanceSqB)
+	{
+		if (hasB && (!hasA || distanceSqB < distanceSqA))
+			return 2;
+		if (hasA)
+			return 1;
+		return 0;
+	}
+
 	static bool MatchesTrip(int openId, int incomingId)
 	{
 		return openId > 0 && openId == incomingId;
@@ -293,9 +303,25 @@ class UTR_TravelService
 		IEntity origin;
 		if (reason.IsEmpty())
 		{
-			origin = GetGame().GetWorld().FindEntityByName(UTR_TunnelRules.ObjectName(source));
+			BaseWorld world = GetGame().GetWorld();
+			IEntity originA = world.FindEntityByName(UTR_TunnelRules.ObjectName(source));
+			IEntity originB = world.FindEntityByName(UTR_TunnelRules.ObjectNameB(source));
+			vector start = character.GetOrigin();
+			float distanceSqA = 0;
+			float distanceSqB = 0;
+			if (originA)
+				distanceSqA = vector.DistanceSq(start, originA.GetOrigin());
+			if (originB)
+				distanceSqB = vector.DistanceSq(start, originB.GetOrigin());
+
+			int pick = UTR_TravelRules.PickOrigin(originA != null, distanceSqA, originB != null, distanceSqB);
+			if (pick == 1)
+				origin = originA;
+			else if (pick == 2)
+				origin = originB;
+
 			// Both action volumes are 2.5 m with an offset of at most 1 m.
-			if (!origin || vector.DistanceSq(character.GetOrigin(), origin.GetOrigin()) > 16)
+			if (!origin || (pick == 1 && distanceSqA > 16) || (pick == 2 && distanceSqB > 16))
 				reason = "Move closer to the travel point";
 			else if (m_mTrips.Contains(playerId))
 				reason = "You already have a trip";

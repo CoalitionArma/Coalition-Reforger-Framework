@@ -1,5 +1,7 @@
 modded class SCR_PlayerController
 {
+	static const string UTR_TRAVEL_HEADING = "VC Tunnel Travel";
+
 	protected int m_iUTRTrip;
 	protected int m_iUTRLastTrip;
 	protected int m_iUTRSeconds;
@@ -13,7 +15,7 @@ modded class SCR_PlayerController
 	{
 		if (m_iUTRTrip || m_bUTRRequestPending)
 		{
-			SCR_HintManagerComponent.ShowCustomHint("You already have a trip", "Travel", 1, true);
+			SCR_HintManagerComponent.ShowCustomHint("You already have a trip", UTR_TRAVEL_HEADING, 1, true);
 			return;
 		}
 
@@ -77,7 +79,7 @@ modded class SCR_PlayerController
 		if (!tripId)
 		{
 			m_bUTRRequestPending = false;
-			SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 2, true);
+			SCR_HintManagerComponent.ShowCustomHint(reason, UTR_TRAVEL_HEADING, 2, true);
 			return;
 		}
 
@@ -92,7 +94,7 @@ modded class SCR_PlayerController
 		else
 		{
 			UTR_StopTrip();
-			SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 3, true);
+			SCR_HintManagerComponent.ShowCustomHint(reason, UTR_TRAVEL_HEADING, 3, true);
 		}
 	}
 
@@ -142,7 +144,7 @@ modded class SCR_PlayerController
 
 	protected void UTR_ShowTripHint(string text, float duration)
 	{
-		m_UTRHint = SCR_HintUIInfo.CreateInfo(text, "Travel", duration, EHint.UNDEFINED, EFieldManualEntryId.NONE, false);
+		m_UTRHint = SCR_HintUIInfo.CreateInfo(text, UTR_TRAVEL_HEADING, duration, EHint.UNDEFINED, EFieldManualEntryId.NONE, false);
 		SCR_HintManagerComponent.ShowHint(m_UTRHint, true);
 	}
 
@@ -178,7 +180,7 @@ modded class SCR_PlayerController
 		int tripId = m_iUTRTrip;
 		UTR_StopTrip();
 		Rpc(RpcAsk_UTR_TravelCancel, tripId, reason);
-		SCR_HintManagerComponent.ShowCustomHint(reason, "Travel", 3, true);
+		SCR_HintManagerComponent.ShowCustomHint(reason, UTR_TRAVEL_HEADING, 3, true);
 	}
 
 	protected void UTR_StopTrip()
