@@ -101,7 +101,7 @@ modded class SCR_PlayerController
 	void UTR_SendTravelMove(int tripId, UTR_TunnelSite site, int index)
 	{
 		array<float> radiusCoordinates = {};
-		if (UTR_TunnelRules.IsRadiusSite(site.m_iNumber))
+		if (UTR_TunnelRules.IsRadiusSite(site.m_iNumber) || (UTR_TunnelRules.HasRingFallback(site.m_iNumber) && index >= site.m_iNamedLandings))
 		{
 			foreach (vector point : site.m_aLandings)
 			{
@@ -119,8 +119,24 @@ modded class SCR_PlayerController
 		if (this != GetGame().GetPlayerController() || !UTR_TravelRules.MatchesTrip(m_iUTRTrip, tripId) || UTR_CancelIfInvalid())
 			return;
 
-		bool radiusSite = UTR_TunnelRules.IsRadiusSite(site);
-		if (radiusSite && (!radiusCoordinates || radiusCoordinates.Count() != UTR_TunnelRules.MAX_LANDINGS * 3))
+		bool useCoordinates = UTR_TunnelRules.IsRadiusSite(site);
+		if (UTR_TunnelRules.HasRingFallback(site))
+		{
+			UTR_TunnelNetwork network = UTR_TunnelNetwork.GetShared();
+			UTR_TunnelSite destination;
+			if (network)
+				destination = network.FindSite(site);
+			if (!destination || index < 0)
+			{
+				UTR_CancelTrip("That destination is unavailable");
+				return;
+			}
+			useCoordinates = index >= destination.m_iNamedLandings;
+		}
+		int count;
+		if (radiusCoordinates)
+			count = radiusCoordinates.Count();
+		if ((useCoordinates && !UTR_TunnelRules.ValidCoordinateList(count, index)) || (!useCoordinates && count != 0))
 		{
 			UTR_CancelTrip("That destination is unavailable");
 			return;
@@ -130,7 +146,7 @@ modded class SCR_PlayerController
 		if (!UTR_TunnelMover.MoveLocalPlayer(position, yaw))
 			return;
 
-		if (radiusSite)
+		if (useCoordinates)
 		{
 			array<vector> radiusLandings = {};
 			for (int coord = 0; coord < radiusCoordinates.Count(); coord += 3)
