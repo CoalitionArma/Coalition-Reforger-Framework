@@ -74,6 +74,30 @@ $grp GenericEntity {
  utr_tun_1_land_5 {
   coords 825.137 179.312 4475.08
  }
+ utr_tun_1_land_6 {
+  coords 825.11 179.11 4484.97
+  angles 0 -176.4 0
+ }
+ utr_tun_1_land_7 {
+  coords 829.49 179.11 4477.67
+  angles 0 -50.1 0
+ }
+ utr_tun_1_land_8 {
+  coords 824.84 179.11 4477.06
+  angles 0 42.3 0
+ }
+ utr_tun_1_land_9 {
+  coords 825.22 179.11 4486.54
+  angles 0 178.2 0
+ }
+ utr_tun_1_land_10 {
+  coords 825.29 179.11 4487.92
+  angles 0 -177.8 0
+ }
+ utr_tun_1_land_11 {
+  coords 823.31 179.11 4479.79
+  angles 0 97.4 0
+ }
  utr_tun_1_exit_1 {
   coords 824.6 182.514 4501.22
   angles 0 -173.803 0
@@ -114,6 +138,34 @@ $grp GenericEntity {
   coords 498.798 0.65 4115.3
   angles 0 89.929 0
  }
+ utr_tun_3_land_5 {
+  coords 497.43 0.54 4113.84
+  angles 0 -61.1 0
+ }
+ utr_tun_3_land_6 {
+  coords 493.95 0.24 4117.19
+  angles 0 -82.1 0
+ }
+ utr_tun_3_land_7 {
+  coords 492.38 0.47 4119.99
+  angles 0 -156.2 0
+ }
+ utr_tun_3_land_8 {
+  coords 496.31 0.45 4110.70
+  angles 0 -39.1 0
+ }
+ utr_tun_3_land_9 {
+  coords 501.21 0.45 4114.42
+  angles 0 -74.5 0
+ }
+ utr_tun_3_land_10 {
+  coords 496.01 0.23 4114.01
+  angles 0 -69.0 0
+ }
+ utr_tun_3_land_11 {
+  coords 491.93 0.84 4111.73
+  angles 0 -22.1 0
+ }
  utr_tun_3_exit_1 {
   coords 514.929 2.268 4115.32
   angles 0 -91.368 0
@@ -137,6 +189,46 @@ $grp GenericEntity {
  utr_tun_4_land_5 {
   coords 1680.19 3.03 3629.72
   angles 0 178.6 0
+ }
+ utr_tun_4_land_6 {
+  coords 1678.81 3.38 3638.28
+  angles 0 -177.8 0
+ }
+ utr_tun_4_land_7 {
+  coords 1678.68 3.47 3646.69
+  angles 0 -175.1 0
+ }
+ utr_tun_4_land_8 {
+  coords 1678.67 3.42 3651.76
+  angles 0 -178.6 0
+ }
+ utr_tun_4_land_9 {
+  coords 1676.81 3.08 3626.72
+  angles 0 75.9 0
+ }
+ utr_tun_4_land_10 {
+  coords 1684.14 3.38 3627.00
+  angles 0 -81.7 0
+ }
+ utr_tun_4_land_11 {
+  coords 1688.91 3.42 3626.73
+  angles 0 -80.6 0
+ }
+ utr_tun_4_land_12 {
+  coords 1678.42 2.97 3630.13
+  angles 0 3.6 0
+ }
+ utr_tun_4_land_13 {
+  coords 1678.95 2.93 3634.17
+  angles 0 -171.6 0
+ }
+ utr_tun_4_land_14 {
+  coords 1680.61 3.30 3632.82
+  angles 0 -142.3 0
+ }
+ utr_tun_4_land_15 {
+  coords 1679.54 3.04 3628.50
+  angles 0 -75.2 0
  }
  utr_tun_4_exit_1 {
   coords 1649.82 0.248 3601.72
@@ -182,6 +274,26 @@ $grp GenericEntity {
  utr_tun_5_land_4 {
   coords 619.753 1.467 3259.12
  }
+ utr_tun_5_land_5 {
+  coords 622.26 0.06 3276.12
+  angles 0 -47.3 0
+ }
+ utr_tun_5_land_6 {
+  coords 621.06 0.63 3282.37
+  angles 0 0.2 0
+ }
+ utr_tun_5_land_7 {
+  coords 620.77 0.52 3293.26
+  angles 0 -29.0 0
+ }
+ utr_tun_5_land_8 {
+  coords 620.71 0.52 3296.52
+  angles 0 -141.3 0
+ }
+ utr_tun_5_land_9 {
+  coords 619.99 0.41 3263.65
+  angles 0 12.1 0
+ }
  utr_tun_5_exit_1 {
   coords 627.083 10.957 3214.35
   angles 0 -6.92 0
@@ -206,6 +318,30 @@ $grp GenericEntity {
   coords 1532.05 14.91 4305.79
   angles 0 132.2 0
  }
+ utr_tun_6_land_4 {
+  coords 1536.87 14.97 4305.08
+  angles 0 -85.3 0
+ }
+ utr_tun_6_land_5 {
+  coords 1535.34 14.88 4303.50
+  angles 0 -45.2 0
+ }
+ utr_tun_6_land_6 {
+  coords 1535.34 14.93 4305.99
+  angles 0 -125.7 0
+ }
+ utr_tun_6_land_7 {
+  coords 1533.77 15.10 4307.72
+  angles 0 -170.0 0
+ }
+ utr_tun_6_land_8 {
+  coords 1530.72 14.89 4305.46
+  angles 0 110.0 0
+ }
+ utr_tun_6_land_9 {
+  coords 1533.77 14.92 4303.86
+  angles 0 -35.2 0
+ }
  utr_tun_8_land_1 {
   coords 1376.38 0.20 3963.85
   angles 0 138.7 0
@@ -218,9 +354,37 @@ $grp GenericEntity {
   coords 1377.215 0.13 3963.145
   angles 0 137.9 0
  }
+ utr_tun_8_land_4 {
+  coords 1379.08 0.06 3962.71
+  angles 0 125.5 0
+ }
+ utr_tun_8_land_5 {
+  coords 1379.95 0.06 3959.42
+  angles 0 138.4 0
+ }
+ utr_tun_8_land_6 {
+  coords 1382.59 0.06 3958.76
+  angles 0 46.7 0
+ }
+ utr_tun_8_land_7 {
+  coords 1384.94 0.06 3957.92
+  angles 0 15.1 0
+ }
+ utr_tun_8_land_8 {
+  coords 1383.29 0.03 3955.73
+  angles 0 29.7 0
+ }
+ utr_tun_8_land_9 {
+  coords 1381.71 0.06 3957.94
+  angles 0 58.2 0
+ }
+ utr_tun_8_land_10 {
+  coords 1385.48 0.25 3960.34
+  angles 0 40.4 0
+ }
  utr_tun_8_exit_1 {
-  coords 1388.9 2.295703125 4009.3
-  angles 0 3.7 0
+  coords 1389.11 2.19 4009.11
+  angles 0 -4.0 0
  }
  utr_tun_8_route_1_1 {
   coords 1384.2 0.5232 3958.8
