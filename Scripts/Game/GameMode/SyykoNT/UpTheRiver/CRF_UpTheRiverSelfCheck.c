@@ -1804,7 +1804,7 @@ class CRF_UpTheRiverSelfCheck
 	{
 		Expect("tunnel_label_defaults", UTR_TunnelRules.GetLabel(1, null) == "HQ bunker" && UTR_TunnelRules.GetLabel(2, null) == "Prison camp" && UTR_TunnelRules.GetLabel(3, null) == "Bone cave" && UTR_TunnelRules.GetLabel(4, null) == "Cache A Tunnels" && UTR_TunnelRules.GetLabel(5, null) == "Cache B Tunnels",
 			"default labels of sites 1 to 5");
-		Expect("tunnel_label_sites_8_9", UTR_TunnelRules.GetLabel(8, null) == "Site 8" && UTR_TunnelRules.GetLabel(9, null) == "Site 9", "numbered defaults");
+		Expect("tunnel_label_sites_8_9", UTR_TunnelRules.GetLabel(8, null) == "Cache C Tunnels" && UTR_TunnelRules.GetLabel(9, null) == "Site 9", "site 8 and 9 defaults");
 		Expect("tunnel_label_site_6_default", UTR_TunnelRules.GetLabel(6, null) == "Site 6", "site 6 default");
 
 		array<string> custom = {"Command post", "", "Skull cave"};
@@ -1841,6 +1841,7 @@ class CRF_UpTheRiverSelfCheck
 		Expect("travel_slot_site_7", UTR_TunnelRules.SiteOfObject("utr_tun_7") == 7, "object name resolves");
 		Expect("travel_no_actions_invalid_site", UTR_TunnelRules.GetSlotDestination(network, 10, 1) == -1, "missing origin does not offer travel");
 		Expect("travel_cache_c_label", UTR_TunnelRules.ActionLabel(7, null) == "Travel to Cache C Hutts Tunnels", "default label");
+		Expect("travel_site_8_label", UTR_TunnelRules.ActionLabel(8, null) == "Travel to Cache C Tunnels", "default label");
 		array<string> labels = {"HQ", "", "", "", "", "", "Surface cache"};
 		Expect("travel_cache_c_label_override", UTR_TunnelRules.ActionLabel(7, labels) == "Travel to Surface cache", "mission override");
 

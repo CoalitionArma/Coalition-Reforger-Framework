@@ -208,6 +208,7 @@ class UTR_TunnelRules
 			case 4: return "Cache A Tunnels";
 			case 5: return "Cache B Tunnels";
 			case 7: return "Cache C Hutts Tunnels";
+			case 8: return "Cache C Tunnels";
 		}
 
 		return string.Format("Site %1", site);
