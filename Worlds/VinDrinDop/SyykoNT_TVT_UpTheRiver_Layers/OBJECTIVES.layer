@@ -262,6 +262,26 @@ $grp GenericEntity {
  utr_tun_4_route_2_6 {
   coords 1597.65 1.255 3624.31
  }
+ utr_tun_4_exit_3 {
+  coords 1700.55 4.01 3665.82
+  angles 0 -98.3 0
+ }
+ utr_tun_4_exit_4 {
+  coords 1679.29 4.08 3641.54
+  angles 0 72.4 0
+ }
+ utr_tun_4_route_4_1 {
+  coords 1673.64 0.77 3628.28
+ }
+ utr_tun_4_route_4_2 {
+  coords 1679.00 1.86 3627.77
+ }
+ utr_tun_4_route_4_3 {
+  coords 1678.25 1.38 3629.53
+ }
+ utr_tun_4_route_4_4 {
+  coords 1674.91 1.28 3631.07
+ }
  utr_tun_5_land_1 {
   coords 621.486 0.24 3277.51
  }

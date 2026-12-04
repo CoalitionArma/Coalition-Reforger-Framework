@@ -123,10 +123,10 @@ class CRF_UpTheRiverTunnelMap
 	protected static const int MAX_SITES				= UTR_TunnelRules.MAX_SITES;
 	protected static const int MAX_EXITS				= 6;	//!< Entrances and exits per site
 	protected static const int MAX_ROUTE_POINTS			= 64;
-	// OBJECTIVES has seven live sites, with 1/1/2/3/1 exits at sites 1/3/4/5/8 and one route per exit.
+	// OBJECTIVES has seven live sites, with 1/1/4/3/1 exits at sites 1/3/4/5/8 and one route per exit.
 	protected static const int PROBE_SITES = 7;
-	protected static const int PROBE_EXITS = 8;
-	protected static const int PROBE_ROUTES = 8;
+	protected static const int PROBE_EXITS = 10;
+	protected static const int PROBE_ROUTES = 10;
 	protected static const float ROUTE_WIDTH			= 4;
 	protected static const float OUTLINE_WIDTH			= 2;
 	protected static const float POINT_HALF_SIZE		= 9;
