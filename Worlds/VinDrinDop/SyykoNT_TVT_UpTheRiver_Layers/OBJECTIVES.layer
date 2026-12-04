@@ -291,6 +291,10 @@ $grp GenericEntity {
   angles 0 -141.3 0
  }
  utr_tun_5_land_9 {
+  coords 620.51 0.29 3270.11
+  angles 0 8.6 0
+ }
+ utr_tun_5_land_10 {
   coords 619.99 0.41 3263.65
   angles 0 12.1 0
  }
@@ -335,12 +339,24 @@ $grp GenericEntity {
   angles 0 -170.0 0
  }
  utr_tun_6_land_8 {
+  coords 1532.08 14.94 4306.66
+  angles 0 142.5 0
+ }
+ utr_tun_6_land_9 {
   coords 1530.72 14.89 4305.46
   angles 0 110.0 0
  }
- utr_tun_6_land_9 {
+ utr_tun_6_land_10 {
   coords 1533.77 14.92 4303.86
   angles 0 -35.2 0
+ }
+ utr_tun_6_land_11 {
+  coords 1533.12 17.65 4307.59
+  angles 0 135.3 0
+ }
+ utr_tun_6_land_12 {
+  coords 1535.87 17.65 4304.60
+  angles 0 -82.8 0
  }
  utr_tun_8_land_1 {
   coords 1376.38 0.20 3963.85
