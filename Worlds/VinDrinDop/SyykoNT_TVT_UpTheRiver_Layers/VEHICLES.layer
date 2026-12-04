@@ -59,12 +59,12 @@ COA_VehicleSpawner utr_sampan_vc_6 : "{8A85A4193BD323FD}PrefabsMissionMaking/Spa
  m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
 }
 COA_VehicleSpawner utr_sampan_vc_7 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
- coords 1764.48 1.99 3529.58
+ coords 1764.48 0.413275 3529.58
  angles 0 -133.4 0
  m_rVehicle "{B7C5E07A471A6543}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Small_MG.et"
 }
 COA_VehicleSpawner utr_sampan_vc_8 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
- coords 1757.61 1.99 3512.62
+ coords 1757.61 0.509769 3512.62
  angles 0 -153.7 0
  m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
 }
