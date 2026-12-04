@@ -205,6 +205,9 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	[Attribute("", UIWidgets.Auto, "Names shown on the tunnel teleport actions, entry 1 for tunnel site 1 and so on (utr_tun_<n>). An empty or missing entry uses the default: HQ bunker, Prison camp, Bone cave, Cache A Tunnels, Cache B Tunnels, Hill House, (entry 7 unused, site removed), Cache C Tunnels, then Site <n>.", category: "Up The River - Tunnels")]
 	ref array<string> m_aTunnelSiteLabels;
 
+	[Attribute("30", UIWidgets.EditBox, "Minutes after safe start ends before the weather turns to a heavy thunderstorm. 0 or less turns it off.", category: "UTR Weather")]
+	protected int m_iStormDelayMinutes;
+
 	//===================================================================================
 	// RUNTIME STATE
 	//===================================================================================
@@ -215,6 +218,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected int m_iCurrentCacheIndex = -1;
 
 	//! Server only
+	protected ref UTR_Storm m_Storm;
 	protected bool m_bStartCountRecorded;
 	protected int m_iStartingAttackers;
 	protected bool m_bExfilCheckRunning;
@@ -268,6 +272,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (SCR_Global.IsEditMode() || !Replication.IsServer())
 			return;
 
+		m_Storm = new UTR_Storm(m_iStormDelayMinutes);
 		m_TravelGamemode = COA_Gamemode.GetInstance();
 		if (m_TravelGamemode)
 		{
@@ -600,6 +605,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	//------------------------------------------------------------------------------------------------
 	protected void ServerPoll()
 	{
+		m_Storm.Tick(IsRoundLive());
 		if (IsRoundLive())
 			RecordStartingAttackers();
 

@@ -63,9 +63,33 @@ class CRF_UpTheRiverSelfCheck
 		CheckFallTracking();
 		CheckFallBurst();
 		CheckFallRecovery();
+		CheckStorm();
 
 		Print(string.Format("[UTR_SELFCHECK] DONE passed=%1 failed=%2", s_iPassed, s_iFailed));
 		return s_iFailed;
+	}
+
+	protected static void CheckStorm()
+	{
+		Expect("storm_not_before_live", !UTR_Storm.ShouldStart(false, false, 1800000, 1800000), "still in safe start");
+		Expect("storm_not_before_delay", !UTR_Storm.ShouldStart(true, false, 1799999, 1800000), "one ms early");
+		Expect("storm_starts_at_delay", UTR_Storm.ShouldStart(true, false, 1800000, 1800000), "exact delay");
+		Expect("storm_starts_after_delay", UTR_Storm.ShouldStart(true, false, 1800001, 1800000), "one ms late");
+		Expect("storm_only_once", !UTR_Storm.ShouldStart(true, true, 1800001, 1800000), "already started");
+		Expect("storm_delay_default_30min", UTR_Storm.DelayMs(30, 0) == 1800000, "30 minutes");
+		Expect("storm_delay_cli_override", UTR_Storm.DelayMs(30, 90) == 90000, "90 seconds");
+
+		TimeAndWeatherManagerEntity manager;
+		if (Replication.IsServer() && GetGame())
+			manager = UTR_Storm.GetWeatherManager();
+		if (!manager)
+		{
+			Print("[UTR_SELFCHECK] SKIP storm_state_exists | no server weather manager");
+			return;
+		}
+		array<string> names = {};
+		bool exists = UTR_Storm.HasStorm(manager, names);
+		Expect("storm_state_exists", exists, string.Join(", ", names, true));
 	}
 
 	//------------------------------------------------------------------------------------------------
