@@ -246,7 +246,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_aStartingWeatherAndTime {
     SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
      m_sWeatherPresetName "Rainy"
-     m_iStartingHour 16
+     m_iStartingHour 14
      m_iStartingMinutes 50
     }
    }
@@ -318,7 +318,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
   COA_MissionDescriptor "{6ADAF2D19FDE78AC}" {
    m_sTitle "Administration"
-   m_sTextData "It rains for the whole mission. Only RTOs and the SEAL Radioman carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp. Station radios are placed in the VC HQ bunker, at the prison camp HQ, and at THUNDER's firebase."
+   m_sTextData "It rains from the start. 30 minutes after safe start ends, a heavy thunderstorm rolls in. Only RTOs and the SEAL Radioman carry radios. The weapons caches go down in order: A, B, C, and last D, the prison camp. Station radios are placed in the VC HQ bunker, at the prison camp HQ, and at THUNDER's firebase."
    m_aFactionKeys {
     "BLUFOR"
     "OPFOR"
