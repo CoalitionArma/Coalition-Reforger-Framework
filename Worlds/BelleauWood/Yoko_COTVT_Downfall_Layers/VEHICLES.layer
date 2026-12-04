@@ -1,0 +1,84 @@
+GenericEntity : "{971302B9970AA871}PrefabsMissionMaking/Systems/VehicleDepot/OPFORVehicleDepot.et" {
+ components {
+  CRF_VehicleDepot "{6A3144F111246FC7}" {
+   m_iSpawnPointCount 1
+   m_fSpawnDistance 9
+   m_fVehicleFacingOffset -90
+   m_bEnableSpawnVisuals 1
+   m_aVehicles {
+    CRF_VehicleDepotVehicle "{6A3144F111246FCE}" {
+     m_sVehicleName "TIGR (KORD)"
+     m_sVehiclePrefab "{7A16FB788DAD3992}Prefabs/Vehicles/Wheeled/TIGR/KORD/GAZ_TIGR_v2_KORD_Green.et"
+     m_eCostType USES
+    }
+   }
+  }
+ }
+ coords 7382.194 111.402 10639.387
+ angles 0 102.111 0
+}
+$grp GenericEntity : "{A1B39EC24892B0D8}PrefabsMissionMaking/Systems/VehicleDepot/BLUFORVehicleDepot.et" {
+ {
+  components {
+   CRF_VehicleDepot "{6A3144F0F94232BA}" {
+    m_iSpawnPointCount 1
+    m_fSpawnDistance 12
+    m_eSpawnPattern LINE
+    m_fSpawnSpacing 7
+    m_fVehicleFacingOffset 90
+    m_bEnableSpawnVisuals 1
+    m_aVehicles {
+     CRF_VehicleDepotVehicle "{6A3144F0F94232A9}" {
+      m_sVehicleName "F35 Lighting"
+      m_sVehiclePrefab "{56B604EE4DC3274D}Prefabs/F35/F35 Lighting ll.et"
+      m_eCostType USES
+      m_iCost 10
+     }
+    }
+   }
+  }
+  coords 10195.903 216.469 4322.789
+ }
+ {
+  components {
+   CRF_VehicleDepot "{6A3144F0F94232BA}" {
+    m_iSpawnPointCount 1
+    m_fSpawnDistance 20
+    m_fSpawnSpacing 7
+    m_fVehicleFacingOffset 90
+    m_bEnableSpawnVisuals 1
+    m_aVehicles {
+     CRF_VehicleDepotVehicle "{6A3144F0F94232A9}" {
+      m_sVehicleName "MV-75 DAP"
+      m_sVehiclePrefab "{6B4D75DAD0000007}Prefabs/Vehicles/Helicopters/MV75/DAP/MV_75_DAP.et"
+      m_eCostType USES
+      m_iCost 10
+     }
+    }
+   }
+  }
+  coords 10211.778 216.469 4350.583
+  angles 0 -94.61 0
+ }
+ {
+  components {
+   CRF_VehicleDepot "{6A3144F0F94232BA}" {
+    m_iSpawnPointCount 1
+    m_fSpawnDistance 15
+    m_eSpawnPattern LINE
+    m_fSpawnSpacing 7
+    m_bEnableSpawnVisuals 1
+    m_aVehicles {
+     CRF_VehicleDepotVehicle "{6A3144F0F94232A9}" {
+      m_sVehicleName "F35 Lighting"
+      m_sVehiclePrefab "{56B604EE4DC3274D}Prefabs/F35/F35 Lighting ll.et"
+      m_eCostType USES
+      m_iCost 10
+     }
+    }
+   }
+  }
+  coords 10213.575 216.469 4265.336
+  angles 0 90.94 0
+ }
+}
