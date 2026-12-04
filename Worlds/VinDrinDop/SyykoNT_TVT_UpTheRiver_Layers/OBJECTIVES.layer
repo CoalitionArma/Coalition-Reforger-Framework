@@ -58,9 +58,6 @@ GenericEntity utr_resp_crate_vc_prison : "{587076AAD5B4A6E6}Prefabs/Props/Milita
  }
  coords 113.38 11.438 3992.77
 }
-GenericEntity utr_vc_home_flag : "{B014627DDB7FB69B}Prefabs/SyykoNT/UpTheRiver/UTR_FlagPole_VC.et" {
- coords 815.83 183.268 4519.53
-}
 $grp GenericEntity {
  utr_tun_1_land_1 {
   coords 822.274 179.311 4478.07

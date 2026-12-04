@@ -33,9 +33,9 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     "utr_cache_3"
     "utr_cache_4"
    }
-   m_bEnableTeleportFlags 1
+   m_bEnableTeleportFlags 0
    m_rFlagPolePrefab "{B014627DDB7FB69B}Prefabs/SyykoNT/UpTheRiver/UTR_FlagPole_VC.et"
-   m_sDefenderHomeFlagName "utr_vc_home_flag"
+   m_sDefenderHomeFlagName ""
    m_bRespawnOnCacheDestroyed 0
    m_sAttackerDefaultSpawnName "utr_spawn_blufor_start"
    m_sDefenderDefaultSpawnName "utr_spawn_vc_start"
@@ -299,8 +299,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     "Defend the four weapons caches. The Americans must destroy them in order: A, B, C, and last the prison camp, D. Keep them from getting back to their ship before time runs out."\
     ""\
     "EXECUTION"\
-    "Every VC carries a tunnel map. After safe start, use the tunnel objects at the HQ bunker and each tunnel or village to move between tunnel sites. The map shows the tunnels and travel points."\
-    "The flag at your home base also takes you to the flag at any cache still standing, unless Americans are near either flag."\
+    "Every VC carries a tunnel map. After safe start, use the travel points (ladder, hatches and vine walls) at the HQ bunker, the caches and the villages to move between tunnel sites. The map shows every travel point and exit. There is no flag pole teleport."\
     "Every cache that falls brings a reinforcement wave."\
     "Americans who die after cache C wake up as prisoners in the cages. Keep the gates shut. Do not kill any prisoners."\
     "Only RTOs carry radios. Your squad and platoon leaders show on the map to reflect the VC's intimate jungle knowledge and thorough planning."
