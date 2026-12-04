@@ -476,3 +476,7 @@ GenericEntity utr_tun_5_b : "{E6950128FC8A2009}Prefabs/SyykoNT/UpTheRiver/UTR_Tu
  coords 620.45 0.63 3290.71
  angles 90 0 0
 }
+GenericEntity utr_tun_9 : "{E6950128FC8A2009}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Hatch.et" {
+ coords 1349.49 9.61 2936.07
+ angles 90 0 0
+}

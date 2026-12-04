@@ -383,7 +383,7 @@ class UTR_TravelService
 		UTR_TunnelSite site = trip.m_Destination.m_Site;
 		if (!trip.m_Origin || UTR_TunnelRules.GetSlotDestination(m_Network, trip.m_iSource, trip.m_iSlot) != site.m_iNumber)
 			return "That destination is unavailable";
-		if (UTR_TunnelRules.IsRadiusSite(site.m_iNumber) && site.m_aLandings.Count() != UTR_TunnelRules.MAX_LANDINGS)
+		if (UTR_TunnelRules.IsRadiusSite(site.m_iNumber) && (site.m_aLandings.IsEmpty() || site.m_aLandings.Count() > UTR_TunnelRules.RIVER_RING_COUNT))
 			return "That destination is unavailable";
 
 		return "";

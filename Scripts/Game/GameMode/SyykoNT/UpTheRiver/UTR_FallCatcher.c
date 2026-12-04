@@ -53,7 +53,7 @@ class UTR_FallRules
 
 	static bool IsTrackedSite(int site)
 	{
-		return site >= 1 && site <= UTR_TunnelRules.MAX_SITES && !UTR_TunnelRules.IsRemovedSite(site);
+		return site >= 1 && site <= UTR_TunnelRules.MAX_SITES && !UTR_TunnelRules.IsRemovedSite(site) && !UTR_TunnelRules.IsRadiusSite(site);
 	}
 
 	static bool ShouldWarn(int waitedMs, bool warned)

@@ -20,8 +20,21 @@ class UTR_TunnelSpotSource
 
 	void BuildRadiusLandings(vector hatch, array<vector> landings)
 	{
-		for (int i = 0; i < UTR_TunnelRules.MAX_LANDINGS; i++)
-			landings.Insert(UTR_TunnelRules.RingPoint(hatch, i));
+		for (int i = 0; i < UTR_TunnelRules.RIVER_RING_COUNT; i++)
+		{
+			vector raw = UTR_TunnelRules.RiverRingPoint(hatch, i);
+			vector point;
+			if (SnapRiverPoint(raw, point) && UTR_TunnelRules.IsValidRadiusSnap(hatch, raw, point, UTR_TunnelRules.RIVER_ARRIVAL_RADIUS) && UTR_TunnelRules.KeepFallbackPoint(hatch, point, landings))
+				landings.Insert(point);
+		}
+		if (landings.IsEmpty())
+			landings.Insert(hatch);
+	}
+
+	bool SnapRiverPoint(vector raw, out vector point)
+	{
+		point = raw;
+		return true;
 	}
 
 	bool FindFallbackPoint(vector hatch, int index, out vector point)
@@ -57,17 +70,16 @@ class UTR_TunnelWorldSpots : UTR_TunnelSpotSource
 		if (!Replication.IsServer())
 			return;
 
-		BaseWorld world = GetGame().GetWorld();
 		super.BuildRadiusLandings(hatch, landings);
-		foreach (int index, vector raw : landings)
-		{
-			raw[1] = world.GetSurfaceY(raw[0], raw[2]);
-			vector snapped;
-			if (SCR_WorldTools.FindEmptyTerrainPosition(snapped, raw, 0.5) && UTR_TunnelRules.IsValidRadiusSnap(hatch, raw, snapped))
-				landings[index] = snapped;
-			else
-				landings[index] = raw;
-		}
+		if (landings.Count() == 1 && landings[0] == hatch)
+			Print("[UTR_Travel] SETUP: utr_tun_9 has no clear arrival points; using the hatch.", LogLevel.WARNING);
+	}
+
+	override bool SnapRiverPoint(vector raw, out vector point)
+	{
+		// Trace from above the marked floor, not from the terrain below it.
+		raw[1] = raw[1] + 1;
+		return SCR_WorldTools.FindEmptyTerrainPosition(point, raw, 0.5);
 	}
 
 	override bool FindFallbackPoint(vector hatch, int index, out vector point)
@@ -118,13 +130,16 @@ class UTR_TunnelSite
 //! Pure rules of the tunnel network. No world, no player.
 class UTR_TunnelRules
 {
-	static const int MAX_SITES						= 8;
+	static const int MAX_SITES						= 9;
 	static const int MAX_LANDINGS					= 5;
 	static const int MAX_NAMED_LANDINGS				= 15;
 
 	static const float ARRIVAL_RADIUS				= 4;
 	static const int FALLBACK_RING_COUNT = 8;
 	static const float FALLBACK_RING_RADIUS = 3;
+	static const int RIVER_RING_COUNT = 8;
+	static const float RIVER_RING_RADIUS = 3.5;
+	static const float RIVER_ARRIVAL_RADIUS = 5;
 	static const int RESCUE_EXIT					= -1;		//!< ChooseRescue: go to the site's exit
 	static const float FALL_TOLERANCE				= 1.5;		//!< Metres below the landing spot before the guard moves a player
 	static const int GUARD_STAGE_1_MS				= 1500;
@@ -139,10 +154,15 @@ class UTR_TunnelRules
 		return site == 7;
 	}
 
-	// No radius site remains after site 7 was removed.
 	static bool IsRadiusSite(int site)
 	{
-		return false;
+		return site == 9;
+	}
+
+	static vector RiverRingPoint(vector hatch, int index)
+	{
+		float angle = Math.PI2 * index / RIVER_RING_COUNT;
+		return hatch + Vector(Math.Cos(angle) * RIVER_RING_RADIUS, 0, Math.Sin(angle) * RIVER_RING_RADIUS);
 	}
 
 	static vector RingPoint(vector hatch, int index)
@@ -182,18 +202,18 @@ class UTR_TunnelRules
 		return count > 0 && count <= Math.Max(MAX_NAMED_LANDINGS, MAX_LANDINGS + FALLBACK_RING_COUNT) * 3 && count % 3 == 0 && index >= 0 && index < count / 3;
 	}
 
-	static bool IsInArrivalRing(vector hatch, vector point)
+	static bool IsInArrivalRing(vector hatch, vector point, float radius = ARRIVAL_RADIUS)
 	{
 		hatch[1] = point[1];
 		float distanceSq = vector.DistanceSq(hatch, point);
-		return distanceSq >= 1 && distanceSq <= ARRIVAL_RADIUS * ARRIVAL_RADIUS;
+		return distanceSq >= 1 && distanceSq <= radius * radius;
 	}
 
-	static bool IsValidRadiusSnap(vector hatch, vector raw, vector snapped)
+	static bool IsValidRadiusSnap(vector hatch, vector raw, vector snapped, float radius = ARRIVAL_RADIUS)
 	{
 		// Limit the horizontal shift so two neighbouring points cannot snap together.
 		raw[1] = snapped[1];
-		return vector.DistanceSq(raw, snapped) <= 0.25 && IsInArrivalRing(hatch, snapped);
+		return vector.DistanceSq(raw, snapped) <= 0.25 && IsInArrivalRing(hatch, snapped, radius);
 	}
 
 	static string LandingWarning(array<vector> points, int count = -1)
@@ -284,6 +304,7 @@ class UTR_TunnelRules
 			case 5: return "Cache B Tunnels";
 			case 6: return "Hill House";
 			case 8: return "Cache C Tunnels";
+			case 9: return "River Village";
 		}
 
 		return string.Format("Site %1", site);
@@ -460,7 +481,12 @@ class UTR_TunnelNetwork
 				{
 					source.BuildRadiusLandings(position, site.m_aLandings);
 					foreach (vector point : site.m_aLandings)
-						site.m_aLandingYaws.Insert(yaw);
+					{
+						float landingYaw = hatchYaw;
+						if (point != position)
+							landingYaw = Math.Atan2(point[0] - position[0], point[2] - position[2]) * Math.RAD2DEG;
+						site.m_aLandingYaws.Insert(landingYaw);
+					}
 				}
 				network.m_aSites.Insert(site);
 				continue;
@@ -550,7 +576,7 @@ class UTR_TunnelNetwork
 		{
 			foreach (UTR_TunnelSite site : network.m_aSites)
 			{
-				if (!site.IsDestination())
+				if (!site.IsDestination() || UTR_TunnelRules.IsRadiusSite(site.m_iNumber))
 					continue;
 
 				string warning = UTR_TunnelRules.LandingWarning(site.m_aLandings, site.m_iNamedLandings);
