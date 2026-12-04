@@ -182,7 +182,7 @@ class CRF_UpTheRiverTunnelMap
 	//! The house and cache floor hatches have no tunnel exits.
 	protected static bool IsPointOnlySite(int n)
 	{
-		return n == 6 || n == 7 || n == 9;
+		return n == 6 || n == 7;
 	}
 
 	//------------------------------------------------------------------------------------------------

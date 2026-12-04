@@ -72,12 +72,19 @@ class UTR_TunnelSite
 	int m_iNumber;
 	bool m_bHasObject;							//!< utr_tun_<n> exists
 	vector m_vObjectPosition;
+	bool m_bHasObjectB;
+	vector m_vObjectPositionB;
 	bool m_bHasLanding1;						//!< utr_tun_<n>_land_1 exists: the site is a destination
 	ref array<vector> m_aLandings = {};			//!< Landing spots that exist, in order
 	ref array<float> m_aLandingYaws = {};
 	bool m_bHasExit;							//!< utr_tun_<n>_exit_1 exists
 	vector m_vExit;
 	float m_fExitYaw;
+
+	bool HasDeparture()
+	{
+		return m_bHasObject || m_bHasObjectB;
+	}
 
 	//------------------------------------------------------------------------------------------------
 	//! \return True when players can be sent here
@@ -94,7 +101,7 @@ class UTR_TunnelSite
 //! Pure rules of the tunnel network. No world, no player.
 class UTR_TunnelRules
 {
-	static const int MAX_SITES						= 10;
+	static const int MAX_SITES						= 8;
 	static const int MAX_LANDINGS					= 5;
 
 	static const float ARRIVAL_RADIUS				= 4;
@@ -159,6 +166,11 @@ class UTR_TunnelRules
 		return string.Format("utr_tun_%1", site);
 	}
 
+	static string ObjectNameB(int site)
+	{
+		return ObjectName(site) + "_b";
+	}
+
 	//------------------------------------------------------------------------------------------------
 	static string LandingName(int site, int landing)
 	{
@@ -177,7 +189,7 @@ class UTR_TunnelRules
 	{
 		for (int site = 1; site <= MAX_SITES; site++)
 		{
-			if (entityName == ObjectName(site))
+			if (entityName == ObjectName(site) || entityName == ObjectNameB(site))
 				return site;
 		}
 
@@ -207,6 +219,7 @@ class UTR_TunnelRules
 			case 3: return "Bone cave";
 			case 4: return "Cache A Tunnels";
 			case 5: return "Cache B Tunnels";
+			case 6: return "Hill House";
 			case 7: return "Cache C Hutts Tunnels";
 			case 8: return "Cache C Tunnels";
 		}
@@ -241,7 +254,7 @@ class UTR_TunnelRules
 		array<int> destinations = {};
 
 		UTR_TunnelSite owner = network.FindSite(ownerSite);
-		if (!owner || !owner.m_bHasObject)
+		if (!owner || !owner.HasDeparture())
 			return destinations;
 
 		foreach (UTR_TunnelSite site : network.m_aSites)
@@ -367,15 +380,22 @@ class UTR_TunnelNetwork
 			float yaw;
 			site.m_bHasObject = source.Find(UTR_TunnelRules.ObjectName(number), position, yaw);
 			site.m_vObjectPosition = position;
+			vector positionB;
+			float yawB;
+			site.m_bHasObjectB = source.Find(UTR_TunnelRules.ObjectNameB(number), positionB, yawB);
+			site.m_vObjectPositionB = positionB;
 
 			if (UTR_TunnelRules.IsRadiusSite(number))
 			{
-				if (!site.m_bHasObject)
+				if (!site.HasDeparture())
 					continue;
 
-				source.BuildRadiusLandings(position, site.m_aLandings);
-				foreach (vector point : site.m_aLandings)
-					site.m_aLandingYaws.Insert(yaw);
+				if (site.m_bHasObject)
+				{
+					source.BuildRadiusLandings(position, site.m_aLandings);
+					foreach (vector point : site.m_aLandings)
+						site.m_aLandingYaws.Insert(yaw);
+				}
 				network.m_aSites.Insert(site);
 				continue;
 			}
@@ -405,7 +425,7 @@ class UTR_TunnelNetwork
 				site.m_fExitYaw = yaw;
 			}
 
-			if (!site.m_bHasObject && highestFound == 0 && !site.m_bHasExit)
+			if (!site.HasDeparture() && highestFound == 0 && !site.m_bHasExit)
 				continue;
 
 			network.m_aSites.Insert(site);
