@@ -40,6 +40,7 @@
 // the earlier route's points and a point on that exit first, then its own points.
 // A site exists when it has an object, a landing spot 1 or any exit. Sites 2 and 6 are
 // point-only hatches: no exit is expected, but any placed exits and routes still draw.
+// Site 9 uses the hatch itself; named landings, exits and routes are ignored.
 // Site 7 is retired (UTR_TunnelRules.IsRemovedSite) and never read; site 8 keeps its number.
 // Other missing names that break a site or its routes are logged once as one warning;
 // whatever exists is drawn. Unplaced sites are not reported.
@@ -213,8 +214,8 @@ class CRF_UpTheRiverTunnelMap
 	protected static const int MAX_SITES				= UTR_TunnelRules.MAX_SITES;
 	protected static const int MAX_EXITS				= 6;	//!< Entrances and exits per site
 	protected static const int MAX_ROUTE_POINTS			= 64;
-	// OBJECTIVES has seven live sites, with 1/1/4/3/1 exits at sites 1/3/4/5/8 and one route per exit.
-	protected static const int PROBE_SITES = 7;
+	// OBJECTIVES has eight live sites, with 1/1/4/3/1 exits at sites 1/3/4/5/8 and one route per exit.
+	protected static const int PROBE_SITES = 8;
 	protected static const int PROBE_EXITS = 10;
 	protected static const int PROBE_ROUTES = 10;
 	protected static const float ROUTE_WIDTH			= 4;
@@ -281,6 +282,7 @@ class CRF_UpTheRiverTunnelMap
 			case 5: return "Cache B Tunnels";
 			case 6: return "Hill House";
 			case 8: return "Cache C Tunnels";
+			case 9: return "River Village";
 		}
 		return string.Empty;
 	}
@@ -313,10 +315,10 @@ class CRF_UpTheRiverTunnelMap
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The prison camp HQ hut hatch and house hatch need no exit.
+	//! These hatches need no exit.
 	protected static bool IsPointOnlySite(int n)
 	{
-		return n == 2 || n == 6;
+		return n == 2 || n == 6 || UTR_TunnelRules.IsRadiusSite(n);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -325,7 +327,10 @@ class CRF_UpTheRiverTunnelMap
 		vector objectPosition = vector.Zero;
 		vector landPosition = vector.Zero;
 		bool hasObject = names.FindPosition(PointName(n), objectPosition);
-		bool hasLand = names.FindPosition(LandName(n), landPosition);
+		bool radiusSite = UTR_TunnelRules.IsRadiusSite(n);
+		if (radiusSite && !hasObject)
+			return;
+		bool hasLand = !radiusSite && names.FindPosition(LandName(n), landPosition);
 		bool hasExtra;
 		for (int extra = 0; extra < 3; extra++)
 		{
@@ -340,7 +345,7 @@ class CRF_UpTheRiverTunnelMap
 
 		array<int> exitNumbers = {};
 		array<vector> exitPositions = {};
-		for (int j = 1; j <= MAX_EXITS; j++)
+		for (int j = 1; !radiusSite && j <= MAX_EXITS; j++)
 		{
 			vector exitPosition = vector.Zero;
 			if (names.FindPosition(ExitName(n, j), exitPosition))
