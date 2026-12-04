@@ -1820,7 +1820,7 @@ class CRF_UpTheRiverSelfCheck
 			AddTunnelSite(names, site, true, 5, true);
 		AddTunnelSite(names, 7, true, 0, false);
 		AddTunnelSite(names, 8, true, 2, false);
-		AddTunnelSite(names, 9, true, 0, false);
+		AddTunnelSite(names, 9, true, 4, false);
 
 		UTR_TunnelNetwork network = BuildTunnelTestNetwork(names);
 		for (int owner = 1; owner <= 9; owner++)
@@ -1846,22 +1846,27 @@ class CRF_UpTheRiverSelfCheck
 		Expect("travel_cache_c_label_override", UTR_TunnelRules.ActionLabel(7, labels) == "Travel to Surface cache", "mission override");
 
 		Expect("travel_hint_heading", SCR_PlayerController.UTR_TRAVEL_HEADING == "VC Tunnel Travel", "shared travel heading");
-		Expect("travel_radius_sites", UTR_TunnelRules.IsRadiusSite(7) && !UTR_TunnelRules.IsRadiusSite(8) && UTR_TunnelRules.IsRadiusSite(9), "cache hatches use rings, vines use named landings");
-		for (int ringSite = 7; ringSite <= 9; ringSite += 2)
+		Expect("travel_radius_sites", UTR_TunnelRules.IsRadiusSite(7) && !UTR_TunnelRules.IsRadiusSite(8) && !UTR_TunnelRules.IsRadiusSite(9), "only site 7 uses the ring");
+		UTR_TunnelSite radiusSite = network.FindSite(7);
+		bool validRing = radiusSite && radiusSite.IsDestination() && !radiusSite.m_bHasExit && radiusSite.m_aLandings.Count() == 5;
+		if (validRing)
 		{
-			UTR_TunnelSite radiusSite = network.FindSite(ringSite);
-			bool validRing = radiusSite && radiusSite.IsDestination() && !radiusSite.m_bHasExit && radiusSite.m_aLandings.Count() == 5;
-			if (validRing)
+			foreach (int index, vector point : radiusSite.m_aLandings)
 			{
-				foreach (int index, vector point : radiusSite.m_aLandings)
-				{
-					validRing = validRing && UTR_TunnelRules.IsInArrivalRing(radiusSite.m_vObjectPosition, point);
-					for (int next = index + 1; next < radiusSite.m_aLandings.Count(); next++)
-						validRing = validRing && vector.DistanceSq(point, radiusSite.m_aLandings[next]) >= 1;
-				}
+				validRing = validRing && UTR_TunnelRules.IsInArrivalRing(radiusSite.m_vObjectPosition, point);
+				for (int next = index + 1; next < radiusSite.m_aLandings.Count(); next++)
+					validRing = validRing && vector.DistanceSq(point, radiusSite.m_aLandings[next]) >= 1;
 			}
-			Expect(string.Format("travel_radius_ring_%1", ringSite), validRing, "five arrivals, 1 to 4 m from hatch, separated by at least 1 m");
 		}
+		Expect("travel_radius_ring_7", validRing, "five arrivals, 1 to 4 m from hatch, separated by at least 1 m");
+		UTR_TunnelSite nine = network.FindSite(9);
+		bool namedLandings = nine && nine.IsDestination() && nine.m_aLandings.Count() == 4;
+		if (namedLandings)
+		{
+			foreach (int i, vector landing : nine.m_aLandings)
+				namedLandings = namedLandings && vector.DistanceSq(landing, Vector(901 + i, 0, 0)) < 0.0001;
+		}
+		Expect("travel_site_9_named_landings", namedLandings, "four named arrivals in landing order");
 		Expect("travel_radius_snap_ok", UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "3 1 0"), "ground snap may shift half a metre horizontally");
 		Expect("travel_radius_snap_reject", !UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "4.01 0 0") && !UTR_TunnelRules.IsValidRadiusSnap(vector.Zero, "2.5 0 0", "0.99 0 0"), "reject displaced snap");
 
@@ -1929,7 +1934,7 @@ class CRF_UpTheRiverSelfCheck
 		bool tunnelsTracked = true;
 		for (int site = 1; site <= 6; site++)
 			tunnelsTracked = tunnelsTracked && UTR_FallRules.IsTrackedSite(site);
-		Expect("fall_tracked_sites", tunnelsTracked && !UTR_FallRules.IsTrackedSite(0) && !UTR_FallRules.IsTrackedSite(7) && UTR_FallRules.IsTrackedSite(8) && !UTR_FallRules.IsTrackedSite(9) && UTR_FallRules.IsTrackedSite(10) && !UTR_FallRules.IsTrackedSite(11), "only non-radius sites within bounds");
+		Expect("fall_tracked_sites", tunnelsTracked && !UTR_FallRules.IsTrackedSite(0) && !UTR_FallRules.IsTrackedSite(7) && UTR_FallRules.IsTrackedSite(8) && UTR_FallRules.IsTrackedSite(9) && UTR_FallRules.IsTrackedSite(10) && !UTR_FallRules.IsTrackedSite(11), "only non-radius sites within bounds; site 9 uses named landings");
 		Expect("fall_warning_boundary", !UTR_FallRules.ShouldWarn(19999, false) && UTR_FallRules.ShouldWarn(20000, false) && !UTR_FallRules.ShouldWarn(22000, true), "warn once at 20 s");
 	}
 
@@ -1943,15 +1948,14 @@ class CRF_UpTheRiverSelfCheck
 		catcher.Track(1, 1, empty);
 		catcher.Track(1, 0, landings);
 		catcher.Track(1, 7, landings);
-		catcher.Track(1, 9, landings);
 		catcher.Track(1, 11, landings);
 		catcher.Tick();
 		Expect("fall_idle", catcher.EntryCount() == 0 && catcher.m_iCallqueueArms == 0 && catcher.m_iPositionReads == 0, "bad sites and empty landings leave the tracker idle");
 
 		array<vector> higher = {"0 20 0"};
 		bodies.m_mPositions.Set(1, "0 10 0");
-		catcher.Track(1, 1, landings);
-		catcher.Track(1, 1, higher);
+		catcher.Track(1, 9, landings);
+		catcher.Track(1, 9, higher);
 		catcher.Tick();
 		Expect("fall_duplicate_track", catcher.EntryCount() == 1 && catcher.m_iCallqueueArms == 1 && catcher.m_iPositionReads == 1 && sink.m_aPlayers.IsEmpty(), "one entry, arm and read; duplicate cannot replace the floor");
 		catcher.Untrack(1);

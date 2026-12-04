@@ -108,7 +108,7 @@ class UTR_TunnelRules
 
 	static bool IsRadiusSite(int site)
 	{
-		return site == 7 || site == 9;
+		return site == 7;
 	}
 
 	static vector RingPoint(vector hatch, int index)
