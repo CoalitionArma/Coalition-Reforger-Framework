@@ -38,8 +38,9 @@
 //                               line from the start to the exit.
 // A route that continues from another exit (S1: radio room to exit 1, then on to exit 2) lists
 // the earlier route's points and a point on that exit first, then its own points.
-// A site exists when it has an object, a landing spot 1 or any exit. Sites 2, 6 and 7 are
+// A site exists when it has an object, a landing spot 1 or any exit. Sites 2 and 6 are
 // point-only hatches: no exit is expected, but any placed exits and routes still draw.
+// Site 7 is retired (UTR_TunnelRules.IsRemovedSite) and never read; site 8 keeps its number.
 // Other missing names that break a site or its routes are logged once as one warning;
 // whatever exists is drawn. Unplaced sites are not reported.
 //------------------------------------------------------------------------------------
@@ -212,8 +213,8 @@ class CRF_UpTheRiverTunnelMap
 	protected static const int MAX_SITES				= UTR_TunnelRules.MAX_SITES;
 	protected static const int MAX_EXITS				= 6;	//!< Entrances and exits per site
 	protected static const int MAX_ROUTE_POINTS			= 64;
-	// OBJECTIVES has eight sites, with 1/1/2/3/1 exits at sites 1/3/4/5/8 and one route per exit.
-	protected static const int PROBE_SITES = 8;
+	// OBJECTIVES has seven live sites, with 1/1/2/3/1 exits at sites 1/3/4/5/8 and one route per exit.
+	protected static const int PROBE_SITES = 7;
 	protected static const int PROBE_EXITS = 8;
 	protected static const int PROBE_ROUTES = 8;
 	protected static const float ROUTE_WIDTH			= 4;
@@ -279,7 +280,6 @@ class CRF_UpTheRiverTunnelMap
 			case 4: return "Cache A Tunnels";
 			case 5: return "Cache B Tunnels";
 			case 6: return "Hill House";
-			case 7: return "Cache C Hutts Tunnels";
 			case 8: return "Cache C Tunnels";
 		}
 		return string.Empty;
@@ -305,15 +305,18 @@ class CRF_UpTheRiverTunnelMap
 	{
 		for (int n = 1; n <= MAX_SITES; n++)
 		{
+			if (UTR_TunnelRules.IsRemovedSite(n))
+				continue;
+
 			ReadSite(names, n, network);
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The prison camp HQ hut hatch and the house and cache floor hatches need no exit.
+	//! The prison camp HQ hut hatch and house hatch need no exit.
 	protected static bool IsPointOnlySite(int n)
 	{
-		return n == 2 || n == 6 || n == 7;
+		return n == 2 || n == 6;
 	}
 
 	//------------------------------------------------------------------------------------------------
