@@ -1,6 +1,6 @@
 //------------------------------------------------------------------------------------
 // VC travel network, local action and arrival guard. The server assigns travel points;
-// the owner moves. Tunnel landings use named transforms, never the terrain finder.
+// the owner moves. Named landings take priority over terrain-snapped fallback points.
 //------------------------------------------------------------------------------------
 
 //------------------------------------------------------------------------------------
@@ -22,6 +22,12 @@ class UTR_TunnelSpotSource
 	{
 		for (int i = 0; i < UTR_TunnelRules.MAX_LANDINGS; i++)
 			landings.Insert(UTR_TunnelRules.RingPoint(hatch, i));
+	}
+
+	bool FindFallbackPoint(vector hatch, int index, out vector point)
+	{
+		point = UTR_TunnelRules.FallbackRingPoint(hatch, index);
+		return true;
 	}
 }
 
@@ -63,6 +69,16 @@ class UTR_TunnelWorldSpots : UTR_TunnelSpotSource
 				landings[index] = raw;
 		}
 	}
+
+	override bool FindFallbackPoint(vector hatch, int index, out vector point)
+	{
+		if (!Replication.IsServer())
+			return false;
+
+		vector raw = UTR_TunnelRules.FallbackRingPoint(hatch, index);
+		raw[1] = GetGame().GetWorld().GetSurfaceY(raw[0], raw[2]);
+		return SCR_WorldTools.FindEmptyTerrainPosition(point, raw, 0.5) && UTR_TunnelRules.IsValidRadiusSnap(hatch, raw, point);
+	}
 }
 
 //------------------------------------------------------------------------------------
@@ -75,6 +91,7 @@ class UTR_TunnelSite
 	bool m_bHasObjectB;
 	vector m_vObjectPositionB;
 	bool m_bHasLanding1;						//!< utr_tun_<n>_land_1 exists: the site is a destination
+	int m_iNamedLandings;
 	ref array<vector> m_aLandings = {};			//!< Landing spots that exist, in order
 	ref array<float> m_aLandingYaws = {};
 	bool m_bHasExit;							//!< utr_tun_<n>_exit_1 exists
@@ -105,6 +122,8 @@ class UTR_TunnelRules
 	static const int MAX_LANDINGS					= 5;
 
 	static const float ARRIVAL_RADIUS				= 4;
+	static const int FALLBACK_RING_COUNT = 8;
+	static const float FALLBACK_RING_RADIUS = 3;
 	static const int RESCUE_EXIT					= -1;		//!< ChooseRescue: go to the site's exit
 	static const float FALL_TOLERANCE				= 1.5;		//!< Metres below the landing spot before the guard moves a player
 	static const int GUARD_STAGE_1_MS				= 1500;
@@ -131,6 +150,37 @@ class UTR_TunnelRules
 		return hatch + Vector(Math.Cos(angle) * 2.5, 0, Math.Sin(angle) * 2.5);
 	}
 
+	// Prison camp arrivals use marked spots first, then points within 4 m (2026-12-03).
+	static bool HasRingFallback(int site)
+	{
+		return site == 2;
+	}
+
+	static vector FallbackRingPoint(vector hatch, int index)
+	{
+		float angle = Math.PI2 * index / FALLBACK_RING_COUNT;
+		return hatch + Vector(Math.Cos(angle) * FALLBACK_RING_RADIUS, 0, Math.Sin(angle) * FALLBACK_RING_RADIUS);
+	}
+
+	static bool KeepFallbackPoint(vector hatch, vector point, array<vector> existing)
+	{
+		if (Math.AbsFloat(point[1] - hatch[1]) > 1.5)
+			return false;
+
+		foreach (vector other : existing)
+		{
+			other[1] = point[1];
+			if (vector.DistanceSq(other, point) < 1)
+				return false;
+		}
+		return true;
+	}
+
+	static bool ValidCoordinateList(int count, int index)
+	{
+		return count > 0 && count <= (MAX_LANDINGS + FALLBACK_RING_COUNT) * 3 && count % 3 == 0 && index >= 0 && index < count / 3;
+	}
+
 	static bool IsInArrivalRing(vector hatch, vector point)
 	{
 		hatch[1] = point[1];
@@ -145,17 +195,19 @@ class UTR_TunnelRules
 		return vector.DistanceSq(raw, snapped) <= 0.25 && IsInArrivalRing(hatch, snapped);
 	}
 
-	static string LandingWarning(array<vector> points)
+	static string LandingWarning(array<vector> points, int count = -1)
 	{
+		if (count < 0)
+			count = points.Count();
 		string warning;
-		if (points.Count() < 3)
+		if (count < 3)
 			warning = "fewer than 3 arrival points";
 
-		foreach (int i, vector point : points)
+		for (int i = 0; i < count; i++)
 		{
-			for (int j = i + 1; j < points.Count(); j++)
+			for (int j = i + 1; j < count; j++)
 			{
-				if (vector.DistanceSq(point, points[j]) >= 1)
+				if (vector.DistanceSq(points[i], points[j]) >= 1)
 					continue;
 
 				if (!warning.IsEmpty())
@@ -392,6 +444,7 @@ class UTR_TunnelNetwork
 			float yaw;
 			site.m_bHasObject = source.Find(UTR_TunnelRules.ObjectName(number), position, yaw);
 			site.m_vObjectPosition = position;
+			float hatchYaw = yaw;
 			vector positionB;
 			float yawB;
 			site.m_bHasObjectB = source.Find(UTR_TunnelRules.ObjectNameB(number), positionB, yawB);
@@ -427,6 +480,20 @@ class UTR_TunnelNetwork
 				else
 				{
 					missing.Insert(landing);
+				}
+			}
+
+			site.m_iNamedLandings = site.m_aLandings.Count();
+			if (site.m_bHasObject && site.m_bHasLanding1 && UTR_TunnelRules.HasRingFallback(number))
+			{
+				for (int ring = 0; ring < UTR_TunnelRules.FALLBACK_RING_COUNT; ring++)
+				{
+					vector candidate;
+					if (source.FindFallbackPoint(site.m_vObjectPosition, ring, candidate) && UTR_TunnelRules.KeepFallbackPoint(site.m_vObjectPosition, candidate, site.m_aLandings))
+					{
+						site.m_aLandings.Insert(candidate);
+						site.m_aLandingYaws.Insert(hatchYaw);
+					}
 				}
 			}
 
@@ -485,7 +552,7 @@ class UTR_TunnelNetwork
 				if (!site.IsDestination())
 					continue;
 
-				string warning = UTR_TunnelRules.LandingWarning(site.m_aLandings);
+				string warning = UTR_TunnelRules.LandingWarning(site.m_aLandings, site.m_iNamedLandings);
 				if (!warning.IsEmpty())
 					Print(string.Format("[UTR_Travel] Site %1: %2.", site.m_iNumber, warning), LogLevel.WARNING);
 			}

@@ -1824,7 +1824,7 @@ class CRF_UpTheRiverSelfCheck
 		AddTunnelSite(full, 2, true, 5, true);
 		UTR_TunnelNetwork fullNetwork = BuildTunnelTestNetwork(full);
 		UTR_TunnelSite site = fullNetwork.FindSite(2);
-		bool inOrder = site && site.m_aLandings.Count() == 5;
+		bool inOrder = site && site.m_iNamedLandings == 5;
 		if (inOrder)
 		{
 			for (int i = 0; i < 5; i++)
@@ -1916,6 +1916,73 @@ class CRF_UpTheRiverSelfCheck
 		return true;
 	}
 
+	protected static void CheckPrisonFallback(UTR_TunnelNetwork network, vector hatch, array<vector> named)
+	{
+		bool geometry = UTR_TunnelRules.FALLBACK_RING_COUNT == 8;
+		bool sites = true;
+		for (int i = 0; i < 8; i++)
+		{
+			vector raw = UTR_TunnelRules.FallbackRingPoint(vector.Zero, i);
+			geometry = geometry && Math.AbsFloat(vector.DistanceSq(vector.Zero, raw) - 9) < 0.0001 && UTR_TunnelRules.IsInArrivalRing(vector.Zero, raw);
+			sites = sites && (UTR_TunnelRules.HasRingFallback(i + 1) == (i == 1));
+		}
+		Expect("prison_ring_geometry", geometry, "eight ring points at 3 m");
+		Expect("prison_ring_sites", sites, "only site 2 has fallback points");
+
+		array<vector> kept = {"0 1 0"};
+		Expect("prison_ring_height", !UTR_TunnelRules.KeepFallbackPoint(vector.Zero, "3 1.6 0", kept), "reject a 1.6 m climb");
+		Expect("prison_ring_near_named", !UTR_TunnelRules.KeepFallbackPoint(vector.Zero, "0.8 0 0", kept), "flat distance to a named point is under 1 m");
+		if (UTR_TunnelRules.KeepFallbackPoint(vector.Zero, "3 0 0", kept))
+			kept.Insert("3 0 0");
+		Expect("prison_ring_near_kept", kept.Count() == 2 && !UTR_TunnelRules.KeepFallbackPoint(vector.Zero, "3.8 0 0", kept), "keep only the first of two nearby ring points");
+
+		UTR_TunnelSite prison = network.FindSite(2);
+		bool ordered = prison && prison.m_iNamedLandings == 5 && prison.m_aLandings.Count() == 11 && prison.m_aLandingYaws.Count() == 11;
+		int total;
+		if (ordered)
+		{
+			total = prison.m_aLandings.Count();
+			foreach (int index, vector landing : prison.m_aLandings)
+			{
+				if (index < 5)
+					ordered = ordered && vector.DistanceSq(landing, named[index]) < 0.0001;
+				else
+				{
+					ordered = ordered && UTR_TunnelRules.IsInArrivalRing(hatch, landing) && float.AlmostEqual(prison.m_aLandingYaws[index], 40);
+					foreach (vector marker : named)
+					{
+						marker[1] = landing[1];
+						ordered = ordered && vector.DistanceSq(landing, marker) >= 1;
+					}
+				}
+			}
+		}
+		Expect("prison_ring_network", ordered, "five markers followed by six clear ring points with hatch yaw");
+		UTR_TunnelSite third = network.FindSite(3);
+		Expect("prison_ring_other_site", third && third.m_iNamedLandings == 5 && third.m_aLandings.Count() == 5, "site 3 keeps only its markers");
+
+		Expect("prison_claim_named", UTR_TravelRules.DirectClaim(0, FirstBlocked(total, 0)) == 0, "first named point wins");
+		array<bool> blocked = FirstBlocked(total, 5);
+		Expect("prison_claim_ring", UTR_TravelRules.DirectClaim(0, blocked) == 5, "five blocked markers spill into the ring");
+		if (blocked.Count() > 2)
+			blocked[2] = false;
+		Expect("prison_claim_named_again", UTR_TravelRules.DirectClaim(0, blocked) == 2, "marker 3 wins over a free ring point");
+		array<int> waiting = {0, 0, 0, 0, 0, 0, 0};
+		array<int> assignments = {};
+		UTR_TravelRules.PlanQueue(FirstBlocked(total, 0), waiting, assignments);
+		bool fifo = assignments.Count() == 7;
+		foreach (int slot, int assigned : assignments)
+			fifo = fifo && slot == assigned;
+		Expect("prison_queue_ring", fifo, "seven waiting trips take five markers then two ring points");
+
+		bool valid = true;
+		for (int size = 1; size <= 13; size++)
+			valid = valid && UTR_TunnelRules.ValidCoordinateList(size * 3, size - 1);
+		Expect("prison_rpc_valid", valid, "one through thirteen coordinate triples");
+		Expect("prison_rpc_length", !UTR_TunnelRules.ValidCoordinateList(0, 0) && !UTR_TunnelRules.ValidCoordinateList(4, 0) && !UTR_TunnelRules.ValidCoordinateList(42, 0), "reject empty, partial and oversized lists");
+		Expect("prison_rpc_index", !UTR_TunnelRules.ValidCoordinateList(39, 13) && !UTR_TunnelRules.ValidCoordinateList(3, -1), "both index bounds enforced");
+	}
+
 	protected static void CheckTravel()
 	{
 		UTR_TunnelTestSpots names = new UTR_TunnelTestSpots();
@@ -1929,7 +1996,14 @@ class CRF_UpTheRiverSelfCheck
 		vector cacheBHatch = Vector(505.6, 0, 0);
 		names.Add("utr_tun_5_b", cacheBHatch, 0);
 
+		vector prisonHatch = "123.348 12.115 4007.12";
+		array<vector> prisonNamed = {"124.953 12.316 4006.8", "127.304 12.316 4007.09", "127.825 12.315 4010.1", "122.843 12.316 4010.3", "118.265 11.638 4009.29"};
+		names.Add("utr_tun_2", prisonHatch, 40);
+		foreach (int namedIndex, vector namedPoint : prisonNamed)
+			names.Add(UTR_TunnelRules.LandingName(2, namedIndex + 1), namedPoint, namedIndex * 10);
+
 		UTR_TunnelNetwork network = BuildTunnelTestNetwork(names);
+		CheckPrisonFallback(network, prisonHatch, prisonNamed);
 		for (int siteIndex = 1; siteIndex <= 8; siteIndex++)
 		{
 			if (siteIndex == 7)
