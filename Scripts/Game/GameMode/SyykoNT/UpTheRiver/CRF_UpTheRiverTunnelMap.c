@@ -1,8 +1,9 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverTunnelMap: the VC tunnel map item.
 // Search managed storages and their nested pockets. After spawn gear settles, the server
-// gives a missing map to living defenders. Clients log inventory once per new character;
-// -utrTunnelItemProbe checks the defending side's slotted roles on a test server.
+// logs the give call for living defenders and checks successful calls again 1.5 s later.
+// Clients log inventory once per new character. On a test server, -utrTunnelItemProbe
+// compares the walk against the default canteen and logs insert eligibility and late possession.
 //
 // Client overlay. When the 2D map opens, a living player of the defending side (VC,
 // OPFOR) who carries UTR_TunnelMap.et anywhere in the inventory sees the tunnel network on
@@ -60,6 +61,8 @@ class CRF_UpTheRiverTunnelRoleProbe
 	int deepBefore;
 	int shallowBefore;
 	int afterCount;
+	int canteenFound;
+	int canInsertCount;
 }
 
 //! Where the tunnel map looks up named entities. The world lookup is used in game, a fixed
@@ -699,19 +702,42 @@ class CRF_UpTheRiverTunnelMap
 		return FindTunnelMap(character) != null;
 	}
 
-	protected static IEntity FindTunnelMap(IEntity character)
+	protected static InventoryStorageManagerComponent GetInventory(IEntity character)
 	{
 		if (!character)
 			return null;
-		InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(character.FindComponent(InventoryStorageManagerComponent));
+		return InventoryStorageManagerComponent.Cast(character.FindComponent(InventoryStorageManagerComponent));
+	}
+
+	protected static IEntity FindMarkedMap(InventoryStorageManagerComponent inventory)
+	{
 		if (!inventory)
 			return null;
-
 		array<typename> marker = {UTR_TunnelMapItemComponent};
-		IEntity marked = inventory.FindItemWithComponents(marker, EStoragePurpose.PURPOSE_ANY);
+		return inventory.FindItemWithComponents(marker, EStoragePurpose.PURPOSE_ANY);
+	}
+
+	protected static IEntity FindTunnelMap(IEntity character)
+	{
+		IEntity marked = FindMarkedMap(GetInventory(character));
 		if (marked)
 			return marked;
 
+		array<IEntity> items = {};
+		CollectInventoryItems(character, items);
+		foreach (IEntity item : items)
+		{
+			if (IsTunnelMapItem(item))
+				return item;
+		}
+		return null;
+	}
+
+	protected static void CollectInventoryItems(IEntity character, notnull array<IEntity> outItems)
+	{
+		InventoryStorageManagerComponent inventory = GetInventory(character);
+		if (!inventory)
+			return;
 		array<BaseInventoryStorageComponent> storages = {};
 		inventory.GetStorages(storages);
 		for (int i = 0; i < storages.Count(); i++)
@@ -723,10 +749,9 @@ class CRF_UpTheRiverTunnelMap
 			storage.GetAll(items, true);
 			foreach (IEntity item : items)
 			{
-				if (!item)
+				if (!item || outItems.Contains(item))
 					continue;
-				if (IsTunnelMapItem(item))
-					return item;
+				outItems.Insert(item);
 				BaseInventoryStorageComponent nested = BaseInventoryStorageComponent.Cast(item.FindComponent(BaseInventoryStorageComponent));
 				if (nested && !storages.Contains(nested))
 					storages.Insert(nested);
@@ -740,7 +765,6 @@ class CRF_UpTheRiverTunnelMap
 					storages.Insert(child);
 			}
 		}
-		return null;
 	}
 
 	static bool CarriesItemShallow(IEntity player)
@@ -808,9 +832,19 @@ class CRF_UpTheRiverTunnelMap
 		bool had = CarriesTunnelMap(character);
 		bool shallow = CarriesItemShallow(character);
 		bool given = GiveIfMissing(character, vcFaction, had);
-		Print(string.Format("%1 Tunnel map item: player=%2 had=%3 shallow=%4 given=%5", LOG, playerId, had.ToString(true), shallow.ToString(true), given.ToString(true)), LogLevel.NORMAL);
-		if (!had && !given && IsAlive(character))
-			Print(string.Format("%1 Tunnel map item: player=%2 could not be given (no room)", LOG, playerId), LogLevel.WARNING);
+		Print(string.Format("%1 Tunnel map item: player=%2 had=%3 shallow=%4 giveCall=%5", LOG, playerId, had.ToString(true), shallow.ToString(true), given.ToString(true)), LogLevel.NORMAL);
+		if (given)
+			GetGame().GetCallqueue().CallLater(CheckSpawnGive, 1500, false, playerId, character);
+	}
+
+	protected static void CheckSpawnGive(int playerId, IEntity character)
+	{
+		if (!character || GetGame().GetPlayerManager().GetPlayerControlledEntity(playerId) != character)
+			return;
+		bool carried = CarriesTunnelMap(character);
+		Print(string.Format("%1 Tunnel map item: player=%2 carriedLater=%3", LOG, playerId, carried.ToString(true)), LogLevel.NORMAL);
+		if (!carried)
+			Print(string.Format("%1 Tunnel map item: player=%2 could not be given (insert failed)", LOG, playerId), LogLevel.WARNING);
 	}
 
 	protected void WatchCharacter()
@@ -930,7 +964,7 @@ class CRF_UpTheRiverTunnelMap
 		if (probe.index >= count)
 		{
 			bool ok = count > 0 && probe.afterCount == count;
-			Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] DONE roles=%1 deepBefore=%2 shallowBefore=%3 after=%4 ok=%5", count, probe.deepBefore, probe.shallowBefore, probe.afterCount, ok.ToString(true)), LogLevel.NORMAL);
+			Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] DONE roles=%1 deepBefore=%2 shallowBefore=%3 after=%4 canteenFound=%5 canInsert=%6 ok=%7", count, probe.deepBefore, probe.shallowBefore, probe.afterCount, probe.canteenFound, probe.canInsertCount, ok.ToString(true)), LogLevel.NORMAL);
 			return;
 		}
 
@@ -956,11 +990,6 @@ class CRF_UpTheRiverTunnelMap
 				affiliation.SetAffiliatedFaction(faction);
 				COA_GearscriptManager.GetInstance().SetEntityGear(character, config.m_RoleResource);
 			}
-			else
-			{
-				SCR_EntityHelper.DeleteEntityAndChildren(character);
-				character = null;
-			}
 		}
 		GetGame().GetCallqueue().CallLater(CheckProbeRole, 2000, false, probe, character);
 	}
@@ -968,6 +997,26 @@ class CRF_UpTheRiverTunnelMap
 	protected static void CheckProbeRole(CRF_UpTheRiverTunnelRoleProbe probe, IEntity character)
 	{
 		string name = SCR_Enum.GetEnumName(COA_EGearRole, probe.roles[probe.index]);
+		array<IEntity> walked = {};
+		CollectInventoryItems(character, walked);
+		bool canteen;
+		foreach (IEntity entry : walked)
+		{
+			EntityPrefabData data = entry.GetPrefabData();
+			if (data && data.GetPrefabName() == "{70BC751317551D9B}Prefabs/Items/Equipment/Canteens/Canteen_Soviet_01.et")
+			{
+				canteen = true;
+				break;
+			}
+		}
+		InventoryStorageManagerComponent inventory = GetInventory(character);
+		bool markerFind = FindMarkedMap(inventory) != null;
+		bool canInsert = inventory && inventory.CanInsertResource(ITEM_PREFAB, EStoragePurpose.PURPOSE_ANY);
+		if (canteen)
+			probe.canteenFound++;
+		if (canInsert)
+			probe.canInsertCount++;
+		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 walkItems=%2 canteen=%3 markerFind=%4 canInsert=%5", name, walked.Count(), canteen.ToString(true), markerFind.ToString(true), canInsert.ToString(true)), LogLevel.NORMAL);
 		IEntity item = FindTunnelMap(character);
 		bool deep = item != null;
 		bool shallow = CarriesItemShallow(character);
@@ -979,13 +1028,19 @@ class CRF_UpTheRiverTunnelMap
 				storage = component.GetParentSlot().GetStorage().Type().ToString();
 		}
 		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 deep=%2 shallow=%3 storage=%4", name, deep.ToString(true), shallow.ToString(true), storage), LogLevel.NORMAL);
-		GiveIfMissing(character, probe.side, deep);
-		bool after = CarriesTunnelMap(character);
-		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 after=%2", name, after.ToString(true)), LogLevel.NORMAL);
+		bool given = GiveIfMissing(character, probe.side, deep);
+		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 giveCall=%2", name, given.ToString(true)), LogLevel.NORMAL);
 		if (deep)
 			probe.deepBefore++;
 		if (shallow)
 			probe.shallowBefore++;
+		GetGame().GetCallqueue().CallLater(FinishProbeRole, 1500, false, probe, character, name);
+	}
+
+	protected static void FinishProbeRole(CRF_UpTheRiverTunnelRoleProbe probe, IEntity character, string name)
+	{
+		bool after = CarriesTunnelMap(character);
+		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 after=%2", name, after.ToString(true)), LogLevel.NORMAL);
 		if (after)
 			probe.afterCount++;
 		if (character)
