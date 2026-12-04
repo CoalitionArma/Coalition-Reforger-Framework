@@ -198,6 +198,204 @@ UTR_PrefabDeleterEntity utr_del_s1_11 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpThe
   "{51F3E7BE7584AAEE}Prefabs/Structures/Signs/Forest/WoodenSnowPole_01/WoodenSnowPole_01.et"
  }
 }
+UTR_PrefabDeleterEntity utr_del_t8c_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1380.75 0.244 3960.045
+ angles 0 0 0
+ m_aPrefabsList {
+  "{39CFEF5150FEA35A}PrefabLibrary/DefaultLibrary/Props/Civilian/ChairOld_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_t8c_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1381.639 0.292 3960.402
+ angles 0 0 0
+ m_aPrefabsList {
+  "{39CFEF5150FEA35A}PrefabLibrary/DefaultLibrary/Props/Civilian/ChairOld_01.et"
+ }
+}
+UTR_PrefabDeleterEntity utr_del_ka3_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1702.486 4.971 3666.997
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_1 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1702.486 4.971 3666.997
+ angles 28.808 -4.261 -91.561
+ scale 13.009
+}
+UTR_PrefabDeleterEntity utr_del_ka3_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1702.724 5.005 3665.473
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_2 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1702.724 5.005 3665.473
+ angles 28.445 -7.636 -92.404
+ scale 13.988
+}
+UTR_PrefabDeleterEntity utr_del_ka3_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1699.674 4.854 3667.048
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_3 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1699.674 4.854 3667.048
+ angles 28.943 -94.419 -89.079
+ scale 12.17
+}
+UTR_PrefabDeleterEntity utr_del_ka3_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1702.346 4.877 3666.991
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_4 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1702.346 4.877 3666.991
+ angles 28.943 -94.419 -89.553
+ scale 13.988
+}
+UTR_PrefabDeleterEntity utr_del_ka3_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1702.284 5.967 3667.155
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_5 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1702.284 5.967 3667.155
+ angles 86.538 -15.856 -65.314
+ scale 8.996
+}
+UTR_PrefabDeleterEntity utr_del_ka3_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1699.708 5.998 3666.576
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_6 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1699.708 5.998 3666.576
+ angles 88.283 -16.733 41.66
+ scale 7.992
+}
+UTR_PrefabDeleterEntity utr_del_ka3_7 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1702.653 4.953 3665.339
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_7 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1702.653 4.953 3665.339
+ angles 28.445 -7.636 -93.033
+ scale 13.988
+}
+UTR_PrefabDeleterEntity utr_del_ka3_8 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1702.197 5.031 3667.039
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_8 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1702.197 5.031 3667.039
+ angles 28.808 -4.261 -91.561
+ scale 13.009
+}
+UTR_PrefabDeleterEntity utr_del_ka3_9 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1702.687 4.906 3665.178
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka3_9 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1702.687 4.906 3665.178
+ angles 28.751 -3.325 -92.332
+ scale 13.009
+}
+UTR_PrefabDeleterEntity utr_del_ka4_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1677.625 5.097 3640.545
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka4_1 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1677.625 5.097 3640.545
+ angles 28.812 177.845 -91.172
+ scale 13.009
+}
+UTR_PrefabDeleterEntity utr_del_ka4_2 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1677.593 5.178 3642.057
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka4_2 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1677.593 5.178 3642.057
+ angles 28.445 173.653 -94.438
+ scale 13.988
+}
+UTR_PrefabDeleterEntity utr_del_ka4_3 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1680.438 4.967 3640.335
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka4_3 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1680.438 4.967 3640.335
+ angles 28.943 86.871 -89.079
+ scale 12.17
+}
+UTR_PrefabDeleterEntity utr_del_ka4_4 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1677.756 5.006 3640.45
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka4_4 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1677.756 5.006 3640.45
+ angles 28.943 86.871 -89.17
+ scale 13.988
+}
+UTR_PrefabDeleterEntity utr_del_ka4_5 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1677.808 5.907 3640.282
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka4_5 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1677.808 5.907 3640.282
+ angles 86.538 165.433 -65.314
+ scale 8.996
+}
+UTR_PrefabDeleterEntity utr_del_ka4_6 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
+ coords 1680.398 5.938 3640.803
+ angles 0 0 0
+ m_aPrefabsList {
+  "{5E71D3CC9D60913A}Imported Models/Bamboo.et"
+ }
+}
+UTR_BridgePartEntity utr_lk_ka4_6 : "{05F9C15194A19868}Prefabs/SyykoNT/UpTheRiver/UTR_Bamboo_NoCollision.et" {
+ coords 1680.398 5.938 3640.803
+ angles 88.283 164.557 41.66
+ scale 7.992
+}
+GenericEntity utr_block_hh_1 : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt.et" {
+ coords 1538.25 14.73 4306.55
+ angles 0 -129.4 0
+}
 UTR_PrefabDeleterEntity utr_del_pc_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
  coords 930.712 -0.198 2991.24
  angles 0 0 0
