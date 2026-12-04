@@ -1,0 +1,27 @@
+COA_StaticSpawnPoint : "{91AC884B31EDEE23}PrefabsMissionMaking/SpawnPoints/SpawnPoints/CIVILIAN_Spawn.et" {
+ ID "5C4FEFA642477950"
+ components {
+  MeshObject "{645911A168BE4336}" {
+   Object ""
+  }
+  SlotManagerComponent "{645911A168BE4321}" {
+   Slots {
+    EntitySlotInfo Flag {
+     Prefab ""
+    }
+   }
+  }
+ }
+ m_bIsDefaultSpawn 0
+ m_SpawnPointSettings COA_SpawnPointData "{68E15E4D22A22580}" {
+  m_sSpawnPointName "Prison cell"
+  m_iSpawnPointFaction CIV
+  m_iSpawnPointRadius 0
+  m_bSpawnBlockEnabled 0
+ }
+ {
+  COA_ManualMarker {
+   ID "68682AC1B261B1FF"
+  }
+ }
+}

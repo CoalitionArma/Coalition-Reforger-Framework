@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{EF85511FA0C3B677}Configs/Gearscripts/Custom/SyykoNT/COA_GS_SyykoNT_UpTheRiver_MobileRiverineForce.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+  CONFResourceClass Xbox : PC {
+  }
+ }
+}

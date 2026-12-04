@@ -1,0 +1,73 @@
+UTR_BridgePartEntity {
+ ID "F84C7B841E34FAAA"
+ components {
+  MeshObject "{B4859FF08F2D569C}" {
+   Object "{7E195E42B79E25D1}Assets/Structures/Infrastructure/Naval/Piers/PierWooden_02/PierWooden_02_bridge.xob"
+   LODFactors {
+    20 15 10 1 1
+   }
+   ClutterOccluder 0
+  }
+  Hierarchy "{F68F0BF11ECEBA06}" {
+  }
+ }
+ Flags 0x403 0x80000
+ {
+  UTR_BridgePartEntity : "{D012F2E45FA6271F}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Deck.et" {
+   ID "BAF968614B9D54CB"
+   coords -0.002 2.5795 -17.0386
+   scale 4.1428
+  }
+  UTR_BridgePartEntity : "{D012F2E45FA6271F}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Deck.et" {
+   ID "A8191C82C8109671"
+   coords -0.002 2.5795 -5.5677
+   scale 4.1428
+  }
+  UTR_BridgePartEntity : "{D012F2E45FA6271F}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Deck.et" {
+   ID "B12FBA78B6456333"
+   coords -0.002 2.5795 5.9032
+   scale 4.1428
+  }
+  UTR_BridgePartEntity : "{D012F2E45FA6271F}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Deck.et" {
+   ID "D226C7F8B9D7135C"
+   coords -0.002 2.5795 17.3741
+   scale 4.1428
+  }
+  UTR_BridgePartEntity : "{FEF48421547C814C}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Rail.et" {
+   ID "D2B3A10A4C663BC3"
+   coords 2.6391 3.3665 -24.9521
+   angleY -90
+   scale 2.478
+  }
+  UTR_BridgePartEntity : "{FEF48421547C814C}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Rail.et" {
+   ID "FA93DF44C1E42616"
+   coords 2.6391 3.3665 -5.18
+   angleY -90
+   scale 2.478
+  }
+  UTR_BridgePartEntity : "{FEF48421547C814C}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Rail.et" {
+   ID "C9D42795C9EBDABE"
+   coords 2.6391 3.3665 5.2907
+   angleY -90
+   scale 2.478
+  }
+  UTR_BridgePartEntity : "{FEF48421547C814C}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Rail.et" {
+   ID "F5E133BE4A905991"
+   coords -2.6316 3.3665 -24.9521
+   angleY -90
+   scale 2.478
+  }
+  UTR_BridgePartEntity : "{FEF48421547C814C}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Rail.et" {
+   ID "A95CE2E4B9245098"
+   coords -2.6316 3.3665 -5.18
+   angleY -90
+   scale 2.478
+  }
+  UTR_BridgePartEntity : "{FEF48421547C814C}Prefabs/SyykoNT/UpTheRiver/UTR_InvisibleWalk_Rail.et" {
+   ID "D10B911C71EC7D66"
+   coords -2.6316 3.3665 5.2907
+   angleY -90
+   scale 2.478
+  }
+ }
+}
