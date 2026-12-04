@@ -47,6 +47,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckTunnelNetwork();
 		CheckTunnelIcons();
 		CheckTunnelSevenSites();
+		CheckTunnelMapItem();
 		CheckDeleterArm();
 		CheckDeleterDecision();
 		CheckDeleterRadius();
@@ -652,28 +653,45 @@ class CRF_UpTheRiverSelfCheck
 	//! Tunnel map: who gets the overlay
 	protected static void CheckTunnelMapDraw()
 	{
-		Expect("tunnel_draw_opfor_with_item", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, true), "faction=OPFOR alive item");
-		Expect("tunnel_none_opfor_without_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, false), "faction=OPFOR alive no item");
-		Expect("tunnel_none_blufor_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "OPFOR", true, true), "faction=BLUFOR alive item");
-		Expect("tunnel_none_prisoner_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "OPFOR", true, true), "faction=CIV (prisoner) alive item");
-		Expect("tunnel_none_dead_opfor", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", false, true), "faction=OPFOR dead item");
-		Expect("tunnel_none_no_character", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "OPFOR", false, false), "no character (spectator)");
-		Expect("tunnel_none_unset_side", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", true, true), "defending side not set");
-		Expect("tunnel_none_blufor_prisoner", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "OPFOR", true, true), "BLUFOR prisoner on the CIV slot, alive with item");
-		Expect("tunnel_none_blufor_dead_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "OPFOR", false, true), "faction=BLUFOR dead item");
+		Expect("tunnel_draw_opfor_with_item", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", true, true), "faction=OPFOR alive item");
+		Expect("tunnel_none_opfor_without_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", true, false), "faction=OPFOR alive no item");
+		Expect("tunnel_none_blufor_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "", "OPFOR", true, true), "faction=BLUFOR alive item");
+		Expect("tunnel_none_prisoner_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("CIV", "CIV", "OPFOR", true, true), "faction=CIV (prisoner) alive item");
+		Expect("tunnel_none_dead_opfor", !CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", false, true), "faction=OPFOR dead item");
+		Expect("tunnel_none_no_character", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", "OPFOR", false, false), "no character (spectator)");
+		Expect("tunnel_none_unset_side", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "", "", true, true), "defending side not set");
+		Expect("tunnel_none_blufor_prisoner", !CRF_UpTheRiverTunnelMap.ShouldDraw("", "CIV", "OPFOR", true, true), "BLUFOR prisoner on the CIV slot, alive with item");
+		Expect("tunnel_none_blufor_dead_with_item", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "BLUFOR", "OPFOR", false, true), "faction=BLUFOR dead item");
+		Expect("tunnel_draw_lobby_opfor_char_other", CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "USSR", "OPFOR", true, true), "Lobby OPFOR, character USSR");
+		Expect("tunnel_draw_lobby_empty_char_opfor", CRF_UpTheRiverTunnelMap.ShouldDraw("", "OPFOR", "OPFOR", true, true), "no Lobby faction, character OPFOR");
+		Expect("tunnel_none_prisoner_lobby_blufor", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "CIV", "OPFOR", true, true), "Lobby BLUFOR, character CIV");
+		Expect("tunnel_none_blufor_both", !CRF_UpTheRiverTunnelMap.ShouldDraw("BLUFOR", "BLUFOR", "OPFOR", true, true), "Lobby and character BLUFOR");
 
 		// Re-checked on every map open: item carried, dropped, picked up again
 		array<bool> carried = {true, false, true};
 		string seen;
 		foreach (bool hasItem : carried)
 		{
-			if (CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", true, hasItem))
+			if (CRF_UpTheRiverTunnelMap.ShouldDraw("OPFOR", "OPFOR", "OPFOR", true, hasItem))
 				seen += "1";
 			else
 				seen += "0";
 		}
 
 		Expect("tunnel_recheck_each_open", seen == "101", string.Format("opens=%1 drawn=%2", carried.Count(), seen));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelMapItem()
+	{
+		if (!Replication.IsServer() || !GetGame().GetWorld())
+			return;
+
+		ResourceName prefabName;
+		bool component, recognised, parentRecognised;
+		bool parentSpawned = CRF_UpTheRiverTunnelMap.CheckProbeItems(prefabName, component, recognised, parentRecognised);
+		Expect("tunnel_item_recognised", recognised, string.Format("prefab='%1' component=%2", prefabName, component));
+		Expect("tunnel_item_parent_not_recognised", parentSpawned && !parentRecognised, string.Format("parent spawned=%1 recognised=%2", parentSpawned, parentRecognised));
 	}
 
 	//------------------------------------------------------------------------------------------------
