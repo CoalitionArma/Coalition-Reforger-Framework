@@ -16,8 +16,8 @@ $grp GenericEntity : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt
   angles 0 -135.4 0
  }
  utr_block_s4_1 {
-  coords 1674.52 3.18 3627.16
-  angles 0 108.8 0
+  coords 1673.96 3.18 3627.36
+  angles 0 -71.2 0
  }
  utr_block_s4n_1 {
   coords 1699.769 3.01 3681.671
@@ -38,16 +38,16 @@ $grp Tree : "{449CB446C043C041}Prefabs/Brushes/Vine_2.et" {
   angles 0 -135.4 0
  }
  utr_vine_s4_1 {
-  coords 1674.640 4.38 3627.969
-  angles 0 108.8 0
+  coords 1673.840 4.38 3626.551
+  angles 0 -71.2 0
  }
  utr_vine_s4_2 {
-  coords 1674.124 4.38 3626.455
-  angles 0 108.8 0
+  coords 1674.356 4.38 3628.065
+  angles 0 -71.2 0
  }
  utr_vine_s4_3 {
-  coords 1674.382 4.88 3627.212
-  angles 0 108.8 0
+  coords 1674.098 4.88 3627.308
+  angles 0 -71.2 0
  }
  utr_vine_s4n_1 {
   coords 1700.551 4.21 3681.897

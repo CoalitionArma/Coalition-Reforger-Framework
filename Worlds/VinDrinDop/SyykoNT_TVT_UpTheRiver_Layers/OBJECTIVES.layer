@@ -458,7 +458,7 @@ GenericEntity utr_tun_3 : "{E6950128FC8A2009}Prefabs/SyykoNT/UpTheRiver/UTR_Tunn
 }
 GenericEntity utr_tun_4 : "{09503BC7F1615093}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Vines.et" {
  coords 1674.24 3.38 3627.26
- angles 0 108.8 0
+ angles 0 -71.2 0
 }
 GenericEntity utr_tun_5 : "{09503BC7F1615093}Prefabs/SyykoNT/UpTheRiver/UTR_TunnelPoint_Vines.et" {
  coords 621.38 0.52 3296.22
