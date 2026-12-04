@@ -268,7 +268,16 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_aMissionDescriptors {
   COA_MissionDescriptor "{6ADAF2D1ADB70960}" {
    m_sTitle "Mission: Situation"
-   m_sTextData "Navy Riverine forces transport SEALs and Army Infantry up the river to hunt for Viet Cong weapons caches along the river bank and free any POWs they find. Heavy rain has grounded all air support."
+   m_sTextData "Navy Riverine forces transport SEALs and Army Infantry up the river to hunt for Viet Cong weapons caches along the river bank and free any POWs they find. Heavy rain has grounded all air support."\
+    ""\
+    "BLUFOR Composition: Riverine infantry platoon, SEAL squad, PBR crews"\
+    "BLUFOR Assets: 5x PBR, 105 mm battery"\
+    ""\
+    "OPFOR Composition: Viet Cong infantry"\
+    "OPFOR Assets: Tunnel network, RPG team, 2x gunboat sampan"\
+    ""\
+    "Time: 75 min"\
+    "Weather: Rain, heavy thunderstorm after 30 min"
    m_bShowForAnyFaction 1
   }
   COA_MissionDescriptor "{6ADAF2D1A360C381}" {
