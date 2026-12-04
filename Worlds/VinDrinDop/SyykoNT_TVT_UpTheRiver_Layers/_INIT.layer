@@ -281,7 +281,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     ""\
     "EXECUTION"\
     "Destroy caches A, B, C and D in that order. Only the current cache can be destroyed, and a search circle on the map marks it. Use the cache's Destroy Cache action: hold it for 15 seconds and the charge is set; it blows 6 seconds later, so get clear. Explosives and gunfire will not destroy a cache. Caches A, B and C each bring a reinforcement wave for both sides. After cache D nobody respawns."\
-    "Panther 1 to 3 ride boats 1 to 3, crewed by Tiger 1 to 3. Barracuda rides boat 4, crewed by Tiger 4. 1PLT rides the HQ boat."\
+    "Panther 1-1 to 1-3 ride boats 1 to 3, crewed by Tiger 1 to 3. Barracuda rides boat 4, crewed by Tiger 4. Panther 1-6 rides the HQ boat, crewed by Tiger 5."\
     "THUNDER can use the flag pole on the quay to travel to the firebase on the high ground and back at any time. The trip takes 5 seconds after you press F; moving away cancels it. The ammo crate at the firebase is topped back up every time a cache is destroyed."\
     "After cache D, get at least half of the force that started back to the ship or to the firebase. "\
     "Only RTOs and the SEAL Radioman carry radios."
@@ -334,7 +334,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_sFactionTwoKey "OPF"
  m_BLUFORSlots {
   COA_SlottingGroup "{6AB0FD24009D3E0F}" {
-   m_sCallsign "1PLT"
+   m_sCallsign "Panther 1-6"
    m_FlagType SIGNAL
    m_aSlots {
     PLATOON_LEADER
@@ -356,7 +356,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_iGroupRespawns -1
   }
   COA_SlottingGroup "{6AB0FD24614F4585}" {
-   m_sCallsign "Panther 1"
+   m_sCallsign "Panther 1-1"
    m_FlagType INFANTRY
    m_aSlots {
     SQUAD_LEAD
@@ -382,7 +382,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_iGroupRespawns -1
   }
   COA_SlottingGroup "{6AB0FD246308A524}" {
-   m_sCallsign "Panther 2"
+   m_sCallsign "Panther 1-2"
    m_FlagType INFANTRY
    m_aSlots {
     SQUAD_LEAD
@@ -408,7 +408,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_iGroupRespawns -1
   }
   COA_SlottingGroup "{6AB0FD24F99C6137}" {
-   m_sCallsign "Panther 3"
+   m_sCallsign "Panther 1-3"
    m_FlagType INFANTRY
    m_aSlots {
     SQUAD_LEAD
@@ -600,6 +600,18 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
         }
         m_aLRFrequencies {
          "1PLT"
+        }
+       }
+       CVON_GroupFrequencyContainer "{B1A7342DEFBB5C6F}" {
+        m_aGroupNames {
+         "Panther 1-6"
+        }
+        m_aSRFrequencies {
+         "1PLT SR"
+        }
+        m_aLRFrequencies {
+         "1PLT"
+         "COY"
         }
        }
        CVON_GroupFrequencyContainer "{6AA89AF67B995C09}" {
