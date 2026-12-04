@@ -1,5 +1,6 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverTunnelMap: the VC tunnel map item.
+// Keep the parent folder size: the volume override made pocket inserts fail.
 // Search managed storages and their nested pockets. After spawn gear settles, the server
 // logs the give call for living defenders and checks successful calls again 1.5 s later.
 // Clients log inventory once per new character. On a test server, -utrTunnelItemProbe
