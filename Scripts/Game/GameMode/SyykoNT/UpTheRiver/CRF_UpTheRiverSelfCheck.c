@@ -47,6 +47,7 @@ class CRF_UpTheRiverSelfCheck
 		CheckTunnelNetwork();
 		CheckTunnelIcons();
 		CheckTunnelSevenSites();
+		CheckTunnelMapGive();
 		CheckDeleterArm();
 		CheckDeleterDecision();
 		CheckDeleterRadius();
@@ -973,6 +974,16 @@ class CRF_UpTheRiverSelfCheck
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected static void CheckTunnelMapGive()
+	{
+		Expect("tunnel_give_vc_without_item", CRF_UpTheRiverTunnelMap.ShouldGiveItem("OPFOR", "OPFOR", true, false), "living defender needs item");
+		Expect("tunnel_give_vc_with_item", !CRF_UpTheRiverTunnelMap.ShouldGiveItem("OPFOR", "OPFOR", true, true), "already carries item");
+		Expect("tunnel_give_blufor", !CRF_UpTheRiverTunnelMap.ShouldGiveItem("BLUFOR", "OPFOR", true, false), "attacker");
+		Expect("tunnel_give_prisoner_civ", !CRF_UpTheRiverTunnelMap.ShouldGiveItem("CIV", "OPFOR", true, false), "prisoner");
+		Expect("tunnel_give_dead", !CRF_UpTheRiverTunnelMap.ShouldGiveItem("OPFOR", "OPFOR", false, false), "dead defender");
+		Expect("tunnel_give_side_unset", !CRF_UpTheRiverTunnelMap.ShouldGiveItem("", "", true, false), "no defending side");
+	}
+
 	protected static void CheckTunnelSevenSites()
 	{
 		CRF_UpTheRiverTunnelTestNames full = new CRF_UpTheRiverTunnelTestNames();

@@ -9,11 +9,6 @@ GenericEntity : "{6D56FED1E55A8F84}Prefabs/Items/Misc/IntelligenceFolder_E_01/In
      Name "Tunnel Map"
      Description "Hand-drawn map of the tunnel network. Keep it on you and open your map to see the tunnel entrances, exits and routes."
     }
-    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
-     Weight 0.1
-     SizeSetupStrategy Volume
-     ItemVolume 100
-    }
    }
   }
  }
