@@ -14,7 +14,7 @@ class UTR_BoatFuel
 	protected static const float FULL_TANK = 1.0;
 	protected static const float FULL_TOLERANCE = 0.999;
 	protected static const int PBR_COUNT = 6;
-	protected static const int SAMPAN_VC_COUNT = 6;
+	protected static const int SAMPAN_VC_COUNT = 8;
 	protected static const int SAMPAN_EXFIL_COUNT = 5;
 
 	protected ref array<string> m_aNames = {};
