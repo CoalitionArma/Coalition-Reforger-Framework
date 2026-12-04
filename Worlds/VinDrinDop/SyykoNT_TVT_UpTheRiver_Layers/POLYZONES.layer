@@ -5,7 +5,7 @@ COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.
    Position -2732.30 0 2399.97
   }
   ShapePoint "{43BEA9D3047C44CF}" {
-   Position 1.96 0 2399.97
+   Position 1.96 0 2394.97
   }
   ShapePoint "{E46EB556E395D9BA}" {
    Position 1026.66 0 839.94
@@ -17,8 +17,7 @@ COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.
    Position -1803.05 0 -1935.37
   }
   ShapePoint "{46BF221A29D7E1A6}" {
-   Position -2732.30 0 -781.56
+   Position -2731.30 0 -781.56
   }
  }
- m_bReversed 0
 }
