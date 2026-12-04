@@ -94,9 +94,9 @@ class UTR_TunnelSite
 //! Pure rules of the tunnel network. No world, no player.
 class UTR_TunnelRules
 {
-	static const int MAX_SITES						= 7;
+	static const int MAX_SITES						= 10;
 	static const int MAX_LANDINGS					= 5;
-	static const int RADIUS_SITE						= 7;
+
 	static const float ARRIVAL_RADIUS				= 4;
 	static const int RESCUE_EXIT					= -1;		//!< ChooseRescue: go to the site's exit
 	static const float FALL_TOLERANCE				= 1.5;		//!< Metres below the landing spot before the guard moves a player
@@ -108,7 +108,7 @@ class UTR_TunnelRules
 
 	static bool IsRadiusSite(int site)
 	{
-		return site == RADIUS_SITE;
+		return site == 7 || site == 9;
 	}
 
 	static vector RingPoint(vector hatch, int index)
@@ -205,9 +205,9 @@ class UTR_TunnelRules
 			case 1: return "HQ bunker";
 			case 2: return "Prison camp";
 			case 3: return "Bone cave";
-			case 4: return "S1";
-			case 5: return "S3";
-			case RADIUS_SITE: return "Cache C";
+			case 4: return "Cache A Tunnels";
+			case 5: return "Cache B Tunnels";
+			case 7: return "Cache C Hutts Tunnels";
 		}
 
 		return string.Format("Site %1", site);
@@ -253,7 +253,7 @@ class UTR_TunnelRules
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \return The site number the given action slot (1 to 6) goes to, or -1 when the slot is unused
+	//! \return The site number the given action slot goes to, or -1 when the slot is unused
 	static int GetSlotDestination(notnull UTR_TunnelNetwork network, int ownerSite, int slot)
 	{
 		array<int> destinations = GetDestinations(network, ownerSite);
@@ -713,7 +713,7 @@ class UTR_TunnelArrivalGuard
 //! Slot k goes to the k-th other destination, in site order.
 class UTR_TunnelAction : CRF_TeleportPlayerAction
 {
-	[Attribute("1", UIWidgets.Slider, "The k-th other destination, in site order. Unused slots are hidden.", params: "1 6 1", category: "UTR Tunnel")]
+	[Attribute("1", UIWidgets.Slider, "The k-th other destination, in site order. Unused slots are hidden.", params: "1 9 1", category: "UTR Tunnel")]
 	int m_iSlot;
 
 	//------------------------------------------------------------------------------------------------

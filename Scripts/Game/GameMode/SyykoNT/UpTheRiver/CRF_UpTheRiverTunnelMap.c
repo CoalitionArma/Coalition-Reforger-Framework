@@ -20,7 +20,7 @@
 // the manager's POSTFRAME event, so the drawing stays in place while the map is panned and
 // zoomed. When the map closes, the canvas and the frame event are removed.
 //
-// Named entities placed in the world, with site n = 1 to 7, exit j = 1 to 6, route point k = 1, 2, ...:
+// Named entities placed in the world, with site n = 1 to MAX_SITES, exit j = 1 to 6, route point k = 1, 2, ...:
 //   utr_tun_<n>                 teleport object of site n (red diamond, start of its routes)
 //   utr_tun_<n>_land_1          first landing spot of site n; used as the diamond and the
 //                               start of the routes only when the site has no object
@@ -31,7 +31,7 @@
 //                               line from the start to the exit.
 // A route that continues from another exit (S1: radio room to exit 1, then on to exit 2) lists
 // the earlier route's points and a point on that exit first, then its own points.
-// A site exists when it has an object, a landing spot 1 or any exit. Sites 6 and 7 are
+// A site exists when it has an object, a landing spot 1 or any exit. Sites 6, 7 and 9 are
 // point-only hatches: no exit is expected, but any placed exits and routes still draw.
 // Other missing names that break a site or its routes are logged once as one warning;
 // whatever exists is drawn. Unplaced sites are not reported.
@@ -106,7 +106,7 @@ class CRF_UpTheRiverTunnelMap
 	protected static const ResourceName CANVAS_LAYOUT	= "{B8793707B56B2F9F}UI/Map/PolyMapMarkerBase.layout";
 
 	protected static const string LOG					= "[CRF_UpTheRiver]";
-	protected static const int MAX_SITES				= 7;
+	protected static const int MAX_SITES				= UTR_TunnelRules.MAX_SITES;
 	protected static const int MAX_EXITS				= 6;	//!< Entrances and exits per site
 	protected static const int MAX_ROUTE_POINTS			= 64;
 	protected static const float ROUTE_WIDTH			= 4;
@@ -167,7 +167,7 @@ class CRF_UpTheRiverTunnelMap
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Reads every site (1 to 7) with its object, exits and routes from the named entities into
+	//! Reads every site (1 to MAX_SITES) with its object, exits and routes from the named entities into
 	//! network. Each route stays inside its site: it starts at the site's own object (or its
 	//! landing spot 1 when there is no object) and ends at one of the site's own exits.
 	static void BuildNetwork(notnull CRF_UpTheRiverTunnelNameSource names, notnull CRF_UpTheRiverTunnelNetwork network)
@@ -179,10 +179,10 @@ class CRF_UpTheRiverTunnelMap
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The house and Cache C floor hatches have no tunnel exits.
+	//! The house and cache floor hatches have no tunnel exits.
 	protected static bool IsPointOnlySite(int n)
 	{
-		return n == 6 || n == 7;
+		return n == 6 || UTR_TunnelRules.IsRadiusSite(n);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -306,7 +306,7 @@ class CRF_UpTheRiverTunnelMap
 	static string GetSetupWarning(notnull CRF_UpTheRiverTunnelNetwork network)
 	{
 		if (network.m_aSiteNumbers.IsEmpty())
-			return "Tunnel map: no tunnel sites found (expected utr_tun_1 to utr_tun_7), nothing is drawn.";
+			return string.Format("Tunnel map: no tunnel sites found (expected utr_tun_1 to utr_tun_%1), nothing is drawn.", MAX_SITES);
 
 		if (network.m_aMissingNames.IsEmpty())
 			return string.Empty;
