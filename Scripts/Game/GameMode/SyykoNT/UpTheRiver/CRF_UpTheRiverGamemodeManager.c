@@ -271,6 +271,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		m_TravelGamemode = COA_Gamemode.GetInstance();
 		if (m_TravelGamemode)
 		{
+			m_TravelGamemode.GetOnPlayerSpawned().Insert(OnTunnelMapSpawn);
 			m_TravelGamemode.GetOnStateChanged().Insert(OnTravelGamemodeStateChanged);
 			OnTravelGamemodeStateChanged();
 		}
@@ -287,15 +288,24 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void OnTunnelMapSpawn(int playerId, IEntity character)
+	{
+		GetGame().GetCallqueue().CallLater(CRF_UpTheRiverTunnelMap.EnsureItem, 2000, false, playerId, character, m_DefendingSide);
+	}
+
 	override void OnDelete(IEntity owner)
 	{
 		if (m_TravelGamemode)
+		{
+			m_TravelGamemode.GetOnPlayerSpawned().Remove(OnTunnelMapSpawn);
 			m_TravelGamemode.GetOnStateChanged().Remove(OnTravelGamemodeStateChanged);
+		}
 		StopTravelService();
 
 		if (GetGame())
 		{
 			GetGame().GetCallqueue().Remove(ServerPoll);
+			GetGame().GetCallqueue().Remove(CRF_UpTheRiverTunnelMap.EnsureItem);
 			GetGame().GetCallqueue().Remove(BoatFuelPoll);
 			GetGame().GetCallqueue().Remove(StockCrates);
 			GetGame().GetCallqueue().Remove(CheckWorldSetup);
@@ -1599,6 +1609,7 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 		if (!m_sExfilFirebaseName.IsEmpty())
 			FindNamedEntity(m_sExfilFirebaseName, "firebase exfil centre");
 		CRF_UpTheRiverTunnelMap.RunServerProbe(m_DefendingSide);
+		CRF_UpTheRiverTunnelMap.RunRoleProbe(m_DefendingSide, m_DefenderHome);
 	}
 
 	//------------------------------------------------------------------------------------------------

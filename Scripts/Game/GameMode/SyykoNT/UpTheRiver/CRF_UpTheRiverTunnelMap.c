@@ -1,5 +1,8 @@
 //------------------------------------------------------------------------------------
 // CRF_UpTheRiverTunnelMap: the VC tunnel map item.
+// Search managed storages and their nested pockets. After spawn gear settles, the server
+// gives a missing map to living defenders. Clients log inventory once per new character;
+// -utrTunnelItemProbe checks the defending side's slotted roles on a test server.
 //
 // Client overlay. When the 2D map opens, a living player of the defending side (VC,
 // OPFOR) who carries UTR_TunnelMap.et anywhere in the inventory sees the tunnel network on
@@ -46,6 +49,17 @@ class UTR_TunnelMapItemComponentClass : ScriptComponentClass
 
 class UTR_TunnelMapItemComponent : ScriptComponent
 {
+}
+
+class CRF_UpTheRiverTunnelRoleProbe
+{
+	ref array<COA_EGearRole> roles = {};
+	FactionKey side;
+	vector position;
+	int index;
+	int deepBefore;
+	int shallowBefore;
+	int afterCount;
 }
 
 //! Where the tunnel map looks up named entities. The world lookup is used in game, a fixed
@@ -135,6 +149,7 @@ class CRF_UpTheRiverTunnelMap
 	protected ref CRF_UpTheRiverTunnelWorldNames m_Names = new CRF_UpTheRiverTunnelWorldNames();
 	protected ref CRF_UpTheRiverTunnelNetwork m_Network;
 	protected bool m_bWarned;
+	protected IEntity m_LastCharacter;
 
 	//! Own canvas and its commands; all of it exists only while the map is open and drawn
 	protected CanvasWidget m_wCanvas;
@@ -407,6 +422,7 @@ class CRF_UpTheRiverTunnelMap
 	void CRF_UpTheRiverTunnelMap(CRF_UpTheRiverGamemodeManager manager)
 	{
 		m_Manager = manager;
+		GetGame().GetCallqueue().CallLater(WatchCharacter, 2000, true);
 		SCR_MapEntity.GetOnMapOpen().Insert(OnMapOpen);
 		SCR_MapEntity.GetOnMapClose().Insert(OnMapClose);
 	}
@@ -415,6 +431,11 @@ class CRF_UpTheRiverTunnelMap
 	//! Unhooks the map events and removes the overlay (the manager is being deleted)
 	void Stop()
 	{
+		if (GetGame())
+		{
+			GetGame().GetCallqueue().Remove(WatchCharacter);
+			GetGame().GetCallqueue().Remove(LogClientItem);
+		}
 		SCR_MapEntity.GetOnMapOpen().Remove(OnMapOpen);
 		SCR_MapEntity.GetOnMapClose().Remove(OnMapClose);
 		RemoveOverlay();
@@ -656,7 +677,7 @@ class CRF_UpTheRiverTunnelMap
 	//===================================================================================
 
 	//------------------------------------------------------------------------------------------------
-	protected bool IsAlive(IEntity player)
+	protected static bool IsAlive(IEntity player)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(player);
 		if (!character)
@@ -670,6 +691,62 @@ class CRF_UpTheRiverTunnelMap
 	//! \return True when the tunnel map item is anywhere in the player's inventory
 	protected bool CarriesItem(IEntity player)
 	{
+		return CarriesTunnelMap(player);
+	}
+
+	static bool CarriesTunnelMap(IEntity character)
+	{
+		return FindTunnelMap(character) != null;
+	}
+
+	protected static IEntity FindTunnelMap(IEntity character)
+	{
+		if (!character)
+			return null;
+		InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(character.FindComponent(InventoryStorageManagerComponent));
+		if (!inventory)
+			return null;
+
+		array<typename> marker = {UTR_TunnelMapItemComponent};
+		IEntity marked = inventory.FindItemWithComponents(marker, EStoragePurpose.PURPOSE_ANY);
+		if (marked)
+			return marked;
+
+		array<BaseInventoryStorageComponent> storages = {};
+		inventory.GetStorages(storages);
+		for (int i = 0; i < storages.Count(); i++)
+		{
+			BaseInventoryStorageComponent storage = storages[i];
+			if (!storage)
+				continue;
+			array<IEntity> items = {};
+			storage.GetAll(items, true);
+			foreach (IEntity item : items)
+			{
+				if (!item)
+					continue;
+				if (IsTunnelMapItem(item))
+					return item;
+				BaseInventoryStorageComponent nested = BaseInventoryStorageComponent.Cast(item.FindComponent(BaseInventoryStorageComponent));
+				if (nested && !storages.Contains(nested))
+					storages.Insert(nested);
+			}
+
+			array<BaseInventoryStorageComponent> children = {};
+			storage.GetOwnedStorages(children, 1, false);
+			foreach (BaseInventoryStorageComponent child : children)
+			{
+				if (child && !storages.Contains(child))
+					storages.Insert(child);
+			}
+		}
+		return null;
+	}
+
+	static bool CarriesItemShallow(IEntity player)
+	{
+		if (!player)
+			return false;
 		InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(player.FindComponent(InventoryStorageManagerComponent));
 		if (!inventory)
 			return false;
@@ -707,6 +784,51 @@ class CRF_UpTheRiverTunnelMap
 			container = container.GetAncestor();
 		}
 		return false;
+	}
+
+	static bool ShouldGiveItem(FactionKey characterFaction, FactionKey vcFaction, bool alive, bool carries)
+	{
+		return alive && !vcFaction.IsEmpty() && characterFaction == vcFaction && !carries;
+	}
+
+	protected static bool GiveIfMissing(IEntity character, FactionKey vcFaction, bool had)
+	{
+		if (!character || !ShouldGiveItem(CRF_CacheHuntGamemodeManager.GetEntityFactionKey(character), vcFaction, IsAlive(character), had))
+			return false;
+		SCR_InventoryStorageManagerComponent inventory = SCR_InventoryStorageManagerComponent.Cast(character.FindComponent(SCR_InventoryStorageManagerComponent));
+		return inventory && inventory.TrySpawnPrefabToStorage(ITEM_PREFAB);
+	}
+
+	static void EnsureItem(int playerId, IEntity character, FactionKey vcFaction)
+	{
+		if (!Replication.IsServer() || !character || GetGame().GetPlayerManager().GetPlayerControlledEntity(playerId) != character)
+			return;
+		if (vcFaction.IsEmpty() || CRF_CacheHuntGamemodeManager.GetEntityFactionKey(character) != vcFaction)
+			return;
+		bool had = CarriesTunnelMap(character);
+		bool shallow = CarriesItemShallow(character);
+		bool given = GiveIfMissing(character, vcFaction, had);
+		Print(string.Format("%1 Tunnel map item: player=%2 had=%3 shallow=%4 given=%5", LOG, playerId, had.ToString(true), shallow.ToString(true), given.ToString(true)), LogLevel.NORMAL);
+		if (!had && !given && IsAlive(character))
+			Print(string.Format("%1 Tunnel map item: player=%2 could not be given (no room)", LOG, playerId), LogLevel.WARNING);
+	}
+
+	protected void WatchCharacter()
+	{
+		ChimeraCharacter character = ChimeraCharacter.Cast(SCR_PlayerController.GetLocalControlledEntity());
+		if (character == m_LastCharacter)
+			return;
+		GetGame().GetCallqueue().Remove(LogClientItem);
+		m_LastCharacter = character;
+		if (character)
+			GetGame().GetCallqueue().CallLater(LogClientItem, 4000, false, character);
+	}
+
+	protected void LogClientItem(IEntity character)
+	{
+		if (!character || character != SCR_PlayerController.GetLocalControlledEntity())
+			return;
+		Print(string.Format("%1 Tunnel map item (client): carried=%2 shallow=%3 alive=%4 character=%5", LOG, CarriesTunnelMap(character).ToString(true), CarriesItemShallow(character).ToString(true), IsAlive(character).ToString(true), CRF_CacheHuntGamemodeManager.GetEntityFactionKey(character)), LogLevel.NORMAL);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -777,6 +899,99 @@ class CRF_UpTheRiverTunnelMap
 			&& recognised && parentSpawned && !parentRecognised && opfor && !blufor && !prisoner && !noItem;
 		Print(string.Format("[UTR_TUNNELMAP_PROBE] expect sites=%1 exits=%2 routes=%3 missing=none got sites=%4 exits=%5 routes=%6 missing=%7", PROBE_SITES, PROBE_EXITS, PROBE_ROUTES, sites, exits, routes, network.m_aMissingNames.Count()), LogLevel.NORMAL);
 		Print("[UTR_TUNNELMAP_PROBE] DONE ok=" + ok.ToString(true), LogLevel.NORMAL);
+	}
+
+	static void RunRoleProbe(FactionKey vcFaction, CRF_UpTheRiverSpawnHome home)
+	{
+		if (!Replication.IsServer() || !System.IsCLIParam("utrTunnelItemProbe"))
+			return;
+
+		CRF_UpTheRiverTunnelRoleProbe probe = new CRF_UpTheRiverTunnelRoleProbe();
+		probe.side = vcFaction;
+		COA_Gamemode mode = COA_Gamemode.GetInstance();
+		if (mode && home && home.m_bRecorded && COA_GearscriptManager.GetRolesConfig() && COA_GearscriptManager.GetInstance())
+		{
+			probe.position = home.m_mTransform[3] + Vector(0, 30, 0);
+			foreach (COA_SlottingGroup group : mode.GetSlots(vcFaction))
+			{
+				foreach (COA_EGearRole role : group.m_aSlots)
+				{
+					if (!probe.roles.Contains(role))
+						probe.roles.Insert(role);
+				}
+			}
+		}
+		ProbeNextRole(probe);
+	}
+
+	protected static void ProbeNextRole(CRF_UpTheRiverTunnelRoleProbe probe)
+	{
+		int count = probe.roles.Count();
+		if (probe.index >= count)
+		{
+			bool ok = count > 0 && probe.afterCount == count;
+			Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] DONE roles=%1 deepBefore=%2 shallowBefore=%3 after=%4 ok=%5", count, probe.deepBefore, probe.shallowBefore, probe.afterCount, ok.ToString(true)), LogLevel.NORMAL);
+			return;
+		}
+
+		COA_RoleConfig config = COA_GearscriptManager.GetRolesConfig().FindRoleConfig(probe.roles[probe.index]);
+		Faction faction = GetGame().GetFactionManager().GetFactionByKey(probe.side);
+		IEntity character;
+		if (config && faction)
+		{
+			Resource resource = Resource.Load(config.m_RoleResource);
+			if (resource && resource.IsValid())
+			{
+				EntitySpawnParams params = new EntitySpawnParams();
+				params.TransformMode = ETransformMode.WORLD;
+				params.Transform[3] = probe.position;
+				character = GetGame().SpawnEntityPrefab(resource, GetGame().GetWorld(), params);
+			}
+		}
+		if (character)
+		{
+			FactionAffiliationComponent affiliation = FactionAffiliationComponent.Cast(character.FindComponent(FactionAffiliationComponent));
+			if (affiliation)
+			{
+				affiliation.SetAffiliatedFaction(faction);
+				COA_GearscriptManager.GetInstance().SetEntityGear(character, config.m_RoleResource);
+			}
+			else
+			{
+				SCR_EntityHelper.DeleteEntityAndChildren(character);
+				character = null;
+			}
+		}
+		GetGame().GetCallqueue().CallLater(CheckProbeRole, 2000, false, probe, character);
+	}
+
+	protected static void CheckProbeRole(CRF_UpTheRiverTunnelRoleProbe probe, IEntity character)
+	{
+		string name = SCR_Enum.GetEnumName(COA_EGearRole, probe.roles[probe.index]);
+		IEntity item = FindTunnelMap(character);
+		bool deep = item != null;
+		bool shallow = CarriesItemShallow(character);
+		string storage = "none";
+		if (item)
+		{
+			InventoryItemComponent component = InventoryItemComponent.Cast(item.FindComponent(InventoryItemComponent));
+			if (component && component.GetParentSlot() && component.GetParentSlot().GetStorage())
+				storage = component.GetParentSlot().GetStorage().Type().ToString();
+		}
+		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 deep=%2 shallow=%3 storage=%4", name, deep.ToString(true), shallow.ToString(true), storage), LogLevel.NORMAL);
+		GiveIfMissing(character, probe.side, deep);
+		bool after = CarriesTunnelMap(character);
+		Print(string.Format("[UTR_TUNNELMAP_ROLE_PROBE] role=%1 after=%2", name, after.ToString(true)), LogLevel.NORMAL);
+		if (deep)
+			probe.deepBefore++;
+		if (shallow)
+			probe.shallowBefore++;
+		if (after)
+			probe.afterCount++;
+		if (character)
+			SCR_EntityHelper.DeleteEntityAndChildren(character);
+		probe.index++;
+		GetGame().GetCallqueue().CallLater(ProbeNextRole, 500, false, probe);
 	}
 
 	//------------------------------------------------------------------------------------------------
