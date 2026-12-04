@@ -11,6 +11,40 @@ $grp GenericEntity : "{6DFAF37DA0CFCA8E}Imported Models/GorundFlattoptunnel-Dirt
   coords 1599.21 2.059 3646.64
   angles 0 3.6 0
  }
+ utr_block_t8_1 {
+  coords 1381.11 0.07 3955.08
+  angles 0 44.6 0
+ }
+ utr_block_s4_1 {
+  coords 1674.52 3.18 3627.16
+  angles 0 108.8 0
+ }
+}
+$grp Tree : "{449CB446C043C041}Prefabs/Brushes/Vine_2.et" {
+ utr_vine_t8_1 {
+  coords 1381.575 1.27 3954.415
+  angles 0 44.6 0
+ }
+ utr_vine_t8_2 {
+  coords 1380.435 1.27 3955.539
+  angles 0 44.6 0
+ }
+ utr_vine_t8_3 {
+  coords 1381.005 1.77 3954.977
+  angles 0 44.6 0
+ }
+ utr_vine_s4_1 {
+  coords 1674.640 4.38 3627.969
+  angles 0 108.8 0
+ }
+ utr_vine_s4_2 {
+  coords 1674.124 4.38 3626.455
+  angles 0 108.8 0
+ }
+ utr_vine_s4_3 {
+  coords 1674.382 4.88 3627.212
+  angles 0 108.8 0
+ }
 }
 UTR_PrefabDeleterEntity utr_del_s2_1 : "{DB7F57526EF79494}Prefabs/SyykoNT/UpTheRiver/UTR_PrefabDeleter.et" {
  coords 1787.966 -0.189 3521.118
