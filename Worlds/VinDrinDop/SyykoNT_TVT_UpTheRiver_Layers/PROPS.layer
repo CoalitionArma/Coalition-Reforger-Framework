@@ -1022,6 +1022,26 @@ GenericEntity utr_station_radio_hq : "{5685EEDCF8759800}Prefabs/Props/Military/R
   }
  }
 }
+GenericEntity utr_station_radio_cachea : "{5685EEDCF8759800}Prefabs/Props/Military/Radios/CVON_RadioStation_R123M.et" {
+ coords 1677.640 3.910 3628.750
+ angles 0 90 0
+ components {
+  CVON_StationaryRadioComponent "{1345151FC405F300}" {
+   m_sFactionKeyOverride "OPFOR"
+   m_sStartFrequency "VC LR"
+  }
+ }
+}
+GenericEntity utr_station_radio_t8 : "{5685EEDCF8759800}Prefabs/Props/Military/Radios/CVON_RadioStation_R123M.et" {
+ coords 1380.625 0.933 3960.316
+ angles 0 -143 0
+ components {
+  CVON_StationaryRadioComponent "{1345151FC405F300}" {
+   m_sFactionKeyOverride "OPFOR"
+   m_sStartFrequency "VC LR"
+  }
+ }
+}
 GenericEntity utr_station_radio_firebase : "{5FC6ABB7F5468C00}Prefabs/Props/Military/Radios/CVON_RadioStation_ANPRC77.et" {
  coords 2739.390 233.269 2211.656
  angles 0 243 0
