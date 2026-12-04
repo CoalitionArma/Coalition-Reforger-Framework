@@ -57,7 +57,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   COA_MissionDescriptor "{6B050DFB1DABF75C}" {
    m_sTitle "BLUFOR Briefing"
    m_sTextData "MISSION"\
-   "Bring supplies to the extract point with your truck. You will need to make several trips. "\
+   "Bring supplies to the extract point with your truck. You will need to make several trips. Drive your truck to the loading area and wait while the system loads it, then drive it to the extract and wait there. If your truck is destroyed a new one will respawn in 30 seconds. "\
    ""\
    "INTENT"\
    "You are doing route security for this supply extraction. You have to manage the loading zone, the transit and the unloading zone with your limited troops."\
