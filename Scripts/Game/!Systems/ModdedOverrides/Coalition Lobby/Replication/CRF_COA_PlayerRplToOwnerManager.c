@@ -383,12 +383,12 @@ modded class COA_PlayerRplToOwnerManager : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Tank Battle field repair, server twice a second: what this player's repair is doing
+	//! Tank Battle field service and point rearming, server twice a second: what this player's is doing
 	//! (CRF_ETankBattleRepair) and how far along. Progress goes unreliable (the next one replaces a lost
-	//! one); "repaired" / "done" go reliable, they're only sent once.
+	//! one); "repaired" / "done" / "rearmed" go reliable, they're only sent once.
 	void ReceiveTankBattleRepair(int status, int percent)
 	{
-		bool once = status == CRF_ETankBattleRepair.REPAIRED || status == CRF_ETankBattleRepair.REPAIR_DONE;
+		bool once = status == CRF_ETankBattleRepair.REPAIRED || status == CRF_ETankBattleRepair.REPAIR_DONE || status == CRF_ETankBattleRepair.REARMED;
 		if (IsLocallyOwned())
 			RpcDo_ReceiveTankBattleRepair(status, percent);
 		else if (once)
