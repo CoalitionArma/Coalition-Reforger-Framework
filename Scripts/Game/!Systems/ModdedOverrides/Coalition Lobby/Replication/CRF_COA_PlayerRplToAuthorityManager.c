@@ -669,6 +669,28 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 //=============================================================================================================================================================================================================================================================================================================================================================
 	
 	//------------------------------------------------------------------------------------------------
+	//! Match slots to the event: a player claiming a slot for themselves is checked against the
+	//! website event's roster first. Admins, and anyone leaving a slot, go straight through.
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected override void RpcAsk_UpdateSlotPlayerID(int slotId, int playerId)
+	{
+		int callerId = GetCallerPlayerId();
+		CRF_EventRoster eventRoster = CRF_EventRoster.GetInstance();
+		if (eventRoster && m_Gamemode && m_Gamemode.m_bMatchSlotsToEvent && callerId > 0 && playerId == callerId && !IsCallerAdmin())
+		{
+			COA_SlotData slotData = m_SlottingManager.GetSlotData(slotId);
+			string refusal;
+			if (slotData && !eventRoster.CanTakeSlot(callerId, slotData, m_SlottingManager, refusal))
+			{
+				m_RplBroadcastManager.SendHint(refusal, callerId);
+				return;
+			}
+		}
+
+		super.RpcAsk_UpdateSlotPlayerID(slotId, playerId);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected override void RpcAsk_RequestAdvanceGamemodeState(bool overriden, string winningFaction)
 	{

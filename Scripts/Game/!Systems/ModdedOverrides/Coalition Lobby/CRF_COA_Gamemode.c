@@ -6,6 +6,9 @@ modded class COA_Gamemode
 	
 	// Vehicle Gearscript Enable/Disable per Side
 	//------------------------------------------------------------------------------------
+	[Attribute("false", UIWidgets.CheckBox, desc: "Match slots to the website event. Players on the event's roster can only take the slot they signed up for, and everyone else can only take slots nobody signed up for. Players are matched by the Arma GUID on their website profile. Admins can still slot anyone anywhere.", category: "Gamemode Settings - Advanced")]
+	bool m_bMatchSlotsToEvent;
+
 	[Attribute("true", UIWidgets.CheckBox, desc: "Enable vehicle gearscript for BLUFOR vehicles", category: "Gearscript Settings - Advanced")]
 	bool m_bBLUFORVehicleGearscriptEnabled;
 
@@ -31,6 +34,7 @@ modded class COA_Gamemode
 //=============================================================================================================================================================================================================================================================================================================================================================
 	
 	protected CRF_LoggingManager m_LoggingManager;
+	protected ref CRF_EventRosterRequest m_EventRosterRequest;	// "Match slots to the event"
 
 	// Server: players who joined in progress and still have their one forward deploy (see
 	// NotifyJoinInProgressStatus, CRF_COA_PlayerRplToAuthorityManager.RpcAsk_RequestJIPForwardDeploy)
@@ -57,6 +61,18 @@ modded class COA_Gamemode
 		};
 		
 		m_LoggingManager = CRF_LoggingManager.GetInstance();
+
+		// Match slots to the event: a moment later, once the REST API is there
+		CRF_EventRoster.Clear();
+		if (m_bMatchSlotsToEvent && Replication.IsServer() && GetGame().InPlayMode())
+			GetGame().GetCallqueue().CallLater(CRF_RequestEventRoster, 1000, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CRF_RequestEventRoster()
+	{
+		m_EventRosterRequest = new CRF_EventRosterRequest();
+		m_EventRosterRequest.Start();
 	}
 
 	//------------------------------------------------------------------------------------------------
