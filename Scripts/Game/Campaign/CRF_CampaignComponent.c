@@ -15,6 +15,9 @@ enum CRF_ECampaignFallback
 //!  - While the round is live, squares in the battle's play sectors change hands by where players stand
 //!    (CRF_CampaignFrontline), and players deep in enemy ground are pinged (CRF_CampaignBehindLines).
 //!  - Everyone sees the territory and the front on the map (CRF_CampaignFrontlineMap).
+//!  - Each side's committed force comes with the battle: players are briefed on their own side's,
+//!    secondary objectives go up as tasks, stratagems are run and vehicles are counted
+//!    (CRF_CampaignOperations, CRF_CampaignVehicles). The game master drives it with /campaign.
 //!  - Server, when the mission goes to the AAR: the result and the final grid go back to the website
 //!    once (CRF_CampaignResultUpload).
 //! It does not decide who wins: the mission's own game mode does, through CRF_LoggingManager as usual.
@@ -43,6 +46,9 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 	[Attribute("1", UIWidgets.CheckBox, "Set each side's respawn tickets to the number the campaign committed for this battle (team respawn mode only). Off: the mission keeps its own tickets.", category: "Campaign - Website")]
 	protected bool m_bApplyTickets;
+
+	[Attribute("", UIWidgets.Object, "What each weapon package puts in a side's supply cache at its spawn. A package left out, or with no items for a side, is handed out by the game master.", category: "Campaign - Weapon Packages")]
+	protected ref array<ref CRF_CampaignPackageItems> m_aPackageItems;
 
 	[Attribute("100", UIWidgets.EditBox, "Fallback only: territory square size [m]. With a battle the website's grid sets it.", params: "25 1000 1", category: "Campaign - Frontline")]
 	protected float m_fFallbackCellSize;
@@ -109,6 +115,9 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	protected int m_iTerritoryVersion;
 
 	protected ref CRF_CampaignBattleRequest m_BattleRequest;	// server
+	protected ref CRF_CampaignOperations m_Operations;			// server: briefings, secondaries, stratagems - null without a battle
+	protected ref CRF_CampaignVehicles m_Vehicles;				// server: hulls fielded and lost - null without a battle
+	protected static ref array<string> s_aLocalBrief = {};		// this player's own side's briefing, a line each
 	protected ref CRF_CampaignBattle m_Battle;					// server: the website's battle, null without one
 	protected bool m_bBattleAnswered;
 	protected bool m_bRoundLive;
@@ -206,6 +215,70 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Server: briefings, secondary objectives and stratagems of this battle, null without one
+	CRF_CampaignOperations GetOperations()
+	{
+		return m_Operations;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: the side this player commands by the website's roster, NONE for everyone else
+	int GetCommanderSide(int playerId)
+	{
+		if (!m_Operations)
+			return CRF_ECampaignOwner.NONE;
+
+		return m_Operations.GetRoster().CommanderSide(playerId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The items one weapon package gives a side on this mission; empty when none are set
+	void GetPackageItems(string key, int side, notnull array<ResourceName> items)
+	{
+		if (!m_aPackageItems)
+			return;
+
+		foreach (CRF_CampaignPackageItems config : m_aPackageItems)
+		{
+			if (!config || config.m_sKey != key)
+				continue;
+
+			array<ResourceName> list = config.m_aOpforItems;
+			if (side == CRF_ECampaignOwner.BLUFOR)
+				list = config.m_aBluforItems;
+
+			if (list)
+				items.InsertAll(list);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: a hint for everyone who has the Game Master editor open, and a line in the admin log
+	void NotifyGameMasters(string message)
+	{
+		Print(string.Format("%1 %2", LOG, message), LogLevel.NORMAL);
+
+		COA_RplBroadcastManager broadcast = COA_RplBroadcastManager.GetInstance();
+		if (!broadcast)
+			return;
+
+		broadcast.LogAdminAction(message, -1, false, COA_EAdminLogLevel.Medium);
+
+		SCR_EditorManagerCore core = SCR_EditorManagerCore.Cast(SCR_EditorManagerCore.GetInstance(SCR_EditorManagerCore));
+		if (!core)
+			return;
+
+		array<int> playerIds = {};
+		GetGame().GetPlayerManager().GetPlayers(playerIds);
+		foreach (int playerId : playerIds)
+		{
+			SCR_EditorManagerEntity editorManager = core.GetEditorManager(playerId);
+			if (editorManager && editorManager.IsOpened() && !editorManager.IsLimited())
+				broadcast.SendHint(message, playerId);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! CRF_ECampaignOwner of a faction key on this mission
 	int GetSideOfKey(FactionKey factionKey)
 	{
@@ -275,6 +348,9 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			m_Gamemode.GetOnStateChanged().Remove(OnGamemodeStateChanged);
 
 		m_BattleRequest = null;
+		m_Operations = null;
+		m_Vehicles = null;
+		s_aLocalBrief.Clear();
 		m_BehindLines = null;
 		m_Frontline = null;
 		m_FrontlineMap = null;
@@ -322,6 +398,25 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	{
 		if (!m_sBattleLabel.IsEmpty())
 			lines.Insert(m_sBattleLabel);
+
+		foreach (string line : s_aLocalBrief)
+			lines.Insert(line);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! This player's machine (SCR_PlayerController, from the server): their own side's briefing as
+	//! lines joined by newlines. Empty clears it.
+	static void SetLocalBrief(string brief)
+	{
+		s_aLocalBrief.Clear();
+		if (brief.IsEmpty())
+			return;
+
+		brief.Split("\n", s_aLocalBrief, true);
+
+		SCR_PopUpNotification notification = SCR_PopUpNotification.GetInstance();
+		if (notification)
+			notification.PopupMsg("CAMPAIGN BRIEFING", 8, "Your side's force and your element's assignments are in the pause menu's mission info.");
 	}
 
 	//===================================================================================
@@ -364,6 +459,11 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 				Print(string.Format("%1 %2 battle %3: %4 (sector %5, %6 attacking, mode %7)", LOG, battle.m_sCampaign, battle.m_iBattle, battle.m_sSectorName, battle.m_iSectorIndex, battle.m_sAttacker, battle.m_sMode), LogLevel.NORMAL);
 				Print(string.Format("%1 BLUFOR force: %2", LOG, battle.m_sForceBlufor), LogLevel.NORMAL);
 				Print(string.Format("%1 OPFOR force: %2", LOG, battle.m_sForceOpfor), LogLevel.NORMAL);
+
+				m_Operations = new CRF_CampaignOperations(this, battle);
+				m_Operations.Start();
+				m_Vehicles = new CRF_CampaignVehicles(this, m_Operations.GetForce(CRF_ECampaignOwner.BLUFOR), m_Operations.GetForce(CRF_ECampaignOwner.OPFOR));
+				m_Vehicles.Start();
 			}
 			else
 			{
@@ -372,7 +472,10 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		}
 		else if (battle)
 		{
-			Print(LOG + " The website has no battle for this server right now - using the fallback.", LogLevel.NORMAL);
+			if (battle.m_sReason.IsEmpty())
+				Print(LOG + " The website has no battle for this server right now - using the fallback.", LogLevel.NORMAL);
+			else
+				Print(string.Format("%1 No battle for this mission (%2) - using the fallback.", LOG, battle.m_sReason), LogLevel.NORMAL);
 		}
 
 		if (!seeded)
@@ -380,7 +483,11 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 		// The answer came after the round went live
 		if (m_bRoundLive && !m_bEnded)
+		{
 			StartFrontline();
+			if (m_Operations)
+				m_Operations.OnRoundLive();
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -469,6 +576,8 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		Print(string.Format("%1 Round live - battle session %2", LOG, m_sSessionId), LogLevel.NORMAL);
 
 		StartFrontline();
+		if (m_Operations)
+			m_Operations.OnRoundLive();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -515,6 +624,12 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			return;
 
 		m_bEnded = true;
+		if (m_Operations)
+			m_Operations.OnRoundEnded();
+
+		if (m_Vehicles)
+			m_Vehicles.Stop();
+
 		if (m_BehindLines)
 			m_BehindLines.Stop();
 
@@ -612,7 +727,7 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Contract v1. Written by hand like the rally session: optional fields are left out, not sent as null.
+	//! Contract v2. Written by hand like the rally session: optional fields are left out, not sent as null.
 	protected string BuildResultJson()
 	{
 		string winner;
@@ -624,7 +739,7 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			endReason = loggingManager.GetWinnerMethod();
 		}
 
-		string json = "{\"v\":1";
+		string json = "{\"v\":2";
 		json += ",\"sessionId\":" + CRF_RallyJson.Str(m_sSessionId);
 		json += ",\"campaign\":" + CRF_RallyJson.Str(m_Battle.m_sCampaign);
 		json += ",\"battle\":" + m_Battle.m_iBattle.ToString();
@@ -654,10 +769,231 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			json += ",\"sectorShareOpfor\":" + CRF_RallyJson.Number(shareOpfor);
 		}
 
+		// v2: what the game counted itself. The game master can correct each on the website.
+		if (m_Vehicles)
+		{
+			json += ",\"hullsFielded\":" + m_Vehicles.FieldedJson();
+			json += ",\"hullsLost\":" + m_Vehicles.LostJson();
+		}
+
+		if (m_Operations)
+		{
+			json += ",\"secondaries\":" + m_Operations.SecondariesJson();
+			json += ",\"stratagemsUsed\":" + m_Operations.StratagemsUsedJson();
+		}
+
 		json += ",\"startedAt\":" + m_iStartedAt.ToString();
 		json += ",\"endedAt\":" + System.GetUnixTime().ToString();
 		json += ",\"mission\":" + CRF_RallyJson.Str(GetGame().GetMissionName());
 		return json + "}";
+	}
+
+	//===================================================================================
+	// GAME MASTER (/campaign)
+	//===================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Server (COA_PlayerRplToAuthorityManager, after it checked the caller): one /campaign command.
+	//! \param[in] data everything typed after "/campaign"
+	//! \param[out] acted true when the command changed something, for the admin log
+	//! \param[in] commanderSide NONE for staff and game masters. A side: the caller is that side's
+	//!            rostered commander, sees only their own side and names no side in the command.
+	//! \return what to tell the caller
+	string HandleGmCommand(string data, out bool acted, int commanderSide = CRF_ECampaignOwner.NONE)
+	{
+		acted = false;
+		if (!m_Operations || !m_Battle)
+			return "No campaign battle is loaded on this mission.";
+
+		array<string> words = {};
+		data.Split(" ", words, true);
+		string verb;
+		if (!words.IsEmpty())
+		{
+			verb = words[0];
+			verb.ToLower();
+		}
+
+		bool commander = commanderSide != CRF_ECampaignOwner.NONE;
+		if (verb.IsEmpty() || verb == "status")
+		{
+			if (commander)
+				return string.Format("%1\n\n%2\n\nYour commands: /campaign reserve, /campaign fire <east> <north>, /campaign forward <east> <north>, /campaign weather <time> <state>", m_sBattleLabel, m_Operations.StatusText(commanderSide, m_Vehicles));
+
+			return string.Format("%1\n\n%2\n\n%3", m_sBattleLabel, m_Operations.StatusText(CRF_ECampaignOwner.BLUFOR, m_Vehicles), m_Operations.StatusText(CRF_ECampaignOwner.OPFOR, m_Vehicles));
+		}
+
+		if (commander)
+		{
+			// A commander names no side: theirs goes in where staff would type it
+			if (verb != "reserve" && verb != "fire" && verb != "forward" && verb != "weather")
+				return "Commanders can use /campaign reserve, fire, forward and weather. The game master does the rest.";
+
+			// "fire 045 062" becomes "fire blufor 045 062"
+			string ownSide = "opfor";
+			if (commanderSide == CRF_ECampaignOwner.BLUFOR)
+				ownSide = "blufor";
+
+			array<string> withSide = {words[0], ownSide};
+			for (int w = 1; w < words.Count(); w++)
+				withSide.Insert(words[w]);
+
+			words = withSide;
+		}
+		else if (verb == "roster")
+		{
+			return m_Operations.RosterText();
+		}
+
+		int side = CRF_ECampaignOwner.NONE;
+		if (words.Count() > 1)
+		{
+			string sideWord = words[1];
+			sideWord.ToLower();
+			if (sideWord == "blufor" || sideWord == "usmc" || sideWord == "b")
+				side = CRF_ECampaignOwner.BLUFOR;
+			else if (sideWord == "opfor" || sideWord == "chdkz" || sideWord == "o")
+				side = CRF_ECampaignOwner.OPFOR;
+		}
+
+		if (side == CRF_ECampaignOwner.NONE)
+			return "Name the side after the command: blufor or opfor. Type /campaign alone for the status.";
+
+		string reply;
+		if (verb == "sec" || verb == "secondary")
+		{
+			if (words.Count() < 3)
+				return "Which one? /campaign sec <blufor|opfor> <1|2>";
+
+			reply = m_Operations.CompleteSecondary(side, words[2].ToInt());
+		}
+		else if (verb == "reserve")
+		{
+			reply = m_Operations.ReserveWave(side);
+		}
+		else if (verb == "recon")
+		{
+			reply = m_Operations.ReconFlyover(side);
+		}
+		else if (verb == "fire")
+		{
+			vector target;
+			if (words.Count() < 4 || !GridToPosition(words[2], words[3], target))
+				return "Give the grid as two numbers of 3 to 5 digits, east then north: /campaign fire blufor 0452 0621";
+
+			reply = m_Operations.FireMission(side, target);
+		}
+		else if (verb == "forward")
+		{
+			vector forward;
+			if (words.Count() < 4 || !GridToPosition(words[2], words[3], forward))
+				return "Give the grid as two numbers of 3 to 5 digits, east then north: /campaign forward 0452 0621";
+
+			reply = m_Operations.ForwardDeploy(side, forward);
+		}
+		else if (verb == "weather")
+		{
+			if (words.Count() < 4)
+				return "Give the time and the weather: /campaign weather 0530 rainy";
+
+			reply = m_Operations.SetTimeAndWeather(side, words[2], words[3]);
+		}
+		else if (verb == "applied")
+		{
+			if (words.Count() < 3)
+				return "Which one? /campaign applied <blufor|opfor> <weather|forward>";
+
+			string key = words[2];
+			key.ToLower();
+			if (key != CRF_CampaignForce.STRATAGEM_WEATHER && key != CRF_CampaignForce.STRATAGEM_FORWARD)
+				return "Only weather and forward can be noted as applied by hand.";
+
+			reply = m_Operations.MarkApplied(side, key);
+		}
+		else
+		{
+			return "Unknown /campaign command. Use status, roster, sec, reserve, fire, forward, weather, recon or applied.";
+		}
+
+		acted = true;
+		return reply;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Map grid digits to a world position at the middle of the grid square: 3 digits are 100 m
+	//! squares, 4 are 10 m, 5 are 1 m
+	protected bool GridToPosition(string east, string north, out vector position)
+	{
+		float x, z;
+		if (!GridToMetres(east, x) || !GridToMetres(north, z))
+			return false;
+
+		position = Vector(x, 0, z);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool GridToMetres(string digits, out float metres)
+	{
+		int length = digits.Length();
+		if (length < 3 || length > 5)
+			return false;
+
+		for (int i = 0; i < length; i++)
+		{
+			int code = digits.ToAscii(i);
+			if (code < 48 || code > 57)
+				return false;
+		}
+
+		float square = 100;
+		if (length == 4)
+			square = 10;
+		else if (length == 5)
+			square = 1;
+
+		metres = (digits.ToInt() + 0.5) * square;
+		return true;
+	}
+
+	//===================================================================================
+	// RECON FLYOVER
+	//===================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Server (CRF_CampaignOperations): an enemy position for one side's map
+	void SendReconPing(int forSide, vector position, float duration)
+	{
+		Rpc(RpcDo_ReconPing, forSide, position, duration);
+		if (RplSession.Mode() != RplMode.Dedicated)
+			RpcDo_ReconPing(forSide, position, duration);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Everyone: only the side that flew the recon draws it
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RpcDo_ReconPing(int forSide, vector position, float duration)
+	{
+		if (!m_FrontlineMap)
+			return;
+
+		PlayerController controller = GetGame().GetPlayerController();
+		if (!controller)
+			return;
+
+		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(controller.GetControlledEntity());
+		if (!character)
+			return;
+
+		if (CRF_CampaignTerritory.OwnerOf(character.GetFaction(), m_sBluforKey, m_sOpforKey) != forSide)
+			return;
+
+		// Drawn in the enemy's colour
+		int enemy = CRF_ECampaignOwner.BLUFOR;
+		if (forSide == CRF_ECampaignOwner.BLUFOR)
+			enemy = CRF_ECampaignOwner.OPFOR;
+
+		m_FrontlineMap.AddPing(position, enemy, duration);
 	}
 
 	//===================================================================================

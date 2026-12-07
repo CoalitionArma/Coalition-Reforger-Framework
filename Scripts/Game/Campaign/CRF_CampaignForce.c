@@ -159,6 +159,19 @@ class CRF_CampaignForce
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Weapon packages of one kind the side committed
+	int CommittedPackages(string key)
+	{
+		foreach (CRF_CampaignForceItem item : m_aPackages)
+		{
+			if (item.m_sKey == key)
+				return item.m_iCount;
+		}
+
+		return 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool HasStratagem(string key)
 	{
 		foreach (CRF_CampaignForceItem item : m_aStratagems)
@@ -201,8 +214,27 @@ class CRF_CampaignForce
 	//------------------------------------------------------------------------------------------------
 	//! The side's own briefing, a line each: what it brings, who was given what, its secondary
 	//! objectives. Only ever sent to that side's players.
-	void BuildBrief(notnull array<string> lines)
+	//! \param[in] ownElement the reader's roster element: its share is listed first, as theirs
+	void BuildBrief(notnull array<string> lines, string ownElement = "")
 	{
+		if (!ownElement.IsEmpty())
+		{
+			string own = "";
+			foreach (CRF_CampaignForceItem mine : m_aAssignments)
+			{
+				if (mine.m_sElement != ownElement)
+					continue;
+
+				if (!own.IsEmpty())
+					own += ", ";
+
+				own += mine.Text();
+			}
+
+			if (!own.IsEmpty())
+				lines.Insert(string.Format("Assigned to your element: %1", own));
+		}
+
 		if (m_iTickets >= 0)
 			lines.Insert(string.Format("Respawn tickets: %1", m_iTickets));
 

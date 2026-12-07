@@ -1,5 +1,5 @@
 //------------------------------------------------------------------------------------
-// The campaign's two calls to coalitiongroup.net (contract version 1, shared with the website backend -
+// The campaign's two calls to coalitiongroup.net (contract version 2, shared with the website backend -
 // field names and meanings must not drift; see !Docs/Scripting/CAMPAIGN_FRONTLINE_CONTRACT.md):
 //   GET  https://api.coalitiongroup.net/api/game/campaign/battle   the battle this server is about to play
 //   POST https://api.coalitiongroup.net/api/game/campaign/result   how it ended, with the territory grid
@@ -29,6 +29,24 @@ class CRF_CampaignBattle
 	string m_sTerritory;
 	string m_sSectorRuns;
 
+	// Contract v2: what the battle is fought over and what each side committed (CRF_CampaignForce
+	// reads the lists). All empty from a v1 website.
+	string m_sObjective;
+	string m_sObjectiveBrief;
+	ref array<string> m_aSecondariesBlufor = {};
+	ref array<string> m_aSecondariesOpfor = {};
+	ref array<string> m_aHullsBlufor = {};
+	ref array<string> m_aHullsOpfor = {};
+	ref array<string> m_aPackagesBlufor = {};
+	ref array<string> m_aPackagesOpfor = {};
+	ref array<string> m_aStratagemsBlufor = {};
+	ref array<string> m_aStratagemsOpfor = {};
+	ref array<string> m_aAssignmentsBlufor = {};
+	ref array<string> m_aAssignmentsOpfor = {};
+	ref array<string> m_aRosterBlufor = {};		// CRF_CampaignRoster reads these
+	ref array<string> m_aRosterOpfor = {};
+	string m_sReason;							// with m_bActive false: why this mission was given no battle
+
 	//------------------------------------------------------------------------------------------------
 	//! \return null when the text isn't the website's JSON at all. A battle with m_bActive false is the
 	//! website saying "nothing to play".
@@ -43,7 +61,10 @@ class CRF_CampaignBattle
 			return null;
 
 		if (!battle.m_bActive)
+		{
+			context.ReadValue("reason", battle.m_sReason);
 			return battle;
+		}
 
 		// Anything missing keeps its default; the territory is the one thing a battle can't do without
 		context.ReadValue("campaign", battle.m_sCampaign);
@@ -63,6 +84,21 @@ class CRF_CampaignBattle
 		context.ReadValue("sectorRuns", battle.m_sSectorRuns);
 		if (!battle.m_aPlaySectors)
 			battle.m_aPlaySectors = {};
+
+		context.ReadValue("objective", battle.m_sObjective);
+		context.ReadValue("objectiveBrief", battle.m_sObjectiveBrief);
+		context.ReadValue("secondariesBlufor", battle.m_aSecondariesBlufor);
+		context.ReadValue("secondariesOpfor", battle.m_aSecondariesOpfor);
+		context.ReadValue("hullsBlufor", battle.m_aHullsBlufor);
+		context.ReadValue("hullsOpfor", battle.m_aHullsOpfor);
+		context.ReadValue("packagesBlufor", battle.m_aPackagesBlufor);
+		context.ReadValue("packagesOpfor", battle.m_aPackagesOpfor);
+		context.ReadValue("stratagemsBlufor", battle.m_aStratagemsBlufor);
+		context.ReadValue("stratagemsOpfor", battle.m_aStratagemsOpfor);
+		context.ReadValue("assignmentsBlufor", battle.m_aAssignmentsBlufor);
+		context.ReadValue("assignmentsOpfor", battle.m_aAssignmentsOpfor);
+		context.ReadValue("rosterBlufor", battle.m_aRosterBlufor);
+		context.ReadValue("rosterOpfor", battle.m_aRosterOpfor);
 
 		return battle;
 	}

@@ -36,7 +36,8 @@ class CRF_CampaignVehicles
 	protected CRF_CampaignComponent m_Campaign;
 	protected ref CRF_CampaignForce m_ForceBlufor;
 	protected ref CRF_CampaignForce m_ForceOpfor;
-	protected ref map<Vehicle, ref CRF_CampaignVehicleRecord> m_mRecords = new map<Vehicle, ref CRF_CampaignVehicleRecord>();
+	// By entity id: a deleted vehicle leaves no dangling key
+	protected ref map<EntityID, ref CRF_CampaignVehicleRecord> m_mRecords = new map<EntityID, ref CRF_CampaignVehicleRecord>();
 	protected ref array<ref CRF_CampaignVehicleRecord> m_aRecords = {};
 	protected ref map<string, int> m_mFieldedBlufor = new map<string, int>();
 	protected ref map<string, int> m_mFieldedOpfor = new map<string, int>();
@@ -108,14 +109,14 @@ class CRF_CampaignVehicles
 
 		foreach (Vehicle vehicle : vehicles)
 		{
-			if (!vehicle || m_mRecords.Contains(vehicle))
+			if (!vehicle || m_mRecords.Contains(vehicle.GetID()))
 				continue;
 
 			CRF_CampaignVehicleRecord record = new CRF_CampaignVehicleRecord();
 			record.m_Vehicle = vehicle;
 			record.m_sClass = Classify(vehicle);
 			record.m_DamageManager = SCR_VehicleDamageManagerComponent.Cast(vehicle.FindComponent(SCR_VehicleDamageManagerComponent));
-			m_mRecords.Insert(vehicle, record);
+			m_mRecords.Insert(vehicle.GetID(), record);
 
 			// Static weapons, trailers and the like are not hulls
 			if (record.m_sClass.IsEmpty())
@@ -176,13 +177,13 @@ class CRF_CampaignVehicles
 			if (!vehicle)
 				continue;
 
-			CRF_CampaignVehicleRecord record = m_mRecords.Get(vehicle);
-			if (!record || record.m_sClass.IsEmpty() || record.m_iSide != CRF_ECampaignOwner.NONE)
+			CRF_CampaignVehicleRecord crewed = m_mRecords.Get(vehicle.GetID());
+			if (!crewed || crewed.m_sClass.IsEmpty() || crewed.m_iSide != CRF_ECampaignOwner.NONE)
 				continue;
 
 			int side = m_Campaign.GetSideOfKey(CRF_RadioTransmissionEvents.GetPlayerFactionKey(playerId));
 			if (side != CRF_ECampaignOwner.NONE)
-				Field(record, side);
+				Field(crewed, side);
 		}
 	}
 
@@ -218,7 +219,10 @@ class CRF_CampaignVehicles
 			committed = force.CommittedHulls(record.m_sClass);
 
 		if (fielded > committed)
+		{
 			Print(string.Format("%1 %2 has fielded %3 x %4 and committed %5 - over its commitment", LOG, SideName(side), fielded, record.m_sClass, committed), LogLevel.WARNING);
+			m_Campaign.NotifyGameMasters(string.Format("[Campaign] %1 is over its commitment: %2 x %3 in the field, %4 committed.", SideName(side), fielded, record.m_sClass, committed));
+		}
 		else
 			Print(string.Format("%1 %2 fielded a %3 (%4 of %5)", LOG, SideName(side), record.m_sClass, fielded, committed), LogLevel.NORMAL);
 	}
