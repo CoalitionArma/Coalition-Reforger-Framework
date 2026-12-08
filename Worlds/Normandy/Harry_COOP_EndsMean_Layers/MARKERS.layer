@@ -1,0 +1,12 @@
+$grp COA_ManualMarker : "{2C55310F9082A86D}PrefabsMissionMaking/Markers/ObjectiveMarkers/GLOBAL_ObjectiveMarker_et.et" {
+ {
+  coords 1355.302 56.437 2913.849
+  angles 0 0 0
+  m_sDescription "Fuel Depot"
+ }
+ {
+  coords 1130.288 87.72 4289.634
+  angles 0 0 0
+  m_sDescription "US Base"
+ }
+}
