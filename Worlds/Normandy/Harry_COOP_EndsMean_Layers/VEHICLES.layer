@@ -1,0 +1,5 @@
+SCR_VehicleSpawn {
+ coords 1378.103 16.038 1364.694
+ angles 0 169.091 0
+ m_rnPrefab "{643B522BD7FE55F7}Prefabs/Vehicles/HalfTracked/SDKFZ_251/Variants/SDKFZ_251_10/SDKFZ_251_10_Grey.et"
+}
