@@ -1,0 +1,66 @@
+$grp GameEntity {
+ hunt_holding_area {
+  coords 2160 43.97 3552
+ }
+ wire_cp_1 {
+  coords 656 10.75 2896
+ }
+ wire_cp_2 {
+  coords 634 10.91 2608
+ }
+ wire_cp_3 {
+  coords 380 10.84 2394
+ }
+ wire_cp_4 {
+  coords 602 3.66 1960
+ }
+ wire_cp_5 {
+  coords 904 4.31 2090
+ }
+ hvt_commander_1 {
+  coords 752 6.09 2176
+ }
+ hvt_commander_2 {
+  coords 756 6.06 2176
+ }
+ hvt_commander_3 {
+  coords 760 6.03 2176
+ }
+}
+$grp GenericEntity : "{2D127D524EE11F26}Prefabs/Props/Military/Telephone/FieldTelephone_01.et" {
+ wire_phone_1 {
+  coords 655.061 11.829 2887.865
+ }
+ wire_phone_2 {
+  coords 635.835 11.989 2616.244
+ }
+ wire_phone_3 {
+  coords 381.377 11.916 2404.99
+ }
+ wire_phone_4 {
+  coords 602.969 4.739 1968.174
+ }
+ wire_phone_5 {
+  coords 908.359 5.386 2100.99
+ }
+}
+$grp GenericEntity : "{6B1211D4C0A51E00}Prefabs/Props/Military/Telephone/CRF_PhoneLineSpoolCrate.et" {
+ {
+  coords 654.5 10.77 2897
+ }
+ {
+  coords 632.5 10.93 2609
+ }
+ {
+  coords 378.5 10.84 2395
+ }
+ {
+  coords 600.5 3.68 1961
+ }
+ {
+  coords 902.5 4.33 2091
+ }
+ {
+  coords 751 6.05 2175
+ }
+}

@@ -1,0 +1,95 @@
+COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.et" {
+ coords 1900 0 2650
+ Points {
+  ShapePoint "{6B1211D470E0F242}" {
+   Position -1820 0 1330
+  }
+  ShapePoint "{6B1211D4E1DF4273}" {
+   Position 1880 0 1330
+  }
+  ShapePoint "{6B1211D48D377FDD}" {
+   Position 1880 0.5 -1300
+  }
+  ShapePoint "{6B1211D43CF95F79}" {
+   Position -1820 0 -1300
+  }
+ }
+}
+COA_SafestartBorder switchboard_safestart_buprang : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
+ coords 2190 42.78 3565
+ Points {
+  ShapePoint "{6B1211D46B13089B}" {
+   Position -77.782 0 77.782
+  }
+  ShapePoint "{6B1211D4C0E3E009}" {
+   Position 0 0 110
+  }
+  ShapePoint "{6B1211D46DC766BB}" {
+   Position 77.782 0 77.782
+  }
+  ShapePoint "{6B1211D479580947}" {
+   Position 110 0 0
+  }
+  ShapePoint "{6B1211D4EAE2C629}" {
+   Position 77.782 0 -77.782
+  }
+  ShapePoint "{6B1211D437F58B64}" {
+   Position 0 0 -110
+  }
+  ShapePoint "{6B1211D4464DA446}" {
+   Position -77.782 0 -77.782
+  }
+  ShapePoint "{6B1211D4E3D2786B}" {
+   Position -110 0 0
+  }
+ }
+}
+COA_SafestartBorder switchboard_safestart_vc : "{D8E7812AC12E29EB}PrefabsMissionMaking/GameBorders/Safestart/OPFOR_SafestartZone.et" {
+ coords 748 6.38 2180
+ Points {
+  ShapePoint "{6B1211D4492B356B}" {
+   Position -42.426 0 42.426
+  }
+  ShapePoint "{6B1211D49E41A6C6}" {
+   Position 0 0 60
+  }
+  ShapePoint "{6B1211D453EB23D7}" {
+   Position 42.426 0 42.426
+  }
+  ShapePoint "{6B1211D4E3E5B267}" {
+   Position 60 0 0
+  }
+  ShapePoint "{6B1211D4CB26A579}" {
+   Position 42.426 0 -42.426
+  }
+  ShapePoint "{6B1211D47FD0C401}" {
+   Position 0 0 -60
+  }
+  ShapePoint "{6B1211D42A9A52ED}" {
+   Position -42.426 0 -42.426
+  }
+  ShapePoint "{6B1211D47412012A}" {
+   Position -60 0 0
+  }
+ }
+}
+COA_ForwardDeployBorder switchboard_vc_area : "{99F0DBB2C9FEC7D9}PrefabsMissionMaking/GameBorders/ForwardDeploy/OPFOR_ForardDeployZone.et" {
+ coords 850 0 2290
+ Points {
+  ShapePoint "{6B1211D41A121439}" {
+   Position -650 0 810
+  }
+  ShapePoint "{6B1211D4443BDD16}" {
+   Position 200 0 810
+  }
+  ShapePoint "{6B1211D4FE44FF07}" {
+   Position 650 0 560
+  }
+  ShapePoint "{6B1211D462A2FB94}" {
+   Position 650 0.5 -810
+  }
+  ShapePoint "{6B1211D47E7C7700}" {
+   Position -650 0 -810
+  }
+ }
+}

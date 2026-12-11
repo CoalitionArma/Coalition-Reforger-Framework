@@ -1,0 +1,78 @@
+COA_BorderBase switchboard_search_area : "{FE33610F66DBCB07}PrefabsMissionMaking/PolyZone/Special/DrawLinePrefab.et" {
+ coords 200 0 3100
+ Points {
+  ShapePoint "{6B1211D416512924}" {
+   Position 0 0 0
+  }
+  ShapePoint "{6B1211D4E057FA6F}" {
+   Position 850 0 0
+  }
+  ShapePoint "{6B1211D4C81285B5}" {
+   Position 1300 0 -250
+  }
+  ShapePoint "{6B1211D4C492773F}" {
+   Position 1300 0.5 -1620
+  }
+  ShapePoint "{6B1211D4878522D4}" {
+   Position 0 0 -1620
+  }
+  ShapePoint "{6B1211D40CC776B7}" {
+   Position 0 0.5 0
+  }
+ }
+ m_aVisibleForFactions {
+  "BLUFOR"
+ }
+ m_fPolygonBorderWidth 6
+ m_bLineMode 1
+}
+COA_ManualMarker switchboard_holding : "{C3939B6C408F27CA}PrefabsMissionMaking/Markers/ObjectiveMarkers/BLUFOR_ObjectiveMarker.et" {
+ coords 2160 43.97 3552
+ m_sDescription "Holding area (bring commanders here)"
+ m_aVisibleForFactions {
+  "BLUFOR"
+ }
+ m_bShowForAnyFaction 0
+}
+$grp COA_ManualMarker : "{BA688A2E51546A69}PrefabsMissionMaking/Markers/ObjectiveMarkers/OPFOR_ObjectiveMarker.et" {
+ switchboard_cp_1 {
+  coords 656 10.75 2896
+  m_sDescription "Command Post 1"
+  m_aVisibleForFactions {
+   "OPFOR"
+  }
+  m_bShowForAnyFaction 0
+ }
+ switchboard_cp_2 {
+  coords 634 10.91 2608
+  m_sDescription "Command Post 2"
+  m_aVisibleForFactions {
+   "OPFOR"
+  }
+  m_bShowForAnyFaction 0
+ }
+ switchboard_cp_3 {
+  coords 380 10.84 2394
+  m_sDescription "Command Post 3"
+  m_aVisibleForFactions {
+   "OPFOR"
+  }
+  m_bShowForAnyFaction 0
+ }
+ switchboard_cp_4 {
+  coords 602 3.66 1960
+  m_sDescription "Command Post 4"
+  m_aVisibleForFactions {
+   "OPFOR"
+  }
+  m_bShowForAnyFaction 0
+ }
+ switchboard_cp_5 {
+  coords 904 4.31 2090
+  m_sDescription "Command Post 5"
+  m_aVisibleForFactions {
+   "OPFOR"
+  }
+  m_bShowForAnyFaction 0
+ }
+}

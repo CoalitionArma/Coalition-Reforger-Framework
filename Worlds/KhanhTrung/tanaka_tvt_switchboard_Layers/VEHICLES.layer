@@ -1,0 +1,70 @@
+$grp COA_VehicleSpawner : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ {
+  coords 2252 34.26 3588
+  angles 0 225 0
+  m_rVehicle "{DDDD9B51F1234DF3}Prefabs/Vehicles/Helicopters/UH1H/UH1H_armed.et"
+  m_sFactionKey "BLUFOR"
+  m_iTicketsPerRespawn 999
+ }
+ {
+  coords 2146 44.23 3554
+  angles 0 225 0
+  m_rVehicle "{DDDD9B51F1234DF3}Prefabs/Vehicles/Helicopters/UH1H/UH1H_armed.et"
+  m_sFactionKey "BLUFOR"
+  m_iTicketsPerRespawn 999
+ }
+ {
+  coords 2168 44.26 3559
+  angles 0 225 0
+  m_rVehicle "{DDDD9B51F1234DF3}Prefabs/Vehicles/Helicopters/UH1H/UH1H_armed.et"
+  m_sFactionKey "BLUFOR"
+  m_iTicketsPerRespawn 999
+ }
+}
+Turret switchboard_howitzer : "{4C913DDEA6C43B61}Prefabs/Weapons/Artillery/Howitzer/M1A1/Howitzer_75mm_M1A1_Pack.et" {
+ coords 2140 44.01 3592
+ angles 0 227 0
+}
+$grp GenericEntity : "{DCF251EBC2F38BB5}Prefabs/Props/Military/AmmoBoxes/75mm_M1/AmmoBox_75mm_M1_3rnd_HE.et" {
+ {
+  coords 2145 43.47 3596
+ }
+ {
+  coords 2145.5 43.47 3596
+ }
+ {
+  coords 2146 43.46 3596
+ }
+ {
+  coords 2146.5 43.46 3596
+ }
+ {
+  coords 2147 43.46 3596
+ }
+ {
+  coords 2147.5 43.46 3596
+ }
+ {
+  coords 2148 43.46 3596
+ }
+ {
+  coords 2148.5 43.47 3596
+ }
+ {
+  coords 2149 43.47 3596
+ }
+ {
+  coords 2149.5 43.48 3596
+ }
+}
+$grp GenericEntity : "{C0FC8F0C9D1E76E3}Prefabs/Props/Military/AmmoBoxes/75mm_M1/AmmoBox_75mm_M1_3rnd_WP.et" {
+ {
+  coords 2150 43.49 3596
+ }
+ {
+  coords 2150.5 43.5 3596
+ }
+ {
+  coords 2151 43.52 3596
+ }
+}

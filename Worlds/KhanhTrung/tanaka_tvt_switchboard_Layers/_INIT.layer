@@ -1,0 +1,509 @@
+SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{609CD1881686E4FC}" {
+     NavmeshFile "{3DF554C803ADC8CC}Worlds/Navmesh/KhanhTrung.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60CA9BE5536BF701}" {
+     NavmeshFile "{812F508F75047A3F}Worlds/Navmesh/KhanhTrungBTR.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90BD0EC793647D}" {
+     NavmeshFile "{A3485AA071F7F3DA}Worlds/Navmesh/KhanhTrungLow.nmn"
+    }
+    LowResolutionNavmesh "None"
+   }
+  }
+ }
+ coords 2048 57.21 2048
+ angles 6.405 46.776 -95.985
+}
+COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
+ components {
+  CRF_CommandHuntGamemodeComponent "{6B1211D4D1E7727D}" {
+   m_sHunterFaction "BLUFOR"
+   m_sCommandFaction "OPFOR"
+   m_sCommanderPrefab "{B3182F73DBEACB7B}Prefabs/!Systems/!Characters/GS_Characters/Leadership/COA_COY.et"
+   m_iCapturesToWin 2
+   m_sHoldingAreaName "hunt_holding_area"
+   m_fHoldingRadius 35
+   m_aCommandPostNames {
+    "wire_cp_1"
+    "wire_cp_2"
+    "wire_cp_3"
+    "wire_cp_4"
+    "wire_cp_5"
+   }
+   m_fPostRadius 15
+   m_iNetworkHoldSeconds 60
+   m_bReportNetworkToHunters 1
+   m_iTimeLimitMinutes 75
+  }
+  CRF_HighValueTargetGamemodeManager "{6B1211D44A6DC438}" {
+   m_bEnableTransponderMarker 1
+   m_eTargetType HVT
+   m_bDisableDamage 0
+   m_timeBetweenPings 420
+   m_bInitialPing 1
+   m_filterFaction 1
+   m_searcherFactionKey "BLUFOR"
+   m_updateDefender 1
+   m_aHVTEntries {
+    CRF_HVTEntry "{6B1211D4B446756E}" {
+     m_eEntryType PLAYER
+     m_hvtPrefab "{B3182F73DBEACB7B}Prefabs/!Systems/!Characters/GS_Characters/Leadership/COA_COY.et"
+     m_eFaction OPFOR
+     m_sTransponderEntityName "hvt_commander_1"
+     m_sMarkerText "VC commander"
+    }
+    CRF_HVTEntry "{6B1211D40948F4BD}" {
+     m_eEntryType PLAYER
+     m_hvtPrefab "{B3182F73DBEACB7B}Prefabs/!Systems/!Characters/GS_Characters/Leadership/COA_COY.et"
+     m_eFaction OPFOR
+     m_sTransponderEntityName "hvt_commander_2"
+     m_sMarkerText "VC commander"
+    }
+    CRF_HVTEntry "{6B1211D4FB84CBA9}" {
+     m_eEntryType PLAYER
+     m_hvtPrefab "{B3182F73DBEACB7B}Prefabs/!Systems/!Characters/GS_Characters/Leadership/COA_COY.et"
+     m_eFaction OPFOR
+     m_sTransponderEntityName "hvt_commander_3"
+     m_sMarkerText "VC commander"
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
+   m_bRandomStartingWeather 0
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
+     m_sWeatherPresetName "Cloudy"
+     m_iStartingHour 7
+     m_iStartingMinutes 0
+    }
+   }
+   m_bRandomWeatherChanges 0
+  }
+ }
+ coords 942.337 12.605 2213.037
+ m_bRespawnEnabled 0
+ m_bWaveRespawn 0
+ m_bRallyPointsEnabled 0
+ m_iTimeToRespawn 60
+ m_iRespawnCutoffMinutes 0
+ m_eRespawnMode 0
+ m_iTimeLimitMinutes 95
+ m_bLockUnusedSlots 1
+ m_bUseSafestartTimeLimit 1
+ m_iSafestartTimeLimit 15
+ m_bUseCVON 1
+ m_aMissionDescriptors {
+  COA_MissionDescriptor "{6B1211D4A503377C}" {
+   m_sTitle "Mission: Situation"
+   m_sTextData "Khanh Trung, 1967. 0700, cloudy."\
+   ""\
+   "A Viet Cong headquarters is setting up in the jungle west of the lake and laying field telephone wire between its command posts. A US Army airmobile platoon at Firebase Bu Prang, 2 km to the north-east across the river, goes in by Huey to take its commanders alive."
+   m_aFactionKeys {
+   }
+   m_bShowForAnyFaction 1
+  }
+  COA_MissionDescriptor "{6B1211D46616C65F}" {
+   m_sTitle "BLUFOR OPORD"
+   m_sTextData "1. SITUATION"\
+   "a. Enemy: Viet Cong headquarters (36) inside the marked search area. Three commanders (CADRE 1-3), each with a small escort. Two wire teams and three local force squads with RPD and RPG. They have five command posts in the jungle. Their positions are unknown."\
+   "b. Friendly: SABRE platoon (54) at Firebase Bu Prang."\
+   "- SABRE 6: platoon leader, platoon sergeant, RTO, forward observer, medical officer"\
+   "- SABRE 1-4: rifle squads (9), an RTO in each"\
+   "- REDLEG: 75 mm M1A1 pack howitzer crew (4). HE and WP in the boxes by the gun, ballistic table in the box lid"\
+   "- GHOSTRIDER 1-3: UH-1H crews (2 pilots, crew chief). Door M60s. One on the helipad, two in the yard"\
+   ""\
+   "2. MISSION"\
+   "SABRE captures two of the three Viet Cong commanders and brings them to the holding area at Bu Prang alive, before the enemy links all five command posts by telephone."\
+   ""\
+   "3. EXECUTION"\
+   "a. Intent: fix a commander, land on him, cuff him and fly him out. Use the howitzer to block and to cover the landings."\
+   "b. Intelligence: each commander is marked on your map when the round goes live and again every 7 minutes. The mark is where he was at that moment."\
+   "c. Victory: 2 commanders inside the holding area (35 m, the yard of Bu Prang) alive."\
+   "d. Defeat: 2 commanders dead."\
+   "e. If all five command posts stay on one telephone circuit for 60 seconds the hunt is over. The dead of both sides respawn and the side that is wiped out loses."\
+   "f. Draw: 75 minutes with neither side done and the posts not linked."\
+   "g. The first result is final and announced. Play continues until an admin ends the mission."\
+   "h. Coordinating instructions:"\
+   "- A dead commander is no use to you. Watch your fire near the marks, the howitzer above all."\
+   "- Restrain a commander with the ACE cuffs and escort or carry him to a Huey."\
+   "- You are told how many command posts are linked every time the number changes."\
+   "- Phone wire lies on the ground. Cut it with an entrenching tool (take it in hand, use it on the wire). The enemy can repair a cut."\
+   ""\
+   "4. SERVICE SUPPORT"\
+   "No respawns until the command posts are linked. 3x UH-1H, no respawn. 1x 75 mm pack howitzer: 30 HE, 9 WP."\
+   ""\
+   "5. COMMAND AND SIGNAL"\
+   "Radios: the RTOs (platoon HQ and one per squad), the forward observer and the gun commander. Nobody else."
+   m_aFactionKeys {
+    "BLUFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1211D4FC834033}" {
+   m_sTitle "OPFOR OPORD"
+   m_sTextData "1. SITUATION"\
+   "a. Enemy: US Army airmobile platoon (54) at Firebase Bu Prang, 2 km north-east across the river. Three Hueys with door guns, one 75 mm howitzer."\
+   "b. Friendly: Viet Cong headquarters (36), in the jungle south-east of Lang Tinh Mo."\
+   "- CADRE 1-3: a commander, RTO and two guards each"\
+   "- WIRE 1-2: line-laying teams (3)"\
+   "- LOCAL 1-3: local force squads (6). RPD, RPG"\
+   "c. Five command posts (marked 1 to 5). Each has a field telephone and a crate of 8 phone line spools."\
+   ""\
+   "2. MISSION"\
+   "Link all five command posts by telephone and keep the commanders out of American hands."\
+   ""\
+   "3. EXECUTION"\
+   "a. Intent: lay the lines fast, guard them, and keep the commanders moving."\
+   "b. Laying a line: take a spool from a crate and hold it. At a telephone use \"Lay phone line\", walk to the next telephone and connect it there. One spool is 500 m of wire. A line that runs out lies on the ground until someone carries on with another spool."\
+   "c. A post is linked when its telephone is joined to another post's by whole wire. Through other posts counts. The shortest set of links is 1-2, 2-3, 3-4, 4-5."\
+   "d. Victory: 2 commanders dead by any cause."\
+   "e. When all five command posts have been on one circuit for 60 seconds the hunt is over. The dead of both sides respawn, captured commanders included, and the side that is wiped out loses."\
+   "f. Defeat: 2 commanders brought to Bu Prang alive."\
+   "g. Draw: 75 minutes with neither side done and the posts not linked."\
+   "h. The first result is final and announced. Play continues until an admin ends the mission."\
+   "i. Coordinating instructions:"\
+   "- The enemy sees each commander's position when the round goes live and every 7 minutes after that. Move between fixes."\
+   "- Safe start: leaders open the map, right-click inside the red zone, Forward Deploy Element. Commanders choose where they start."\
+   "- The enemy cuts wire with entrenching tools. Repair a cut with a spool in hand."\
+   "- Commander ROE (admin enforced): a commander does not get himself killed on purpose."\
+   ""\
+   "4. SERVICE SUPPORT"\
+   "No respawns until the command posts are linked. No vehicles."\
+   ""\
+   "5. COMMAND AND SIGNAL"\
+   "No radios. The telephones are a party line: everyone holding a receiver on the same circuit hears everyone else."
+   m_aFactionKeys {
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1211D40A6C267B}" {
+   m_sTitle "Administration"
+   m_sTextData "No respawns until the command posts are linked."\
+   ""\
+   "A captured commander leaves the round alive and goes to spectator."\
+   ""\
+   "Mission by tanaKa-."
+   m_aFactionKeys {
+    "BLUFOR"
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B171355B84E96DB}" {
+   m_sTitle "Administration"
+   m_sTextData "N/A"
+   m_aFactionKeys {
+    "BLUFOR"
+    "OPFOR"
+    "INDFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+ }
+ m_iFactionOneRatio 3
+ m_iFactionTwoRatio 2
+ m_sFactionOneKey "BLU"
+ m_sFactionTwoKey "OPF"
+ m_BLUFORSlots {
+  COA_SlottingGroup "{6B1211D40E4713A2}" {
+   m_sCallsign "SABRE 6"
+   m_FlagType SIGNAL
+   m_aSlots {
+    PLATOON_LEADER
+    PLATOON_SERGEANT
+    RADIO_TELEPHONE_OPERATOR
+    FORWARD_OBSERVER
+    MEDICAL_OFFICER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4AC940245}" {
+   m_sCallsign "SABRE 1"
+   m_FlagType INFANTRY_AIR
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4CC0B317E}" {
+   m_sCallsign "SABRE 2"
+   m_FlagType INFANTRY_AIR
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4F331E3AE}" {
+   m_sCallsign "SABRE 3"
+   m_FlagType INFANTRY_AIR
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D443767F4C}" {
+   m_sCallsign "SABRE 4"
+   m_FlagType INFANTRY_AIR
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D404A2EF7D}" {
+   m_sCallsign "REDLEG"
+   m_FlagType ARTILLERY
+   m_aSlots {
+    INDIRECT_LEAD
+    INDIRECT_GUNNER
+    INDIRECT_LOADER
+    INDIRECT_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4EBF60BD7}" {
+   m_sCallsign "GHOSTRIDER 1"
+   m_FlagType HELICOPER
+   m_aSlots {
+    PILOT
+    PILOT
+    CREW_CHIEF
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4AA3BBC83}" {
+   m_sCallsign "GHOSTRIDER 2"
+   m_FlagType HELICOPER
+   m_aSlots {
+    PILOT
+    PILOT
+    CREW_CHIEF
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D471C1A86C}" {
+   m_sCallsign "GHOSTRIDER 3"
+   m_FlagType HELICOPER
+   m_aSlots {
+    PILOT
+    PILOT
+    CREW_CHIEF
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_OPFORSlots {
+  COA_SlottingGroup "{6B1211D49DCB84D6}" {
+   m_sCallsign "CADRE 1"
+   m_FlagType COMBINED
+   m_aSlots {
+    COMPANY_COMMANDER
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D420DE76C2}" {
+   m_sCallsign "CADRE 2"
+   m_FlagType COMBINED
+   m_aSlots {
+    COMPANY_COMMANDER
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4769F70B2}" {
+   m_sCallsign "CADRE 3"
+   m_FlagType COMBINED
+   m_aSlots {
+    COMPANY_COMMANDER
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4B2F490C5}" {
+   m_sCallsign "WIRE 1"
+   m_FlagType SIGNAL
+   m_aSlots {
+    SQUAD_LEAD
+    COMBAT_ENGINEER
+    COMBAT_ENGINEER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D4FC5DBF1C}" {
+   m_sCallsign "WIRE 2"
+   m_FlagType SIGNAL
+   m_aSlots {
+    SQUAD_LEAD
+    COMBAT_ENGINEER
+    COMBAT_ENGINEER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D42E102B11}" {
+   m_sCallsign "LOCAL 1"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    MEDIUM_ANTITANK
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D48BF0E721}" {
+   m_sCallsign "LOCAL 2"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    MEDIUM_ANTITANK
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1211D43C2B8A86}" {
+   m_sCallsign "LOCAL 3"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    MEDIUM_ANTITANK
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_iBLUFORTickets 0
+ m_iOPFORTickets 0
+ m_iINDFORTickets 0
+ m_iCIVTickets 0
+ m_fMissionTimeScale 1
+ m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
+  m_rGearScript "{338B91A9E5653CD2}Configs/Gearscripts/Standard/Vietnam/COA_GS_Vietnam_US_Army.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_OPFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B11EAAD}" {
+  m_rGearScript "{3B8AE53D6F452A7A}Configs/Gearscripts/Standard/Vietnam/COA_GS_Vietnam_VC.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ m_INDFORGearScriptSettings COA_GearScriptContainer "{64570ACB9AE1C9ED}" {
+  m_rGearScript "{9F4A0C3FCDF3F6DE}Configs/Gearscripts/Standard/COA_GS_FIA.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 1
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_CIVILIANGearScriptSettings COA_GearScriptContainer "{64570ACB9A9C5C52}" {
+  m_rGearScript "{6FFD426FE0C1079B}Configs/Gearscripts/Standard/COA_GS_CIV.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ {
+  SCR_FactionManager "6A283830C79B67D2" {
+   ID "632A77473B3CC3A8"
+   Factions {
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds {
+      "BLUFOR"
+      "OPFOR"
+      "INDFOR"
+     }
+    }
+    SCR_Faction "{628B22E9B4056C88}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628C2D2BFC8C6447}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628CDE9209CA3FF9}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+   }
+  }
+ }
+}
