@@ -1,0 +1,40 @@
+COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.et" {
+ coords 264.699 9.731 4146.974
+ Points {
+  ShapePoint "{6B11431A75EC29F3}" {
+   Position -358.87 0 625.892
+  }
+  ShapePoint "{6B11431A7E465CFA}" {
+   Position 1814.246 0 670.764
+  }
+  ShapePoint "{6B11431A47E09314}" {
+   Position 1544.28 0 -4180.229
+  }
+  ShapePoint "{6B11431A46E98244}" {
+   Position -277.822 0 -4185.805
+  }
+ }
+}
+COA_SafestartBorder : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
+ coords 1339.334 20.767 1288.453
+ Points {
+  ShapePoint "{6B11431A4C962712}" {
+   Position 69.429 -0 119.37
+  }
+  ShapePoint "{6B11431A5328C569}" {
+   Position 129.956 -0 -20.906
+  }
+  ShapePoint "{6B11431A53933426}" {
+   Position 1.361 -0 -101.654
+  }
+  ShapePoint "{6B11431A5260DBC0}" {
+   Position -106.524 -0 10.697
+  }
+  ShapePoint "{6B11431A529FFBB5}" {
+   Position -58.559 -0 103.503
+  }
+  ShapePoint "{6B11431A51215197}" {
+   Position 17.397 -0 133.685
+  }
+ }
+}
