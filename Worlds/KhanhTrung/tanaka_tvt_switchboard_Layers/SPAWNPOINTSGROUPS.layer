@@ -1,0 +1,89 @@
+$grp COA_GroupSpawnPoint : "{29BC39B29CEBFDC6}PrefabsMissionMaking/SpawnPoints/SpawnPoints/Groups/BLUFOR_InitalGroupSpawn.et" {
+ {
+  coords 2141 44.36 3542
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "SABRE 6"
+ }
+ {
+  coords 2135 44.36 3535
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "SABRE 1"
+ }
+ {
+  coords 2135 44.39 3546
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "SABRE 2"
+ }
+ {
+  coords 2135 44.39 3558
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "SABRE 3"
+ }
+ {
+  coords 2141 44.38 3563
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "SABRE 4"
+ }
+ {
+  coords 2136 44.33 3588
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "REDLEG"
+ }
+ {
+  coords 2243 34.53 3584
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "GHOSTRIDER 1"
+ }
+ {
+  coords 2155 44.3 3544
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "GHOSTRIDER 2"
+ }
+ {
+  coords 2176 44.27 3552
+  angles 0 225 0
+  m_sCallsignOfGroupToSpawn "GHOSTRIDER 3"
+ }
+}
+$grp COA_GroupSpawnPoint : "{8918864B69446F6E}PrefabsMissionMaking/SpawnPoints/SpawnPoints/Groups/OPFOR_InitalGroupSpawn.et" {
+ {
+  coords 734 5.89 2166
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "CADRE 1"
+ }
+ {
+  coords 748 5.83 2166
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "CADRE 2"
+ }
+ {
+  coords 762 5.83 2166
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "CADRE 3"
+ }
+ {
+  coords 734 6.86 2180
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "WIRE 1"
+ }
+ {
+  coords 748 6.67 2180
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "WIRE 2"
+ }
+ {
+  coords 762 6.55 2180
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "LOCAL 1"
+ }
+ {
+  coords 734 8.14 2194
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "LOCAL 2"
+ }
+ {
+  coords 748 7.89 2194
+  angles 0 45 0
+  m_sCallsignOfGroupToSpawn "LOCAL 3"
+ }
+}

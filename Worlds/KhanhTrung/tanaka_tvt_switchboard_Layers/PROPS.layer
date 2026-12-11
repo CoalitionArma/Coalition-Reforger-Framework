@@ -1,0 +1,74 @@
+GenericEntity wire_camp_1 : "{CD02EBFB0E2E274E}Prefabs/Compositions/Slotted/SlotFlatSmall/Headquarters_S_FIA_01.et" {
+ coords 656 10.75 2888
+}
+SCR_DestructibleBuildingEntity : "{7501F1305C50603B}Prefabs/Structures/Huts/Jungle_Hut.et" {
+ coords 644 10.77 2893
+ angles 0 110 0
+}
+SCR_DestructibleBuildingEntity : "{98463C5A9119D388}Prefabs/Structures/Huts/NewHutTarp.et" {
+ coords 668 10.75 2894
+ angles 0 275 0
+}
+ParticleEffectEntity : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
+ coords 656 10.75 2901
+}
+GenericEntity wire_camp_2 : "{CD02EBFB0E2E274E}Prefabs/Compositions/Slotted/SlotFlatSmall/Headquarters_S_FIA_01.et" {
+ coords 634 10.91 2616
+ angles 0 180 0
+}
+SCR_DestructibleBuildingEntity : "{7501F1305C50603B}Prefabs/Structures/Huts/Jungle_Hut.et" {
+ coords 642 10.88 2611
+ angles 0 330 0
+}
+SCR_DestructibleBuildingEntity : "{98463C5A9119D388}Prefabs/Structures/Huts/NewHutTarp.et" {
+ coords 622 10.91 2610
+ angles 0 120 0
+}
+ParticleEffectEntity : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
+ coords 634 10.92 2603
+}
+GenericEntity wire_camp_3 : "{CD02EBFB0E2E274E}Prefabs/Compositions/Slotted/SlotFlatSmall/Headquarters_S_FIA_01.et" {
+ coords 380 10.84 2402
+ angles 0 180 0
+}
+SCR_DestructibleBuildingEntity : "{7501F1305C50603B}Prefabs/Structures/Huts/Jungle_Hut.et" {
+ coords 392 10.92 2397
+ angles 0 10 0
+}
+SCR_DestructibleBuildingEntity : "{98463C5A9119D388}Prefabs/Structures/Huts/NewHutTarp.et" {
+ coords 368 10.78 2396
+ angles 0 145 0
+}
+ParticleEffectEntity : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
+ coords 380 10.84 2389
+}
+GenericEntity wire_camp_4 : "{CD02EBFB0E2E274E}Prefabs/Compositions/Slotted/SlotFlatSmall/Headquarters_S_FIA_01.et" {
+ coords 602 3.66 1968
+ angles 0 180 0
+}
+SCR_DestructibleBuildingEntity : "{7501F1305C50603B}Prefabs/Structures/Huts/Jungle_Hut.et" {
+ coords 614 3.66 1959
+ angles 0 50 0
+}
+SCR_DestructibleBuildingEntity : "{98463C5A9119D388}Prefabs/Structures/Huts/NewHutTarp.et" {
+ coords 590 3.66 1962
+ angles 0 170 0
+}
+ParticleEffectEntity : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
+ coords 602 3.66 1955
+}
+GenericEntity wire_camp_5 : "{CD02EBFB0E2E274E}Prefabs/Compositions/Slotted/SlotFlatSmall/Headquarters_S_FIA_01.et" {
+ coords 907 4.31 2098
+ angles 0 180 0
+}
+SCR_DestructibleBuildingEntity : "{7501F1305C50603B}Prefabs/Structures/Huts/Jungle_Hut.et" {
+ coords 918.83 4.44 2090.17
+ angles 0 90 0
+}
+SCR_DestructibleBuildingEntity : "{98463C5A9119D388}Prefabs/Structures/Huts/NewHutTarp.et" {
+ coords 894.83 4.31 2089.17
+ angles 0 195 0
+}
+ParticleEffectEntity : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
+ coords 904 4.31 2085
+}
