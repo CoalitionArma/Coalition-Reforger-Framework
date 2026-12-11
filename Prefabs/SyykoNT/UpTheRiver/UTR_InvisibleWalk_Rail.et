@@ -1,0 +1,27 @@
+UTR_BridgePartEntity {
+ ID "A90F8B8443651C5D"
+ components {
+  MeshObject "{A5754A87C4B2C363}" {
+   Object "{0A66F169BDBD30CB}Assets/Structures/Infrastructure/Pavements/ConcreteKerb_01/ConcreteKerb_01_8m_v2.xob"
+   Materials {
+    MaterialAssignClass "{F272A49346D09251}" {
+     SourceMaterial "Asphalt_Pavement_01"
+     AssignedMaterial "{0A94C84B94134E73}Assets/Materials/Invisibility/InvisibiltyGoesSoHard.emat"
+    }
+    MaterialAssignClass "{E1B1FB8AE0C55B3D}" {
+     SourceMaterial "Asphalt_Pavement_01_mLod"
+     AssignedMaterial "{0A94C84B94134E73}Assets/Materials/Invisibility/InvisibiltyGoesSoHard.emat"
+    }
+   }
+  }
+  RigidBody "{E16D6482EF1A1859}" {
+   LayerPreset "BuildingFireView"
+   ResponseIndex "Normal"
+   ModelGeometry 1
+   Static 1
+  }
+  Hierarchy "{EE79D5D153AA817B}" {
+  }
+ }
+ Flags 0x403 0x80000
+}

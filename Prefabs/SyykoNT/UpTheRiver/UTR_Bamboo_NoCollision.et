@@ -1,0 +1,11 @@
+UTR_BridgePartEntity {
+ ID "28CD9464F4FFD5A8"
+ components {
+  MeshObject "{BD97AAACC0C83072}" {
+   Object "{8E37C25F8DD387AE}Imported Models/Bamoo.xob"
+  }
+  Hierarchy "{DC1DDEB1A83DC88F}" {
+  }
+ }
+ Flags 0x403 0
+}

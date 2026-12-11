@@ -1,0 +1,28 @@
+GameEntity : "{99B02FE3768D2317}Prefabs/Characters/Vests/Vest_PASGT/Vest_FlakM1953.et" {
+ ID "50D8C49B3558F152"
+ components {
+  InventoryItemComponent "{5DF2CE902E1EB161}" {
+   Attributes SCR_ItemAttributeCollection "{5DF2CE902E1EB16A}" {
+    ItemDisplayName UIInfo "{5DF2CE902E1EB170}" {
+     Name "M1953 Flak Vest Tiger Stripe"
+    }
+   }
+  }
+  MeshObject "{5312D798A817A294}" {
+   Materials {
+    MaterialAssignClass "{4F1C0B7A93D2E651}" {
+     SourceMaterial "vest_flak"
+     AssignedMaterial "{D3EAEFAFFDB50E78}Prefabs/SyykoNT/UpTheRiver/UTR_Flak_TigerStripe.emat"
+    }
+   }
+  }
+  BaseLoadoutClothComponent "{5312D798A71DFBB1}" {
+   WornMaterialsOverride {
+    "{D3EAEFAFFDB50E78}Prefabs/SyykoNT/UpTheRiver/UTR_Flak_TigerStripe.emat"
+   }
+   ItemMaterialsOverride {
+    "{D3EAEFAFFDB50E78}Prefabs/SyykoNT/UpTheRiver/UTR_Flak_TigerStripe.emat"
+   }
+  }
+ }
+}

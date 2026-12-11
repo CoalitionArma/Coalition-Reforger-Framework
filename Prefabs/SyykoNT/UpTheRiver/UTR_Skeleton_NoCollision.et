@@ -1,0 +1,28 @@
+UTR_BridgePartEntity {
+ ID "77408B425E7B0C50"
+ components {
+  MeshObject "{D106FD97C732650A}" {
+   Object "{0A6C444CB061D9BB}Assets/Props/Remains/SkeletonRemains/SkeletonRemains_05.xob"
+   LODFactors {
+    5 2 1.5 1 1 1
+   }
+  }
+  Hierarchy "{21A4158BA8302702}" {
+  }
+ }
+ Flags 0x403 0
+ {
+  UTR_BridgePartEntity {
+   ID "6BB2C91322778462"
+   components {
+    MeshObject "{9A56B12E9E84C71C}" {
+     Object "{8A35AB046C45E9D3}Assets/Props/Remains/SkeletonRemains/SkeletonRemains_05_clothes.xob"
+     LODFactors {
+      5 2 1.5 1 1 1
+     }
+    }
+   }
+   coords 0 0 0
+  }
+ }
+}

@@ -1,0 +1,31 @@
+UTR_BridgePartEntity {
+ ID "D2644AAF19A99E73"
+ components {
+  MeshObject "{DC5A41F95BFFA563}" {
+   Object "{F356AC5D838DB36F}Assets/Props/Military/Camps/Duckboard_01/Duckboard_01.xob"
+   Materials {
+    MaterialAssignClass "{A968D1B042516A79}" {
+     SourceMaterial "Assets/_SharedData/Decals/ST_Decal_Bolts_01_Wood"
+     AssignedMaterial "{0A94C84B94134E73}Assets/Materials/Invisibility/InvisibiltyGoesSoHard.emat"
+    }
+    MaterialAssignClass "{E33649CCD143765E}" {
+     SourceMaterial "Duckboard_01"
+     AssignedMaterial "{0A94C84B94134E73}Assets/Materials/Invisibility/InvisibiltyGoesSoHard.emat"
+    }
+    MaterialAssignClass "{EFB250F10BC625E1}" {
+     SourceMaterial "Common/Materials/ColorPalette/Color_palette_02"
+     AssignedMaterial "{0A94C84B94134E73}Assets/Materials/Invisibility/InvisibiltyGoesSoHard.emat"
+    }
+   }
+  }
+  RigidBody "{C90C3047D51F86EA}" {
+   LayerPreset "BuildingFireView"
+   ResponseIndex "Normal"
+   ModelGeometry 1
+   Static 1
+  }
+  Hierarchy "{ED5289C2268FD46C}" {
+  }
+ }
+ Flags 0x403 0x80000
+}
