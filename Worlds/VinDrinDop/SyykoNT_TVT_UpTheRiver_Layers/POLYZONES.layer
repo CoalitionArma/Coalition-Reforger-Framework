@@ -1,0 +1,23 @@
+COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.et" {
+ coords 2732.30 232.344 2208.03
+ Points {
+  ShapePoint "{54717B0502027F19}" {
+   Position -1803.05 0 -1935.37
+  }
+  ShapePoint "{46BF221A29D7E1A6}" {
+   Position -2682.30 0 -781.56
+  }
+  ShapePoint "{9264FB66499004F6}" {
+   Position -2682.30 0 2349.97
+  }
+  ShapePoint "{43BEA9D3047C44CF}" {
+   Position 1.96 0 2349.97
+  }
+  ShapePoint "{E46EB556E395D9BA}" {
+   Position 1026.66 0 839.94
+  }
+  ShapePoint "{36680E365FAD2372}" {
+   Position 620.78 0 -2113.71
+  }
+ }
+}

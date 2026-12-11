@@ -1,0 +1,15 @@
+GenericEntity : "{6D56FED1E55A8F84}Prefabs/Items/Misc/IntelligenceFolder_E_01/IntelligenceFolder_E_01.et" {
+ ID "508AB2013EEE1E00"
+ components {
+  UTR_TunnelMapItemComponent "{B4034E662B7644B0}" {
+  }
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName UIInfo "{5222EB4D07D865FA}" {
+     Name "Tunnel Map"
+     Description "Hand-drawn map of the tunnel network. Keep it on you and open your map to see the tunnel entrances, exits and routes."
+    }
+   }
+  }
+ }
+}
