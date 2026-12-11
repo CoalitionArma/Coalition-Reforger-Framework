@@ -29,24 +29,48 @@ COA_VehicleSpawner utr_pbr_6 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoin
  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
 }
 COA_VehicleSpawner utr_sampan_vc_5 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
- coords 236.77 1.99 3928.88
+ coords 233.67 1.99 3921.51
  angles 0 -157.2 0
  m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+ m_aAdditionalVehicleItems {
+  CRF_VehicleGearScriptAdditionalItem "{9DD290DE36C9AC24}" {
+   m_Prefab "{BCB47BCC26E21319}Prefabs/Weapons/Magazines/762x54_PKP_100rnd/Box_762x54_PKP_100rnd_4Ball_1Tracer_57N323S_7T2.et"
+   m_iAmountOfItemRegularVehicle 4
+  }
+ }
 }
 COA_VehicleSpawner utr_sampan_vc_6 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
  coords 242.34 1.99 3920.08
- angles 0 171.6 0
+ angles 0 -157.2 0
  m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+ m_aAdditionalVehicleItems {
+  CRF_VehicleGearScriptAdditionalItem "{D25F0EEA8037DF73}" {
+   m_Prefab "{BCB47BCC26E21319}Prefabs/Weapons/Magazines/762x54_PKP_100rnd/Box_762x54_PKP_100rnd_4Ball_1Tracer_57N323S_7T2.et"
+   m_iAmountOfItemRegularVehicle 4
+  }
+ }
 }
 COA_VehicleSpawner utr_sampan_vc_7 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
  coords 1764.48 0.413275 3529.58
  angles 0 -133.4 0
  m_rVehicle "{B7C5E07A471A6543}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Small_MG.et"
+ m_aAdditionalVehicleItems {
+  CRF_VehicleGearScriptAdditionalItem "{F711B0D6279D9BD2}" {
+   m_Prefab "{BCB47BCC26E21319}Prefabs/Weapons/Magazines/762x54_PKP_100rnd/Box_762x54_PKP_100rnd_4Ball_1Tracer_57N323S_7T2.et"
+   m_iAmountOfItemRegularVehicle 4
+  }
+ }
 }
 COA_VehicleSpawner utr_sampan_vc_8 : "{8A85A4193BD323FD}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/OPFOR_VehicleSpawner.et" {
  coords 1757.61 0.509769 3512.62
  angles 0 -153.7 0
  m_rVehicle "{A8F9F880846D42A4}Prefabs/Vehicles/Naval/Sampan/SYK_Sampan_Cargo_MG.et"
+ m_aAdditionalVehicleItems {
+  CRF_VehicleGearScriptAdditionalItem "{36533DC0B9523392}" {
+   m_Prefab "{BCB47BCC26E21319}Prefabs/Weapons/Magazines/762x54_PKP_100rnd/Box_762x54_PKP_100rnd_4Ball_1Tracer_57N323S_7T2.et"
+   m_iAmountOfItemRegularVehicle 4
+  }
+ }
 }
 COA_VehicleSpawner utr_sampan_exfil_1 : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
  coords 186 1.99 3962.6

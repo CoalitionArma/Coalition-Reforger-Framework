@@ -294,7 +294,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     "EXECUTION"\
     "Destroy caches A, B, C and D in that order. Only the current cache can be destroyed, and a search circle on the map marks it. Use the cache's Destroy Cache action: hold it for 15 seconds and the charge is set; it blows 6 seconds later, so get clear. Explosives and gunfire will not destroy a cache. Caches A, B and C each bring a reinforcement wave for both sides. After cache D nobody respawns."\
     "Panther 1-1 to 1-3 ride boats 1 to 3, crewed by Tiger 1 to 3. Barracuda rides boat 4, crewed by Tiger 4. Panther 1-6 rides the HQ boat, crewed by Tiger 5. Boat 6 is the spare. Five transport sampans are moored on the river below the prison camp at cache D for the trip back with freed POWs."\
-    "BLUFOR can use the flag pole on the quay to travel to the firebase on the high ground and back at any time. The trip takes 2.5 seconds after you press F. The two ammo crates at the firebase are topped back up every time a cache is destroyed."\
+    "BLUFOR has three travel flag poles: on the quay by the ship, at the firebase on the high ground, and at the medical tents. The quay and firebase poles link to each other at any time. Once cache A is down, the medical tents pole opens and all three link to each other. The trip takes 2.5 seconds after you press F. The two ammo crates at the firebase are topped back up every time a cache is destroyed."\
     "After cache D, get at least half of the force that started back to the ship or to the firebase. "\
     "Only RTOs and the SEAL Radioman carry radios."
    m_aFactionKeys {
@@ -308,11 +308,11 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
     "Americans will be approaching by boat from the south river entrance. Their aircraft cannot fly in this rain."\
     ""\
     "MISSION"\
-    "Defend the four weapons caches. The Americans must destroy them in order: A, B, C, and last the prison camp, D. Keep them from getting back to their ship before time runs out."\
+    "Defend the four weapons caches. The Americans must destroy them in order: A, B, C, and last the prison camp, D. Keep them from getting back to their ship or their firebase before time runs out."\
     ""\
     "EXECUTION"\
     "Every VC carries a tunnel map. Use the travel points (ladder, hatches and vine walls) at the HQ bunker, the caches and the villages to move between tunnel sites. The map shows every travel point and exit. There is no flag pole teleport."\
-    "Every cache that falls brings a reinforcement wave."\
+    "Caches A, B and C each bring a reinforcement wave. After cache D nobody respawns."\
     "Americans who die after cache C wake up as prisoners in the cages. Keep the gates shut. Do not kill any prisoners."\
     "Only RTOs carry radios. The platoon leader also has a station radio in the HQ bunker near spawn. Your squad and platoon leaders show on the map to reflect the VC's intimate jungle knowledge and thorough planning."
    m_aFactionKeys {
