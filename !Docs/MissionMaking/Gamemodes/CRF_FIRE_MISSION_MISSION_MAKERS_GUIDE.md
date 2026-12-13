@@ -47,3 +47,21 @@ The mode never ends the round. It announces the first result, logs it to the adm
 - A team nobody slotted when the round goes live is left out together with its targets, and the number needed is capped at the targets in play.
 - Target positions are replicated to every client and each client draws only its own. Treat them like any other map marker, not as protected data.
 - Every shell is written to the server log with its distance to the nearest open target (`[CRF_FireMission] Shell by ... landed at ..., N m from '...'`). Use those lines to tune the hit radius.
+
+## Prisoners and the rescue (optional)
+
+With **Prisoners** on, an observer who is killed before the result respawns once at the prisoner camp, stripped to their clothes and tied up with ACE Captives. A prisoner sees no targets and no longer keeps their team alive. A prisoner who dies is dead.
+
+When the observers win and at least one prisoner is alive, a secondary objective starts. The camp and the extraction point go on the observers' and the gun faction's map. The observers free the prisoners with the ACE release action, give each a weapon and bring them to the extraction point. A prisoner inside the extraction radius who has a weapon leaves the round as extracted. The rescue ends when no prisoner is left in the field or when its clock runs out, and its outcome is announced separately from the round's result.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| Prisoners | off | Turns the feature on. |
+| Prisoner Camp Name | fm_pow_camp | Entity prisoners respawn at. It needs an RplComponent, so use a spawn point of a faction the mission doesn't play (CIV works). |
+| Prisoner Respawn Seconds | 15 | Delay between death and waking up in the camp. |
+| Restrain Prisoners | on | Tie prisoners up with ACE Captives. |
+| Extraction Name | fm_extraction | Named entity at the extraction point. |
+| Extraction Radius | 40 | Metres from the extraction entity. |
+| Rescue Minutes | 25 | Length of the rescue. 0 runs it until no prisoner is left. |
+
+The mission's own respawn settings stay off. The mode respawns prisoners itself through the Lobby's respawn manager.

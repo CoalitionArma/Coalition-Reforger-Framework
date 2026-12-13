@@ -22,11 +22,6 @@ $grp COA_GroupSpawnPoint : "{29BC39B29CEBFDC6}PrefabsMissionMaking/SpawnPoints/S
 }
 $grp COA_GroupSpawnPoint : "{927804A9DA9FF75B}PrefabsMissionMaking/SpawnPoints/SpawnPoints/Groups/INDFOR_InitalGroupSpawn.et" {
  {
-  coords 3042 11.05 3140
-  angles 0 225 0
-  m_sCallsignOfGroupToSpawn "REDLEG 6"
- }
- {
   coords 3023 11.05 3122
   angles 0 225 0
   m_sCallsignOfGroupToSpawn "REDLEG 1"

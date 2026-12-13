@@ -85,3 +85,20 @@ SCR_DestructibleBuildingEntity : "{98463C5A9119D388}Prefabs/Structures/Huts/NewH
 ParticleEffectEntity : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
  coords 1380 47.41 1881
 }
+$grp SCR_DestructibleBuildingEntity : "{7501F1305C50603B}Prefabs/Structures/Huts/Jungle_Hut.et" {
+ {
+  coords 295 3.6 1895
+  angles 0 20 0
+ }
+ {
+  coords 313 3.66 1890
+  angles 0 200 0
+ }
+}
+SCR_DestructibleBuildingEntity : "{98463C5A9119D388}Prefabs/Structures/Huts/NewHutTarp.et" {
+ coords 305 3.66 1901
+ angles 0 90 0
+}
+ParticleEffectEntity : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
+ coords 306 3.66 1884
+}

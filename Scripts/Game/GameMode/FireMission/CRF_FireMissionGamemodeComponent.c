@@ -15,6 +15,14 @@
 //   - A team with nobody left alive loses its open targets: nobody else can see them. When too few
 //     targets are left to reach the number, or m_iTimeLimitMinutes run out, the enemy faction wins.
 //   - Teams with nobody slotted when the round goes live are left out, with their targets.
+//   - Prisoners (m_bPrisoners): an observer who is killed before the result comes back after
+//     m_iPrisonerRespawnSeconds at the prisoner camp (m_sPrisonerCampName), stripped of everything but
+//     clothes and tied up (ACE Captives). A prisoner sees no targets and doesn't keep a team alive. A
+//     prisoner who dies is dead.
+//   - Rescue: when the observers have won and prisoners are alive, a secondary objective starts. The camp
+//     goes on the observers' map; they free the prisoners (ACE release), arm them and bring them to the
+//     extraction point (m_sExtractionName). A prisoner inside m_fExtractionRadius with a weapon is out.
+//     It ends when no prisoner is left in the field or after m_iRescueMinutes, and is announced separately.
 //   - The mode never ends the round. The first result is final: it is announced to everyone and logged to
 //     the admins, and play goes on until an admin ends it.
 // Only living players count; AI is ignored.
@@ -29,7 +37,8 @@ enum CRF_EFireMissionPhase
 {
 	WAITING,	//!< the round isn't live yet
 	LIVE,		//!< no result yet
-	DECIDED		//!< a result was announced; the round goes on until an admin ends it
+	DECIDED,	//!< a result was announced; the round goes on until an admin ends it
+	RESCUE		//!< the observers won and are getting their prisoners out (secondary objective)
 }
 
 //! The round's result (replicated)
@@ -126,6 +135,27 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 	[Attribute("60", UIWidgets.EditBox, "Minutes from the round going live until the enemy faction wins. 0: no clock.", params: "0 600 1", category: "Fire Mission - Result")]
 	protected int m_iTimeLimitMinutes;
 
+	[Attribute("0", UIWidgets.CheckBox, "An observer killed before the result respawns once as an unarmed prisoner at the prisoner camp. After an observer win the others can free, arm and extract them (secondary objective).", category: "Fire Mission - Prisoners")]
+	protected bool m_bPrisoners;
+
+	[Attribute("fm_pow_camp", UIWidgets.EditBox, "Name of the entity prisoners respawn at. It needs an RplComponent: use a spawn point of a faction the mission doesn't play.", category: "Fire Mission - Prisoners")]
+	protected string m_sPrisonerCampName;
+
+	[Attribute("15", UIWidgets.EditBox, "Seconds between an observer's death and their respawn as a prisoner", params: "3 600 1", category: "Fire Mission - Prisoners")]
+	protected int m_iPrisonerRespawnSeconds;
+
+	[Attribute("1", UIWidgets.CheckBox, "Tie prisoners up (ACE Captives). They stay put until somebody releases them.", category: "Fire Mission - Prisoners")]
+	protected bool m_bRestrainPrisoners;
+
+	[Attribute("fm_extraction", UIWidgets.EditBox, "Name of the entity at the extraction point of the rescue", category: "Fire Mission - Prisoners")]
+	protected string m_sExtractionName;
+
+	[Attribute("40", UIWidgets.EditBox, "Metres from the extraction entity (on the map) an armed prisoner has to be inside to be out", params: "5 1000 1", category: "Fire Mission - Prisoners")]
+	protected float m_fExtractionRadius;
+
+	[Attribute("25", UIWidgets.EditBox, "Minutes the rescue runs after the observers' win. 0: until no prisoner is left in the field.", params: "0 600 1", category: "Fire Mission - Prisoners")]
+	protected int m_iRescueMinutes;
+
 	// Replicated. Positions reach every client, whatever its faction: the map only draws its own.
 	[RplProp()]
 	protected int m_iPhase;
@@ -149,6 +179,16 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 	protected int m_iLost;
 	[RplProp()]
 	protected int m_iSecondsLeft = -1;
+	[RplProp()]
+	protected ref array<int> m_aPrisoners = {};			//!< player ids of everyone taken prisoner
+	[RplProp()]
+	protected int m_iPrisonersHeld;							//!< prisoners alive and not extracted
+	[RplProp()]
+	protected int m_iPrisonersOut;							//!< prisoners extracted with a weapon
+	[RplProp()]
+	protected vector m_vRescueCamp;							//!< set when the rescue starts, for the observers' map
+	[RplProp()]
+	protected vector m_vRescueExtraction;
 
 	// Server
 	protected COA_Gamemode m_Gamemode;
@@ -166,6 +206,16 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 	protected string m_sTaskObservers;
 	protected string m_sTaskGuns;
 	protected string m_sTaskEnemy;
+	protected string m_sTaskRescue;
+	protected string m_sTaskGuard;
+	protected bool m_bPrisonerCamp;									//!< the camp entity was found: prisoners are on
+	protected RplId m_PrisonerCampRplId;
+	protected vector m_vPrisonerCamp;
+	protected vector m_vExtraction;
+	protected ref set<int> m_aPrisonersDone = new set<int>();		//!< prisoners who died or were extracted
+	protected ref set<int> m_aPrisonersInCamp = new set<int>();	//!< prisoners who got their body in the camp
+	protected ref set<int> m_aPrisonersWarned = new set<int>();		//!< told once that they need a weapon to extract
+	protected int m_iRescueTotal;									//!< prisoners alive when the rescue started
 
 	// Every machine
 	protected ref array<string> m_aTeamKeys = {};					//!< per target: m_sTeam in lower case
@@ -184,6 +234,8 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 	protected static const int TEAM_EMPTY_CHECKS = 2;		//!< checks in a row with nobody alive before a team is gone
 	protected static const int INFO_RESEND_SECONDS = 15;
 	protected static const int CLIENT_REFRESH_MS = 2000;
+	protected static const int PRISONER_PREPARE_MS = 4000;	//!< after the respawn: the gearscript has run by then
+	protected static const int PRISONER_RETRIES = 5;
 	protected static const int SHELL_MAX_MS = 180000;		//!< a shell followed longer than this is dropped
 	protected static const int SHELL_STILL_MS = 1500;		//!< a shell lying still this long has landed (a dud)
 	protected static const float SEARCH_OFFSET = 0.75;		//!< the circle's centre is up to this share of the radius off the target
@@ -242,6 +294,8 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 			GetGame().GetCallqueue().Remove(TickShells);
 			GetGame().GetCallqueue().Remove(UpdateLocalMarkers);
 			GetGame().GetCallqueue().Remove(EnsureMarkerWidget);
+			GetGame().GetCallqueue().Remove(RespawnPrisoner);
+			GetGame().GetCallqueue().Remove(PreparePrisoner);
 		}
 
 		if (m_Gamemode && m_Gamemode.GetOnStateChanged())
@@ -288,6 +342,8 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 		m_bStopped = true;
 		GetGame().GetCallqueue().Remove(Tick);
 		GetGame().GetCallqueue().Remove(TickShells);
+		GetGame().GetCallqueue().Remove(RespawnPrisoner);
+		GetGame().GetCallqueue().Remove(PreparePrisoner);
 		m_bShellTick = false;
 		m_aShells.Clear();
 		UnhookGunners();
@@ -373,6 +429,7 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 			m_iNeeded = m_iInPlay;
 
 		m_bRoundLive = true;
+		FindPrisonerCamp();
 
 		if (m_iTimeLimitMinutes > 0)
 		{
@@ -446,6 +503,17 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 			return true;
 
 		return !callsign.IsEmpty() && callsign.StartsWith(team);
+	}
+
+	//! Server: living observers who aren't prisoners
+	protected void GetFreeObservers(notnull array<int> outPlayers)
+	{
+		CRF_SpecialsHelper.GetAlivePlayers(m_sObserverFaction, outPlayers);
+		for (int i = outPlayers.Count() - 1; i >= 0; i--)
+		{
+			if (m_aPrisoners.Contains(outPlayers[i]))
+				outPlayers.Remove(i);
+		}
 	}
 
 	protected string GetTargetLabel(int index)
@@ -712,7 +780,7 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 	//! A team with nobody alive for TEAM_EMPTY_CHECKS checks in a row is gone, and its open targets with it
 	protected void TickTeams()
 	{
-		CRF_SpecialsHelper.GetAlivePlayers(m_sObserverFaction, m_aScratchPlayers);
+		GetFreeObservers(m_aScratchPlayers);
 		array<string> callsigns = {};
 		foreach (int playerId : m_aScratchPlayers)
 		{
@@ -802,7 +870,16 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 
 	protected void Tick()
 	{
-		if (m_bStopped || m_iPhase != CRF_EFireMissionPhase.LIVE)
+		if (m_bStopped)
+			return;
+
+		if (m_iPhase == CRF_EFireMissionPhase.RESCUE)
+		{
+			TickRescue();
+			return;
+		}
+
+		if (m_iPhase != CRF_EFireMissionPhase.LIVE)
 			return;
 
 		m_iTicks++;
@@ -854,7 +931,7 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 		if (!broadcastManager)
 			return;
 
-		CRF_SpecialsHelper.GetAlivePlayers(m_sObserverFaction, m_aScratchPlayers);
+		GetFreeObservers(m_aScratchPlayers);
 		foreach (int playerId : m_aScratchPlayers)
 		{
 			if (IsTargetOfTeam(index, GetPlayerCallsign(playerId)))
@@ -973,6 +1050,350 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (broadcastManager)
 			broadcastManager.LogAdminAction(message, -1, false, COA_EAdminLogLevel.High);
+
+		if (observersWon)
+			StartRescue();
+	}
+
+	//===================================================================================
+	// SERVER: PRISONERS AND THE RESCUE
+	//===================================================================================
+
+	protected void FindPrisonerCamp()
+	{
+		if (!m_bPrisoners)
+			return;
+
+		IEntity camp = CRF_SpecialsHelper.FindNamedEntity(m_sPrisonerCampName, LOG);
+		if (!camp)
+			return;
+
+		RplComponent rpl = RplComponent.Cast(camp.FindComponent(RplComponent));
+		if (!rpl || rpl.Id() == RplId.Invalid())
+		{
+			Print(string.Format("%1 Prisoner camp '%2' has no RplComponent: prisoners are off. Use a spawn point of a faction the mission doesn't play.", LOG, m_sPrisonerCampName), LogLevel.ERROR);
+			return;
+		}
+
+		m_PrisonerCampRplId = rpl.Id();
+		m_vPrisonerCamp = camp.GetOrigin();
+		m_bPrisonerCamp = true;
+
+		IEntity extraction = CRF_SpecialsHelper.FindNamedEntity(m_sExtractionName, LOG);
+		if (extraction)
+			m_vExtraction = extraction.GetOrigin();
+		else
+			Print(LOG + " No extraction point: prisoners are taken, but there will be no rescue.", LogLevel.WARNING);
+	}
+
+	override void OnPlayerKilled(notnull SCR_InstigatorContextData instigatorContextData)
+	{
+		super.OnPlayerKilled(instigatorContextData);
+
+		if (!Replication.IsServer() || !m_bRoundLive || m_bStopped || !m_bPrisonerCamp)
+			return;
+
+		int victimId = instigatorContextData.GetVictimPlayerID();
+		if (victimId <= 0 || CRF_RadioTransmissionEvents.GetPlayerFactionKey(victimId) != m_sObserverFaction)
+			return;
+
+		string name = GetGame().GetPlayerManager().GetPlayerName(victimId);
+
+		// A prisoner who dies is dead
+		if (m_aPrisoners.Contains(victimId))
+		{
+			if (m_aPrisonersDone.Contains(victimId))
+				return;
+
+			m_aPrisonersDone.Insert(victimId);
+			if (m_aPrisonersInCamp.Contains(victimId))
+				m_iPrisonersHeld = Math.Max(0, m_iPrisonersHeld - 1);
+			Replication.BumpMe();
+			Hint(m_sObserverFaction, "Prisoner dead", string.Format("%1 died as a prisoner.", name));
+			Hint(m_sEnemyFaction, "Prisoner dead", string.Format("%1 died as a prisoner.", name));
+			Print(string.Format("%1 Prisoner %2 died.", LOG, name), LogLevel.NORMAL);
+			return;
+		}
+
+		// Nobody is taken prisoner once there is a result
+		if (m_iPhase != CRF_EFireMissionPhase.LIVE)
+			return;
+
+		m_aPrisoners.Insert(victimId);
+		Replication.BumpMe();
+
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.SendHint(string.Format("[Captured] You are wounded and taken prisoner. You wake up in the prisoner camp in %1 seconds.", m_iPrisonerRespawnSeconds), victimId);
+
+		GetGame().GetCallqueue().CallLater(RespawnPrisoner, m_iPrisonerRespawnSeconds * 1000, false, victimId);
+	}
+
+	//! Server: bring a killed observer back at the prisoner camp
+	protected void RespawnPrisoner(int playerId)
+	{
+		if (m_bStopped || m_aPrisonersDone.Contains(playerId))
+			return;
+
+		// The result came in between the death and now: they stay dead
+		if (m_iPhase != CRF_EFireMissionPhase.LIVE && m_iPhase != CRF_EFireMissionPhase.RESCUE)
+		{
+			m_aPrisonersDone.Insert(playerId);
+			return;
+		}
+
+		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
+		if (!respawnManager)
+			return;
+
+		respawnManager.RespawnPlayer(playerId, -1, m_PrisonerCampRplId);
+		GetGame().GetCallqueue().CallLater(PreparePrisoner, PRISONER_PREPARE_MS, false, playerId, 0);
+	}
+
+	//! Server: once the prisoner has a body and the gearscript has run, take everything but the clothes
+	//! and tie them up. Runs a second time in case gear arrived late.
+	protected void PreparePrisoner(int playerId, int attempt)
+	{
+		if (m_bStopped || m_aPrisonersDone.Contains(playerId))
+			return;
+
+		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(CRF_RadioTransmissionEvents.GetAlivePlayerEntity(playerId));
+		if (!character || COA_EntityHelper.IsSpectator(character))
+		{
+			if (attempt < PRISONER_RETRIES)
+				GetGame().GetCallqueue().CallLater(PreparePrisoner, PRISONER_PREPARE_MS, false, playerId, attempt + 1);
+			else
+				m_aPrisonersDone.Insert(playerId);	// they left, or the respawn failed
+			return;
+		}
+
+		StripPrisoner(character);
+
+		// The second pass only strips again
+		if (attempt < 0)
+			return;
+
+		if (m_bRestrainPrisoners)
+		{
+			SCR_CharacterControllerComponent controller = SCR_CharacterControllerComponent.Cast(character.GetCharacterController());
+			if (controller && !controller.ACE_Captives_IsCaptive())
+				controller.ACE_Captives_SetCaptive(true);
+		}
+
+		m_aPrisonersInCamp.Insert(playerId);
+		m_iPrisonersHeld++;
+		if (m_iPhase == CRF_EFireMissionPhase.RESCUE)
+			m_iRescueTotal++;	// killed just before the win
+		Replication.BumpMe();
+
+		string name = GetGame().GetPlayerManager().GetPlayerName(playerId);
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.SendHint("[Prisoner of war] You are held in the enemy's prisoner camp, unarmed. Your team can come for you once the targets are destroyed. You need a weapon before you can be extracted.", playerId);
+		Hint(m_sObserverFaction, "Man captured", string.Format("%1 was taken prisoner. Prisoners held: %2.", name, m_iPrisonersHeld));
+		Hint(m_sGunFaction, "Man captured", string.Format("%1 was taken prisoner. Prisoners held: %2.", name, m_iPrisonersHeld));
+		Hint(m_sEnemyFaction, "Prisoner taken", string.Format("%1 is in the prisoner camp. Prisoners held: %2.", name, m_iPrisonersHeld));
+		Print(string.Format("%1 %2 is a prisoner (%3 held).", LOG, name, m_iPrisonersHeld), LogLevel.NORMAL);
+
+		GetGame().GetCallqueue().CallLater(PreparePrisoner, PRISONER_PREPARE_MS * 2, false, playerId, -1);
+	}
+
+	//! Server: delete everything the character carries except clothing
+	protected void StripPrisoner(notnull SCR_ChimeraCharacter character)
+	{
+		InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(character.FindComponent(InventoryStorageManagerComponent));
+		if (!inventory)
+			return;
+
+		array<IEntity> items = {};
+		inventory.GetItems(items);
+
+		BaseWeaponManagerComponent weaponManager = character.GetWeaponManager();
+		if (weaponManager)
+		{
+			array<IEntity> weapons = {};
+			weaponManager.GetWeaponsList(weapons);
+			foreach (IEntity weapon : weapons)
+			{
+				if (!items.Contains(weapon))
+					items.Insert(weapon);
+			}
+		}
+
+		foreach (IEntity item : items)
+		{
+			if (!item || item.FindComponent(BaseLoadoutClothComponent))
+				continue;
+
+			inventory.TryDeleteItem(item);
+		}
+	}
+
+	protected bool IsArmed(notnull SCR_ChimeraCharacter character)
+	{
+		BaseWeaponManagerComponent weaponManager = character.GetWeaponManager();
+		if (!weaponManager)
+			return false;
+
+		array<IEntity> weapons = {};
+		return weaponManager.GetWeaponsList(weapons) > 0;
+	}
+
+	//! The observers won: with prisoners alive and an extraction point, the rescue starts
+	protected void StartRescue()
+	{
+		if (!m_bPrisonerCamp || m_vExtraction == vector.Zero || m_iPrisonersHeld <= 0)
+			return;
+
+		m_iPhase = CRF_EFireMissionPhase.RESCUE;
+		m_iRescueTotal = m_iPrisonersHeld;
+		m_vRescueCamp = m_vPrisonerCamp;
+		m_vRescueExtraction = m_vExtraction;
+
+		m_fDeadline = 0;
+		m_iSecondsLeft = -1;
+		if (m_iRescueMinutes > 0)
+		{
+			m_fDeadline = GetGame().GetWorld().GetWorldTime() + m_iRescueMinutes * 60000;
+			m_iSecondsLeft = m_iRescueMinutes * 60;
+		}
+
+		Replication.BumpMe();
+
+		m_sTaskRescue = CRF_ObjectiveTasks.MakeId(MODE, "Rescue", m_sObserverFaction);
+		CRF_ObjectiveTasks.Create(m_sTaskRescue, m_sObserverFaction, "Get the prisoners out", DescribeRescueTask(),
+			CRF_ObjectiveTasks.ICON_PROTECT, SCR_ETaskState.FAILED);
+		if (!m_sEnemyFaction.IsEmpty())
+		{
+			m_sTaskGuard = CRF_ObjectiveTasks.MakeId(MODE, "Guard", m_sEnemyFaction);
+			CRF_ObjectiveTasks.Create(m_sTaskGuard, m_sEnemyFaction, "Hold the prisoners", string.Format("You hold %1 prisoners in the camp. The enemy is coming for them.", m_iRescueTotal),
+				CRF_ObjectiveTasks.ICON_DEFEND, SCR_ETaskState.COMPLETED);
+		}
+
+		CRF_RadioTransmissionEvents.PopupToFaction(m_sObserverFaction, "SECONDARY: GET THE PRISONERS OUT",
+			string.Format("%1 of your men are held in the prisoner camp, now on your map. Free them, give each one a weapon and bring them to the extraction point.", m_iRescueTotal), 14);
+		CRF_RadioTransmissionEvents.PopupToFaction(m_sGunFaction, "SECONDARY: PRISONER RESCUE",
+			string.Format("The teams are going for %1 prisoners. Stand by to cover them.", m_iRescueTotal), 12);
+		if (!m_sEnemyFaction.IsEmpty())
+		{
+			CRF_RadioTransmissionEvents.PopupToFaction(m_sEnemyFaction, "HOLD THE PRISONERS",
+				string.Format("The enemy is coming for the %1 prisoners in your camp.", m_iRescueTotal), 12);
+		}
+
+		Print(string.Format("%1 Rescue started: %2 prisoners, %3 min.", LOG, m_iRescueTotal, m_iRescueMinutes), LogLevel.NORMAL);
+	}
+
+	protected string DescribeRescueTask()
+	{
+		return string.Format("Free the prisoners in the camp, arm them and bring them to the extraction point. A prisoner needs a weapon to be extracted. Out: %1 of %2.", m_iPrisonersOut, m_iRescueTotal);
+	}
+
+	//! Once a second while the rescue runs: a prisoner at the extraction point with a weapon is out
+	protected void TickRescue()
+	{
+		int held = 0;
+		foreach (int playerId : m_aPrisoners)
+		{
+			if (m_aPrisonersDone.Contains(playerId))
+				continue;
+
+			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(CRF_RadioTransmissionEvents.GetAlivePlayerEntity(playerId));
+			if (!character || COA_EntityHelper.IsSpectator(character))
+				continue;
+
+			held++;
+
+			if (vector.DistanceXZ(character.GetOrigin(), m_vExtraction) > m_fExtractionRadius)
+				continue;
+
+			if (!IsArmed(character))
+			{
+				if (!m_aPrisonersWarned.Contains(playerId))
+				{
+					m_aPrisonersWarned.Insert(playerId);
+					COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+					if (broadcastManager)
+						broadcastManager.SendHint("[Extraction] You need a weapon before you can be extracted.", playerId);
+				}
+
+				continue;
+			}
+
+			held--;
+			m_aPrisonersDone.Insert(playerId);
+			m_iPrisonersOut++;
+			string name = GetGame().GetPlayerManager().GetPlayerName(playerId);
+			CRF_SpecialsHelper.ExtractPlayer(playerId);
+			CRF_ObjectiveTasks.SetText(m_sTaskRescue, "Get the prisoners out", DescribeRescueTask());
+			CRF_ObjectiveTasks.SetProgress(m_sTaskRescue, m_iPrisonersOut / Math.Max(m_iRescueTotal, 1.0));
+			string text = string.Format("%1 is out. Prisoners out: %2 of %3.", name, m_iPrisonersOut, m_iRescueTotal);
+			Hint(m_sObserverFaction, "Prisoner extracted", text);
+			Hint(m_sGunFaction, "Prisoner extracted", text);
+			Hint(m_sEnemyFaction, "Prisoner lost", text);
+			Print(string.Format("%1 %2", LOG, text), LogLevel.NORMAL);
+		}
+
+		if (held != m_iPrisonersHeld)
+		{
+			m_iPrisonersHeld = held;
+			Replication.BumpMe();
+		}
+
+		if (held == 0)
+		{
+			FinishRescue("No prisoner is left in the field.");
+			return;
+		}
+
+		if (m_fDeadline <= 0)
+			return;
+
+		int secondsLeft = Math.Max(0, Math.Ceil((m_fDeadline - GetGame().GetWorld().GetWorldTime()) / 1000));
+		if (secondsLeft <= 0)
+		{
+			FinishRescue(string.Format("%1 minutes are up.", m_iRescueMinutes));
+			return;
+		}
+
+		if (m_iSecondsLeft - secondsLeft >= INFO_RESEND_SECONDS || secondsLeft <= 60)
+		{
+			m_iSecondsLeft = secondsLeft;
+			Replication.BumpMe();
+		}
+	}
+
+	//! The secondary objective is over. It doesn't change the round's result.
+	protected void FinishRescue(string reason)
+	{
+		if (m_iPhase != CRF_EFireMissionPhase.RESCUE)
+			return;
+
+		m_iPhase = CRF_EFireMissionPhase.DECIDED;
+		m_iSecondsLeft = -1;
+		Replication.BumpMe();
+
+		bool everyone = m_iPrisonersOut >= m_iRescueTotal;
+		SCR_ETaskState rescueState = SCR_ETaskState.FAILED;
+		SCR_ETaskState guardState = SCR_ETaskState.COMPLETED;
+		if (everyone)
+		{
+			rescueState = SCR_ETaskState.COMPLETED;
+			guardState = SCR_ETaskState.FAILED;
+		}
+
+		CRF_ObjectiveTasks.Finish(m_sTaskRescue, rescueState);
+		if (!m_sTaskGuard.IsEmpty())
+			CRF_ObjectiveTasks.Finish(m_sTaskGuard, guardState);
+
+		string result = string.Format("%1 of %2 prisoners were brought out armed. %3", m_iPrisonersOut, m_iRescueTotal, reason);
+		CRF_RadioTransmissionEvents.PopupToFaction("", "SECONDARY OBJECTIVE OVER", result + " The mission goes on until an admin ends it.", 12);
+
+		string message = string.Format("Fire Mission rescue over: %1 End the mission from the admin menu.", result);
+		Print(string.Format("%1 %2", LOG, message), LogLevel.NORMAL);
+
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.LogAdminAction(message, -1, false, COA_EAdminLogLevel.High);
 	}
 
 	//===================================================================================
@@ -990,17 +1411,26 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 		bool observer = faction == m_sObserverFaction;
 		bool enemy = !m_sEnemyFaction.IsEmpty() && faction == m_sEnemyFaction;
 
+		// A prisoner has lost the team's targets
+		bool prisoner = m_aPrisoners.Contains(SCR_PlayerController.GetLocalPlayerId());
+
 		m_sLocalTeam = "";
-		if (observer)
+		if (observer && !prisoner)
 			m_sLocalTeam = GetPlayerCallsign(SCR_PlayerController.GetLocalPlayerId());
 
 		m_Markers.Begin();
+
+		if (m_iPhase == CRF_EFireMissionPhase.RESCUE && (observer || faction == m_sGunFaction))
+		{
+			m_Markers.Want(m_vRescueCamp, string.Format("Prisoner camp (%1 held)", m_iPrisonersHeld), m_sMarkerIcon, ARGB(255, 240, 200, 40));
+			m_Markers.Want(m_vRescueExtraction, "Extraction", m_sMarkerIcon, ARGB(255, 60, 200, 60));
+		}
 
 		int count = Math.Min(m_aTargets.Count(), m_aStates.Count());
 		for (int index = 0; index < count; index++)
 		{
 			bool open = m_iPhase != CRF_EFireMissionPhase.WAITING && m_aStates[index] == CRF_EFireMissionTargetState.OPEN;
-			bool mine = open && observer && IsTargetOfTeam(index, m_sLocalTeam) && index < m_aSearchCentres.Count();
+			bool mine = open && observer && !prisoner && IsTargetOfTeam(index, m_sLocalTeam) && index < m_aSearchCentres.Count();
 
 			if (mine)
 			{
@@ -1115,7 +1545,18 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 
 		lines.Insert(string.Format("Targets: %1 of %2 needed destroyed (%3 in play, %4 lost with their teams)", m_iDestroyed, m_iNeeded, m_iInPlay, m_iLost));
 
-		if (CRF_SpecialsHelper.GetLocalFactionKey() == m_sObserverFaction && m_aTargets)
+		if (m_aPrisoners.Count() > 0)
+			lines.Insert(string.Format("Prisoners: %1 held, %2 extracted (%3 taken)", m_iPrisonersHeld, m_iPrisonersOut, m_aPrisoners.Count()));
+
+		if (m_iPhase == CRF_EFireMissionPhase.RESCUE)
+		{
+			lines.Insert("Fire Mission: targets done. Secondary: free the prisoners, arm them and extract them");
+			if (m_iSecondsLeft >= 0)
+				lines.Insert(string.Format("Rescue: %1 left", CRF_SpecialsHelper.FormatSeconds(m_iSecondsLeft)));
+			return;
+		}
+
+		if (CRF_SpecialsHelper.GetLocalFactionKey() == m_sObserverFaction && m_aTargets && !m_aPrisoners.Contains(SCR_PlayerController.GetLocalPlayerId()))
 		{
 			string callsign = GetPlayerCallsign(SCR_PlayerController.GetLocalPlayerId());
 			int count = Math.Min(m_aTargets.Count(), m_aStates.Count());

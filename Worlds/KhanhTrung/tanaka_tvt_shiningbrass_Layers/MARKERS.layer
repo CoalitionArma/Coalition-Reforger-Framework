@@ -93,12 +93,22 @@ $grp COA_BorderBase : "{FE33610F66DBCB07}PrefabsMissionMaking/PolyZone/Special/D
   m_bLineMode 1
  }
 }
-COA_ManualMarker brass_firebase : "{C3939B6C408F27CA}PrefabsMissionMaking/Markers/ObjectiveMarkers/BLUFOR_ObjectiveMarker.et" {
- coords 3028 10.75 3126
- m_sDescription "Trung Airbase (REDLEG, 3x 105 mm)"
- m_aVisibleForFactions {
-  "BLUFOR"
-  "INDFOR"
+$grp COA_ManualMarker : "{C3939B6C408F27CA}PrefabsMissionMaking/Markers/ObjectiveMarkers/BLUFOR_ObjectiveMarker.et" {
+ brass_pow_camp {
+  coords 304 3.66 1892
+  m_sDescription "Prisoner camp"
+  m_aVisibleForFactions {
+   "OPFOR"
+  }
+  m_bShowForAnyFaction 0
  }
- m_bShowForAnyFaction 0
+ brass_firebase {
+  coords 3028 10.75 3126
+  m_sDescription "Trung Airbase (REDLEG, 3x 105 mm)"
+  m_aVisibleForFactions {
+   "BLUFOR"
+   "INDFOR"
+  }
+  m_bShowForAnyFaction 0
+ }
 }

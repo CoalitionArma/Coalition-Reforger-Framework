@@ -23,4 +23,7 @@ $grp GameEntity {
  fm_target_8 {
   coords 348 2.09 1258
  }
+ fm_extraction {
+  coords 2048 0.59 2254
+ }
 }

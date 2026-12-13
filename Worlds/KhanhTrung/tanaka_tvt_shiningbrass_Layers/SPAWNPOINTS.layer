@@ -1,3 +1,6 @@
+COA_StaticSpawnPoint fm_pow_camp : "{91AC884B31EDEE23}PrefabsMissionMaking/SpawnPoints/SpawnPoints/CIVILIAN_Spawn.et" {
+ coords 304 3.96 1892
+}
 COA_StaticSpawnPoint BLUFOR_Spawn1 : "{62865C82AB534D91}PrefabsMissionMaking/SpawnPoints/SpawnPoints/BLUFOR_Spawn.et" {
  coords 780 3.64 3286
  angles 0 180 0
