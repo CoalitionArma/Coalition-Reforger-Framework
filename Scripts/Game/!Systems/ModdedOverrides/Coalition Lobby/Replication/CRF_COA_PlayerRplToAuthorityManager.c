@@ -2346,4 +2346,42 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 		if (broadcast)
 			broadcast.StopPositionalSound(soundEvent);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Asks the server to turn the grenade this player has just thrown into a lob, a slow steep
+	//! toss (see CRF_GrenadeTrajectoryPreview). The server checks the grenade is near the player.
+	void LobGrenade(RplId grenadeId)
+	{
+		Rpc(RpcAsk_LobGrenade, grenadeId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_LobGrenade(RplId grenadeId)
+	{
+		TryLobGrenade(grenadeId, 10);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: lob the grenade, or try again shortly when the throw has not happened here yet
+	protected void TryLobGrenade(RplId grenadeId, int attemptsLeft)
+	{
+		IEntity grenade = COA_EntityHelper.GetEntityFromRplId(grenadeId);
+		if (!grenade || !grenade.FindComponent(GrenadeMoveComponent))
+			return;
+
+		PlayerController controller = PlayerController.Cast(GetOwner());
+		if (!controller)
+			return;
+
+		IEntity character = controller.GetControlledEntity();
+		if (!character || vector.DistanceSq(character.GetOrigin(), grenade.GetOrigin()) > 100)
+			return;
+
+		if (CRF_GrenadeTrajectoryPreview.ServerLob(grenade, character))
+			return;
+
+		if (attemptsLeft > 0)
+			GetGame().GetCallqueue().CallLater(TryLobGrenade, 50, false, grenadeId, attemptsLeft - 1);
+	}
 };
