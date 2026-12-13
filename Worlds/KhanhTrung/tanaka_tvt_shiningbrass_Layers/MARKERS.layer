@@ -1,0 +1,104 @@
+$grp COA_BorderBase : "{FE33610F66DBCB07}PrefabsMissionMaking/PolyZone/Special/DrawLinePrefab.et" {
+ brass_ao_blufor {
+  coords 180 0 3050
+  Points {
+   ShapePoint "{6B1213F1C4418A57}" {
+    Position 0 0 0
+   }
+   ShapePoint "{6B1213F1F628D50E}" {
+    Position 1320 0 0
+   }
+   ShapePoint "{6B1213F155C88261}" {
+    Position 1720 0 -600
+   }
+   ShapePoint "{6B1213F128749DCC}" {
+    Position 1720 0.5 -1700
+   }
+   ShapePoint "{6B1213F1FD283EDA}" {
+    Position 1070 0 -2100
+   }
+   ShapePoint "{6B1213F1E1181D15}" {
+    Position 0 0 -2100
+   }
+   ShapePoint "{6B1213F117E0AF4B}" {
+    Position 0 0.5 0
+   }
+  }
+  m_aVisibleForFactions {
+   "BLUFOR"
+  }
+  m_fPolygonBorderWidth 6
+  m_bLineMode 1
+ }
+ brass_ao_indfor {
+  coords 180 0 3050
+  Points {
+   ShapePoint "{6B1213F1769CDF12}" {
+    Position 0 0 0
+   }
+   ShapePoint "{6B1213F1D9B71B55}" {
+    Position 1320 0 0
+   }
+   ShapePoint "{6B1213F1815DAF79}" {
+    Position 1720 0 -600
+   }
+   ShapePoint "{6B1213F10725DC99}" {
+    Position 1720 0.5 -1700
+   }
+   ShapePoint "{6B1213F1F4BE37B2}" {
+    Position 1070 0 -2100
+   }
+   ShapePoint "{6B1213F19627A444}" {
+    Position 0 0 -2100
+   }
+   ShapePoint "{6B1213F187FE0A61}" {
+    Position 0 0.5 0
+   }
+  }
+  m_aVisibleForFactions {
+   "INDFOR"
+  }
+  m_fPolygonBorderWidth 6
+  m_bLineMode 1
+ }
+ brass_ao_opfor {
+  coords 180 0 3050
+  Points {
+   ShapePoint "{6B1213F1BBEA2EEE}" {
+    Position 0 0 0
+   }
+   ShapePoint "{6B1213F19B601C7F}" {
+    Position 1320 0 0
+   }
+   ShapePoint "{6B1213F1F7808808}" {
+    Position 1720 0 -600
+   }
+   ShapePoint "{6B1213F11AD8D6C6}" {
+    Position 1720 0.5 -1700
+   }
+   ShapePoint "{6B1213F15642DFED}" {
+    Position 1070 0 -2100
+   }
+   ShapePoint "{6B1213F1B1F41F79}" {
+    Position 0 0 -2100
+   }
+   ShapePoint "{6B1213F1FB28650A}" {
+    Position 0 0.5 0
+   }
+  }
+  m_aVisibleForFactions {
+   "OPFOR"
+  }
+  m_fPolygonBorderWidth 6
+  m_bLineMode 1
+ }
+}
+COA_ManualMarker brass_firebase : "{C3939B6C408F27CA}PrefabsMissionMaking/Markers/ObjectiveMarkers/BLUFOR_ObjectiveMarker.et" {
+ coords 3028 10.75 3126
+ m_sDescription "Trung Airbase (REDLEG, 3x 105 mm)"
+ m_aVisibleForFactions {
+  "BLUFOR"
+  "INDFOR"
+ }
+ m_bShowForAnyFaction 0
+}
