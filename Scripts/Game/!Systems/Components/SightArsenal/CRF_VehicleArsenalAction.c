@@ -3,6 +3,11 @@ class CRF_VehicleArsenalAction: ScriptedUserAction
 	IEntity m_ArsenalPoint;
 	IEntity m_ClosestTruck;
 	string m_CurrentMessage;
+
+	// The vehicle search runs once a second while the action is on screen, not every frame
+	protected static const float SEARCH_INTERVAL = 1000;
+	protected float m_fNextSearch;
+
 	override void Init(IEntity pOwnerEntity, GenericComponent pManagerComponent)
 	{
 		m_ArsenalPoint = pOwnerEntity;
@@ -53,6 +58,11 @@ class CRF_VehicleArsenalAction: ScriptedUserAction
 	
 	IEntity GetNearestVehicle()
 	{
+		float now = GetGame().GetWorld().GetWorldTime();
+		if (now < m_fNextSearch)
+			return m_ClosestTruck;
+
+		m_fNextSearch = now + SEARCH_INTERVAL;
 		m_ClosestTruck = null;
 		GetGame().GetWorld().QueryEntitiesBySphere(m_ArsenalPoint.GetOrigin(), 50, FindTruckCallback, null);
 		return m_ClosestTruck;

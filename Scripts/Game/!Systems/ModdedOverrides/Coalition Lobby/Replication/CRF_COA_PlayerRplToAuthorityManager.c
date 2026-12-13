@@ -190,12 +190,6 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	void CreateCache(RplId truckId, RplId playerId)
-	{
-		Rpc(RpcAsk_CreateCache, truckId, playerId);
-	}
-	
-	//------------------------------------------------------------------------------------------------
 	void RequestVehicleSupplies(RplId truckId)
 	{
 		Rpc(RpcAsk_RequestVehicleSupplies, truckId);
@@ -1813,7 +1807,7 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 				consumer = resourceComponent.GetConsumer(EResourceGeneratorID.DEFAULT, EResourceType.SUPPLIES);
 			
 			if (!consumer)
-				return;
+				continue;
 
            	consumer.RequestConsumtion(supplyCounts[i]);
 		}
@@ -1856,111 +1850,6 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 			supplyComp.UpdateCurrentSupply();
 	}	
 	
-	//------------------------------------------------------------------------------------------------
-	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RpcAsk_CreateCache(RplId truckId, RplId playerId)
-	{
-		// Telemetry: 2 RplIds
-		LogTelemetry("RpcAsk_CreateCache", COA_BandwidthTelemetryManager.EstimateSize_RplId() * 2);
-		
-		IEntity truck = COA_EntityHelper.GetEntityFromRplId(truckId);
-		IEntity player = COA_EntityHelper.GetEntityFromRplId(playerId);
-		if (!truck || !player)
-			return;
-
-		truck = truck.GetRootParent();
-		if (!truck)
-			return;
-
-		SCR_VehicleInventoryStorageManagerComponent vehInventory = SCR_VehicleInventoryStorageManagerComponent.Cast(truck.FindComponent(SCR_VehicleInventoryStorageManagerComponent));
-		if (!vehInventory)
-			return;
-
-		array<IEntity> items = {};
-		vehInventory.GetItems(items);
-		if (items.Count() == 0)
-			return;
-		
-		EntitySpawnParams spawnParams = new EntitySpawnParams();
-		spawnParams.Transform[3] = GetSpawn(player);
-		
-		Vehicle vehicle = Vehicle.Cast(truck);
-		if (!vehicle)
-			return;
-
-		ResourceName prefab;
-		if (vehicle.m_sFactionKey == "BLUFOR")
-			prefab = "{0E3A25C772CDDC95}Prefabs/Props/Military/AmmoBoxes/EquipmentBoxStack/US/CRF_BLUFOR_Cache.et";
-		else
-			prefab = "{F636545E6893F50B}Prefabs/Props/Military/AmmoBoxes/EquipmentBoxStack/USSR/CRF_OPFOR_Cache.et";
-		
-		Resource cacheResource = Resource.Load(prefab);
-		if (!cacheResource || !cacheResource.IsValid())
-			return;
-
-		IEntity cache = GetGame().SpawnEntityPrefab(cacheResource, GetGame().GetWorld(), spawnParams);
-		if (!cache)
-			return;
-
-		RplId cacheId = Replication.FindItemId(cache);
-		if (cacheId == RplId.Invalid())
-		{
-			SCR_EntityHelper.DeleteEntityAndChildren(cache);
-			return;
-		}
-
-		array<ResourceName> itemResources = {};
-		foreach (IEntity item : items)
-		{
-			if (!item || !item.GetPrefabData())
-				continue;
-
-			itemResources.Insert(item.GetPrefabData().GetPrefabName());
-			SCR_EntityHelper.DeleteEntityAndChildren(item);
-		}
-
-		GetGame().GetCallqueue().CallLater(CreateCacheDelay, 100, false, cacheId, itemResources);
-	}
-	
-	//------------------------------------------------------------------------------------------------
-	protected vector GetSpawn(IEntity player)
-	{
-		if (!player)
-			return "0 0 0";
-	
-		// Get player transform (position + orientation)
-		vector mat[4];
-		player.GetTransform(mat);
-	
-		// Direction player is facing (normalized forward vector)
-		vector forwardDir = mat[2];
-	
-		// Calculate new position 0.5 meters behind the player
-		vector behindPos = mat[3] - (forwardDir * 0.5);
-		return behindPos;
-	}
-	
-	//------------------------------------------------------------------------------------------------
-	protected void CreateCacheDelay(RplId cacheId, array<ResourceName> itemResources)
-	{
-		IEntity cache = COA_EntityHelper.GetEntityFromRplId(cacheId);
-		if (!cache || !itemResources)
-			return;
-
-		SCR_InventoryStorageManagerComponent invComp = SCR_InventoryStorageManagerComponent.Cast(cache.FindComponent(SCR_InventoryStorageManagerComponent));
-		if (!invComp)
-			return;
-		
-			
-		foreach (ResourceName itemResource : itemResources)
-		{
-			if (itemResource.IsEmpty())
-				continue;
-
-			invComp.TrySpawnPrefabToStorage(itemResource);
-		}
-	}
-
 	//------------------------------------------------------------------------------------------------
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RpcAsk_RequestVehicleSupplies(RplId truckId)
@@ -2100,7 +1989,7 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 				consumer = resourceComponent.GetConsumer(EResourceGeneratorID.DEFAULT, EResourceType.SUPPLIES);
 			
 			if (!consumer)
-				return;
+				continue;
 
            	consumer.RequestConsumtion(supplyCounts[i]);
 		}

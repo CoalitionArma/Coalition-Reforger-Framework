@@ -3,5 +3,30 @@ Vehicle {
  components {
   CRF_VAAR_VehicleTrakcerComponent "{6926CE850B708399}" {
   }
+  CRF_LogisticsVehicleComponent "{F0AA43BB4485E62F}" {
+  }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   ActionContexts {
+    UserActionContext "{D5B74F13DB71BCF7}" {
+     ContextName "CRF_Cargo"
+     Position PointInfo "{BB5D3A30542D56F9}" {
+      Offset 0 1 -2
+     }
+     Radius 5
+     Height 0
+    }
+   }
+   additionalActions {
+    CRF_LogisticsUnloadAction "{A69D6E394721D439}" {
+     ParentContextList {
+      "CRF_Cargo"
+     }
+     UIInfo UIInfo "{D01D81114EE1CCA4}" {
+      Name "Unload cargo"
+     }
+     Duration 3
+    }
+   }
+  }
  }
 }

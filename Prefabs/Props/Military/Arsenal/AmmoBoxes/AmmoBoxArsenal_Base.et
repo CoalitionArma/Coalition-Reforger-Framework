@@ -1,0 +1,21 @@
+GenericEntity {
+ ID "F0DBA538AC2A0552"
+ components {
+  CRF_LogisticsCargoComponent "{68C2FF04E1FEDB91}" {
+  }
+  ActionsManagerComponent "{5476B36C403D4CC0}" {
+   additionalActions {
+    CRF_LogisticsLoadAction "{464E41418A36EC44}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{EA109016BAAB7A43}" {
+      Name "Load into vehicle"
+     }
+     Duration 3
+     "Sort Priority" 20
+    }
+   }
+  }
+ }
+}

@@ -1,6 +1,8 @@
 GenericEntity : "{B8BA01645C9D3476}Prefabs/Props/Military/AmmoBoxes/US/EquipmentBoxWooden_Explosives_01_US.et" {
  ID "F0DBA538AC2A0552"
  components {
+  CRF_LogisticsCargoComponent "{A39CB86024F13B61}" {
+  }
   SCR_SoundDataComponent "{5C53391603B5CF41}" {
    Enabled 1
   }
@@ -26,6 +28,17 @@ GenericEntity : "{B8BA01645C9D3476}Prefabs/Props/Military/AmmoBoxes/US/Equipment
   }
   ActionsManagerComponent "{5476B36C403D4CC0}" {
    Enabled 1
+   additionalActions {
+    CRF_LogisticsLoadAction "{BEEF9FDD571DE7D9}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{4594BC7B86505D6F}" {
+      Name "Load into vehicle"
+     }
+     Duration 3
+    }
+   }
   }
   RplComponent "{5476B36C54387F41}" {
    Enabled 1
