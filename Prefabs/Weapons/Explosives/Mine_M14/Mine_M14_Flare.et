@@ -1,0 +1,21 @@
+GenericEntity : "{91CE54ECA33BCB05}Prefabs/Weapons/Explosives/Mine_M14/Mine_M14_base.et" {
+ ID "5968D2B6A82C6019"
+ components {
+  BaseTriggerComponent "{59E4E69D8E9B4323}" {
+   PROJECTILE_EFFECTS {
+    ExplosionEffect "{648EC8EA232219D4}" {
+     EffectPrefab "{D2A3188B765AC941}Prefabs/Weapons/Warheads/Warhead_Mine_M14AP_Flare.et"
+     SoundEvent "SOUND_SHOT"
+    }
+   }
+  }
+  SCR_MineDamageManager "{5A187C4DB2CF86F2}" {
+   "Additional hit zones" {
+    SCR_MineHitZone Main {
+     BaseDamageMultiplier 0.1
+    }
+   }
+   EnableDamage 0
+  }
+ }
+}

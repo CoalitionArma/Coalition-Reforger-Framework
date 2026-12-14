@@ -1,0 +1,53 @@
+SCR_MapEntity MapEntity : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
+ coords 121.243 1 110.482
+ {
+  CommentEntity {
+   coords 0 1 0
+   m_Comment "MapEntity: "\
+   "Set up map textures"
+   m_Color 0 0 0
+   m_FaceCamera 1
+   m_TextBackground 1
+   m_BackgroundColor 1 0.6 0
+   m_BackgroundTransparency 0
+  }
+ }
+}
+SCR_AIWorld SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 121.243 1 109.482
+ {
+  CommentEntity {
+   coords 0 1 0
+   m_Comment "SCR_AIWorld: "\
+   "Configure navigation mesh"
+   m_Color 0 0 0
+   m_FaceCamera 1
+   m_TextBackground 1
+   m_BackgroundColor 1 0.6 0
+   m_BackgroundTransparency 0
+  }
+ }
+}
+PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 121.243 1 108.482
+}
+SCR_GameModeEditor GameMode_Editor_Full : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
+ coords 121.243 1 107.482
+}
+GenericEntity : "{3A2FF3BC4721830B}Prefabs/Weapons/Explosives/Mine_L9A1_Barmine/Mine_L9A1_Barmine_Flare.et" {
+ coords 114.885 1 111.127
+}
+$grp GenericEntity : "{964B7260D5981B82}Prefabs/Weapons/Explosives/Mine_M14/Mine_M14_Flare.et" {
+ {
+  coords 114.502 1 109.475
+ }
+ {
+  coords 111.283 1 109.779
+ }
+ {
+  coords 112.274 1 106.714
+ }
+}
+SCR_DestructibleEntity : "{C8A5C92E74ABB5EA}Prefabs/Props/Civilian/PicnicTable/PicnicTable_01.et" {
+ coords 117.373 1 108.008
+}

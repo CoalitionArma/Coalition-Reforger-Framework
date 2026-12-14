@@ -1,0 +1,100 @@
+$grp COA_ManualMarker : "{2C55310F9082A86D}PrefabsMissionMaking/Markers/ObjectiveMarkers/GLOBAL_ObjectiveMarker_et.et" {
+ {
+  coords 2691.268 394.248 2414.738
+  angles 0 220 0
+  m_MarkerColor 0 0.125 0.502 1
+  m_sQuadName "arrow-large"
+  m_fWorldSize 50
+  m_sDescription "BLUFOR Fallback"
+ }
+ {
+  coords 2572.288 496.706 2331.726
+  angles 0 -118.386 0
+  m_MarkerColor 0 0.125 0.502 1
+  m_sQuadName "arrow-large"
+  m_fWorldSize 50
+  m_sDescription "BLUFOR Fallback"
+ }
+ {
+  coords 1783.981 26.885 4209.829
+  angles 0 -6.812 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "waypoint"
+  m_fWorldSize 100
+  m_sDescription "BLUFOR LINES"
+ }
+ {
+  coords 1714.997 4.347 4210.077
+  angles 0 -2.513 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "waypoint"
+  m_fWorldSize 100
+  m_sDescription "BLUFOR LINES"
+ }
+ {
+  coords 1645.479 3.806 4200.76
+  angles 0 1.769 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "waypoint"
+  m_fWorldSize 100
+  m_sDescription "BLUFOR LINES"
+ }
+ {
+  coords 1584.32 8.101 4212.471
+  angles 0 22.214 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "waypoint"
+  m_fWorldSize 100
+  m_sDescription "BLUFOR LINES"
+ }
+ {
+  coords 1525.988 5.416 4243.565
+  angles 0 33.596 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "waypoint"
+  m_fWorldSize 100
+  m_sDescription "BLUFOR LINES"
+ }
+ {
+  coords 1487.552 6.097 4278.478
+  angles 0 43.651 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "waypoint"
+  m_fWorldSize 100
+  m_sDescription "BLUFOR LINES"
+ }
+}
+$grp COA_ManualMarker : "{5EE98E24FFD9661D}PrefabsMissionMaking/Markers/ObjectiveMarkers/INDFOR_ObjectiveMarker.et" {
+ {
+  coords 2018.591 193.377 2550.692
+  angles 0 76.028 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "mine-field"
+  m_fWorldSize 300
+  m_sDescription "Flare Minefield"
+ }
+ {
+  coords 2001.489 0.98 3364.712
+  angles 0 168.2 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "mine-field"
+  m_fWorldSize 100
+  m_sDescription "Flare Minefield"
+ }
+ {
+  coords 1446.174 8.698 3268.661
+  angles 0 155.068 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "mine-field"
+  m_fWorldSize 200
+  m_sDescription "Flare Minefield"
+ }
+ {
+  coords 1646.438 1.462 3848.82
+  angles 0 -175.807 0
+  m_MarkerColor 0.561 0.071 0.439 1
+  m_sQuadName "mine-field"
+  m_fWorldSize 300
+  m_sDescription "Sparse Flare Minefield"
+ }
+}

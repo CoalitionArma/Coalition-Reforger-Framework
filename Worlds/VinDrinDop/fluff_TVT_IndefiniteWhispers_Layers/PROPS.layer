@@ -1,0 +1,123 @@
+GenericEntity APMinefieldDense_1 : "{34EB1F16E01716A4}PrefabsEditable/EffectsModules/Mine/EffectModule_MineField_AP_Medium_USSR.et" {
+ components {
+  SCR_EffectsModuleComponent "{5CA2DE492D8BBCF5}" {
+   m_EffectConfig SCR_BarrageEffectsModule "{5D22CCE8F9AEE06D}" {
+    m_ModuleZoneData SCR_EffectsModulePositionData_Rectangle "{5D22CCE8D39ECEDA}" {
+     m_fWidth 200
+     m_fLength 25
+    }
+    m_iMinProjectilesEachBarrage 500
+    m_iMaxProjectilesEachBarrage 501
+   }
+  }
+ }
+ coords 1754.379 4.503 4214.535
+ angles 0 -7.946 0
+}
+$grp GenericEntity : "{3A65DAE7479234D8}PrefabsEditable/EffectsModules/Mine/EffectModule_MineField_AP_Medium_US.et" {
+ FlareMinefieldDense_1 {
+  components {
+   SCR_EffectsModuleComponent "{5CA2DE492D8BBCF5}" {
+    m_EffectConfig SCR_BarrageEffectsModule "{5D22CCE8F9AEE06D}" {
+     m_sModuleEntityPrefab "{F3D564917831F964}Prefabs/Weapons/Explosives/Mine_M14/Mine_M14_EffectModuleEntity_Flare.et"
+     m_ModuleZoneData SCR_EffectsModulePositionData_Rectangle "{5D22CCE8D39ECEDA}" {
+      m_fWidth 125
+      m_fLength 300
+     }
+     m_iMinProjectilesEachBarrage 100
+     m_iMaxProjectilesEachBarrage 101
+    }
+   }
+  }
+  coords 2016.549 69.743 2547.862
+  angles 0 -14.068 0
+ }
+ FlareMinefieldDense_2 {
+  components {
+   SCR_EffectsModuleComponent "{5CA2DE492D8BBCF5}" {
+    m_EffectConfig SCR_BarrageEffectsModule "{5D22CCE8F9AEE06D}" {
+     m_sModuleEntityPrefab "{F3D564917831F964}Prefabs/Weapons/Explosives/Mine_M14/Mine_M14_EffectModuleEntity_Flare.et"
+     m_ModuleZoneData SCR_EffectsModulePositionData_Rectangle "{5D22CCE8D39ECEDA}" {
+      m_fWidth 75
+      m_fLength 190
+     }
+     m_iMinProjectilesEachBarrage 100
+     m_iMaxProjectilesEachBarrage 101
+    }
+   }
+  }
+  coords 1447.768 8.333 3269.366
+  angles 0 64.249 0
+ }
+ FlareMinefieldDense_3 {
+  components {
+   SCR_EffectsModuleComponent "{5CA2DE492D8BBCF5}" {
+    m_EffectConfig SCR_BarrageEffectsModule "{5D22CCE8F9AEE06D}" {
+     m_sModuleEntityPrefab "{F3D564917831F964}Prefabs/Weapons/Explosives/Mine_M14/Mine_M14_EffectModuleEntity_Flare.et"
+     m_ModuleZoneData SCR_EffectsModulePositionData_Rectangle "{5D22CCE8D39ECEDA}" {
+      m_fWidth 60
+      m_fLength 80
+     }
+     m_iMinProjectilesEachBarrage 50
+     m_iMaxProjectilesEachBarrage 51
+    }
+   }
+  }
+  coords 2000.689 1.01 3364.442
+  angles 0 78.708 0
+ }
+ FlareMinefieldSparse_1 {
+  components {
+   SCR_EffectsModuleComponent "{5CA2DE492D8BBCF5}" {
+    m_EffectConfig SCR_BarrageEffectsModule "{5D22CCE8F9AEE06D}" {
+     m_sModuleEntityPrefab "{F3D564917831F964}Prefabs/Weapons/Explosives/Mine_M14/Mine_M14_EffectModuleEntity_Flare.et"
+     m_ModuleZoneData SCR_EffectsModulePositionData_Rectangle "{5D22CCE8D39ECEDA}" {
+      m_fWidth 300
+      m_fLength 360
+     }
+     m_iMinProjectilesEachBarrage 75
+     m_iMaxProjectilesEachBarrage 76
+    }
+   }
+  }
+  coords 1657.777 3.031 3863.148
+  angles 0 94.991 0
+ }
+}
+$grp StaticModelEntity : "{5608B9078BF2AC5A}Prefabs/Structures/Military/Fortifications/Dragontooth_01/Dragonsteeth_01_old_V1.et" {
+ {
+  coords 1642.516 0.187 4194.033
+ }
+ {
+  coords 1638.806 0.209 4194.007
+  angles 0 -160.064 0
+ }
+}
+$grp StaticModelEntity : "{93E06E731212BD96}Prefabs/Structures/Walls/BarbedWire/BarbedTape_01/BarbedTape_01_Triple.et" {
+ {
+  coords 1641.164 0.297 4195.37
+  angles 0 -90 0
+ }
+ {
+  coords 1641.289 0.306 4197.043
+  angles 0 -90 0
+ }
+ {
+  coords 1638.244 0.477 4197.061
+  angles 0 -90 0
+ }
+ {
+  coords 1638.119 0.475 4195.388
+  angles 0 -90 0
+ }
+}
+$grp StaticModelEntity : "{9639C7B3CF572320}Prefabs/Structures/Military/Fortifications/Dragontooth_01/Dragontooth_01_old_V2.et" {
+ {
+  coords 1640.669 0.177 4193.789
+  angles 0 -49.636 0
+ }
+ {
+  coords 1637.208 0.235 4193.818
+  angles 0 3.602 0
+ }
+}

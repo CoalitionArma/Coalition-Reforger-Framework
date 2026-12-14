@@ -1,0 +1,503 @@
+AudioClass {
+ signals {
+  SignalClass "36877" {
+   id 36877
+   name "Weapons_ProjectileTravelnoise_Generic"
+   tl -432 -96
+   res "{1C1ACCFE550CC28E}Sounds/_SharedData/Signals/Weapons/Weapons_ProjectileTravelnoise_Generic.sig"
+   conns {
+    IOPConnectionClass "iop:193" {
+     port 193
+     conn {
+      ConnectionsClass connections {
+       id 8
+       links {
+        ConnectionClass "88076:1" {
+         id 88076
+         port 1
+        }
+       }
+      }
+     }
+    }
+    IOPConnectionClass "iop:198" {
+     port 198
+     conn {
+      ConnectionsClass connections {
+       id 8
+       links {
+        ConnectionClass "88076:2" {
+         id 88076
+         port 2
+        }
+       }
+      }
+     }
+    }
+   }
+   inputsport {
+    34 75 147 153 191 193 198
+   }
+   outputsport {
+    6 44 55 59 60 118 162 173 175 196
+   }
+   inputvalues {
+    155.2 124.3 135.2 0.7 0 0 0
+   }
+   inputvaluesmin {
+    -2 0 0 -1 0 0 0
+   }
+   inputvaluesmax {
+    1000 500 340 1 1 1 1
+   }
+  }
+  SignalClass "78861" {
+   id 78861
+   name "Occlusion"
+   tl 288 -384
+   res "{A45B14CDEA2D5DCD}Sounds/_SharedData/Signals/Props/Props_Occlusion.sig"
+   inputsport {
+    23 52
+   }
+   outputsport {
+    37
+   }
+   inputvalues {
+    0 1000
+   }
+   inputvaluesmin {
+    0 0
+   }
+   inputvaluesmax {
+    1 10000
+   }
+  }
+  SignalClass "91149" {
+   id 91149
+   name "SimpleDistanceBlender2Steps"
+   tl -432 -240
+   res "{E801AB59ABF0E75D}Sounds/_SharedData/Signals/SimpleHelpers/SimpleDistanceBlender2Steps.sig"
+   conns {
+    IOPConnectionClass "iop:3" {
+     port 3
+     conn {
+      ConnectionsClass connections {
+       id 8
+       links {
+        ConnectionClass "92172:1" {
+         id 92172
+         port 1
+        }
+       }
+      }
+     }
+    }
+   }
+   inputsport {
+    1 3
+   }
+   outputsport {
+    4 7
+   }
+   inputvalues {
+    0 0
+   }
+   inputvaluesmin {
+    0 0
+   }
+   inputvaluesmax {
+    1 1
+   }
+  }
+ }
+ sounds {
+  SoundClass "73737" {
+   id 73737
+   name "SOUND_SHOT"
+   comment "Firing the flare"
+   version 5
+   tl 480 -96
+   ctl 0 -24
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "36877:55" {
+       id 36877
+       port 55
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "74770:65" {
+       id 74770
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    49 0
+   }
+   volume_dB 21
+   outState 21515
+   outStatePort 7175
+   speedOfSoundSimulation 1
+   DelayTransform 1
+   eventType "Start - Stop"
+  }
+ }
+ mixers {
+  MixerClass "21515" {
+   id 21515
+   name "OutputState 21"
+   version 4
+   tl 787.971 -31.881
+   res "{B764D803219C775E}Sounds/FinalMix.afm"
+   ins {
+    ConnectionsClass "con:7175" {
+     id 7175
+     links {
+      ConnectionClass "73737:65" {
+       id 73737
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:197639" {
+     id 197639
+     links {
+      ConnectionClass "32797:65" {
+       id 32797
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    4194306 0
+   }
+   inputs {
+    "WPN_Handling" "WPN_Shots" "WPN_Explosions" "WNP_BulletHits" "CHAR" "ENV_AMB_2D" "VEH_Animations" "Impacts" "Dialog" "ENV_Doors" "VEH_Engine" "VEH_Tires" "VON" "SFX" "SFX_Reverb_OBSOLETE" "VON_Reverb_Small" "Dialog_Reverb" "Impacts_EXT" "ENV_AMB_3D" "WPN_SonicCracks" "CHAR_Gear" "PA" "SFX_Reverb_Exterior" "ENV_AMB_3D_Reverb_Exterior" "SFX_Direct" "SFX_Reverb_Small" "SFX_Reverb_Medium" "SFX_Reverb_Large" "WPN_Shots_Player" "Dialog_Reverb_Small" "Dialog_Reverb_Medium" "Dialog_Reverb_Large" "WPN_TravelingProjectile" "Dialog_Delay_Exterior" "SFX_Reverb_InCabin" "VON_Reverb_Medium" "VON_Reverb_Large"
+   }
+  }
+ }
+ constants {
+  ConstantClass "88076" {
+   id 88076
+   name "IsMortar"
+   version 5
+   tl -622.46 14.167
+   "Constant values" {
+    IOPConstantsValueClass ISMORTAR {
+     Key "ISMORTAR"
+     Port 1
+    }
+    IOPConstantsValueClass MAX_P_SPEED {
+     Key "MAX_P_SPEED"
+     Value 120
+     Port 2
+    }
+   }
+  }
+  ConstantClass "92172" {
+   id 92172
+   name "Constant 109"
+   version 5
+   tl -624 -224
+   "Constant values" {
+    IOPConstantsValueClass CLOSE_MAX {
+     Key "CLOSE_MAX"
+     Value 90
+     Port 1
+    }
+   }
+  }
+ }
+ shaders {
+  ShaderClass "74770" {
+   id 74770
+   name "IGNITION Shader"
+   version 5
+   tl 288 -94.893
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "14364:65" {
+       id 14364
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "85011:65" {
+       id 85011
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:2" {
+     id 2
+     links {
+      ConnectionClass "6165:65" {
+       id 6165
+       port 65
+      }
+     }
+    }
+    ConnectionsClass "con:64" {
+     id 64
+     links {
+      ConnectionClass "75780:65" {
+       id 75780
+       port 65
+      }
+      ConnectionClass "2052:65" {
+       id 2052
+       port 65
+      }
+      ConnectionClass "89092:65" {
+       id 89092
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+ }
+ amplitudes {
+  AmplitudeClass "85011" : "{BA1F5E72DA797274}Sounds/_SharedData/Configs/Amplitude/_SharedData/Amplitude_-30LUFS_to_-25LUFS.conf" {
+   id 85011
+   version 5
+   tl 288 -160
+   parent "{BA1F5E72DA797274}Sounds/_SharedData/Configs/Amplitude/_SharedData/Amplitude_-30LUFS_to_-25LUFS.conf"
+   slopeFactor 9
+  }
+ }
+ frequency {
+  FrequencyClass "6165" {
+   id 6165
+   name "Frequency"
+   version 5
+   tl 288 -303.556
+   parent "{D947C5701B157919}Sounds/_SharedData/Configs/Frequency/Weapons/Frequency_Weapons_Main.conf"
+   ins {
+    ConnectionsClass "con:4" {
+     id 4
+     links {
+      ConnectionClass "78861:37" {
+       id 78861
+       port 37
+      }
+     }
+    }
+   }
+   pi {
+    16 0
+   }
+   pu {
+    16 0
+   }
+   dynamicUpdate 1
+   enableDistanceAtt 1
+   filterStrength 1.44
+   terrainEffects 1
+  }
+ }
+ banks_local {
+  BankLocalClass "2052" {
+   id 2052
+   name "ProjectileTraveling Ascending"
+   comment "Flare is travelling up"
+   version 7
+   tl -208 -240
+   ctl 0 -21
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "91149:4" {
+       id 91149
+       port 4
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "36877:6" {
+       id 36877
+       port 6
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   Volume -60
+   "Volume variance" 1
+   "Pitch variance" 0.3
+   "Termination Fade Out" 300
+   "Fade in time" 300
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{915A062C3A5444D7}Sounds/_SharedData/Signals/Weapons/Flares/RSP30/Samples/Weapons_Flares_RSP30_ProjectileTravelling_LP.wav"
+    }
+   }
+  }
+  BankLocalClass "75780" {
+   id 75780
+   name "Ignition"
+   version 7
+   tl -210.913 -26.893
+   ctl 0 -21
+   ins {
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "36877:6" {
+       id 36877
+       port 6
+      }
+     }
+    }
+   }
+   pi {
+    2 0
+   }
+   pu {
+    2 0
+   }
+   Volume 9
+   "Volume variance" 1
+   "Pitch variance" 0.25
+   "Termination Fade Out" 100
+   Sustain 400
+   "Fade out time" 1200
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{F52C955B342859B7}Sounds/_SharedData/Signals/Weapons/Flares/RSP30/Samples/Weapons_Flares_RSP30_Ignition_01.wav"
+    }
+   }
+  }
+  BankLocalClass "89092" {
+   id 89092
+   name "ProjectileTraveling Ascending Far"
+   comment "Flare is travelling up"
+   version 7
+   tl -208 -128
+   ctl 0 -21
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "91149:7" {
+       id 91149
+       port 7
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "36877:6" {
+       id 36877
+       port 6
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   pu {
+    3 0
+   }
+   Volume -60
+   "Volume variance" 1
+   Pitch 3
+   "Pitch variance" 0.3
+   "Termination Fade Out" 300
+   "Fade in time" 300
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{42F7A5D81C75C46D}Sounds/_SharedData/Signals/Weapons/Flares/RSP30/Samples/Weapons_Flares_RSP30_ProjectileTravelling_Far_LP.wav"
+    }
+   }
+  }
+ }
+ spatialities {
+  SpatialityClass "14364" {
+   id 14364
+   name "Spatiality"
+   version 5
+   tl 288 -239.556
+   spatialFactor 1
+  }
+ }
+ auxOuts {
+  AuxOutClass "32797" {
+   id 32797
+   name "Reverb Aux"
+   version 5
+   tl 787.971 -125.517
+   ins {
+    ConnectionsClass "con:0" {
+     id 0
+     links {
+      ConnectionClass "73737:5" {
+       id 73737
+       port 5
+      }
+     }
+    }
+    ConnectionsClass "con:1" {
+     id 1
+     links {
+      ConnectionClass "36877:44" {
+       id 36877
+       port 44
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   OSPort 197639
+  }
+ }
+ groups {
+  GroupClass "87043" {
+   id 87043
+   name "Base Signals"
+   children {
+    41996 71693 59405 72716 36877 56333 60428 57356 88076
+   }
+   parent -1
+   Color 0.6 0.6 0.6 0.251
+  }
+  GroupClass "76803" {
+   id 76803
+   name "Ignition + \"thrust\" sound"
+   children {
+    73737 75780 74770 89092 2052 85011 14364 6165 78861
+   }
+   parent -1
+   Color 0.6 0 0 0.251
+  }
+ }
+ version 2
+}
