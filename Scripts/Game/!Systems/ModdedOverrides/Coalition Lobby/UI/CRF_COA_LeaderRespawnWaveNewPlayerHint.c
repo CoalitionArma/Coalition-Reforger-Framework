@@ -7,6 +7,7 @@ modded class COA_NewPlayerHints
 	//! The Lobby's own Show and ShowNow read its GetText directly, so the mission start tip is shown from here
 	override static void Show(string hintId, int delayMs = 0)
 	{
+		// Every other tip, and a mission without the component, goes through the Lobby's own Show
 		if (hintId != MISSION_START || !CRF_LeaderRespawnWaveComponent.GetInstance())
 		{
 			super.Show(hintId, delayMs);
