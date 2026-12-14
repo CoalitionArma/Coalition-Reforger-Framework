@@ -65,7 +65,8 @@ enum CRF_ELeaderRespawnWaveEvent
 	CACHE_DESTROYED,
 	OBJECTIVE_FALLEN,
 	ZONE_CLEARED,
-	CUSTOM_EVENT
+	CUSTOM_EVENT,
+	TASK_COMPLETED
 }
 
 //! What a player can do with their side's waves right now
@@ -85,7 +86,7 @@ class CRF_LeaderRespawnWaveRule
 	[Attribute("0", UIWidgets.ComboBox, "The side this rule is for.", enums: {ParamEnum("Every side", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")})]
 	int m_iSide;
 
-	[Attribute("0", UIWidgets.ComboBox, "What the rule counts.\nROUND_START: when the round goes live (safe start ends). Amount is not used.\nTIMER: Amount minutes after the round goes live.\nENEMY_PLAYERS_KILLED: Amount enemy players have died.\nOWN_CASUALTIES: Amount players of this side have died.\nCACHE_DESTROYED: Amount caches destroyed (Cache Hunt).\nOBJECTIVE_FALLEN: Amount objectives taken (Objective Chain).\nZONE_CLEARED: Amount zones cleared (Rush).\nCUSTOM_EVENT: the event named below was raised Amount times.", enums: ParamEnumArray.FromEnum(CRF_ELeaderRespawnWaveEvent))]
+	[Attribute("0", UIWidgets.ComboBox, "What the rule counts.\nROUND_START: when the round goes live (safe start ends). Amount is not used.\nTIMER: Amount minutes after the round goes live.\nENEMY_PLAYERS_KILLED: Amount enemy players have died.\nOWN_CASUALTIES: Amount players of this side have died.\nCACHE_DESTROYED: Amount caches destroyed (Cache Hunt).\nOBJECTIVE_FALLEN: Amount objectives taken (Objective Chain).\nZONE_CLEARED: Amount zones cleared (Rush).\nCUSTOM_EVENT: the event named below was raised Amount times (by a CRF_RespawnWaveEventComponent or a mission script).\nTASK_COMPLETED: the Task Creator task labelled below was completed. With Side on Every side, only the side that completed it counts.", enums: ParamEnumArray.FromEnum(CRF_ELeaderRespawnWaveEvent))]
 	CRF_ELeaderRespawnWaveEvent m_eEvent;
 
 	[Attribute("1", UIWidgets.EditBox, "How many (kills, casualties, caches, objectives, zones, events), or minutes for a timer.", params: "1 10000 1")]
@@ -97,7 +98,7 @@ class CRF_LeaderRespawnWaveRule
 	[Attribute("0", UIWidgets.ComboBox, "What happens when the amount is reached.", enums: {ParamEnum("Give the leader one wave", "0"), ParamEnum("Fire the wave immediately", "1")})]
 	int m_iResult;
 
-	[Attribute("", UIWidgets.EditBox, "Only for CUSTOM_EVENT: the event name a mission script raises with CRF_GamemodeEvents.Fire(\"name\").")]
+	[Attribute("", UIWidgets.EditBox, "CUSTOM_EVENT: the event name, as typed in a CRF_RespawnWaveEventComponent (or raised by a mission script with CRF_GamemodeEvents.Fire(\"name\")).\nTASK_COMPLETED: the task's Task Label in the Task Creator.")]
 	string m_sCustomEvent;
 
 	//! Progress per side (index in CRF_LeaderRespawnWaveComponent.SIDES); -1 once a non-repeating rule is spent
@@ -139,6 +140,7 @@ class CRF_LeaderRespawnWaveRule
 			case CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN: return CRF_GamemodeEvents.OBJECTIVE_FALLEN;
 			case CRF_ELeaderRespawnWaveEvent.ZONE_CLEARED: return CRF_GamemodeEvents.ZONE_CLEARED;
 			case CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT: return m_sCustomEvent;
+			case CRF_ELeaderRespawnWaveEvent.TASK_COMPLETED: return CRF_GamemodeEvents.TASK_COMPLETED + m_sCustomEvent;
 		}
 
 		return string.Empty;
@@ -410,6 +412,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (!m_aRules)
 			return;
 
+		// A side that is not one of the four (a task completed by "all"): the rule's own sides
+		if (SIDES.Find(eventSide) < 0)
+			eventSide = string.Empty;
+
 		foreach (CRF_LeaderRespawnWaveRule rule : m_aRules)
 		{
 			if (rule.GetEventName() == eventName)
@@ -507,6 +513,20 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		}
 
 		GiveWave(side);
+	}
+
+	//! Server: one wave for each side in the mask (bits of CRF_ELeaderRespawnWaveSide, 0 = every side).
+	//! For CRF_RespawnWaveEventComponent. Nothing before the round is live.
+	void GiveWaves(int sideMask)
+	{
+		if (!m_bRunning || !IsLive())
+			return;
+
+		for (int side = 0; side < 4; side++)
+		{
+			if (sideMask == 0 || (sideMask & (1 << side)) != 0)
+				GiveWave(side);
+		}
 	}
 
 	protected void GiveWave(int side)

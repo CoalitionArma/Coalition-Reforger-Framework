@@ -10,6 +10,7 @@ class CRF_GamemodeEvents
 	static const string CACHE_DESTROYED = "CacheDestroyed";			//!< Cache Hunt: a cache was destroyed
 	static const string OBJECTIVE_FALLEN = "ObjectiveFallen";		//!< Objective Chain: an objective was taken
 	static const string ZONE_CLEARED = "ZoneCleared";				//!< Rush: a zone was cleared
+	static const string TASK_COMPLETED = "TaskCompleted:";			//!< Task Creator: followed by the task's label; side = who completed it
 
 	protected static ref ScriptInvoker s_OnEvent = new ScriptInvoker();
 

@@ -52,7 +52,7 @@ Each rule is one line: for this side, when this has happened this many times, do
 | Amount | How many, or minutes for a timer. | `1` |
 | Repeat | Once, or again every time the amount is reached. | Once |
 | Result | Give the leader one wave, or fire the wave immediately without the leader. | Give the leader one wave |
-| Custom Event | Only for `CUSTOM_EVENT`: the event name. | empty |
+| Custom Event | For `CUSTOM_EVENT`: the event name. For `TASK_COMPLETED`: the task's Task Label. | empty |
 
 | Event | Counts |
 |---|---|
@@ -63,7 +63,8 @@ Each rule is one line: for this side, when this has happened this many times, do
 | `CACHE_DESTROYED` | Caches destroyed in Cache Hunt. |
 | `OBJECTIVE_FALLEN` | Objectives taken in Objective Chain. |
 | `ZONE_CLEARED` | Zones cleared in Rush. |
-| `CUSTOM_EVENT` | An event your own mission script raises with `CRF_GamemodeEvents.Fire("YourName");`. |
+| `CUSTOM_EVENT` | A named event from a `CRF_RespawnWaveEventComponent` (see "Your own triggers, no scripting"). Type the same name in Custom Event. A mission script can also raise one with `CRF_GamemodeEvents.Fire("YourName");`. |
+| `TASK_COMPLETED` | A Task Creator task being completed. Type the task's Task Label in Custom Event. With Side on Every side, only the side that completed the task gets the result. |
 
 Only players count for kills and casualties. AI does not.
 
@@ -111,6 +112,42 @@ Add one rule:
 | Result | Give the leader one wave |
 
 Each side counts on its own. When 10 of its enemies have died it earns a wave, and the count starts again.
+
+## Your own triggers, no scripting
+
+To give a wave when something of your own happens in the mission, add the component `CRF_RespawnWaveEventComponent` to an object or a trigger in the world. The mission still needs `CRF_LeaderRespawnWaveComponent` on `COA_Lobby`; without it these triggers do nothing and the server log says so once.
+
+| Setting | Description | Default |
+|---|---|---|
+| Side | The side whose leader gets the wave. | Every side |
+| Activated By | On a trigger only: whose players set it off. Only players count, never AI or empty vehicles. | Any player |
+| Repeat | On a trigger only: once, or every time a player sets it off. | Once |
+| Event Name | Leave empty to give the wave straight away. Type a name to hand it to a `CUSTOM_EVENT` rule instead. | empty |
+
+**Example: destroy this radio tower to give BLUFOR a wave**
+
+1. Select the radio tower in the world. It must be an object that can be destroyed (it has a damage manager component).
+2. Add the component `CRF_RespawnWaveEventComponent`.
+3. Set Side to `BLUFOR`. Leave the rest.
+4. Save. When the tower is destroyed, the BLUFOR leader gets one wave and BLUFOR is told.
+
+**Example: when BLUFOR enters this area, give them a wave**
+
+1. Place a trigger entity over the area (`SCR_BaseTriggerEntity` or one of its children) and set its radius.
+2. Add the component `CRF_RespawnWaveEventComponent` to the trigger.
+3. Set Side to `BLUFOR` and Activated By to `BLUFOR`.
+4. Save. The first BLUFOR player to enter gives BLUFOR one wave. With Repeat on "Every time", every player who enters gives one, so leave it on "Once" unless you want that.
+
+**Example: a wave for every 3 fuel trucks destroyed**
+
+1. Add `CRF_RespawnWaveEventComponent` to each truck. Set Event Name to `FuelTruck` on all of them.
+2. On `CRF_LeaderRespawnWaveComponent` add one rule: Event `CUSTOM_EVENT`, Custom Event `FuelTruck`, Amount `3`, Repeat "Every time".
+
+**Example: completing a Task Creator task gives a wave**
+
+Add one rule: Event `TASK_COMPLETED`, Custom Event set to the task's Task Label exactly as typed in the Task Creator, Amount `1`. The side that completes the task gets the wave.
+
+Nothing is given before the round is live (safe start ended).
 
 ## What a wave does
 
