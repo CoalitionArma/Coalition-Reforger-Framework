@@ -17,6 +17,7 @@ modded class COA_UtilityRadialActions
 		m_LeaderRespawnWave = new SCR_SelectionMenuEntry();
 		m_LeaderRespawnWave.SetId("support_leader_respawn_wave");
 		m_LeaderRespawnWave.SetName("Call respawn wave");
+		m_LeaderRespawnWave.SetIconFromDeafaultImageSet("players");	// the game's own spelling
 		radialMenu.RegisterEntry("Support", m_LeaderRespawnWave);
 	}
 
