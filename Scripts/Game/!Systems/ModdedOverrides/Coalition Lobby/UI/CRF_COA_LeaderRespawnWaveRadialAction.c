@@ -40,12 +40,29 @@ modded class COA_UtilityRadialActions
 		}
 
 		int side;
-		CRF_ELeaderRespawnWaveState state = leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side);
-		m_LeaderRespawnWave.Enable(state != CRF_ELeaderRespawnWaveState.NOT_HOLDER && state != CRF_ELeaderRespawnWaveState.NOT_LIVE);
+		int playerId = SCR_PlayerController.GetLocalPlayerId();
+		CRF_ELeaderRespawnWaveState state = leaderWaves.GetCallState(playerId, side);
+		if (state == CRF_ELeaderRespawnWaveState.NOT_HOLDER)
+			side = leaderWaves.GetWaveSide(playerId);
+
+		m_LeaderRespawnWave.Enable(side >= 0 && leaderWaves.IsLive());
 		if (!m_LeaderRespawnWave.IsEnabled())
 			return;
 
 		m_sLeaderRespawnWaveBlocked = string.Empty;
+		if (state == CRF_ELeaderRespawnWaveState.NOT_HOLDER)
+		{
+			// The rest of the side sees who holds the waves, from the replicated holder
+			int holder = leaderWaves.GetHolder(side);
+			if (holder > 0)
+				m_sLeaderRespawnWaveBlocked = string.Format("Reinforcement wave (%1): held by %2", leaderWaves.GetWavesHeld(side), leaderWaves.PlayerLabel(holder));
+			else
+				m_sLeaderRespawnWaveBlocked = string.Format("Reinforcement wave (%1): no leader up", leaderWaves.GetWavesHeld(side));
+
+			m_LeaderRespawnWave.SetName(m_sLeaderRespawnWaveBlocked);
+			return;
+		}
+
 		if (state == CRF_ELeaderRespawnWaveState.READY)
 		{
 			m_LeaderRespawnWave.SetName(string.Format("Call Reinforcement wave (%1)", leaderWaves.GetWavesHeld(side)));

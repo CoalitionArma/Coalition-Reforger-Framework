@@ -513,7 +513,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	}
 
 	//! True while the mission is in its game state and the round is live (every machine)
-	protected bool IsLive()
+	bool IsLive()
 	{
 		COA_Gamemode gamemode = COA_Gamemode.GetInstance();
 		COA_SafestartManager safestart = COA_SafestartManager.GetInstance();
@@ -835,7 +835,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	}
 
 	//! "Name (ROLE)" of a slotted player
-	protected string PlayerLabel(int playerId)
+	string PlayerLabel(int playerId)
 	{
 		string label = GetGame().GetPlayerManager().GetPlayerName(playerId);
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
@@ -875,8 +875,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		OnHolderMayHaveChanged();
 	}
 
-	//! Server: works out each side's holder again. A new holder is told, and so is their side,
-	//! while the side holds a wave.
+	//! Server: works out each side's holder again. A new holder is told while the side holds a wave;
+	//! the rest of the side reads the holder from the radial menu.
 	protected void RefreshHolders(bool tell = true)
 	{
 		m_bHolderCheckQueued = false;
@@ -898,7 +898,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			m_aHolder[side] = holder;
 			Replication.BumpMe();
 
-			if (!tell || m_aWavesHeld[side] <= 0 || !IsLive())
+			if (!tell || holder <= 0 || m_aWavesHeld[side] <= 0 || !IsLive())
 				continue;
 
 			// Why it moved, when the last holder is still slotted on this side but down
@@ -911,19 +911,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			if (previousSlot && previousSlot.GetSlotFactionKey() == SIDES[side] && IsDown(previous, previousSlot))
 				why = PlayerLabel(previous) + " is down. ";
 
-			if (holder <= 0)
-			{
-				Announce(side, "REINFORCEMENT WAVE", string.Format("%1No leader is up to call the reinforcement wave until one is revived or respawns. Your side holds %2.", why, m_aWavesHeld[side]));
-				continue;
-			}
-
-			Announce(side, "REINFORCEMENT WAVE", string.Format("%1%2 now holds the reinforcement wave. Your side holds %3.", why, PlayerLabel(holder), m_aWavesHeld[side]));
-
 			TellNewHolder(side, holder, why);
 		}
 	}
 
-	//! The new holder's own hint, after the message to their side
 	protected void TellNewHolder(int side, int holder, string why)
 	{
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
@@ -1092,16 +1083,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	{
 		side = -1;
 
-		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
-		if (!slottingManager)
-			return CRF_ELeaderRespawnWaveState.NOT_HOLDER;
-
-		COA_SlotData slotData = slottingManager.GetPlayerSlotData(playerId);
-		if (!slotData)
-			return CRF_ELeaderRespawnWaveState.NOT_HOLDER;
-
-		int playerSide = SIDES.Find(slotData.GetSlotFactionKey());
-		if (playerSide < 0 || !IsSideEnabled(playerSide) || GetHolder(playerSide) != playerId)
+		int playerSide = GetWaveSide(playerId);
+		if (playerSide < 0 || GetHolder(playerSide) != playerId)
 			return CRF_ELeaderRespawnWaveState.NOT_HOLDER;
 
 		side = playerSide;
@@ -1116,6 +1099,24 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			return CRF_ELeaderRespawnWaveState.COOLDOWN;
 
 		return CRF_ELeaderRespawnWaveState.READY;
+	}
+
+	//! Index in SIDES of the side whose waves this slotted player takes part in, -1 for none
+	int GetWaveSide(int playerId)
+	{
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager)
+			return -1;
+
+		COA_SlotData slotData = slottingManager.GetPlayerSlotData(playerId);
+		if (!slotData)
+			return -1;
+
+		int side = SIDES.Find(slotData.GetSlotFactionKey());
+		if (side < 0 || !IsSideEnabled(side))
+			return -1;
+
+		return side;
 	}
 
 	//! Player ID of the leader who holds a side's waves right now, 0 when nobody does.
