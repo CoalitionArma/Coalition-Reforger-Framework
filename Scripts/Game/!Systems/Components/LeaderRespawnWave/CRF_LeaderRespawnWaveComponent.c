@@ -970,13 +970,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		// Told first, while the dead still count as dead: they get the hint, not the banner
 		Announce(side, title, message);
 
-		// The Lobby takes one ticket per dead player without checking the pool covers them all: 1 ticket and
-		// 2 dead ends at -1, which it reads as unlimited. A pool that a wave empties stays empty.
-		int ticketsBefore = respawnManager.GetFactionTickets(SIDES[side]);
 		respawnManager.RespawnSide(SIDES[side]);
-		int ticketsAfter = respawnManager.GetFactionTickets(SIDES[side]);
-		if (ticketsBefore > 0 && ticketsAfter < 0)
-			respawnManager.AddTicket(SIDES[side], -ticketsAfter, true);
 
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (broadcastManager)
