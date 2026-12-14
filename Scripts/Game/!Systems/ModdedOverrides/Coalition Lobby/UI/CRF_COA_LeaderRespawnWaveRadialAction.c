@@ -2,6 +2,17 @@
 //! their side's waves (CRF_LeaderRespawnWaveComponent). Missions without the component never show it.
 modded class COA_UtilityRadialActions
 {
+	// Player-facing text. Every sentence a player reads from this file is here.
+	protected static const string CRF_WAVE_ENTRY = "Call Reinforcement wave";
+	protected static const string CRF_WAVE_ENTRY_READY = "Call Reinforcement wave (%1)";
+	protected static const string CRF_WAVE_ENTRY_NONE = "Reinforcement wave: none held";
+	protected static const string CRF_WAVE_ENTRY_COOLDOWN = "Reinforcement wave (%1): ready in %2 s";
+	protected static const string CRF_WAVE_ENTRY_HELD_BY = "Reinforcement wave (%1): held by %2";
+	protected static const string CRF_WAVE_ENTRY_NO_LEADER = "Reinforcement wave (%1): no leader up";
+	protected static const string CRF_WAVE_DIALOG_TITLE = "Call Reinforcement wave";
+	protected static const string CRF_WAVE_DIALOG_NOBODY_DEAD = "Nobody on your side is dead right now. Calling now only brings back destroyed vehicles and still uses one of your side's waves. Call anyway?";
+	protected static const string CRF_WAVE_DIALOG_CONFIRM = "Bring back every dead player on your side now? This uses one of your side's waves.";
+
 	protected ref SCR_SelectionMenuEntry m_LeaderRespawnWave;
 	protected string m_sLeaderRespawnWaveBlocked;	//!< why the entry does nothing right now, empty when it works
 	protected int m_iLeaderRespawnWaveSide = -1;	//!< the side the open confirmation is for
@@ -17,7 +28,7 @@ modded class COA_UtilityRadialActions
 
 		m_LeaderRespawnWave = new SCR_SelectionMenuEntry();
 		m_LeaderRespawnWave.SetId("support_leader_respawn_wave");
-		m_LeaderRespawnWave.SetName("Call Reinforcement wave");
+		m_LeaderRespawnWave.SetName(CRF_WAVE_ENTRY);
 		m_LeaderRespawnWave.SetIconFromDeafaultImageSet("players");	// the game's own spelling
 		radialMenu.RegisterEntry("Command", m_LeaderRespawnWave);
 	}
@@ -55,9 +66,9 @@ modded class COA_UtilityRadialActions
 			// The rest of the side sees who holds the waves, from the replicated holder
 			int holder = leaderWaves.GetHolder(side);
 			if (holder > 0)
-				m_sLeaderRespawnWaveBlocked = string.Format("Reinforcement wave (%1): held by %2", leaderWaves.GetWavesHeld(side), leaderWaves.PlayerLabel(holder));
+				m_sLeaderRespawnWaveBlocked = string.Format(CRF_WAVE_ENTRY_HELD_BY, leaderWaves.GetWavesHeld(side), leaderWaves.PlayerLabel(holder));
 			else
-				m_sLeaderRespawnWaveBlocked = string.Format("Reinforcement wave (%1): no leader up", leaderWaves.GetWavesHeld(side));
+				m_sLeaderRespawnWaveBlocked = string.Format(CRF_WAVE_ENTRY_NO_LEADER, leaderWaves.GetWavesHeld(side));
 
 			m_LeaderRespawnWave.SetName(m_sLeaderRespawnWaveBlocked);
 			return;
@@ -65,14 +76,14 @@ modded class COA_UtilityRadialActions
 
 		if (state == CRF_ELeaderRespawnWaveState.READY)
 		{
-			m_LeaderRespawnWave.SetName(string.Format("Call Reinforcement wave (%1)", leaderWaves.GetWavesHeld(side)));
+			m_LeaderRespawnWave.SetName(string.Format(CRF_WAVE_ENTRY_READY, leaderWaves.GetWavesHeld(side)));
 			return;
 		}
 
 		if (state == CRF_ELeaderRespawnWaveState.NO_WAVES)
-			m_sLeaderRespawnWaveBlocked = "Reinforcement wave: none held";
+			m_sLeaderRespawnWaveBlocked = CRF_WAVE_ENTRY_NONE;
 		else
-			m_sLeaderRespawnWaveBlocked = string.Format("Reinforcement wave (%1): ready in %2 s", leaderWaves.GetWavesHeld(side), leaderWaves.GetCooldownRemaining(side));
+			m_sLeaderRespawnWaveBlocked = string.Format(CRF_WAVE_ENTRY_COOLDOWN, leaderWaves.GetWavesHeld(side), leaderWaves.GetCooldownRemaining(side));
 
 		m_LeaderRespawnWave.SetName(m_sLeaderRespawnWaveBlocked);
 	}
@@ -100,16 +111,16 @@ modded class COA_UtilityRadialActions
 		if (!dialog)
 			return;
 
-		dialog.SetTitle("Call Reinforcement wave");
+		dialog.SetTitle(CRF_WAVE_DIALOG_TITLE);
 
 		// The server refuses the call if the caller has changed side by the time they confirm
 		m_iLeaderRespawnWaveSide = side;
 
 		// A wave also brings back the side's destroyed vehicles, so a call with nobody dead still works
 		if (leaderWaves.CountDead(side) == 0)
-			dialog.SetMessage("Nobody on your side is dead right now. Calling now only brings back destroyed vehicles and still uses one of your side's waves. Call anyway?");
+			dialog.SetMessage(CRF_WAVE_DIALOG_NOBODY_DEAD);
 		else
-			dialog.SetMessage("Bring back every dead player on your side now? This uses one of your side's waves.");
+			dialog.SetMessage(CRF_WAVE_DIALOG_CONFIRM);
 		dialog.m_OnConfirm.Insert(OnLeaderRespawnWaveConfirmed);
 	}
 
