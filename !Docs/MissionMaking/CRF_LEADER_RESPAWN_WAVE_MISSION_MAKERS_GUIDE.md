@@ -20,7 +20,7 @@ That is all for a basic mission. The settings and rules below are optional.
 - **The leader:** in the player radial menu, in its own **Command** category (rank chevrons over a pointing hand), the entry `Call Reinforcement wave (2)`. The number is the waves the side holds. Choosing it asks for confirmation, then the wave runs.
 - **When the leader cannot call:** the entry stays but says why, for example `Reinforcement wave: none held` or `Reinforcement wave (2): ready in 45 s`. Choosing it does nothing.
 - **Everyone else:** no entry. Every player slotted on the side, dead or alive, gets a message when the side gains a wave, naming the leader who can call it (`REINFORCEMENTS AVAILABLE`), and another when it is called, naming who called it (`REINFORCEMENTS CALLED IN`).
-- **Dead players:** when the side gains a wave, players who are dead and waiting get their own text in place of the standard one: `<leader> has a reinforcement wave available. You will respawn when they call it in.` With nobody up to call it: `Your side holds a reinforcement wave, but nobody is up to call it yet.` A player who dies while the side already holds a wave gets the same message on death. Unconscious players count as alive here. Dead players get every message of this feature in the hint box only, without the centre banner, so nothing covers the spectator screen's own header. Their hint stays up for 30 seconds instead of the usual 8.
+- **Dead players:** when the side gains a wave, players who are dead and waiting get their own text in place of the standard one: `<leader> has a reinforcement wave available. You will respawn when they call it in.` With nobody up to call it: `Your side holds a reinforcement wave, but nobody is up to call it yet.` A player who dies while the side already holds a wave gets the same message on death. Unconscious players count as alive here. Dead players get every message of this feature in the hint box only, without the centre banner, so nothing covers the spectator screen's own header. Their hint stays up for 30 seconds instead of the usual 8. A hint sent in the first seconds after a death is sent once more 15 seconds after it, because the Lobby's one-time spectating tip for new players would otherwise replace it.
 - **Admins:** each called wave is in the admin log.
 
 ## Who the leader is
@@ -38,7 +38,7 @@ A side with nobody up cannot call a wave; its waves stay banked until someone is
 | Sides | Sides that can hold and call waves. Untick a side to leave it out completely. | all four |
 | Start Waves | Waves each side holds when the round goes live (safe start ends). `-1` is automatic: 1 wave, or 0 on a game mode that respawns automatically (see below). `0` or more is used as typed. | `-1` |
 | Max Waves | The most a side can hold. A wave earned at the maximum is lost. | `3` |
-| Cooldown | Seconds a side waits after a call before the next one. | `120` |
+| Cooldown | Seconds a side waits after a call before the next one. Never less than 3, so a double click cannot spend two waves. | `120` |
 | Who Can Call | Slot roles that can be the leader. | Company Commander, First Sergeant, Platoon Leader, Platoon Sergeant, Squad Lead |
 | Pass Down | The next leader can call when the one above is dead, unconscious or disconnected. With no leader up, the highest-ranking player who is up can call. | on |
 | Rules | Extra ways to earn a wave. See below. | none |
@@ -60,7 +60,7 @@ Each rule is one line: for this side, when this has happened this many times, do
 |---|---|
 | Round start | The round going live. Amount is not used. |
 | Timer (minutes) | Amount minutes since the round went live. |
-| Enemy players killed | Deaths of players on a side hostile to the rule's side, whoever or whatever killed them. |
+| Enemy players killed | Deaths of players on a side hostile to the rule's side, whoever or whatever killed them. A side with nobody slotted counts nothing. |
 | Own casualties | Deaths of players on the rule's side. |
 | Cache destroyed (Cache Hunt) | Caches destroyed in Cache Hunt. |
 | Objective fallen (Objective Chain) | Objectives taken in Objective Chain. |
@@ -200,5 +200,7 @@ Every other CRF game mode works without changes: Cache Hunt, Capture The Flag, D
 ## Limits
 
 - **Four sides only.** BLUFOR, OPFOR, INDFOR and CIV.
+- **Waves gained in the same moment are announced once**, with the total the side then holds.
+- **After the round ends** no wave is given, announced or called.
 - **The radial menu shows the state at the moment it opens.** A cooldown shown there does not count down while the menu is open.
 - **Waves are per side, not per squad.** One call brings back the whole side.

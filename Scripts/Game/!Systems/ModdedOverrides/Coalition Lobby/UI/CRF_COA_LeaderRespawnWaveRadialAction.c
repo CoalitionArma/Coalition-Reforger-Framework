@@ -107,7 +107,8 @@ modded class COA_PlayerRadialMenuManager
 		{
 			if (entry && entry.GetId() == "Command")
 			{
-				entry.SetIcon("{39726705E9706337}UI/Textures/RadialMenu/Radial-Menu-icons.imageset", "Commanding");
+				// The game's "Commanding" radial icon, redrawn to fill its cell like the other category icons
+				entry.SetIcon("{9DA1E6D890B2C6E9}UI/Images/Icons/CRF_RadialCommand.edds");
 				return;
 			}
 		}

@@ -313,6 +313,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			GetGame().GetCallqueue().Remove(WaitForRoundLive);
 			GetGame().GetCallqueue().Remove(OnTimerRule);
 			GetGame().GetCallqueue().Remove(RefreshHolders);
+			GetGame().GetCallqueue().Remove(ResendDead);
+			GetGame().GetCallqueue().Remove(AnnounceQueued);
 		}
 
 		CRF_GamemodeEvents.GetOnEvent().Remove(OnGamemodeEvent);
@@ -455,7 +457,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		for (int startSide = 0; startSide < 4; startSide++)
 		{
 			if (m_aWavesHeld[startSide] > 0)
-				AnnounceAvailable(startSide);
+				QueueAvailable(startSide);
 		}
 
 		CRF_GamemodeEvents.GetOnEvent().Insert(OnGamemodeEvent);
@@ -511,6 +513,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			return;
 
 		// A side that is not one of the four (a task completed by "all"): the rule's own sides
+		// The Task Creator's name for the civilian side
+		if (eventSide == "Civilians")
+			eventSide = "CIV";
+
 		if (SIDES.Find(eventSide) < 0)
 			eventSide = string.Empty;
 
@@ -542,11 +548,15 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			return;
 
 		m_mLastCountedVictim.Set(victimId, victim);
-		TellDead(victimId, victimSide);
+		NoteDeath(victimId, victimSide);
 
-		if (!m_bHasKillRules)
-			return;
+		if (m_bHasKillRules)
+			CountKill(victimSide);
+	}
 
+	//! A player of victimSide was killed: counts it for the kill rules
+	protected void CountKill(int victimSide)
+	{
 		foreach (CRF_LeaderRespawnWaveRule rule : m_aRules)
 		{
 			if (rule.m_eEvent == CRF_ELeaderRespawnWaveEvent.OWN_CASUALTIES)
@@ -558,9 +568,11 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			if (rule.m_eEvent != CRF_ELeaderRespawnWaveEvent.ENEMY_PLAYERS_KILLED || !m_aFactions[victimSide])
 				continue;
 
+			// A side with nobody slotted has killed nobody
+			COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 			for (int side = 0; side < 4; side++)
 			{
-				if (side != victimSide && m_aFactions[side] && m_aFactions[side].IsFactionEnemy(m_aFactions[victimSide]))
+				if (side != victimSide && m_aFactions[side] && m_aFactions[side].IsFactionEnemy(m_aFactions[victimSide]) && slottingManager && slottingManager.GetSlottedPlayerCountByFaction(SIDES[side]) > 0)
 					CountRule(rule, side);
 			}
 		}
@@ -633,14 +645,37 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 	protected void GiveWave(int side)
 	{
-		if (side < 0 || !IsSideEnabled(side) || m_aWavesHeld[side] >= m_iMaxWaves)
+		// Nothing once the round is over: a game mode's automatic respawn can still come in then
+		if (side < 0 || !IsLive() || !IsSideEnabled(side) || m_aWavesHeld[side] >= m_iMaxWaves)
 			return;
 
 		m_aWavesHeld[side] = m_aWavesHeld[side] + 1;
 		Replication.BumpMe();
 
 		Print(string.Format("%1 %2 earned a wave, holds %3.", LOG, SIDES[side], m_aWavesHeld[side]), LogLevel.NORMAL);
-		AnnounceAvailable(side);
+		QueueAvailable(side);
+	}
+
+	protected int m_iAnnounceQueued;	//!< one bit per side
+
+	//! Waves a side gains in the same moment make one announcement with the total: one delayed call per side
+	protected void QueueAvailable(int side)
+	{
+		if (m_iAnnounceQueued & (1 << side))
+			return;
+
+		m_iAnnounceQueued |= 1 << side;
+		GetGame().GetCallqueue().CallLater(AnnounceQueued, 200, false, side);
+	}
+
+	protected void AnnounceQueued(int side)
+	{
+		if (!(m_iAnnounceQueued & (1 << side)))
+			return;
+
+		m_iAnnounceQueued &= ~(1 << side);
+		if (m_aWavesHeld[side] > 0 && IsLive())
+			AnnounceAvailable(side);
 	}
 
 	//! Tells the whole side that its leader has a wave to call
@@ -665,10 +700,44 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	}
 
 	//! A player who dies while their side holds a wave learns that a call brings them back
-	protected void TellDead(int playerId, int side)
+	protected bool TellDead(int playerId, int side)
 	{
-		if (IsSideEnabled(side) && m_aWavesHeld[side] > 0)
-			Tell(playerId, "REINFORCEMENTS AVAILABLE", DeadText(GetHolder(side)), false);
+		if (!IsSideEnabled(side) || m_aWavesHeld[side] <= 0 || !IsLive())
+			return false;
+
+		Tell(playerId, "REINFORCEMENTS AVAILABLE", DeadText(GetHolder(side)), false);
+		return true;
+	}
+
+	// The Lobby shows new players a one-time spectating tip 6 s after they die, which replaces the hint
+	// that is up. A dead-player hint sent in the first seconds after a death is sent once more after it.
+	static const int DEAD_RESEND_MS = 15000;	//!< resend this long after the death
+	static const int DEAD_TIP_WINDOW_MS = 10000;	//!< a hint sent this soon after the death may be covered
+	protected ref map<int, int> m_mDeathTime = new map<int, int>();	//!< player -> world time of their last death
+	protected ref set<int> m_sDeadResendDue = new set<int>();	//!< players whose hint is sent again
+
+	//! One delayed call per death, nothing per frame
+	protected void NoteDeath(int playerId, int side)
+	{
+		int now = GetGame().GetWorld().GetWorldTime();
+		m_mDeathTime.Set(playerId, now);
+		m_sDeadResendDue.RemoveItem(playerId);
+		if (TellDead(playerId, side))
+			m_sDeadResendDue.Insert(playerId);
+
+		GetGame().GetCallqueue().CallLater(ResendDead, DEAD_RESEND_MS, false, playerId, side, now);
+	}
+
+	//! Sends nothing when the player died again since, respawned, left, or the wave is gone
+	protected void ResendDead(int playerId, int side, int deathTime)
+	{
+		if (m_mDeathTime.Get(playerId) != deathTime || !m_sDeadResendDue.Contains(playerId))
+			return;
+
+		m_sDeadResendDue.RemoveItem(playerId);
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (slottingManager && slottingManager.IsPlayerConsideredDead(playerId) && IsConnected(playerId))
+			TellDead(playerId, side);
 	}
 
 	static const int DEAD_HINT_MS = 30000;	//!< how long a dead player's hint stays up
@@ -818,9 +887,12 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (!slottingManager)
 			return;
 
-		if (deadMessage.IsEmpty())
+		// Only the wave available message has its own dead text; that one is sent again after the Lobby tip
+		bool resend = !deadMessage.IsEmpty();
+		if (!resend)
 			deadMessage = message;
 
+		int now = GetGame().GetWorld().GetWorldTime();
 		int dead;
 		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
 		{
@@ -832,6 +904,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			{
 				Tell(playerId, title, deadMessage, false);
 				dead++;
+				if (resend && m_mDeathTime.Contains(playerId) && now - m_mDeathTime.Get(playerId) < DEAD_TIP_WINDOW_MS)
+					m_sDeadResendDue.Insert(playerId);
 			}
 			else
 			{
@@ -847,6 +921,9 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	// SERVER: THE LEADER'S REQUEST
 	//===================================================================================
 
+	//! Shortest time between two calls of one side, whatever the Cooldown setting: a double click spends one wave
+	static const int CALL_GUARD_S = 3;
+
 	//! A player asked for a wave (COA_PlayerRplToAuthorityManager). Everything is checked here.
 	void RequestWave(int playerId)
 	{
@@ -861,11 +938,15 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			if (broadcastManager)
 				broadcastManager.SendHint(GetRefusalText(state, side), playerId);
 
+			// Their client showed the entry, so it may hold an old holder: send the current one
+			if (state == CRF_ELeaderRespawnWaveState.NOT_HOLDER)
+				OnHolderMayHaveChanged();
+
 			return;
 		}
 
 		m_aWavesHeld[side] = m_aWavesHeld[side] - 1;
-		m_aCooldownEnd[side] = GetSecondsSinceLive() + m_iCooldown;
+		m_aCooldownEnd[side] = GetSecondsSinceLive() + Math.Max(m_iCooldown, CALL_GUARD_S);
 		Replication.BumpMe();
 
 		FireWave(side, "REINFORCEMENTS CALLED IN", string.Format("%1 called a reinforcement wave for %2. Waves left: %3.", GetGame().GetPlayerManager().GetPlayerName(playerId), SideName(side), m_aWavesHeld[side]), playerId);
