@@ -123,6 +123,7 @@ class CRF_MissionQAChecklistPlugin : WorkbenchPlugin
 		CheckMissionConfig(lines, api, failCount);
 		CheckFactionRatios(lines, gamemode, failCount, warnCount);
 		CheckSpectatorVisibility(lines, gamemode, entitySource, failCount, warnCount);
+		CheckLeaderRespawnWaves(lines, gamemode, entitySource, warnCount);
 		CheckBriefing(lines, gamemode, failCount, warnCount);
 		CheckBriefingTypos(lines, gamemode, warnCount);
 		lines.Insert("");
@@ -1069,6 +1070,24 @@ class CRF_MissionQAChecklistPlugin : WorkbenchPlugin
 
 		lines.Insert("[X] Respawn is enabled (or an event-based respawn gamemode like Cache Hunt/Rush is active) but \"Hide Other Spectator Factions\" is off - dead/spectating players can see and spectate the enemy faction");
 		failCount++;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Leader respawn waves (CRF_LeaderRespawnWaveComponent) only matter when dead players stay dead
+	//! until a leader calls them back
+	protected void CheckLeaderRespawnWaves(array<string> lines, COA_Gamemode gamemode, IEntitySource lobbyEntitySource, inout int warnCount)
+	{
+		if (SCR_BaseContainerTools.FindComponentIndex(lobbyEntitySource, CRF_LeaderRespawnWaveComponent) < 0)
+			return;
+
+		if (!gamemode.m_bRespawnEnabled)
+		{
+			lines.Insert("[OK] Leader respawn waves: Lobby respawn is off, so dead players wait for their leader's wave");
+			return;
+		}
+
+		lines.Insert("[!] Leader respawn waves are on this mission but Lobby respawn is enabled - dead players come back by themselves and the leaders' waves have little to do. Turn Respawn off in Configure Settings if leaders should control respawns");
+		warnCount++;
 	}
 
 	//------------------------------------------------------------------------------------------------

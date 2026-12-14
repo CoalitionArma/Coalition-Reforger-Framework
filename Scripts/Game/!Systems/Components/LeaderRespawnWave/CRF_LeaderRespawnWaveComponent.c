@@ -80,7 +80,38 @@ enum CRF_ELeaderRespawnWaveState
 }
 
 //------------------------------------------------------------------------------------
-[BaseContainerProps()]
+//! Names a rule in the Rules list, for example "BLUFOR: Cache destroyed"
+class CRF_LeaderRespawnWaveRuleTitle : BaseContainerCustomTitle
+{
+	override bool _WB_GetCustomTitle(BaseContainer source, out string title)
+	{
+		int side, eventType;
+		string name;
+		source.Get("m_iSide", side);
+		source.Get("m_eEvent", eventType);
+		source.Get("m_sName", name);
+
+		array<string> events = {"Round start", "Timer", "Enemy killed", "Own casualties", "Cache destroyed", "Objective fallen", "Zone cleared", "Custom", "Task"};
+		if (!events.IsIndexValid(eventType))
+			return false;
+
+		title = "Every side";
+		int sideIndex = SIDE_BITS.Find(side);
+		if (sideIndex >= 0)
+			title = SIDE_NAMES[sideIndex];
+
+		title += ": " + events[eventType];
+		if (!name.IsEmpty() && eventType >= CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT)
+			title += " " + name;
+
+		return true;
+	}
+
+	protected static const ref array<int> SIDE_BITS = {1, 2, 4, 8};
+	protected static const ref array<string> SIDE_NAMES = {"BLUFOR", "OPFOR", "INDFOR", "CIV"};
+}
+
+[BaseContainerProps(), CRF_LeaderRespawnWaveRuleTitle()]
 class CRF_LeaderRespawnWaveRule
 {
 	[Attribute("0", UIWidgets.ComboBox, "The side this rule is for.", enums: {ParamEnum("Every side", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")})]
@@ -99,7 +130,7 @@ class CRF_LeaderRespawnWaveRule
 	int m_iResult;
 
 	[Attribute("", UIWidgets.EditBox, "Only for the events Task completed and Custom event.\nTask completed: the task's Task Label, exactly as typed in the Task Creator.\nCustom event: the Event Name typed in the CRF_RespawnWaveEventComponent on your object or trigger.")]
-	string m_sEventOrTaskName;
+	string m_sName;
 
 	//! Progress per side (index in CRF_LeaderRespawnWaveComponent.SIDES); -1 once a non-repeating rule is spent
 	protected int m_aCount[4];
@@ -139,8 +170,8 @@ class CRF_LeaderRespawnWaveRule
 			case CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED: return CRF_GamemodeEvents.CACHE_DESTROYED;
 			case CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN: return CRF_GamemodeEvents.OBJECTIVE_FALLEN;
 			case CRF_ELeaderRespawnWaveEvent.ZONE_CLEARED: return CRF_GamemodeEvents.ZONE_CLEARED;
-			case CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT: return m_sEventOrTaskName;
-			case CRF_ELeaderRespawnWaveEvent.TASK_COMPLETED: return CRF_GamemodeEvents.TASK_COMPLETED + m_sEventOrTaskName;
+			case CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT: return m_sName;
+			case CRF_ELeaderRespawnWaveEvent.TASK_COMPLETED: return CRF_GamemodeEvents.TASK_COMPLETED + m_sName;
 		}
 
 		return string.Empty;
@@ -148,7 +179,7 @@ class CRF_LeaderRespawnWaveRule
 }
 
 //------------------------------------------------------------------------------------
-[ComponentEditorProps(category: "Game Mode Component", description: "Leader-called respawn waves: each side holds waves its leader calls from the radial menu")]
+[ComponentEditorProps(category: "CRF Respawn Wave", description: "Leader-called respawn waves: each side holds waves its leader calls from the radial menu")]
 class CRF_LeaderRespawnWaveComponentClass : SCR_BaseGameModeComponentClass {}
 
 class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
@@ -157,19 +188,19 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	protected int m_iSides;
 
 	[Attribute("-1", UIWidgets.EditBox, "Waves each side holds when the round goes live (safe start ends).\n-1: automatic. 1 wave, or 0 next to a game mode that respawns both sides by itself (Cache Hunt, Rush, Insurgency, Objective Chain, Frontline, the timed respawn component): there the leaders get a wave each time the mode would have respawned them.\n0: sides start with none and must earn them.\n1 or more: that many, on any mission.", params: "-1 100 1", category: "Leader Respawn Wave")]
-	protected int m_iStartingWaves;
+	protected int m_iStartWaves;
 
 	[Attribute("3", UIWidgets.EditBox, "The most waves a side can hold. A wave earned while the side is at this number is lost.", params: "1 100 1", category: "Leader Respawn Wave")]
 	protected int m_iMaxWaves;
 
 	[Attribute("120", UIWidgets.EditBox, "Seconds a side must wait after calling a wave before it can call the next one.", params: "0 3600 1", category: "Leader Respawn Wave")]
-	protected int m_iCooldownSeconds;
+	protected int m_iCooldown;
 
 	[Attribute("143", UIWidgets.Flags, "Slot roles that can be the leader who calls the wave. On each side the highest ticked role on this list with a living player is the leader (the list is in rank order; two players in the same role: the one higher up the slot list).", enums: {ParamEnum("Company Commander", "1"), ParamEnum("First Sergeant", "2"), ParamEnum("Platoon Leader", "4"), ParamEnum("Platoon Sergeant", "8"), ParamEnum("Medical Officer", "16"), ParamEnum("Forward Observer", "32"), ParamEnum("JTAC", "64"), ParamEnum("Squad Lead", "128"), ParamEnum("Vehicle Lead", "256"), ParamEnum("Indirect Lead", "512"), ParamEnum("Logi Lead", "1024")}, category: "Leader Respawn Wave - Who Can Call")]
-	protected int m_iCallerRoles;
+	protected int m_iWhoCanCall;
 
 	[Attribute("1", UIWidgets.CheckBox, "On: when the leader is dead, the next living player in a ticked role can call the wave. Off: only the side's top leader can call it, and nobody can while they are dead.", category: "Leader Respawn Wave - Who Can Call")]
-	protected bool m_bPassDownWhenDead;
+	protected bool m_bPassDown;
 
 	[Attribute("", UIWidgets.Object, "Extra ways to earn a wave. Each rule is one line: for this side, when this has happened this many times, do this. Leave empty to use only the waves at round start (and the ones a game mode gives).", category: "Leader Respawn Wave - Rules")]
 	protected ref array<ref CRF_LeaderRespawnWaveRule> m_aRules;
@@ -316,6 +347,59 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			safestart.m_OnRoundLive.Insert(OnRoundLive);
 	}
 
+	//! Server: the Lobby's own respawn was switched (COA_RespawnManager)
+	static void OnLobbyRespawnChanged()
+	{
+		if (TakesOverAutoWaves())
+			s_Instance.WarnIfLobbyRespawnOn();
+	}
+
+	//! Logs a warning when the Lobby's own respawn brings dead players back by itself, which leaves
+	//! the leaders' waves with nothing to do. Runs at round live and when respawn is switched.
+	//! \return true when it warned
+	bool WarnIfLobbyRespawnOn()
+	{
+		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
+		COA_Gamemode gamemode = COA_Gamemode.GetInstance();
+		if (!respawnManager || !gamemode || !respawnManager.m_bCurrentRespawnEnabled)
+			return false;
+
+		string how = "after the respawn time";
+		if (respawnManager.m_bCurrentWaveRespawn)
+			how = "with each timed Lobby wave";
+
+		string who;
+		string fix = "turn Respawn off in the Configure Settings plugin";
+		if (gamemode.m_eRespawnMode == COA_ERespawnMode.SLOT)
+		{
+			who = "players with respawns left on their slot or squad (slot-based respawn)";
+		}
+		else
+		{
+			// Team-based: only a side with tickets respawns (0 = none)
+			for (int side = 0; side < 4; side++)
+			{
+				int tickets = respawnManager.GetFactionTickets(SIDES[side]);
+				if (!IsSideEnabled(side) || tickets == 0)
+					continue;
+
+				if (!who.IsEmpty())
+					who += ", ";
+
+				who += string.Format("%1 (%2 tickets)", SIDES[side], tickets);
+			}
+
+			if (who.IsEmpty())
+				return false;
+
+			who = "dead players of " + who;
+			fix += ", or set those sides' tickets to 0";
+		}
+
+		Print(string.Format("%1 Lobby respawn is ON: %2 come back by themselves %3, so the leaders' respawn waves have little or nothing to do. To leave respawns to the leaders, %4.", LOG, who, how, fix), LogLevel.WARNING);
+		return true;
+	}
+
 	//! The first of these component class names found on the gamemode entity, or empty
 	protected string FindMode(notnull array<string> classNames)
 	{
@@ -340,7 +424,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		m_RoundLiveTime = world.GetServerTimestamp();
 
 		// Automatic: one wave, or none next to a mode whose own respawns give them
-		int startingWaves = m_iStartingWaves;
+		int startingWaves = m_iStartWaves;
 		if (startingWaves < 0)
 		{
 			startingWaves = 1;
@@ -359,6 +443,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		}
 
 		Replication.BumpMe();
+		WarnIfLobbyRespawnOn();
 
 		CRF_GamemodeEvents.GetOnEvent().Insert(OnGamemodeEvent);
 
@@ -602,7 +687,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		}
 
 		m_aWavesHeld[side] = m_aWavesHeld[side] - 1;
-		m_aCooldownEnd[side] = GetSecondsSinceLive() + m_iCooldownSeconds;
+		m_aCooldownEnd[side] = GetSecondsSinceLive() + m_iCooldown;
 		Replication.BumpMe();
 
 		FireWave(side, "RESPAWN WAVE CALLED", string.Format("%1 called a respawn wave for %2. Waves left: %3.", GetGame().GetPlayerManager().GetPlayerName(playerId), SideName(side), m_aWavesHeld[side]), playerId);
@@ -679,7 +764,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			dead.Insert(slotData.GetIsDeadSlot());
 		}
 
-		return PickHolder(roles, slotIds, playerIds, dead, m_iCallerRoles, m_bPassDownWhenDead);
+		return PickHolder(roles, slotIds, playerIds, dead, m_iWhoCanCall, m_bPassDown);
 	}
 
 	//! The holder rule. Each index is one slotted player: slot role (COA_EGearRole), slot ID, player ID, dead.

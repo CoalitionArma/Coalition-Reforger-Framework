@@ -8,7 +8,7 @@
 // Needs CRF_LeaderRespawnWaveComponent on the COA_Lobby gamemode entity; without it this logs one
 // warning and does nothing. Server only: two event handlers, no frame event, no timer.
 //------------------------------------------------------------------------------------
-[ComponentEditorProps(category: "GameScripted/Misc", description: "Gives a side's leader a respawn wave when this object is destroyed or this trigger is set off")]
+[ComponentEditorProps(category: "CRF Respawn Wave", description: "Gives a side's leader a respawn wave when this object is destroyed or this trigger is set off")]
 class CRF_RespawnWaveEventComponentClass : ScriptComponentClass {}
 
 class CRF_RespawnWaveEventComponent : ScriptComponent
@@ -16,10 +16,10 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 	[Attribute("0", UIWidgets.ComboBox, "The side whose leader gets the wave when this object is destroyed or this trigger is set off.", enums: {ParamEnum("Every side", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")}, category: "Respawn Wave")]
 	protected int m_iSide;
 
-	[Attribute("0", UIWidgets.ComboBox, "On a trigger only: whose players set it off. Only players count, never AI or vehicles.", enums: {ParamEnum("Any player", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")}, category: "Respawn Wave")]
+	[Attribute("0", UIWidgets.ComboBox, "On a trigger only: whose players set it off. Only players count, never AI or vehicles.", enums: {ParamEnum("Any player", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")}, category: "Respawn Wave: trigger areas only")]
 	protected int m_iActivatedBy;
 
-	[Attribute("0", UIWidgets.ComboBox, "On a trigger only: once, or again every time a player sets it off.", enums: {ParamEnum("Once", "0"), ParamEnum("Every time", "1")}, category: "Respawn Wave")]
+	[Attribute("0", UIWidgets.ComboBox, "On a trigger only: once, or again every time a player sets it off.", enums: {ParamEnum("Once", "0"), ParamEnum("Every time", "1")}, category: "Respawn Wave: trigger areas only")]
 	protected int m_iRepeat;
 
 	[Attribute("", UIWidgets.EditBox, "Leave empty: the wave is given straight away.\nOr type a name: nothing is given here, and the rules on CRF_LeaderRespawnWaveComponent with Event \"Custom event\" and this name count it instead (for example a wave for every 3 objects destroyed).", category: "Respawn Wave")]

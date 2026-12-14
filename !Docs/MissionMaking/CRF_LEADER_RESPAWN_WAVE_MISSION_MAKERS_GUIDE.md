@@ -9,8 +9,9 @@ It is one component. A mission without it is unchanged.
 ## Setup
 
 1. Open your mission's `_INIT` layer and select the `COA_Lobby` gamemode entity.
-2. Add the component `CRF_LeaderRespawnWaveComponent`.
-3. Save. With the default settings each side starts with 1 wave, holds 3 at most, and waits 120 seconds between calls. On a game mode that respawns both sides by itself, sides start with none and the mode gives them: see "Game modes that respawn automatically".
+2. Add the component `CRF_LeaderRespawnWaveComponent`: press Add Component and type `RespawnWave` in the search box. Both components of this feature are listed under **CRF Respawn Wave**.
+3. Turn the Lobby's own respawn off: in the Configure Settings plugin, untick Respawn. Leaders then decide when the dead come back. If you leave it on, dead players respawn by themselves as usual and a leader's wave has little or nothing to bring back; the server log and the Mission QA Checklist both warn about it.
+4. Save. With the default settings each side starts with 1 wave, holds 3 at most, and waits 120 seconds between calls. On a game mode that respawns both sides by itself, sides start with none and the mode gives them: see "Game modes that respawn automatically".
 
 That is all for a basic mission. The settings and rules below are optional.
 
@@ -23,9 +24,9 @@ That is all for a basic mission. The settings and rules below are optional.
 
 ## Who the leader is
 
-On each side, the leader is the highest-ranking **living** player whose slot role is ticked in **Caller Roles**. Rank is the order of the role list (Company Commander first). Two players in the same role: the one higher up the slot list.
+On each side, the leader is the highest-ranking **living** player whose slot role is ticked in **Who Can Call**. Rank is the order of the role list (Company Commander first). Two players in the same role: the one higher up the slot list.
 
-When that player dies, the next living player in a ticked role takes over. They hand it back when the higher leader is alive again. Untick **Pass Down When Dead** to keep it with the top leader only; then nobody can call a wave while that leader is dead.
+When that player dies, the next living player in a ticked role takes over. They hand it back when the higher leader is alive again. Untick **Pass Down** to keep it with the top leader only; then nobody can call a wave while that leader is dead.
 
 A side with no living player in a ticked role cannot call a wave. A rule with the result "Fire the wave immediately" still works for it.
 
@@ -34,11 +35,11 @@ A side with no living player in a ticked role cannot call a wave. A rule with th
 | Setting | Description | Default |
 |---|---|---|
 | Sides | Sides that can hold and call waves. Untick a side to leave it out completely. | all four |
-| Starting Waves | Waves each side holds when the round goes live (safe start ends). `-1` is automatic: 1 wave, or 0 on a game mode that respawns automatically (see below). `0` or more is used as typed. | `-1` |
+| Start Waves | Waves each side holds when the round goes live (safe start ends). `-1` is automatic: 1 wave, or 0 on a game mode that respawns automatically (see below). `0` or more is used as typed. | `-1` |
 | Max Waves | The most a side can hold. A wave earned at the maximum is lost. | `3` |
-| Cooldown Seconds | Seconds a side waits after a call before the next one. | `120` |
-| Caller Roles | Slot roles that can be the leader. | Company Commander, First Sergeant, Platoon Leader, Platoon Sergeant, Squad Lead |
-| Pass Down When Dead | The next living leader can call when the one above is dead. | on |
+| Cooldown | Seconds a side waits after a call before the next one. | `120` |
+| Who Can Call | Slot roles that can be the leader. | Company Commander, First Sergeant, Platoon Leader, Platoon Sergeant, Squad Lead |
+| Pass Down | The next living leader can call when the one above is dead. | on |
 | Rules | Extra ways to earn a wave. See below. | none |
 
 ## Rules
@@ -52,7 +53,7 @@ Each rule is one line: for this side, when this has happened this many times, do
 | Amount | How many, or minutes for a timer. | `1` |
 | Repeat | Once, or again every time the amount is reached. | Once |
 | Result | Give the leader one wave, or fire the wave immediately without the leader. | Give the leader one wave |
-| Event Or Task Name | For Custom event: the event name. For Task completed (Task Creator): the task's Task Label. | empty |
+| Name | For Custom event: the event name. For Task completed (Task Creator): the task's Task Label. | empty |
 
 | Event | Counts |
 |---|---|
@@ -63,8 +64,8 @@ Each rule is one line: for this side, when this has happened this many times, do
 | Cache destroyed (Cache Hunt) | Caches destroyed in Cache Hunt. |
 | Objective fallen (Objective Chain) | Objectives taken in Objective Chain. |
 | Zone cleared (Rush) | Zones cleared in Rush. |
-| Custom event | A named event from a `CRF_RespawnWaveEventComponent` (see "Your own triggers, no scripting"). Type the same name in Event Or Task Name. A mission script can also raise one with `CRF_GamemodeEvents.Fire("YourName");`. |
-| Task completed (Task Creator) | A Task Creator task being completed. Type the task's Task Label in Event Or Task Name. With Side on Every side, only the side that completed the task gets the result. |
+| Custom event | A named event from a `CRF_RespawnWaveEventComponent` (see "Your own triggers, no scripting"). Type the same name in Name. A mission script can also raise one with `CRF_GamemodeEvents.Fire("YourName");`. |
+| Task completed (Task Creator) | A Task Creator task being completed. Type the task's Task Label in Name. With Side on Every side, only the side that completed the task gets the result. |
 
 Only players count for kills and casualties. AI does not.
 
@@ -86,8 +87,8 @@ Some game modes bring both sides' dead back by themselves at set moments. With t
 
 - **A side you untick in Sides keeps the automatic respawn.**
 - **Cache Hunt gives the waves whatever its "Respawn On Cache Destroyed" box says.**
-- **Seizing objective missions start with 1 wave, not 0.** Set Starting Waves to `0` if you want none.
-- **To start with a wave anyway,** set Starting Waves to `1`.
+- **Seizing objective missions start with 1 wave, not 0.** Set Start Waves to `0` if you want none.
+- **To start with a wave anyway,** set Start Waves to `1`.
 
 To change what the moment gives, add your own rule with that mode's event (Cache destroyed (Cache Hunt), Zone cleared (Rush), Objective fallen (Objective Chain)). As soon as one such rule exists, your rules replace the built-in wave. For example, a single rule with Side `BLUFOR`, Event Cache destroyed (Cache Hunt), Amount `1`, Repeat "Every time", gives only BLUFOR a wave per cache and the other side nothing.
 
@@ -133,7 +134,13 @@ To give a wave when something of your own happens in the mission, add the compon
 
 **Example: when BLUFOR enters this area, give them a wave**
 
-1. Place a trigger entity over the area (`SCR_BaseTriggerEntity` or one of its children) and set its radius.
+1. Place a trigger entity over the area (`SCR_BaseTriggerEntity` or one of its children). A new one does nothing until you set it up, so change these on the trigger, in this order:
+   - **Trigger Shape Type:** `Sphere` (it starts on None).
+   - **Sphere Radius:** the size of the area in metres, for example `50`.
+   - **Trigger Activation Type:** `All changes` (it starts on None, which never fires).
+   - **Periodic Queries:** ticked.
+   - **Update Period:** `1` (seconds between checks; 1 or more keeps it cheap).
+   - **Classes Filter:** add one entry, `ChimeraCharacter`, so only characters are checked.
 2. Add the component `CRF_RespawnWaveEventComponent` to the trigger.
 3. Set Side to `BLUFOR` and Activated By to `BLUFOR`.
 4. Save. The first BLUFOR player to enter gives BLUFOR one wave. With Repeat on "Every time", every player who enters gives one, so leave it on "Once" unless you want that.
@@ -141,11 +148,11 @@ To give a wave when something of your own happens in the mission, add the compon
 **Example: a wave for every 3 fuel trucks destroyed**
 
 1. Add `CRF_RespawnWaveEventComponent` to each truck. Set Event Name to `FuelTruck` on all of them.
-2. On `CRF_LeaderRespawnWaveComponent` add one rule: Event Custom event, Event Or Task Name `FuelTruck`, Amount `3`, Repeat "Every time".
+2. On `CRF_LeaderRespawnWaveComponent` add one rule: Event Custom event, Name `FuelTruck`, Amount `3`, Repeat "Every time".
 
 **Example: completing a Task Creator task gives a wave**
 
-Add one rule: Event Task completed (Task Creator), Event Or Task Name set to the task's Task Label exactly as typed in the Task Creator, Amount `1`. The side that completes the task gets the wave.
+Add one rule: Event Task completed (Task Creator), Name set to the task's Task Label exactly as typed in the Task Creator, Amount `1`. The side that completes the task gets the wave.
 
 Nothing is given before the round is live (safe start ended).
 

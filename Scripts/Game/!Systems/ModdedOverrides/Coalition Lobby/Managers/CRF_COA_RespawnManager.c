@@ -36,6 +36,20 @@ modded class COA_RespawnManager
 	
 	
 	//------------------------------------------------------------------------------------------------
+	// Respawn switched mid-mission: the leader respawn wave component warns if it is now on
+	override void ToggleRespawn()
+	{
+		super.ToggleRespawn();
+		CRF_LeaderRespawnWaveComponent.OnLobbyRespawnChanged();
+	}
+
+	override void SetRespawnEnabled(bool enabled)
+	{
+		super.SetRespawnEnabled(enabled);
+		CRF_LeaderRespawnWaveComponent.OnLobbyRespawnChanged();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void RespawnSide(FactionKey faction)
 	{
 		super.RespawnSide(faction);
