@@ -177,8 +177,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	//! Faction keys the Lobby uses; a side's index here is its bit in CRF_ELeaderRespawnWaveSide
 	static const ref array<string> SIDES = {"BLUFOR", "OPFOR", "INDFOR", "CIV"};
 
-	//! Game modes a leader wave would break (see the guide): the component stays off next to one
-	protected static const ref array<string> UNSUPPORTED_MODES = {};
+	//! Game modes a leader wave would break: the component stays off next to one. Evacuation, Slasher and
+	//! The Turn count players who got out, who are dead slots a wave would bring back to be counted again.
+	//! Prop Hunt is one life per round. Up The River scripts its own waves around its exfil.
+	protected static const ref array<string> UNSUPPORTED_MODES = {"CRF_EvacuationGamemodeComponent", "CRF_SlasherGamemodeComponent", "CRF_TheTurnGamemodeComponent", "CRF_PropHuntGamemode", "CRF_UpTheRiverGamemodeManager"};
 
 	// Replicated, per side (index in SIDES)
 	[RplProp()]
