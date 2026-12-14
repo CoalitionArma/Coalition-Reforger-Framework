@@ -72,22 +72,24 @@ modded class COA_UtilityRadialActions
 		if (!m_sLeaderRespawnWaveBlocked.IsEmpty())
 			return;
 
+		// Only a holder who can call right now gets the dialog
+		int side = -1;
+		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
+		if (!leaderWaves || leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side) != CRF_ELeaderRespawnWaveState.READY)
+			return;
+
 		// Vanilla OK / Cancel dialog with our own text
 		SCR_ConfigurableDialogUi dialog = SCR_CommonDialogs.CreateDialog("scenario_restart");
 		if (!dialog)
 			return;
 
 		dialog.SetTitle("Call Reinforcement wave");
-		// A wave also brings back the side's destroyed vehicles, so a call with nobody dead still works
-		int side = -1;
-		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
-		if (leaderWaves)
-			leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side);
 
 		// The server refuses the call if the caller has changed side by the time they confirm
 		m_iLeaderRespawnWaveSide = side;
 
-		if (leaderWaves && side >= 0 && leaderWaves.CountDead(side) == 0)
+		// A wave also brings back the side's destroyed vehicles, so a call with nobody dead still works
+		if (leaderWaves.CountDead(side) == 0)
 			dialog.SetMessage("Nobody on your side is dead right now. Calling now only brings back destroyed vehicles and still uses one of your side's waves. Call anyway?");
 		else
 			dialog.SetMessage("Bring back every dead player on your side now? This uses one of your side's waves.");

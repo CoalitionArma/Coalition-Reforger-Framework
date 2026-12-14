@@ -160,6 +160,10 @@ class CRF_LeaderRespawnWaveRule
 		if (m_iSide == 0)
 			return 15;
 
+		// One side only: any other value did not come from the dropdown and is for no side
+		if (m_iSide != 1 && m_iSide != 2 && m_iSide != 4 && m_iSide != 8)
+			return 0;
+
 		return m_iSide;
 	}
 
@@ -172,7 +176,12 @@ class CRF_LeaderRespawnWaveRule
 			case CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN: return CRF_GamemodeEvents.OBJECTIVE_FALLEN;
 			case CRF_ELeaderRespawnWaveEvent.ZONE_CLEARED: return CRF_GamemodeEvents.ZONE_CLEARED;
 			case CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT: return m_sName;
-			case CRF_ELeaderRespawnWaveEvent.TASK_COMPLETED: return CRF_GamemodeEvents.TASK_COMPLETED + m_sName;
+			case CRF_ELeaderRespawnWaveEvent.TASK_COMPLETED:
+				// No Name is no task, not "a task without a label"
+				if (m_sName.IsEmpty())
+					return string.Empty;
+
+				return CRF_GamemodeEvents.TASK_COMPLETED + m_sName;
 		}
 
 		return string.Empty;
@@ -474,6 +483,9 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 		foreach (CRF_LeaderRespawnWaveRule rule : m_aRules)
 		{
+			if (rule.GetSideMask() == 0)
+				Print(string.Format("%1 A rule has the Side value %2, which is not one of the choices: the rule is ignored. Pick the side again in the rule.", LOG, rule.m_iSide), LogLevel.WARNING);
+
 			switch (rule.m_eEvent)
 			{
 				case CRF_ELeaderRespawnWaveEvent.ROUND_START:
@@ -712,19 +724,23 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			return;
 
 		m_iAnnounceQueued &= ~(1 << side);
-		if (m_aWavesHeld[side] <= 0 || !IsLive())
-			return;
 
-		// A holder's death that earned this wave: this message names the new holder, so the holder check
-		// that follows has nothing more to tell
+		// A holder change in the same moment (the holder's death earned this wave) is told here, in the one
+		// message that names the new holder: RefreshHolders leaves the side alone while this is queued
+		int previous = m_aHolder[side];
 		int holder = ComputeHolder(side);
-		if (holder != m_aHolder[side])
+		if (holder != previous)
 		{
 			m_aHolder[side] = holder;
 			Replication.BumpMe();
 		}
 
+		if (m_aWavesHeld[side] <= 0 || !IsLive())
+			return;
+
 		AnnounceAvailable(side);
+		if (holder != previous && holder > 0)
+			TellNewHolder(side, holder, string.Empty);
 	}
 
 	//! Tells the whole side that its leader has a wave to call
@@ -863,6 +879,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			if (!IsSideEnabled(side))
 				continue;
 
+			// A wave gained in this moment is about to be announced: AnnounceQueued tells the change with it
+			if (tell && (m_iAnnounceQueued & (1 << side)))
+				continue;
+
 			int previous = m_aHolder[side];
 			int holder = ComputeHolder(side);
 			if (holder == previous)
@@ -874,9 +894,14 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			if (!tell || m_aWavesHeld[side] <= 0 || !IsLive())
 				continue;
 
-			// Why it moved, when the last holder is still slotted but down
+			// Why it moved, when the last holder is still slotted on this side but down
 			string why;
-			if (previous > 0 && IsDown(previous))
+			COA_SlotData previousSlot;
+			COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+			if (slottingManager && previous > 0)
+				previousSlot = slottingManager.GetPlayerSlotData(previous);
+
+			if (previousSlot && previousSlot.GetSlotFactionKey() == SIDES[side] && IsDown(previous, previousSlot))
 				why = PlayerLabel(previous) + " is down. ";
 
 			if (holder <= 0)
@@ -887,10 +912,23 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 			Announce(side, "REINFORCEMENT WAVE", string.Format("%1%2 now holds the reinforcement wave. Your side holds %3.", why, PlayerLabel(holder), m_aWavesHeld[side]));
 
-			COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
-			if (broadcastManager)
-				broadcastManager.SendHint(string.Format("[Reinforcement wave] %1You now hold the reinforcement wave. Your side holds %2. Open the radial menu > Command to call it.", why, m_aWavesHeld[side]), holder);
+			TellNewHolder(side, holder, why);
 		}
+	}
+
+	//! The new holder's own hint, after the message to their side
+	protected void TellNewHolder(int side, int holder, string why)
+	{
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.SendHint(string.Format("[Reinforcement wave] %1You now hold the reinforcement wave. Your side holds %2. Open the radial menu > Command to call it.", why, m_aWavesHeld[side]), holder);
+	}
+
+	//! Server: the Lobby can bring this side's dead back right now
+	protected bool CanRespawn(int side)
+	{
+		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
+		return respawnManager && !respawnManager.GetFactionSpawnpoints(SIDES[side]).IsEmpty();
 	}
 
 	protected bool IsConnected(int playerId)
@@ -1013,6 +1051,16 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			return;
 		}
 
+		// Nowhere to come back at: the wave is kept
+		if (!CanRespawn(side))
+		{
+			COA_RplBroadcastManager hintManager = COA_RplBroadcastManager.GetInstance();
+			if (hintManager)
+				hintManager.SendHint("Reinforcement wave not called: your side has no active spawn point. Your side keeps the wave.", playerId);
+
+			return;
+		}
+
 		m_aWavesHeld[side] = m_aWavesHeld[side] - 1;
 		// + 1: the clock here is in whole seconds, so the wait is never shorter than set
 		m_aCooldownEnd[side] = GetSecondsSinceLive() + 1 + Math.Max(m_iCooldown, CALL_GUARD_S);
@@ -1091,29 +1139,23 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		array<int> slotIds = {};
 		array<int> playerIds = {};
 		array<bool> dead = {};
+		// A player the Lobby has in two slots counts in the first only: the slot every Lobby lookup
+		// (side, dead state, respawn) and GetCallState use for them
+		set<int> seen = new set<int>();
 		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
 		{
-			if (slotData.GetSlotCurrentPlayerId() <= 0 || slotData.GetSlotFactionKey() != SIDES[side])
+			int playerId = slotData.GetSlotCurrentPlayerId();
+			if (playerId <= 0 || seen.Contains(playerId))
+				continue;
+
+			seen.Insert(playerId);
+			if (slotData.GetSlotFactionKey() != SIDES[side])
 				continue;
 
 			roles.Insert(slotData.GetSlotRole());
 			slotIds.Insert(slotId);
-			playerIds.Insert(slotData.GetSlotCurrentPlayerId());
-			dead.Insert(IsDown(slotData.GetSlotCurrentPlayerId(), slotData));	// down: dead, unconscious or disconnected
-		}
-
-		// A player the Lobby has in two slots is down in both when down in one
-		set<int> down = new set<int>();
-		foreach (int i, bool isDead : dead)
-		{
-			if (isDead)
-				down.Insert(playerIds[i]);
-		}
-
-		foreach (int j, int playerId : playerIds)
-		{
-			if (down.Contains(playerId))
-				dead[j] = true;
+			playerIds.Insert(playerId);
+			dead.Insert(IsDown(playerId, slotData));	// down: dead, unconscious or disconnected
 		}
 
 		return PickHolder(roles, slotIds, playerIds, dead, m_iWhoCanCall, m_bPassDown);
@@ -1168,7 +1210,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		return (m_iSides & (1 << side)) != 0;
 	}
 
-	//! Slotted players of a side who are dead and waiting (unconscious is not dead). Every machine:
+	//! Connected slotted players of a side who are dead and waiting (unconscious is not dead). Every machine:
 	//! the Lobby sends each slot's death state to every client, so this needs no character in view.
 	int CountDead(int side)
 	{
@@ -1179,7 +1221,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		int dead;
 		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
 		{
-			if (slotData.GetSlotCurrentPlayerId() > 0 && slotData.GetIsDeadSlot() && slotData.GetSlotFactionKey() == SIDES[side])
+			// Connected only: the Lobby's side respawn skips a dead player who has left
+			if (slotData.GetSlotCurrentPlayerId() > 0 && slotData.GetIsDeadSlot() && slotData.GetSlotFactionKey() == SIDES[side] && IsConnected(slotData.GetSlotCurrentPlayerId()))
 				dead++;
 		}
 

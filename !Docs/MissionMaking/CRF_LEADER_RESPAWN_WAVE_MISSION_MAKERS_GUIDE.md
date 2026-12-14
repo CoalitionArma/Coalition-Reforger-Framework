@@ -203,6 +203,9 @@ Every other CRF game mode works without changes: Cache Hunt, Capture The Flag, D
 
 - **Four sides only.** BLUFOR, OPFOR, INDFOR and CIV.
 - **A side with no slots in the mission holds no waves.** It gets none at the start, from a rule or from the game mode.
+- **No active spawn point for the side:** a call is refused and the side keeps the wave.
+- **A Task completed or Custom event rule needs a Name.** With no Name it never happens, and the server log says so when the round goes live.
+- **One round per mission load.** Waves, cooldowns and rule counts are not reset if a second round is started without reloading the mission.
 - **Tickets:** with team tickets on, a wave uses one ticket per dead player like any Lobby respawn. If a wave brings back more dead than the side has tickets, they all come back and the side is left with 0 tickets, not unlimited.
 - **Waves gained in the same moment are announced once**, with the total the side then holds.
 - **After the round ends** no wave is given, announced or called.

@@ -290,7 +290,8 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 		LogTelemetry("RpcAsk_RequestLeaderRespawnWave", COA_BandwidthTelemetryManager.EstimateSize_Int());
 
 		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
-		if (leaderWaves)
+		// A real client sends the side it saw in its confirmation, never a negative one
+		if (leaderWaves && side >= 0)
 			leaderWaves.RequestWave(GetCallerPlayerId(), side);
 	}
 
