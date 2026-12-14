@@ -147,7 +147,7 @@ class CRF_Test_LeaderRespawnWave_RuleCounters : SCR_AutotestCaseBase
 		sides.m_eEvent = CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED;
 		AssertTrue(sides.GetEventName() == CRF_GamemodeEvents.CACHE_DESTROYED, "Cache rule listens to the cache event");
 		sides.m_eEvent = CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT;
-		sides.m_sCustomEvent = "BridgeBlown";
+		sides.m_sEventOrTaskName = "BridgeBlown";
 		AssertTrue(sides.GetEventName() == "BridgeBlown", "Custom rule listens to its typed name");
 		sides.m_eEvent = CRF_ELeaderRespawnWaveEvent.TIMER;
 		AssertTrue(sides.GetEventName().IsEmpty(), "A timer rule listens to no event");

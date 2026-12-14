@@ -86,20 +86,20 @@ class CRF_LeaderRespawnWaveRule
 	[Attribute("0", UIWidgets.ComboBox, "The side this rule is for.", enums: {ParamEnum("Every side", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")})]
 	int m_iSide;
 
-	[Attribute("0", UIWidgets.ComboBox, "What the rule counts.\nROUND_START: when the round goes live (safe start ends). Amount is not used.\nTIMER: Amount minutes after the round goes live.\nENEMY_PLAYERS_KILLED: Amount enemy players have died.\nOWN_CASUALTIES: Amount players of this side have died.\nCACHE_DESTROYED: Amount caches destroyed (Cache Hunt).\nOBJECTIVE_FALLEN: Amount objectives taken (Objective Chain).\nZONE_CLEARED: Amount zones cleared (Rush).\nCUSTOM_EVENT: the event named below was raised Amount times (by a CRF_RespawnWaveEventComponent or a mission script).\nTASK_COMPLETED: the Task Creator task labelled below was completed. With Side on Every side, only the side that completed it counts.", enums: ParamEnumArray.FromEnum(CRF_ELeaderRespawnWaveEvent))]
+	[Attribute("0", UIWidgets.ComboBox, "What the rule counts.\nRound start: the round goes live (safe start ends). Amount is not used.\nTimer: minutes since the round went live.\nEnemy players killed: deaths of players on a side hostile to this rule's side.\nOwn casualties: deaths of players on this rule's side.\nCache destroyed, Objective fallen, Zone cleared: for missions with that game mode.\nTask completed: the Task Creator task named below was completed. With Side on Every side, only the side that completed it gets the result.\nCustom event: the event named below, from a CRF_RespawnWaveEventComponent placed on an object or trigger.", enums: {ParamEnum("Round start", "0"), ParamEnum("Timer (minutes)", "1"), ParamEnum("Enemy players killed", "2"), ParamEnum("Own casualties", "3"), ParamEnum("Cache destroyed (Cache Hunt)", "4"), ParamEnum("Objective fallen (Objective Chain)", "5"), ParamEnum("Zone cleared (Rush)", "6"), ParamEnum("Task completed (Task Creator)", "8"), ParamEnum("Custom event", "7")})]
 	CRF_ELeaderRespawnWaveEvent m_eEvent;
 
-	[Attribute("1", UIWidgets.EditBox, "How many (kills, casualties, caches, objectives, zones, events), or minutes for a timer.", params: "1 10000 1")]
+	[Attribute("1", UIWidgets.EditBox, "What this number means depends on Event.\nRound start: not used.\nTimer: minutes after the round goes live (with Repeat on every time: every that many minutes).\nEnemy players killed: number of enemy player deaths.\nOwn casualties: number of this side's player deaths.\nCache destroyed: number of caches.\nObjective fallen: number of objectives.\nZone cleared: number of zones.\nTask completed: leave at 1.\nCustom event: number of times the event happens (for example 3 for every 3 trucks destroyed).", params: "1 10000 1")]
 	int m_iAmount;
 
-	[Attribute("0", UIWidgets.ComboBox, "Once, or again each time the amount is reached.", enums: {ParamEnum("Once", "0"), ParamEnum("Every time the amount is reached again", "1")})]
+	[Attribute("0", UIWidgets.ComboBox, "Once: the rule works one time for each side.\nEvery time: the count starts again after each result, so the rule keeps giving.", enums: {ParamEnum("Once", "0"), ParamEnum("Every time the amount is reached again", "1")})]
 	int m_iRepeat;
 
-	[Attribute("0", UIWidgets.ComboBox, "What happens when the amount is reached.", enums: {ParamEnum("Give the leader one wave", "0"), ParamEnum("Fire the wave immediately", "1")})]
+	[Attribute("0", UIWidgets.ComboBox, "What happens when the amount is reached.\nGive the leader one wave: the side's leader can call it from the radial menu when they choose.\nFire the wave immediately: the side's dead players come back at once, no leader needed.", enums: {ParamEnum("Give the leader one wave", "0"), ParamEnum("Fire the wave immediately", "1")})]
 	int m_iResult;
 
-	[Attribute("", UIWidgets.EditBox, "CUSTOM_EVENT: the event name, as typed in a CRF_RespawnWaveEventComponent (or raised by a mission script with CRF_GamemodeEvents.Fire(\"name\")).\nTASK_COMPLETED: the task's Task Label in the Task Creator.")]
-	string m_sCustomEvent;
+	[Attribute("", UIWidgets.EditBox, "Only for the events Task completed and Custom event.\nTask completed: the task's Task Label, exactly as typed in the Task Creator.\nCustom event: the Event Name typed in the CRF_RespawnWaveEventComponent on your object or trigger.")]
+	string m_sEventOrTaskName;
 
 	//! Progress per side (index in CRF_LeaderRespawnWaveComponent.SIDES); -1 once a non-repeating rule is spent
 	protected int m_aCount[4];
@@ -139,8 +139,8 @@ class CRF_LeaderRespawnWaveRule
 			case CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED: return CRF_GamemodeEvents.CACHE_DESTROYED;
 			case CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN: return CRF_GamemodeEvents.OBJECTIVE_FALLEN;
 			case CRF_ELeaderRespawnWaveEvent.ZONE_CLEARED: return CRF_GamemodeEvents.ZONE_CLEARED;
-			case CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT: return m_sCustomEvent;
-			case CRF_ELeaderRespawnWaveEvent.TASK_COMPLETED: return CRF_GamemodeEvents.TASK_COMPLETED + m_sCustomEvent;
+			case CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT: return m_sEventOrTaskName;
+			case CRF_ELeaderRespawnWaveEvent.TASK_COMPLETED: return CRF_GamemodeEvents.TASK_COMPLETED + m_sEventOrTaskName;
 		}
 
 		return string.Empty;
@@ -153,7 +153,7 @@ class CRF_LeaderRespawnWaveComponentClass : SCR_BaseGameModeComponentClass {}
 
 class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 {
-	[Attribute("15", UIWidgets.Flags, "Sides that can hold and call respawn waves.", enums: ParamEnumArray.FromEnum(CRF_ELeaderRespawnWaveSide), category: "Leader Respawn Wave")]
+	[Attribute("15", UIWidgets.Flags, "Sides that can hold and call respawn waves. An unticked side is left out completely: it gets no waves, and a game mode that respawns it by itself keeps doing so.", enums: {ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")}, category: "Leader Respawn Wave")]
 	protected int m_iSides;
 
 	[Attribute("-1", UIWidgets.EditBox, "Waves each side holds when the round goes live (safe start ends).\n-1: automatic. 1 wave, or 0 next to a game mode that respawns both sides by itself (Cache Hunt, Rush, Insurgency, Objective Chain, Frontline, the timed respawn component): there the leaders get a wave each time the mode would have respawned them.\n0: sides start with none and must earn them.\n1 or more: that many, on any mission.", params: "-1 100 1", category: "Leader Respawn Wave")]
@@ -165,13 +165,13 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	[Attribute("120", UIWidgets.EditBox, "Seconds a side must wait after calling a wave before it can call the next one.", params: "0 3600 1", category: "Leader Respawn Wave")]
 	protected int m_iCooldownSeconds;
 
-	[Attribute("143", UIWidgets.Flags, "Slot roles that can call a wave. On each side the highest one on this list with a living player holds the waves (list order is rank order; two players in the same role: the one slotted higher in the slot list).", enums: ParamEnumArray.FromEnum(CRF_ELeaderRespawnWaveRole), category: "Leader Respawn Wave - Who Can Call")]
+	[Attribute("143", UIWidgets.Flags, "Slot roles that can be the leader who calls the wave. On each side the highest ticked role on this list with a living player is the leader (the list is in rank order; two players in the same role: the one higher up the slot list).", enums: {ParamEnum("Company Commander", "1"), ParamEnum("First Sergeant", "2"), ParamEnum("Platoon Leader", "4"), ParamEnum("Platoon Sergeant", "8"), ParamEnum("Medical Officer", "16"), ParamEnum("Forward Observer", "32"), ParamEnum("JTAC", "64"), ParamEnum("Squad Lead", "128"), ParamEnum("Vehicle Lead", "256"), ParamEnum("Indirect Lead", "512"), ParamEnum("Logi Lead", "1024")}, category: "Leader Respawn Wave - Who Can Call")]
 	protected int m_iCallerRoles;
 
 	[Attribute("1", UIWidgets.CheckBox, "On: when the leader is dead, the next living player in a ticked role can call the wave. Off: only the side's top leader can call it, and nobody can while they are dead.", category: "Leader Respawn Wave - Who Can Call")]
 	protected bool m_bPassDownWhenDead;
 
-	[Attribute("", UIWidgets.Object, "Rules that give a side more waves, or fire a wave straight away. Leave empty to use only the waves at round start.", category: "Leader Respawn Wave - Rules")]
+	[Attribute("", UIWidgets.Object, "Extra ways to earn a wave. Each rule is one line: for this side, when this has happened this many times, do this. Leave empty to use only the waves at round start (and the ones a game mode gives).", category: "Leader Respawn Wave - Rules")]
 	protected ref array<ref CRF_LeaderRespawnWaveRule> m_aRules;
 
 	//! Faction keys the Lobby uses; a side's index here is its bit in CRF_ELeaderRespawnWaveSide

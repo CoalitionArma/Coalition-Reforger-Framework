@@ -13,7 +13,7 @@ class CRF_RespawnWaveEventComponentClass : ScriptComponentClass {}
 
 class CRF_RespawnWaveEventComponent : ScriptComponent
 {
-	[Attribute("0", UIWidgets.ComboBox, "The side whose leader gets the wave.", enums: {ParamEnum("Every side", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")}, category: "Respawn Wave")]
+	[Attribute("0", UIWidgets.ComboBox, "The side whose leader gets the wave when this object is destroyed or this trigger is set off.", enums: {ParamEnum("Every side", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")}, category: "Respawn Wave")]
 	protected int m_iSide;
 
 	[Attribute("0", UIWidgets.ComboBox, "On a trigger only: whose players set it off. Only players count, never AI or vehicles.", enums: {ParamEnum("Any player", "0"), ParamEnum("BLUFOR", "1"), ParamEnum("OPFOR", "2"), ParamEnum("INDFOR", "4"), ParamEnum("CIV", "8")}, category: "Respawn Wave")]
@@ -22,7 +22,7 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 	[Attribute("0", UIWidgets.ComboBox, "On a trigger only: once, or again every time a player sets it off.", enums: {ParamEnum("Once", "0"), ParamEnum("Every time", "1")}, category: "Respawn Wave")]
 	protected int m_iRepeat;
 
-	[Attribute("", UIWidgets.EditBox, "Leave empty: the wave is given straight away.\nOr type a name: nothing is given here, and the rules on CRF_LeaderRespawnWaveComponent with Event CUSTOM_EVENT and this name count it instead (for example a wave for every 3 objects destroyed).", category: "Respawn Wave")]
+	[Attribute("", UIWidgets.EditBox, "Leave empty: the wave is given straight away.\nOr type a name: nothing is given here, and the rules on CRF_LeaderRespawnWaveComponent with Event \"Custom event\" and this name count it instead (for example a wave for every 3 objects destroyed).", category: "Respawn Wave")]
 	protected string m_sEventName;
 
 	protected SCR_DamageManagerComponent m_DamageManager;
@@ -70,6 +70,9 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 
 	protected void OnTriggerActivate(IEntity ent)
 	{
+		if (m_bDone && m_iRepeat == 0)
+			return;
+
 		int playerId = GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(ent);
 		if (playerId <= 0)
 			return;

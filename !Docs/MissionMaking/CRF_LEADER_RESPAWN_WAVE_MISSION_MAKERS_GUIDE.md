@@ -48,23 +48,23 @@ Each rule is one line: for this side, when this has happened this many times, do
 | Rule setting | Description | Default |
 |---|---|---|
 | Side | The side the rule is for, or every side. | Every side |
-| Event | What the rule counts. See the next table. | `ROUND_START` |
+| Event | What the rule counts. See the next table. | Round start |
 | Amount | How many, or minutes for a timer. | `1` |
 | Repeat | Once, or again every time the amount is reached. | Once |
 | Result | Give the leader one wave, or fire the wave immediately without the leader. | Give the leader one wave |
-| Custom Event | For `CUSTOM_EVENT`: the event name. For `TASK_COMPLETED`: the task's Task Label. | empty |
+| Event Or Task Name | For Custom event: the event name. For Task completed (Task Creator): the task's Task Label. | empty |
 
 | Event | Counts |
 |---|---|
-| `ROUND_START` | The round going live. Amount is not used. |
-| `TIMER` | Amount minutes since the round went live. |
-| `ENEMY_PLAYERS_KILLED` | Deaths of players on a side hostile to the rule's side, whoever or whatever killed them. |
-| `OWN_CASUALTIES` | Deaths of players on the rule's side. |
-| `CACHE_DESTROYED` | Caches destroyed in Cache Hunt. |
-| `OBJECTIVE_FALLEN` | Objectives taken in Objective Chain. |
-| `ZONE_CLEARED` | Zones cleared in Rush. |
-| `CUSTOM_EVENT` | A named event from a `CRF_RespawnWaveEventComponent` (see "Your own triggers, no scripting"). Type the same name in Custom Event. A mission script can also raise one with `CRF_GamemodeEvents.Fire("YourName");`. |
-| `TASK_COMPLETED` | A Task Creator task being completed. Type the task's Task Label in Custom Event. With Side on Every side, only the side that completed the task gets the result. |
+| Round start | The round going live. Amount is not used. |
+| Timer (minutes) | Amount minutes since the round went live. |
+| Enemy players killed | Deaths of players on a side hostile to the rule's side, whoever or whatever killed them. |
+| Own casualties | Deaths of players on the rule's side. |
+| Cache destroyed (Cache Hunt) | Caches destroyed in Cache Hunt. |
+| Objective fallen (Objective Chain) | Objectives taken in Objective Chain. |
+| Zone cleared (Rush) | Zones cleared in Rush. |
+| Custom event | A named event from a `CRF_RespawnWaveEventComponent` (see "Your own triggers, no scripting"). Type the same name in Event Or Task Name. A mission script can also raise one with `CRF_GamemodeEvents.Fire("YourName");`. |
+| Task completed (Task Creator) | A Task Creator task being completed. Type the task's Task Label in Event Or Task Name. With Side on Every side, only the side that completed the task gets the result. |
 
 Only players count for kills and casualties. AI does not.
 
@@ -89,7 +89,7 @@ Some game modes bring both sides' dead back by themselves at set moments. With t
 - **Seizing objective missions start with 1 wave, not 0.** Set Starting Waves to `0` if you want none.
 - **To start with a wave anyway,** set Starting Waves to `1`.
 
-To change what the moment gives, add your own rule with that mode's event (`CACHE_DESTROYED`, `ZONE_CLEARED`, `OBJECTIVE_FALLEN`). As soon as one such rule exists, your rules replace the built-in wave. For example, a single rule with Side `BLUFOR`, Event `CACHE_DESTROYED`, Amount `1`, Repeat "Every time", gives only BLUFOR a wave per cache and the other side nothing.
+To change what the moment gives, add your own rule with that mode's event (Cache destroyed (Cache Hunt), Zone cleared (Rush), Objective fallen (Objective Chain)). As soon as one such rule exists, your rules replace the built-in wave. For example, a single rule with Side `BLUFOR`, Event Cache destroyed (Cache Hunt), Amount `1`, Repeat "Every time", gives only BLUFOR a wave per cache and the other side nothing.
 
 These automatic respawns stay as they are, because the mode needs them:
 
@@ -106,7 +106,7 @@ Add one rule:
 | Rule setting | Value |
 |---|---|
 | Side | Every side |
-| Event | `ENEMY_PLAYERS_KILLED` |
+| Event | Enemy players killed |
 | Amount | `10` |
 | Repeat | Every time the amount is reached again |
 | Result | Give the leader one wave |
@@ -122,7 +122,7 @@ To give a wave when something of your own happens in the mission, add the compon
 | Side | The side whose leader gets the wave. | Every side |
 | Activated By | On a trigger only: whose players set it off. Only players count, never AI or empty vehicles. | Any player |
 | Repeat | On a trigger only: once, or every time a player sets it off. | Once |
-| Event Name | Leave empty to give the wave straight away. Type a name to hand it to a `CUSTOM_EVENT` rule instead. | empty |
+| Event Name | Leave empty to give the wave straight away. Type a name to hand it to a Custom event rule instead. | empty |
 
 **Example: destroy this radio tower to give BLUFOR a wave**
 
@@ -141,13 +141,15 @@ To give a wave when something of your own happens in the mission, add the compon
 **Example: a wave for every 3 fuel trucks destroyed**
 
 1. Add `CRF_RespawnWaveEventComponent` to each truck. Set Event Name to `FuelTruck` on all of them.
-2. On `CRF_LeaderRespawnWaveComponent` add one rule: Event `CUSTOM_EVENT`, Custom Event `FuelTruck`, Amount `3`, Repeat "Every time".
+2. On `CRF_LeaderRespawnWaveComponent` add one rule: Event Custom event, Event Or Task Name `FuelTruck`, Amount `3`, Repeat "Every time".
 
 **Example: completing a Task Creator task gives a wave**
 
-Add one rule: Event `TASK_COMPLETED`, Custom Event set to the task's Task Label exactly as typed in the Task Creator, Amount `1`. The side that completes the task gets the wave.
+Add one rule: Event Task completed (Task Creator), Event Or Task Name set to the task's Task Label exactly as typed in the Task Creator, Amount `1`. The side that completes the task gets the wave.
 
 Nothing is given before the round is live (safe start ended).
+
+**Keep triggers cheap.** The component itself costs nothing while it waits: it does no checking of its own and only listens for the trigger or the object to report. The trigger entity does the area check, so set it up sensibly: give it an Update Period of 1 second or more, and let it look for characters only, not every object.
 
 ## What a wave does
 
