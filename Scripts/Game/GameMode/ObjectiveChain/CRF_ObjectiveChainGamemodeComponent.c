@@ -498,8 +498,8 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 			COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
 			if (respawnManager)
 			{
-				respawnManager.RespawnSide(m_sAttackerFaction);
-				respawnManager.RespawnSide(m_sDefenderFaction);
+				CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_sAttackerFaction, CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN);
+				CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_sDefenderFaction, CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN);
 			}
 		}
 

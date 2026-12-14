@@ -7,9 +7,10 @@
 // through the rules list: a timer, kills, casualties, a game mode event, or an event a mission
 // script raises (CRF_GamemodeEvents).
 //
-// Cache Hunt needs no settings: with this component on the same mission, a destroyed cache no longer
-// respawns both sides by itself. Each side's leader gets one wave to call instead, and sides start
-// with none (see HandlesCacheHuntWaves and the waves at round start).
+// Game modes that respawn both sides by themselves (Cache Hunt, Rush, Insurgency, Objective Chain,
+// Frontline, the seizing and timed respawn components) need no settings: with this component on the
+// same mission that respawn no longer happens. Each side's leader gets one wave to call instead, and
+// sides start with none (see AutoRespawnSide and the waves at round start).
 //
 // A mission without this component is unchanged: the radial entry, the server request and the
 // game mode events all do nothing while GetInstance() is null.
@@ -153,7 +154,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	[Attribute("15", UIWidgets.Flags, "Sides that can hold and call respawn waves.", enums: ParamEnumArray.FromEnum(CRF_ELeaderRespawnWaveSide), category: "Leader Respawn Wave")]
 	protected int m_iSides;
 
-	[Attribute("-1", UIWidgets.EditBox, "Waves each side holds when the round goes live (safe start ends).\n-1: automatic. 1 wave, or 0 on a Cache Hunt mission, where each destroyed cache gives both sides' leaders a wave.\n0: sides start with none and must earn them.\n1 or more: that many, on any mission.", params: "-1 100 1", category: "Leader Respawn Wave")]
+	[Attribute("-1", UIWidgets.EditBox, "Waves each side holds when the round goes live (safe start ends).\n-1: automatic. 1 wave, or 0 next to a game mode that respawns both sides by itself (Cache Hunt, Rush, Insurgency, Objective Chain, Frontline, the timed respawn component): there the leaders get a wave each time the mode would have respawned them.\n0: sides start with none and must earn them.\n1 or more: that many, on any mission.", params: "-1 100 1", category: "Leader Respawn Wave")]
 	protected int m_iStartingWaves;
 
 	[Attribute("3", UIWidgets.EditBox, "The most waves a side can hold. A wave earned while the side is at this number is lost.", params: "1 100 1", category: "Leader Respawn Wave")]
@@ -168,9 +169,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	[Attribute("1", UIWidgets.CheckBox, "On: when the leader is dead, the next living player in a ticked role can call the wave. Off: only the side's top leader can call it, and nobody can while they are dead.", category: "Leader Respawn Wave - Who Can Call")]
 	protected bool m_bPassDownWhenDead;
 
-	[Attribute("1", UIWidgets.CheckBox, "Tell the whole side when a wave is earned or called and who called it. Off: only the caller is told.", category: "Leader Respawn Wave")]
-	protected bool m_bAnnounceToSide;
-
 	[Attribute("", UIWidgets.Object, "Rules that give a side more waves, or fire a wave straight away. Leave empty to use only the waves at round start.", category: "Leader Respawn Wave - Rules")]
 	protected ref array<ref CRF_LeaderRespawnWaveRule> m_aRules;
 
@@ -181,6 +179,9 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	//! The Turn count players who got out, who are dead slots a wave would bring back to be counted again.
 	//! Prop Hunt is one life per round. Up The River scripts its own waves around its exfil.
 	protected static const ref array<string> UNSUPPORTED_MODES = {"CRF_EvacuationGamemodeComponent", "CRF_SlasherGamemodeComponent", "CRF_TheTurnGamemodeComponent", "CRF_PropHuntGamemode", "CRF_UpTheRiverGamemodeManager"};
+
+	//! Game modes whose automatic respawns become leader waves (AutoRespawnSide): next to one, sides start with no wave
+	protected static const ref array<string> TAKEOVER_MODES = {"CRF_CacheHuntGamemodeManager", "CRF_RushGamemodeManager", "CRF_InsurgencyGamemodeManager", "CRF_ObjectiveChainGamemodeComponent", "CRF_FrontlineGamemodeManager", "Quack_SpawnerComponent"};
 
 	// Replicated, per side (index in SIDES)
 	[RplProp()]
@@ -193,7 +194,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	// Server
 	protected bool m_bRunning;
 	protected bool m_bOff;					//!< switched itself off (unsupported game mode, broken mission setup)
-	protected bool m_bHasCacheRules;		//!< a rule uses the cache destroyed event: the rules replace the built-in Cache Hunt wave
 	protected bool m_bHasKillRules;
 	protected Faction m_aFactions[4];
 	protected ref map<int, IEntity> m_mLastCountedVictim = new map<int, IEntity>();
@@ -222,11 +222,40 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		return s_Instance;
 	}
 
-	//! Server: true when this component gives out the waves for destroyed caches, so Cache Hunt
-	//! skips its own automatic respawn of both sides
-	static bool HandlesCacheHuntWaves()
+	//! Server: true while this component turns the game modes' automatic respawns into leader waves
+	static bool TakesOverAutoWaves()
 	{
-		return s_Instance && !s_Instance.m_bOff;
+		return s_Instance && s_Instance.m_bRunning;
+	}
+
+	//! Server. Game modes call this in place of COA_RespawnManager.RespawnSide for an automatic wave.
+	//! No running component, or a side it leaves out: the respawn, as before.
+	//! Otherwise no respawn: the side's leader gets a wave to call.
+	//! \param ruleEvent the CRF_ELeaderRespawnWaveEvent of this moment, if it has one: the mission
+	//! maker's rules for that event then replace the built-in wave
+	static void AutoRespawnSide(FactionKey faction, int ruleEvent = -1)
+	{
+		int side = SIDES.Find(faction);
+		if (TakesOverAutoWaves() && side >= 0 && s_Instance.IsSideEnabled(side))
+		{
+			if (!s_Instance.HasRuleFor(ruleEvent))
+				s_Instance.GiveWave(side);
+
+			return;
+		}
+
+		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
+		if (respawnManager)
+			respawnManager.RespawnSide(faction);
+	}
+
+	//! As AutoRespawnSide, for every side, in the order of COA_RespawnManager.RespawnAllSides
+	static void AutoRespawnAllSides()
+	{
+		AutoRespawnSide("BLUFOR");
+		AutoRespawnSide("INDFOR");
+		AutoRespawnSide("OPFOR");
+		AutoRespawnSide("CIV");
 	}
 
 	override void OnPostInit(IEntity owner)
@@ -263,7 +292,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 	protected void WaitForRoundLive()
 	{
-		string unsupported = FindUnsupportedMode();
+		string unsupported = FindMode(UNSUPPORTED_MODES);
 		if (!unsupported.IsEmpty())
 		{
 			m_bOff = true;
@@ -285,10 +314,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			safestart.m_OnRoundLive.Insert(OnRoundLive);
 	}
 
-	//! Class name of an unsupported game mode component on the gamemode entity, or empty
-	protected string FindUnsupportedMode()
+	//! The first of these component class names found on the gamemode entity, or empty
+	protected string FindMode(notnull array<string> classNames)
 	{
-		foreach (string className : UNSUPPORTED_MODES)
+		foreach (string className : classNames)
 		{
 			typename type = className.ToType();
 			if (type && GetOwner().FindComponent(type))
@@ -308,12 +337,12 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		ChimeraWorld world = GetGame().GetWorld();
 		m_RoundLiveTime = world.GetServerTimestamp();
 
-		// Automatic: one wave, or none on Cache Hunt, where the caches give them
+		// Automatic: one wave, or none next to a mode whose own respawns give them
 		int startingWaves = m_iStartingWaves;
 		if (startingWaves < 0)
 		{
 			startingWaves = 1;
-			if (CRF_CacheHuntGamemodeManager.GetInstance())
+			if (!FindMode(TAKEOVER_MODES).IsEmpty())
 				startingWaves = 0;
 		}
 
@@ -351,10 +380,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 				case CRF_ELeaderRespawnWaveEvent.OWN_CASUALTIES:
 					m_bHasKillRules = true;
 					break;
-
-				case CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED:
-					m_bHasCacheRules = true;
-					break;
 			}
 		}
 	}
@@ -381,19 +406,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	{
 		if (eventName.IsEmpty() || !IsLive())
 			return;
-
-		// Cache Hunt with no cache rule of the mission maker's: one wave for each of its two sides
-		if (eventName == CRF_GamemodeEvents.CACHE_DESTROYED && !m_bHasCacheRules)
-		{
-			CRF_CacheHuntGamemodeManager cacheHunt = CRF_CacheHuntGamemodeManager.GetInstance();
-			if (cacheHunt)
-			{
-				GiveWave(SIDES.Find(cacheHunt.m_AttackingSide));
-				GiveWave(SIDES.Find(cacheHunt.m_DefendingSide));
-			}
-
-			return;
-		}
 
 		if (!m_aRules)
 			return;
@@ -467,6 +479,20 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			GiveResult(rule, side);
 	}
 
+	protected bool HasRuleFor(int ruleEvent)
+	{
+		if (!m_aRules)
+			return false;
+
+		foreach (CRF_LeaderRespawnWaveRule rule : m_aRules)
+		{
+			if (rule.m_eEvent == ruleEvent)
+				return true;
+		}
+
+		return false;
+	}
+
 	protected bool IsRuleSide(notnull CRF_LeaderRespawnWaveRule rule, int side)
 	{
 		return IsSideEnabled(side) && (rule.GetSideMask() & (1 << side)) != 0;
@@ -476,7 +502,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	{
 		if (rule.m_iResult != 0)
 		{
-			FireWave(side, string.Format("Respawn wave: %1 dead players are coming back.", SideName(side)));
+			FireWave(side, "RESPAWN WAVE", string.Format("%1 dead players are coming back.", SideName(side)));
 			return;
 		}
 
@@ -493,33 +519,45 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 		Print(string.Format("%1 %2 earned a wave, holds %3.", LOG, SIDES[side], m_aWavesHeld[side]), LogLevel.NORMAL);
 
-		if (!m_bAnnounceToSide)
-			return;
+		// Name the leader in charge, so the side knows who to ask
+		string text = string.Format("No leader is alive to call it. Your side holds %1.", m_aWavesHeld[side]);
+		int holder = GetHolder(side);
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (holder > 0 && slottingManager && slottingManager.GetPlayerSlotData(holder))
+		{
+			string role = typename.EnumToString(COA_EGearRole, slottingManager.GetPlayerSlotData(holder).GetSlotRole());
+			role.Replace("_", " ");
+			text = string.Format("%1 (%2) has a respawn wave to call in. Your side holds %3.", GetGame().GetPlayerManager().GetPlayerName(holder), role, m_aWavesHeld[side]);
+		}
 
-		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
-		if (broadcastManager)
-			broadcastManager.SendHint(string.Format("Respawn wave earned. Your side holds %1. Your leader calls it from the radial menu, under Support.", m_aWavesHeld[side]), -1, SIDES[side]);
+		Announce(side, "RESPAWN WAVE AVAILABLE", text);
 	}
 
-	protected void FireWave(int side, string message, int callerId = -1)
+	protected void FireWave(int side, string title, string message, int callerId = -1)
 	{
 		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
 		if (!respawnManager)
 			return;
 
 		respawnManager.RespawnSide(SIDES[side]);
-		Print(string.Format("%1 %2", LOG, message), LogLevel.NORMAL);
+		Announce(side, title, message);
 
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
-		if (!broadcastManager)
-			return;
+		if (broadcastManager)
+			broadcastManager.LogAdminAction(message, callerId, false, COA_EAdminLogLevel.Medium);
+	}
 
-		if (m_bAnnounceToSide)
-			broadcastManager.SendHint(message, -1, SIDES[side]);
-		else if (callerId > 0)
-			broadcastManager.SendHint(message, callerId);
+	//! To every player slotted on the side, dead or alive: the popup goes to each of them by slot,
+	//! the hint to every client whose own faction is the side
+	protected void Announce(int side, string title, string message)
+	{
+		Print(string.Format("%1 To %2: %3: %4", LOG, SIDES[side], title, message), LogLevel.NORMAL);
 
-		broadcastManager.LogAdminAction(message, callerId, false, COA_EAdminLogLevel.Medium);
+		CRF_RadioTransmissionEvents.PopupToFaction(SIDES[side], title, message, 8);
+
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.SendHint(string.Format("[Respawn wave] %1", message), -1, SIDES[side]);
 	}
 
 	//===================================================================================
@@ -547,7 +585,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		m_aCooldownEnd[side] = GetSecondsSinceLive() + m_iCooldownSeconds;
 		Replication.BumpMe();
 
-		FireWave(side, string.Format("%1 called a respawn wave for %2. Waves left: %3.", GetGame().GetPlayerManager().GetPlayerName(playerId), SideName(side), m_aWavesHeld[side]), playerId);
+		FireWave(side, "RESPAWN WAVE CALLED", string.Format("%1 called a respawn wave for %2. Waves left: %3.", GetGame().GetPlayerManager().GetPlayerName(playerId), SideName(side), m_aWavesHeld[side]), playerId);
 	}
 
 	string GetRefusalText(CRF_ELeaderRespawnWaveState state, int side)

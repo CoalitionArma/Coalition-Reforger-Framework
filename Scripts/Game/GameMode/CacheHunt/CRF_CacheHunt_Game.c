@@ -1085,7 +1085,7 @@ class CRF_CacheHuntGamemodeManager: SCR_BaseGameModeComponent
 		CRF_GamemodeEvents.Fire(CRF_GamemodeEvents.CACHE_DESTROYED);
 
 		// With the leader respawn wave component on the mission, each side's leader gets a wave to call instead
-		if (m_bRespawnOnCacheDestroyed && !CRF_LeaderRespawnWaveComponent.HandlesCacheHuntWaves())
+		if (m_bRespawnOnCacheDestroyed || CRF_LeaderRespawnWaveComponent.TakesOverAutoWaves())
 			RespawnBothSides();
 
 		Replication.BumpMe();
@@ -1200,8 +1200,8 @@ class CRF_CacheHuntGamemodeManager: SCR_BaseGameModeComponent
 		if (!respawnManager)
 			return;
 
-		respawnManager.RespawnSide(m_AttackingSide);
-		respawnManager.RespawnSide(m_DefendingSide);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_AttackingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_DefendingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED);
 	}
 
 	//===================================================================================

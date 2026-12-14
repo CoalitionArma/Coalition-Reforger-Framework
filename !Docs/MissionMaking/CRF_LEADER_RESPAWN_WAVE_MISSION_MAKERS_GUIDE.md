@@ -4,13 +4,13 @@ Each side holds a number of respawn waves. The side's leader calls one from the 
 
 It is one component. A mission without it is unchanged.
 
-**Status:** script compile and dedicated server checks pass. It has not been played with real players yet, so treat the radial menu entry and the hints as untested until it has.
+**Status:** script compile and dedicated server checks pass. It has not been played with real players yet, so treat the radial menu entry and the messages as untested until it has.
 
 ## Setup
 
 1. Open your mission's `_INIT` layer and select the `COA_Lobby` gamemode entity.
 2. Add the component `CRF_LeaderRespawnWaveComponent`.
-3. Save. With the default settings each side starts with 1 wave, holds 3 at most, and waits 120 seconds between calls.
+3. Save. With the default settings each side starts with 1 wave, holds 3 at most, and waits 120 seconds between calls. On a game mode that respawns both sides by itself, sides start with none and the mode gives them: see "Game modes that respawn automatically".
 
 That is all for a basic mission. The settings and rules below are optional.
 
@@ -18,7 +18,7 @@ That is all for a basic mission. The settings and rules below are optional.
 
 - **The leader:** in the player radial menu, under **Support**, the entry `Call respawn wave (2)`. The number is the waves the side holds. Choosing it asks for confirmation, then the wave runs.
 - **When the leader cannot call:** the entry stays but says why, for example `Respawn wave: none held` or `Respawn wave (2): ready in 45 s`. Choosing it does nothing.
-- **Everyone else:** no entry. The side gets a hint when a wave is earned and when one is called, naming who called it.
+- **Everyone else:** no entry. Every player slotted on the side, dead or alive, gets a message when the side gains a wave, naming the leader who can call it (`RESPAWN WAVE AVAILABLE`), and another when it is called, naming who called it (`RESPAWN WAVE CALLED`).
 - **Admins:** each called wave is in the admin log.
 
 ## Who the leader is
@@ -34,12 +34,11 @@ A side with no living player in a ticked role cannot call a wave. A rule with th
 | Setting | Description | Default |
 |---|---|---|
 | Sides | Sides that can hold and call waves. Untick a side to leave it out completely. | all four |
-| Starting Waves | Waves each side holds when the round goes live (safe start ends). `-1` is automatic: 1 wave, or 0 on a Cache Hunt mission. `0` or more is used as typed. | `-1` |
+| Starting Waves | Waves each side holds when the round goes live (safe start ends). `-1` is automatic: 1 wave, or 0 on a game mode that respawns automatically (see below). `0` or more is used as typed. | `-1` |
 | Max Waves | The most a side can hold. A wave earned at the maximum is lost. | `3` |
 | Cooldown Seconds | Seconds a side waits after a call before the next one. | `120` |
 | Caller Roles | Slot roles that can be the leader. | Company Commander, First Sergeant, Platoon Leader, Platoon Sergeant, Squad Lead |
 | Pass Down When Dead | The next living leader can call when the one above is dead. | on |
-| Announce To Side | Tell the whole side when a wave is earned or called. Off: only the caller is told. | on |
 | Rules | Extra ways to earn a wave. See below. | none |
 
 ## Rules
@@ -68,18 +67,36 @@ Each rule is one line: for this side, when this has happened this many times, do
 
 Only players count for kills and casualties. AI does not.
 
-## Example: Cache Hunt
+## Game modes that respawn automatically
 
 Add the component. Nothing else.
 
-On a Cache Hunt mission the component takes over what a destroyed cache does:
+Some game modes bring both sides' dead back by themselves at set moments. With the component on the mission that automatic respawn no longer happens. Each side it would have respawned gets one wave instead, for its leader to call when they choose. Sides start with no waves.
 
-- **Without the component:** a destroyed cache respawns every dead player on both sides at once (Cache Hunt's "Respawn On Cache Destroyed" box).
-- **With the component:** that automatic respawn no longer happens, whatever the box says. Each destroyed cache gives the attackers' leader and the defenders' leader one wave to call when they choose. Sides start with no waves.
+| Game mode | The leaders get a wave when |
+|---|---|
+| Cache Hunt | A cache is destroyed. |
+| Rush | A zone is cleared. The respawn flags still move forward at once. |
+| Insurgency | A phase is completed. |
+| Objective Chain | An objective falls, if its "Respawn Dead On Complete" box is ticked. The respawn points still move at once. |
+| Frontline | A zone is captured. |
+| Seizing objective | An objective is seized. |
+| Timed respawn component (`Quack_SpawnerComponent`) | Its timer runs out. |
 
-To change that, add your own rule with the `CACHE_DESTROYED` event. As soon as one such rule exists, your rules replace the built-in one. For example, a single rule with Side `BLUFOR`, Event `CACHE_DESTROYED`, Amount `1`, Repeat "Every time", gives only BLUFOR a wave per cache and the other side nothing.
+- **A side you untick in Sides keeps the automatic respawn.**
+- **Cache Hunt gives the waves whatever its "Respawn On Cache Destroyed" box says.**
+- **Seizing objective missions start with 1 wave, not 0.** Set Starting Waves to `0` if you want none.
+- **To start with a wave anyway,** set Starting Waves to `1`.
 
-To also give each side a wave at the start, set Starting Waves to `1`.
+To change what the moment gives, add your own rule with that mode's event (`CACHE_DESTROYED`, `ZONE_CLEARED`, `OBJECTIVE_FALLEN`). As soon as one such rule exists, your rules replace the built-in wave. For example, a single rule with Side `BLUFOR`, Event `CACHE_DESTROYED`, Amount `1`, Repeat "Every time", gives only BLUFOR a wave per cache and the other side nothing.
+
+These automatic respawns stay as they are, because the mode needs them:
+
+| Game mode | Stays automatic | Why |
+|---|---|---|
+| Payload | Both sides at a checkpoint and when a side is wiped out | A wiped side has no living leader to call a wave. |
+| Command Hunt | Both sides when the elimination starts | It is how that phase begins. |
+| Gun Game, Tank Battle, Holdout | A single player's own respawn | They are not waves. |
 
 ## Example: a wave for every 10 enemy players killed
 
@@ -103,8 +120,6 @@ Each side counts on its own. When 10 of its enemies have died it earns a wave, a
 - **Only dead players in a slot come back.** Spectators without a slot are not affected.
 
 ## Game modes
-
-Rush and Objective Chain still run their own respawn of both sides when a zone is cleared or an objective falls. A leader rule on `ZONE_CLEARED` or `OBJECTIVE_FALLEN` comes on top of that. In Objective Chain you can untick "Respawn Dead On Complete" on the objective to leave it to the leaders. Rush has no such setting.
 
 **Not supported.** Next to one of these the component switches itself off, writes a warning to the server log, and the mission plays as if it were not there:
 
