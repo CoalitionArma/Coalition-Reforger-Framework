@@ -165,7 +165,7 @@ Nothing is given before the round is live (safe start ended).
 ## What a wave does
 
 - **It ignores respawn settings.** A wave brings dead players back even when respawn is off or the side has 0 tickets. If the side has tickets, each returning player costs one as usual.
-- **It respawns vehicles.** The side's destroyed vehicles from vehicle spawners set to respawn with the side come back too.
+- **It respawns vehicles.** The side's destroyed vehicles from vehicle spawners set to respawn with the side come back too. With team tickets, a vehicle comes back only when the side has at least its ticket cost; unlimited tickets and `0` (tickets not used) are always enough.
 - **Everyone returns to the side's default spawn point.** If your game mode moves that point (Rush, Objective Chain, Payload), the wave uses the moved point.
 - **Only dead players in a slot come back.** Spectators without a slot are not affected.
 

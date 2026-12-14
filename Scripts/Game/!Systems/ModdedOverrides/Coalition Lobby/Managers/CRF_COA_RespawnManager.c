@@ -52,9 +52,11 @@ modded class COA_RespawnManager
 	//------------------------------------------------------------------------------------------------
 	override void RespawnSide(FactionKey faction)
 	{
+		// Read before the Lobby takes the vehicles' tickets: what the side can afford is decided on this amount
+		int ticketsBefore = GetFactionTickets(faction);
 		super.RespawnSide(faction);
 
-		RespawnSideVehicles(faction);
+		RespawnSideVehicles(faction, ticketsBefore);
 	}
     
     //------------------------------------------------------------------------------------------------
@@ -76,8 +78,12 @@ modded class COA_RespawnManager
 	//!
 	//! RespawnAllVehicles() previously duplicated this body verbatim; it now just calls this per
 	//! faction, so the two paths cannot drift apart.
-	void RespawnSideVehicles(FactionKey faction)
+	//! \param factionTickets the side's tickets before any were taken for this respawn; left out, its tickets now
+	void RespawnSideVehicles(FactionKey faction, int factionTickets = int.MIN)
 	{
+		if (factionTickets == int.MIN)
+			factionTickets = GetFactionTickets(faction);
+
 		CRF_VehicleGearscriptManager gearscriptManager = CRF_VehicleGearscriptManager.GetInstance();
 		if (!gearscriptManager)
 			return;
@@ -91,9 +97,9 @@ modded class COA_RespawnManager
 			if (!vehicle || vehicle.m_sFactionKey != faction)
 				continue;
 
-			//Do we have enough tickets and are they not at 0.
-			int factionTickets = GetFactionTickets(faction);
-			if (factionTickets != 0 && factionTickets < vehicle.m_iTicketsPerRespawn)
+			// Not enough tickets. -1 is unlimited and 0 means tickets are not used: both are enough.
+			// The same test the Lobby uses when it takes the tickets, so none are taken for a vehicle skipped here.
+			if (factionTickets > 0 && factionTickets < vehicle.m_iTicketsPerRespawn)
 				continue;
 
 			// Resolved through replication rather than the raw m_eVehicle pointer, which the engine
