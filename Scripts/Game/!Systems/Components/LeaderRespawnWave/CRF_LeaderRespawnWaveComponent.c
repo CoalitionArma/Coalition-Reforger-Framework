@@ -2,7 +2,7 @@
 // CRF_LeaderRespawnWaveComponent: respawn waves a side's leader calls from the radial menu
 //
 // Each side holds a number of respawn waves. Its leader (the highest-ranking living player in a
-// ticked leadership role) calls one from the radial menu under Support, and every dead player of
+// ticked leadership role) calls one from the radial menu under Command, and every dead player of
 // that side comes back (COA_RespawnManager.RespawnSide). Waves are given at round start and earned
 // through the rules list: a timer, kills, casualties, a game mode event, or an event a mission
 // script raises (CRF_GamemodeEvents).
@@ -21,7 +21,8 @@
 // Handlers (all on the server, none per frame):
 //   round live            COA_SafestartManager.m_OnRoundLive, once
 //   timer rules           one CallLater per timer rule, period = the rule's minutes
-//   kill/casualty rules   OnPlayerKilled, only when such a rule exists
+//   kill/casualty rules   OnPlayerKilled, only when such a rule exists (the same call tells a
+//                         player who dies while the side holds a wave)
 //   game mode events      CRF_GamemodeEvents.GetOnEvent()
 //   leader request        one RPC per call (COA_PlayerRplToAuthorityManager.RequestLeaderRespawnWave)
 //
@@ -524,7 +525,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	{
 		super.OnPlayerKilled(instigatorContextData);
 
-		if (!m_bHasKillRules || !IsLive())
+		if (!IsLive())
 			return;
 
 		int victimId = instigatorContextData.GetVictimPlayerID();
@@ -541,6 +542,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			return;
 
 		m_mLastCountedVictim.Set(victimId, victim);
+		TellDead(victimId, victimSide);
+
+		if (!m_bHasKillRules)
+			return;
 
 		foreach (CRF_LeaderRespawnWaveRule rule : m_aRules)
 		{
@@ -645,9 +650,35 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		string text = string.Format("No leader is up to call it. Your side holds %1.", m_aWavesHeld[side]);
 		int holder = GetHolder(side);
 		if (holder > 0)
-			text = string.Format("%1 has a respawn wave to call in. Your side holds %2.", PlayerLabel(holder), m_aWavesHeld[side]);
+			text = string.Format("%1 has a reinforcement wave to call in. Your side holds %2.", PlayerLabel(holder), m_aWavesHeld[side]);
 
-		Announce(side, "REINFORCEMENTS AVAILABLE", text);
+		Announce(side, "REINFORCEMENTS AVAILABLE", text, DeadText(holder));
+	}
+
+	//! What a dead player is told while their side holds a wave
+	protected string DeadText(int holder)
+	{
+		if (holder <= 0)
+			return "Your side holds a reinforcement wave, but nobody is up to call it yet.";
+
+		return string.Format("%1 has a reinforcement wave available. You will respawn when they call it in.", PlayerLabel(holder));
+	}
+
+	//! A player who dies while their side holds a wave learns that a call brings them back
+	protected void TellDead(int playerId, int side)
+	{
+		if (IsSideEnabled(side) && m_aWavesHeld[side] > 0)
+			Tell(playerId, "REINFORCEMENTS AVAILABLE", DeadText(GetHolder(side)));
+	}
+
+	//! Banner and hint to one player
+	protected void Tell(int playerId, string title, string message)
+	{
+		CRF_RadioTransmissionEvents.PopupToPlayer(playerId, title, message, 8);
+
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.SendHint(string.Format("[Reinforcement wave] %1", message), playerId);
 	}
 
 	//! "Name (ROLE)" of a slotted player
@@ -713,15 +744,15 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 			if (holder <= 0)
 			{
-				Announce(side, "REINFORCEMENT WAVE", string.Format("%1No leader is up to call the respawn wave until one is revived or respawns. Your side holds %2.", why, m_aWavesHeld[side]));
+				Announce(side, "REINFORCEMENT WAVE", string.Format("%1No leader is up to call the reinforcement wave until one is revived or respawns. Your side holds %2.", why, m_aWavesHeld[side]));
 				continue;
 			}
 
-			Announce(side, "REINFORCEMENT WAVE", string.Format("%1%2 now holds the respawn wave. Your side holds %3.", why, PlayerLabel(holder), m_aWavesHeld[side]));
+			Announce(side, "REINFORCEMENT WAVE", string.Format("%1%2 now holds the reinforcement wave. Your side holds %3.", why, PlayerLabel(holder), m_aWavesHeld[side]));
 
 			COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 			if (broadcastManager)
-				broadcastManager.SendHint(string.Format("[Reinforcement wave] %1You now hold the respawn wave. Your side holds %2. Open the radial menu > Support to call it.", why, m_aWavesHeld[side]), holder);
+				broadcastManager.SendHint(string.Format("[Reinforcement wave] %1You now hold the reinforcement wave. Your side holds %2. Open the radial menu > Command to call it.", why, m_aWavesHeld[side]), holder);
 		}
 	}
 
@@ -757,9 +788,35 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 	//! To every player slotted on the side, dead or alive: the popup goes to each of them by slot,
 	//! the hint to every client whose own faction is the side
-	protected void Announce(int side, string title, string message)
+	//! deadMessage: what the side's dead players (dead and waiting, not unconscious) get in its place
+	protected void Announce(int side, string title, string message, string deadMessage = "")
 	{
 		Print(string.Format("%1 To %2: %3: %4", LOG, SIDES[side], title, message), LogLevel.NORMAL);
+
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!deadMessage.IsEmpty() && slottingManager)
+		{
+			int dead;
+			foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
+			{
+				int playerId = slotData.GetSlotCurrentPlayerId();
+				if (playerId <= 0 || slotData.GetSlotFactionKey() != SIDES[side])
+					continue;
+
+				if (slottingManager.IsPlayerConsideredDead(playerId))
+				{
+					Tell(playerId, title, deadMessage);
+					dead++;
+				}
+				else
+				{
+					Tell(playerId, title, message);
+				}
+			}
+
+			Print(string.Format("%1 %2 dead players of %3 were told: %4", LOG, dead, SIDES[side], deadMessage), LogLevel.NORMAL);
+			return;
+		}
 
 		CRF_RadioTransmissionEvents.PopupToFaction(SIDES[side], title, message, 8);
 
@@ -806,7 +863,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			case CRF_ELeaderRespawnWaveState.READY: return "Reinforcement wave not called: the round is not live.";
 		}
 
-		return "Reinforcement wave not called: you are not the leader who holds your side's waves right now.";
+		return "Reinforcement wave not called: you do not hold your side's waves right now.";
 	}
 
 	//===================================================================================

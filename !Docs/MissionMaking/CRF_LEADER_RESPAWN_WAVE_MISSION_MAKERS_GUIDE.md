@@ -17,16 +17,17 @@ That is all for a basic mission. The settings and rules below are optional.
 
 ## What players see
 
-- **The leader:** in the player radial menu, under **Support**, the entry `Call Reinforcement wave (2)`. The number is the waves the side holds. Choosing it asks for confirmation, then the wave runs.
+- **The leader:** in the player radial menu, in its own **Command** category, the entry `Call Reinforcement wave (2)`. The number is the waves the side holds. Choosing it asks for confirmation, then the wave runs.
 - **When the leader cannot call:** the entry stays but says why, for example `Reinforcement wave: none held` or `Reinforcement wave (2): ready in 45 s`. Choosing it does nothing.
 - **Everyone else:** no entry. Every player slotted on the side, dead or alive, gets a message when the side gains a wave, naming the leader who can call it (`REINFORCEMENTS AVAILABLE`), and another when it is called, naming who called it (`REINFORCEMENTS CALLED IN`).
+- **Dead players:** when the side gains a wave, players who are dead and waiting get their own text in place of the standard one: `<leader> has a reinforcement wave available. You will respawn when they call it in.` With nobody up to call it: `Your side holds a reinforcement wave, but nobody is up to call it yet.` A player who dies while the side already holds a wave gets the same message on death. Unconscious players count as alive here.
 - **Admins:** each called wave is in the admin log.
 
 ## Who the leader is
 
 On each side, the leader is the highest-ranking player who is **up** (alive, conscious and connected) and whose slot role is ticked in **Who Can Call**. Rank is the order of the role list (Company Commander first). Two players in the same role: the one higher up the slot list.
 
-When that player dies, goes unconscious or disconnects, the next player in a ticked role who is up takes over. The wave goes back to the higher leader as soon as they are revived, respawn or reconnect. While the side holds a wave, each change is announced once: the new holder gets a personal message (`You now hold the respawn wave. ... Open the radial menu > Support to call it.`) and the whole side is told who holds it now. When no player in a ticked role is up, the highest-ranking player on the side who is up holds the wave, whatever their role (role order first, then slot order), until a leader is revived, respawns or reconnects. Untick **Pass Down** to keep it with the top leader only; then nobody can call a wave while that leader is down, and the side is told so.
+When that player dies, goes unconscious or disconnects, the next player in a ticked role who is up takes over. The wave goes back to the higher leader as soon as they are revived, respawn or reconnect. While the side holds a wave, each change is announced once: the new holder gets a personal message (`You now hold the reinforcement wave. ... Open the radial menu > Command to call it.`) and the whole side is told who holds it now. When no player in a ticked role is up, the highest-ranking player on the side who is up holds the wave, whatever their role (role order first, then slot order), until a leader is revived, respawns or reconnects. Untick **Pass Down** to keep it with the top leader only; then nobody can call a wave while that leader is down, and the side is told so.
 
 A side with nobody up cannot call a wave; its waves stay banked until someone is up again. With Pass Down off, the same goes for a side whose top leader is down. A rule with the result "Fire the wave immediately" still works for it.
 
