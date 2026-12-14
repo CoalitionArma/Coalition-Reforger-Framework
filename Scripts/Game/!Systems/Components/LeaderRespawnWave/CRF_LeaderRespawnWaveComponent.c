@@ -222,12 +222,15 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	[RplProp()]
 	protected ref array<int> m_aCooldownEnd = {0, 0, 0, 0};		//!< seconds after m_RoundLiveTime
 	[RplProp()]
+	protected ref array<int> m_aHolder = {0, 0, 0, 0};			//!< player ID of each side's holder, kept by the server
+	[RplProp()]
 	protected WorldTimestamp m_RoundLiveTime;					//!< server clock when the round went live
 
 	// Server
 	protected bool m_bRunning;
 	protected bool m_bOff;					//!< switched itself off (unsupported game mode, broken mission setup)
 	protected bool m_bHasKillRules;
+	protected bool m_bHolderCheckQueued;
 	protected Faction m_aFactions[4];
 	protected ref map<int, IEntity> m_mLastCountedVictim = new map<int, IEntity>();
 
@@ -308,6 +311,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		{
 			GetGame().GetCallqueue().Remove(WaitForRoundLive);
 			GetGame().GetCallqueue().Remove(OnTimerRule);
+			GetGame().GetCallqueue().Remove(RefreshHolders);
 		}
 
 		CRF_GamemodeEvents.GetOnEvent().Remove(OnGamemodeEvent);
@@ -442,6 +446,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 				m_aWavesHeld[side] = Math.Min(startingWaves, m_iMaxWaves);
 		}
 
+		RefreshHolders(false);
 		Replication.BumpMe();
 		WarnIfLobbyRespawnOn();
 
@@ -637,17 +642,103 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	protected void AnnounceAvailable(int side)
 	{
 		// Name the leader in charge, so the side knows who to ask
-		string text = string.Format("No leader is alive to call it. Your side holds %1.", m_aWavesHeld[side]);
+		string text = string.Format("No leader is up to call it. Your side holds %1.", m_aWavesHeld[side]);
 		int holder = GetHolder(side);
-		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
-		if (holder > 0 && slottingManager && slottingManager.GetPlayerSlotData(holder))
-		{
-			string role = typename.EnumToString(COA_EGearRole, slottingManager.GetPlayerSlotData(holder).GetSlotRole());
-			role.Replace("_", " ");
-			text = string.Format("%1 (%2) has a respawn wave to call in. Your side holds %3.", GetGame().GetPlayerManager().GetPlayerName(holder), role, m_aWavesHeld[side]);
-		}
+		if (holder > 0)
+			text = string.Format("%1 has a respawn wave to call in. Your side holds %2.", PlayerLabel(holder), m_aWavesHeld[side]);
 
 		Announce(side, "RESPAWN WAVE AVAILABLE", text);
+	}
+
+	//! "Name (ROLE)" of a slotted player
+	protected string PlayerLabel(int playerId)
+	{
+		string label = GetGame().GetPlayerManager().GetPlayerName(playerId);
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager || !slottingManager.GetPlayerSlotData(playerId))
+			return label;
+
+		string role = typename.EnumToString(COA_EGearRole, slottingManager.GetPlayerSlotData(playerId).GetSlotRole());
+		role.Replace("_", " ");
+		return string.Format("%1 (%2)", label, role);
+	}
+
+	//===================================================================================
+	// SERVER: WHO HOLDS THE WAVES
+	//===================================================================================
+
+	//! Server: a leader may have gone down, come back, left or changed slot. Called from the hooks in
+	//! CRF_COA_LeaderRespawnWaveHolderHooks.c. Many calls in one moment (a death is several) make one check.
+	static void OnHolderMayHaveChanged()
+	{
+		if (!TakesOverAutoWaves() || s_Instance.m_bHolderCheckQueued)
+			return;
+
+		s_Instance.m_bHolderCheckQueued = true;
+		GetGame().GetCallqueue().CallLater(s_Instance.RefreshHolders, 500, false, true);
+	}
+
+	override void OnPlayerDisconnected(int playerId, KickCauseCode cause, int timeout)
+	{
+		super.OnPlayerDisconnected(playerId, cause, timeout);
+		OnHolderMayHaveChanged();
+	}
+
+	//! Server: works out each side's holder again. A new holder is told, and so is their side,
+	//! while the side holds a wave.
+	protected void RefreshHolders(bool tell = true)
+	{
+		m_bHolderCheckQueued = false;
+
+		for (int side = 0; side < 4; side++)
+		{
+			if (!IsSideEnabled(side))
+				continue;
+
+			int previous = m_aHolder[side];
+			int holder = ComputeHolder(side);
+			if (holder == previous)
+				continue;
+
+			m_aHolder[side] = holder;
+			Replication.BumpMe();
+
+			if (!tell || m_aWavesHeld[side] <= 0 || !IsLive())
+				continue;
+
+			// Why it moved, when the last holder is still slotted but down
+			string why;
+			if (previous > 0 && IsDown(previous))
+				why = PlayerLabel(previous) + " is down. ";
+
+			if (holder <= 0)
+			{
+				Announce(side, "RESPAWN WAVE", string.Format("%1No leader is up to call the respawn wave until one is revived or respawns. Your side holds %2.", why, m_aWavesHeld[side]));
+				continue;
+			}
+
+			Announce(side, "RESPAWN WAVE", string.Format("%1%2 now holds the respawn wave. Your side holds %3.", why, PlayerLabel(holder), m_aWavesHeld[side]));
+
+			COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+			if (broadcastManager)
+				broadcastManager.SendHint(string.Format("[Respawn wave] %1You now hold the respawn wave. Your side holds %2. Open the radial menu > Support to call it.", why, m_aWavesHeld[side]), holder);
+		}
+	}
+
+	protected bool IsConnected(int playerId)
+	{
+		return GetGame().GetPlayerManager().IsPlayerConnected(playerId);
+	}
+
+	//! Server: a slotted player who cannot lead right now: dead, unconscious or disconnected
+	protected bool IsDown(int playerId)
+	{
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager || slottingManager.IsPlayerConsideredDead(playerId) || !IsConnected(playerId))
+			return true;
+
+		ChimeraCharacter character = ChimeraCharacter.Cast(GetGame().GetPlayerManager().GetPlayerControlledEntity(playerId));
+		return character && character.GetCharacterController() && character.GetCharacterController().GetLifeState() != ECharacterLifeState.ALIVE;
 	}
 
 	protected void FireWave(int side, string title, string message, int callerId = -1)
@@ -715,7 +806,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			case CRF_ELeaderRespawnWaveState.READY: return "Respawn wave not called: the round is not live.";
 		}
 
-		return "Respawn wave not called: you are not the living leader who holds your side's waves.";
+		return "Respawn wave not called: you are not the leader who holds your side's waves right now.";
 	}
 
 	//===================================================================================
@@ -754,8 +845,18 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	}
 
 	//! Player ID of the leader who holds a side's waves right now, 0 when nobody does.
-	//! Runs on a leader's request and when a radial menu opens, never on a timer.
+	//! The server works it out on the spot. Clients read the server's value, because only the
+	//! server knows who is unconscious.
 	int GetHolder(int side)
+	{
+		if (Replication.IsServer())
+			return ComputeHolder(side);
+
+		return m_aHolder[side];
+	}
+
+	//! Server. Runs on a leader's request and after a leader's state changed, never on a timer.
+	protected int ComputeHolder(int side)
 	{
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		if (!slottingManager)
@@ -773,7 +874,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			roles.Insert(slotData.GetSlotRole());
 			slotIds.Insert(slotId);
 			playerIds.Insert(slotData.GetSlotCurrentPlayerId());
-			dead.Insert(slotData.GetIsDeadSlot());
+			dead.Insert(IsDown(slotData.GetSlotCurrentPlayerId()));	// down: dead, unconscious or disconnected
 		}
 
 		return PickHolder(roles, slotIds, playerIds, dead, m_iWhoCanCall, m_bPassDown);

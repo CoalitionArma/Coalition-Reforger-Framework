@@ -24,11 +24,11 @@ That is all for a basic mission. The settings and rules below are optional.
 
 ## Who the leader is
 
-On each side, the leader is the highest-ranking **living** player whose slot role is ticked in **Who Can Call**. Rank is the order of the role list (Company Commander first). Two players in the same role: the one higher up the slot list.
+On each side, the leader is the highest-ranking player who is **up** (alive, conscious and connected) and whose slot role is ticked in **Who Can Call**. Rank is the order of the role list (Company Commander first). Two players in the same role: the one higher up the slot list.
 
-When that player dies, the next living player in a ticked role takes over. They hand it back when the higher leader is alive again. Untick **Pass Down** to keep it with the top leader only; then nobody can call a wave while that leader is dead.
+When that player dies, goes unconscious or disconnects, the next player in a ticked role who is up takes over. The wave goes back to the higher leader as soon as they are revived, respawn or reconnect. While the side holds a wave, each change is announced once: the new holder gets a personal message (`You now hold the respawn wave. ... Open the radial menu > Support to call it.`) and the whole side is told who holds it now. Untick **Pass Down** to keep it with the top leader only; then nobody can call a wave while that leader is down, and the side is told so.
 
-A side with no living player in a ticked role cannot call a wave. A rule with the result "Fire the wave immediately" still works for it.
+A side with no player in a ticked role who is up cannot call a wave; its waves stay banked until a leader is up again. A rule with the result "Fire the wave immediately" still works for it.
 
 ## Settings
 
@@ -39,7 +39,7 @@ A side with no living player in a ticked role cannot call a wave. A rule with th
 | Max Waves | The most a side can hold. A wave earned at the maximum is lost. | `3` |
 | Cooldown | Seconds a side waits after a call before the next one. | `120` |
 | Who Can Call | Slot roles that can be the leader. | Company Commander, First Sergeant, Platoon Leader, Platoon Sergeant, Squad Lead |
-| Pass Down | The next living leader can call when the one above is dead. | on |
+| Pass Down | The next leader can call when the one above is dead, unconscious or disconnected. | on |
 | Rules | Extra ways to earn a wave. See below. | none |
 
 ## Rules
@@ -53,7 +53,7 @@ Each rule is one line: for this side, when this has happened this many times, do
 | Amount | How many, or minutes for a timer. | `1` |
 | Repeat | Once, or again every time the amount is reached. | Once |
 | Result | Give the leader one wave, or fire the wave immediately without the leader. | Give the leader one wave |
-| Name | For Custom event: the event name. For Task completed (Task Creator): the task's Task Label. | empty |
+| Name | For Custom event: the event name. For Task completed (Task Creator): the task's Task Label. The rule's row in the list then reads, for example, `BLUFOR: Custom FuelTruck`. | empty |
 
 | Event | Counts |
 |---|---|
@@ -137,6 +137,7 @@ To give a wave when something of your own happens in the mission, add the compon
 1. Place a trigger entity over the area (`SCR_BaseTriggerEntity` or one of its children). A new one does nothing until you set it up, so change these on the trigger, in this order:
    - **Trigger Shape Type:** `Sphere` (it starts on None).
    - **Sphere Radius:** the size of the area in metres, for example `50`.
+   - **Draw Shape:** appears once the shape is Sphere. Tick it to see the area as a red wire sphere in the editor.
    - **Trigger Activation Type:** `All changes` (it starts on None, which never fires).
    - **Periodic Queries:** ticked.
    - **Update Period:** `1` (seconds between checks; 1 or more keeps it cheap).
