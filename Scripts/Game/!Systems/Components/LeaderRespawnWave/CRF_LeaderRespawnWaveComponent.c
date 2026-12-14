@@ -862,6 +862,13 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		GetGame().GetCallqueue().CallLater(s_Instance.RefreshHolders, 500, false, true);
 	}
 
+	//! A leader who comes back takes the wave back
+	override void OnPlayerConnected(int playerId)
+	{
+		super.OnPlayerConnected(playerId);
+		OnHolderMayHaveChanged();
+	}
+
 	override void OnPlayerDisconnected(int playerId, KickCauseCode cause, int timeout)
 	{
 		super.OnPlayerDisconnected(playerId, cause, timeout);
