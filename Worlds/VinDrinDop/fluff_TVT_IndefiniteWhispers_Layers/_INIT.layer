@@ -1,18 +1,23 @@
+SCR_AIWorld : "{A6D677263435B871}Prefabs/AI/VDD_AIWorld.et" {
+ coords 1775.105 32.885 2867.369
+}
 COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
  components {
-  CVON_VONGameModeComponent "{6624E607CC6D4CC8}" {
-   m_bUseBabbel 1
-  }
   SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
+   m_iStartingHours 2
    m_bRandomStartingWeather 0
    m_aStartingWeatherAndTime {
     SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
      m_sWeatherPresetName "Clear"
-     m_iStartingHour 18
+     m_iStartingHour 2
      m_iStartingMinutes 0
     }
    }
    m_bRandomWeatherChanges 0
+   m_bDateOverride 1
+   m_iDay 6
+   m_iMonth 4
+   m_iYear 1971
   }
  }
  coords 0 0 0
@@ -27,12 +32,92 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_bUseSafestartTimeLimit 0
  m_iSafestartTimeLimit 0
  m_bUseCVON 1
+ m_aMissionDescriptors {
+  COA_MissionDescriptor "{6B1CFC9BBAE0EA50}" {
+   m_sTitle "Mission: Situation"
+   m_sTextData "ARVN forces were recently overrun by the PAVN at Hill 742. With the PAVN still hot on their tail, the ARVN platoon makes a panicked retreat back to friendly lines 2 klicks north. Meanwhile VC forces lurk in the jungle looking to ensure that doesn't happen."\
+   ""\
+   "BLUFOR Composition: Infantry"\
+   "BLUFOR Assets: MMG"\
+   ""\
+   "OPFOR Composition: Infantry"\
+   "OPFOR Assets: None"\
+   ""\
+   "INDFOR Composition: Guerilla Infantry"\
+   "INDFOR Assets: Combat Engineers"\
+   ""\
+   "Date: 4/6/1971"\
+   "Time: 0200"\
+   "Weather: Clear, gibbous moon"
+   m_aFactionKeys {
+   }
+   m_bShowForAnyFaction 1
+  }
+  COA_MissionDescriptor "{6B1CFC9BBAFA2CA1}" {
+   m_sTitle "BLUFOR Briefing"
+   m_sTextData "MISSION"\
+   "Get at least 50% of your platoon back to friendly lines 2 klicks north, marked on map. "\
+   ""\
+   "INTENT"\
+   "Conduct a fighting retreat to reach friendly lines, planning your movements carefully and exercising both aggression and stealth as needed to accomplish the mission."\
+   ""\
+   "INTEL"\
+   "VC forces are known to operate along the retreat path. With all the fighting they will be out tonight. Expect resistance in the path of your retreat, and possibly traps and mines."\
+   "The friendly defense line will also be a challenge to cross. Parts of it are mined and/or covered in barbed wire and defenses. Find a path through or create one."
+   m_aFactionKeys {
+    "BLUFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1CFC9BBAFA216A}" {
+   m_sTitle "OPFOR Briefing"
+   m_sTextData "MISSION"\
+   "Destroy at least 50% of the ARVN platoon before they reach their friendly lines 2 klicks north. "\
+   ""\
+   "INTENT"\
+   "Pursue ARVN forces as they conduct a fighting retreat. Force them to move quickly and make mistakes. You have a single respawn wave triggerable by the platoon leader, however they will respawn at your spawn."\
+   ""\
+   "INTEL"\
+   "Friendly VC forces are operating in the AO, though we have no way to contact them. Check fire. It is known that they have planted minefields in the AO, but we don't have knowledge of where they are. A recent trend of theirs has been flare mines, so watch the skies. It's just as possible for our forces to walk into these minefields as ARVN though so be cautious."
+   m_aFactionKeys {
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1CFC9BBAFA208E}" {
+   m_sTitle "INDFOR Briefing"
+   m_sTextData "MISSION"\
+   "Assist the PAVN forces with destroying at least 50% of the ARVN platoon. "\
+   ""\
+   "INTENT"\
+   "Plant mines and patrol to try and catch ARVN escaping. Delay them to allow PAVN to catch up with them and deal the killing blow. You don't have comms with PAVN. Always check fire. "\
+   ""\
+   "INTEL"\
+   "Flare minefields are marked on your map, watch the skies for the red flares they will create if triggered. PAVN doesn't know where these minefields are though, it is possible they set them off as well."\
+   "The earlier you hit ARVN, the easier it makes it for PAVN to catch up, but doing so is a gamble. If you attack early and fail, you could give ARVN a straight shot to friendly lines."
+   m_aFactionKeys {
+    "INDFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1CFC9BBAFA264E}" {
+   m_sTitle "Administration"
+   m_sTextData "Mission objective for BLUFOR is for 50% of the BLUFOR platoon to survive making it to their friendly lines, based on their numbers at mission start."\
+   "OPFOR is the only side with respawns, with one respawn wave triggered by their platoon leader."
+   m_aFactionKeys {
+    "BLUFOR"
+    "OPFOR"
+    "INDFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+ }
  m_iFactionOneRatio 3
  m_iFactionTwoRatio 2
  m_sFactionOneKey "BLU"
  m_sFactionTwoKey "OPF"
  m_BLUFORSlots {
-  COA_SlottingGroup "{6B1C2BE9D5E7D7E4}" {
+  COA_SlottingGroup "{6B1CFC9CFB826684}" {
    m_sCallsign "1PLT"
    m_FlagType SIGNAL
    m_aSlots {
@@ -47,7 +132,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7AC8F}" {
+  COA_SlottingGroup "{6B1CFC9CFB81AE35}" {
    m_sCallsign "1-1"
    m_FlagType INFANTRY
    m_aSlots {
@@ -63,7 +148,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7A22B}" {
+  COA_SlottingGroup "{6B1CFC9CFB81ACC3}" {
    m_sCallsign "1-2"
    m_FlagType INFANTRY
    m_aSlots {
@@ -79,7 +164,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7A2C0}" {
+  COA_SlottingGroup "{6B1CFC9CFB81A27E}" {
    m_sCallsign "1-3"
    m_FlagType INFANTRY
    m_aSlots {
@@ -95,19 +180,23 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7A1E4}" {
+  COA_SlottingGroup "{6B1CFC9CFB81A725}" {
    m_sCallsign "1-4"
    m_FlagType INFANTRY
    m_aSlots {
     SQUAD_LEAD
     RADIO_TELEPHONE_OPERATOR
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    TEAM_LEAD
     GRENADIER
+    RIFLEMAN
     RIFLEMAN
    }
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7A704}" {
+  COA_SlottingGroup "{6B1CFC9CFB81A612}" {
    m_sCallsign "MMG"
    m_FlagType MACHINEGUN
    m_aSlots {
@@ -123,7 +212,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
  }
  m_OPFORSlots {
-  COA_SlottingGroup "{6B1C2BE9D5E7A476}" {
+  COA_SlottingGroup "{6B1CFC9CFB81A4A1}" {
    m_sCallsign "1PLT"
    m_FlagType SIGNAL
    m_aSlots {
@@ -135,7 +224,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7BB11}" {
+  COA_SlottingGroup "{6B1CFC9CFB81B977}" {
    m_sCallsign "1-1"
    m_FlagType INFANTRY
    m_aSlots {
@@ -152,7 +241,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7BA15}" {
+  COA_SlottingGroup "{6B1CFC9CFB81B8F3}" {
    m_sCallsign "1-2"
    m_FlagType INFANTRY
    m_aSlots {
@@ -169,25 +258,8 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7B872}" {
+  COA_SlottingGroup "{6B1CFC9CFB81BE07}" {
    m_sCallsign "1-3"
-   m_FlagType INFANTRY
-   m_aSlots {
-    SQUAD_LEAD
-    AUTOMATIC_RIFLEMAN
-    ASSISTANT_AUTOMATIC_RIFLEMAN
-    TEAM_LEAD
-    RIFLEMAN_ANTITANK
-    GRENADIER
-    TEAM_LEAD
-    RIFLEMAN
-    RIFLEMAN
-   }
-   m_eRespawnPoolType PER_SLOT
-   m_iGroupRespawns -1
-  }
-  COA_SlottingGroup "{6B1C2BE9D5E7BFE5}" {
-   m_sCallsign "1-4"
    m_FlagType INFANTRY
    m_aSlots {
     SQUAD_LEAD
@@ -205,7 +277,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
  }
  m_INDFORSlots {
-  COA_SlottingGroup "{6B1C2BE9D5E7BD15}" {
+  COA_SlottingGroup "{6B1CFC9CFB81BC4A}" {
    m_sCallsign "Cell 1"
    m_FlagType INFANTRY
    m_aSlots {
@@ -216,7 +288,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_eRespawnPoolType PER_SLOT
    m_iGroupRespawns -1
   }
-  COA_SlottingGroup "{6B1C2BE9D5E7BC10}" {
+  COA_SlottingGroup "{6B1CFC9CFB81B156}" {
    m_sCallsign "Cell 2"
    m_FlagType INFANTRY
    m_aSlots {
@@ -232,7 +304,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_iOPFORTickets 0
  m_iINDFORTickets 0
  m_iCIVTickets 0
- m_fMissionTimeScale 1
+ m_fMissionTimeScale 4
  m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
   m_rGearScript "{C88EF6D0631C15C0}Configs/Gearscripts/Custom/fluff/COA_GS_Vietnam_ARVN_Night_fluff.conf"
   m_bEnableBFT 0

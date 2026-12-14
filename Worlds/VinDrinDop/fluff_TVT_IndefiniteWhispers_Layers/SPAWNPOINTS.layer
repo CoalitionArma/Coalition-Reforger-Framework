@@ -346,6 +346,173 @@ COA_StaticSpawnPoint BLUFOR_Spawn1 : "{62865C82AB534D91}PrefabsMissionMaking/Spa
  }
  coords 2586.47 132.276 2511.146
 }
+COA_ForwardDeployBorder : "{85AD1A3A28F1CC62}PrefabsMissionMaking/GameBorders/ForwardDeploy/INDFOR_ForardDeployZone.et" {
+ coords 1514.328 112.827 2835.583
+ Points {
+  ShapePoint "{6B1CFC94F3EEFAF1}" {
+   Position -28.355 -113.452 8.305
+  }
+  ShapePoint "{6B1CFC94FF5F9F5F}" {
+   Position 32.438 -112.662 226.958
+  }
+  ShapePoint "{6B1CFC94FDC012C7}" {
+   Position -87.756 -110.298 242.314
+  }
+  ShapePoint "{6B1CFC94F8D5D850}" {
+   Position -149.448 -105.877 380.985
+  }
+  ShapePoint "{6B1CFC94E7547440}" {
+   Position -133.6 -71.284 628.091
+  }
+  ShapePoint "{6B1CFC94E59E6F59}" {
+   Position -111.439 -68.115 787.661
+  }
+  ShapePoint "{6B1CFC94E39D2062}" {
+   Position -103.935 -87.203 894.099
+  }
+  ShapePoint "{6B1CFC94EDE6AE3E}" {
+   Position -81.245 -96.059 907.116
+  }
+  ShapePoint "{6B1CFC94EAA519C9}" {
+   Position -67.116 -112.765 947.328
+  }
+  ShapePoint "{6B1CFC94E90ED67D}" {
+   Position -82.907 -98.276 963.41
+  }
+  ShapePoint "{6B1CFC94E9EBAB39}" {
+   Position -107.252 -97.365 998.339
+  }
+  ShapePoint "{6B1CFC94D77549E4}" {
+   Position -115.669 -51.68 1100.82
+  }
+  ShapePoint "{6B1CFC94D23C1F0C}" {
+   Position -222.387 -109.736 1196.325
+  }
+  ShapePoint "{6B1CFC94D12C04EB}" {
+   Position -238.249 -111.906 1271.225
+  }
+  ShapePoint "{6B1CFC94DC5078B9}" {
+   Position -223.654 -112.006 1283.278
+  }
+  ShapePoint "{6B1CFC94DD3D9261}" {
+   Position -210.602 -112.031 1281.94
+  }
+  ShapePoint "{6B1CFC94DA3BF306}" {
+   Position -191.174 -112.072 1263.673
+  }
+  ShapePoint "{6B1CFC94DB7334FD}" {
+   Position -176.928 -112.063 1259.519
+  }
+  ShapePoint "{6B1CFC94D8724C1C}" {
+   Position -157.226 -112.018 1269.468
+  }
+  ShapePoint "{6B1CFC94C604D14E}" {
+   Position -138.35 -112 1281.883
+  }
+  ShapePoint "{6B1CFC94C54D8B3A}" {
+   Position -120.479 -112.046 1276.31
+  }
+  ShapePoint "{6B1CFC94C5CF0F7A}" {
+   Position -103.651 -112.042 1268.673
+  }
+  ShapePoint "{6B1CFC94C3FD7E65}" {
+   Position -44.078 -112.002 1295.431
+  }
+  ShapePoint "{6B1CFC94C18CBA79}" {
+   Position -0.951 -112.013 1286.385
+  }
+  ShapePoint "{6B1CFC94CE44F6F1}" {
+   Position 24.64 -112.084 1282.174
+  }
+  ShapePoint "{6B1CFC94CD16F898}" {
+   Position 220.634 -114.647 1281.604
+  }
+  ShapePoint "{6B1CFC94CA763A5A}" {
+   Position 238.23 -112.599 1282.298
+  }
+  ShapePoint "{6B1CFC94CBC49DDC}" {
+   Position 249.363 -112.904 1275.084
+  }
+  ShapePoint "{6B1CFC94C99B5811}" {
+   Position 295.203 -113.245 1256.797
+  }
+  ShapePoint "{6B1CFC94B6E0E0CC}" {
+   Position 313.137 -112.983 1253.508
+  }
+  ShapePoint "{6B1CFC94B4673FAB}" {
+   Position 345.704 -113.044 1251.388
+  }
+  ShapePoint "{6B1CFC94B5D01C38}" {
+   Position 375.207 -113.799 1216.071
+  }
+  ShapePoint "{6B1CFC94B3F24E1F}" {
+   Position 387.397 -113.658 1184.705
+  }
+  ShapePoint "{6B1CFC94BED0E5A4}" {
+   Position 448.807 -113.299 913.231
+  }
+  ShapePoint "{6B1CFC94BA05D3D7}" {
+   Position 589.639 -113.284 387.752
+  }
+  ShapePoint "{6B1CFC94BB9A3488}" {
+   Position 670.446 -113.368 239.149
+  }
+  ShapePoint "{6B1CFC94A6992A1C}" {
+   Position 538.728 -106.693 80.346
+  }
+  ShapePoint "{6B1CFC94A4B40E5F}" {
+   Position 513.353 -92.544 53.917
+  }
+  ShapePoint "{6B1CFC94A2587A1F}" {
+   Position 493.163 -83.212 23.693
+  }
+  ShapePoint "{6B1CFC94A133D38C}" {
+   Position 488.178 -72.638 -4.272
+  }
+  ShapePoint "{6B1CFC94AE959DAB}" {
+   Position 481.8 -72.214 -42.877
+  }
+  ShapePoint "{6B1CFC94AD24F16B}" {
+   Position 472.383 -65.879 -90.349
+  }
+  ShapePoint "{6B1CFC9497808B5C}" {
+   Position 434.636 -67.747 -86.35
+  }
+  ShapePoint "{6B1CFC949463AD95}" {
+   Position 396.234 -70.563 -103.494
+  }
+  ShapePoint "{6B1CFC9495FA0A40}" {
+   Position 380.682 -72.74 -157.988
+  }
+  ShapePoint "{6B1CFC9493BE7961}" {
+   Position 379.039 -73.744 -242.512
+  }
+  ShapePoint "{6B1CFC949EB0139C}" {
+   Position 237.852 -62.904 -230.926
+  }
+  ShapePoint "{6B1CFC949D58B50E}" {
+   Position 123.764 -81.025 -234.252
+  }
+  ShapePoint "{6B1CFC9486BAEAAB}" {
+   Position 105.429 -80.972 -195.323
+  }
+  ShapePoint "{6B1CFC9484B61279}" {
+   Position 74.031 -80.41 -158.417
+  }
+  ShapePoint "{6B1CFC948206155B}" {
+   Position 74.879 -80.342 -141.772
+  }
+  ShapePoint "{6B1CFC9482E501FF}" {
+   Position 89.139 -82.647 -113.731
+  }
+  ShapePoint "{6B1CFC948E4099D0}" {
+   Position 128.545 -82.735 -59.022
+  }
+  ShapePoint "{6B1CFC948FF63CFE}" {
+   Position 139.229 -83.31 -38.036
+  }
+ }
+}
 COA_SafestartBorder : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
  coords 2621.509 133.805 2500.488
  Points {
