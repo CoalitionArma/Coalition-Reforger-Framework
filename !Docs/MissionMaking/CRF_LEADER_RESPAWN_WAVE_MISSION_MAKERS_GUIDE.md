@@ -38,7 +38,7 @@ A side with nobody up cannot call a wave; its waves stay banked until someone is
 | Sides | Sides that can hold and call waves. Untick a side to leave it out completely. | all four |
 | Start Waves | Waves each side holds when the round goes live (safe start ends). `-1` is automatic: 1 wave, or 0 on a game mode that respawns automatically (see below). `0` or more is used as typed. | `-1` |
 | Max Waves | The most a side can hold. A wave earned at the maximum is lost. | `3` |
-| Cooldown | Seconds a side waits after a call before the next one. Never less than 3, so a double click cannot spend two waves. | `120` |
+| Cooldown | Seconds a side waits after a call before the next one. Never less than 3, so a double click cannot spend two waves. The wait is counted in whole seconds and never ends early, so it can run up to 1 second longer (a Cooldown of `0` is 3 to 4 seconds). | `120` |
 | Who Can Call | Slot roles that can be the leader. | Company Commander, First Sergeant, Platoon Leader, Platoon Sergeant, Squad Lead |
 | Pass Down | The next leader can call when the one above is dead, unconscious or disconnected. With no leader up, the highest-ranking player who is up can call. | on |
 | Rules | Extra ways to earn a wave. See below. | none |
@@ -202,6 +202,8 @@ Every other CRF game mode works without changes: Cache Hunt, Capture The Flag, D
 ## Limits
 
 - **Four sides only.** BLUFOR, OPFOR, INDFOR and CIV.
+- **A side with no slots in the mission holds no waves.** It gets none at the start, from a rule or from the game mode.
+- **Tickets:** with team tickets on, a wave uses one ticket per dead player like any Lobby respawn. If a wave brings back more dead than the side has tickets, they all come back and the side is left with 0 tickets, not unlimited.
 - **Waves gained in the same moment are announced once**, with the total the side then holds.
 - **After the round ends** no wave is given, announced or called.
 - **The radial menu shows the state at the moment it opens.** A cooldown shown there does not count down while the menu is open.

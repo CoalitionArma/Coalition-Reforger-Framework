@@ -194,7 +194,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	[Attribute("3", UIWidgets.EditBox, "The most waves a side can hold. A wave earned while the side is at this number is lost.", params: "1 100 1", category: "Leader Respawn Wave")]
 	protected int m_iMaxWaves;
 
-	[Attribute("120", UIWidgets.EditBox, "Seconds a side must wait after calling a wave before it can call the next one.", params: "0 3600 1", category: "Leader Respawn Wave")]
+	[Attribute("120", UIWidgets.EditBox, "Seconds a side must wait after calling a wave before it can call the next one. Never less than 3. Counted in whole seconds, so the wait can run up to 1 second longer.", params: "0 3600 1", category: "Leader Respawn Wave")]
 	protected int m_iCooldown;
 
 	[Attribute("143", UIWidgets.Flags, "Slot roles that can be the leader who calls the wave. On each side the highest ticked role on this list with a living player is the leader (the list is in rank order; two players in the same role: the one higher up the slot list).", enums: {ParamEnum("Company Commander", "1"), ParamEnum("First Sergeant", "2"), ParamEnum("Platoon Leader", "4"), ParamEnum("Platoon Sergeant", "8"), ParamEnum("Medical Officer", "16"), ParamEnum("Forward Observer", "32"), ParamEnum("JTAC", "64"), ParamEnum("Squad Lead", "128"), ParamEnum("Vehicle Lead", "256"), ParamEnum("Indirect Lead", "512"), ParamEnum("Logi Lead", "1024")}, category: "Leader Respawn Wave - Who Can Call")]
@@ -452,7 +452,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			if (factionManager)
 				m_aFactions[side] = factionManager.GetFactionByKey(SIDES[side]);
 
-			if (IsSideEnabled(side))
+			if (IsSideEnabled(side) && HasSlots(side))
 				m_aWavesHeld[side] = Math.Min(startingWaves, m_iMaxWaves);
 		}
 
@@ -664,10 +664,27 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		}
 	}
 
+	//! A side the mission has no slots for holds no waves: nobody could ever call or use them
+	protected bool HasSlots(int side)
+	{
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager)
+			return false;
+
+		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
+		{
+			if (slotData.GetSlotFactionKey() == SIDES[side])
+				return true;
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void GiveWave(int side)
 	{
 		// Nothing once the round is over: a game mode's automatic respawn can still come in then
-		if (side < 0 || !IsLive() || !IsSideEnabled(side) || m_aWavesHeld[side] >= m_iMaxWaves)
+		if (side < 0 || !IsLive() || !IsSideEnabled(side) || m_aWavesHeld[side] >= m_iMaxWaves || !HasSlots(side))
 			return;
 
 		m_aWavesHeld[side] = m_aWavesHeld[side] + 1;
@@ -907,7 +924,14 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 		// Told first, while the dead still count as dead: they get the hint, not the banner
 		Announce(side, title, message);
+
+		// The Lobby takes one ticket per dead player without checking the pool covers them all: 1 ticket and
+		// 2 dead ends at -1, which it reads as unlimited. A pool that a wave empties stays empty.
+		int ticketsBefore = respawnManager.GetFactionTickets(SIDES[side]);
 		respawnManager.RespawnSide(SIDES[side]);
+		int ticketsAfter = respawnManager.GetFactionTickets(SIDES[side]);
+		if (ticketsBefore > 0 && ticketsAfter < 0)
+			respawnManager.AddTicket(SIDES[side], -ticketsAfter, true);
 
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (broadcastManager)
@@ -1076,6 +1100,20 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			slotIds.Insert(slotId);
 			playerIds.Insert(slotData.GetSlotCurrentPlayerId());
 			dead.Insert(IsDown(slotData.GetSlotCurrentPlayerId(), slotData));	// down: dead, unconscious or disconnected
+		}
+
+		// A player the Lobby has in two slots is down in both when down in one
+		set<int> down = new set<int>();
+		foreach (int i, bool isDead : dead)
+		{
+			if (isDead)
+				down.Insert(playerIds[i]);
+		}
+
+		foreach (int j, int playerId : playerIds)
+		{
+			if (down.Contains(playerId))
+				dead[j] = true;
 		}
 
 		return PickHolder(roles, slotIds, playerIds, dead, m_iWhoCanCall, m_bPassDown);
