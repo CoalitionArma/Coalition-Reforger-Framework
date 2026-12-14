@@ -88,7 +88,9 @@ Some game modes bring both sides' dead back by themselves at set moments. With t
 
 - **A side you untick in Sides keeps the automatic respawn.**
 - **Cache Hunt gives the waves whatever its "Respawn On Cache Destroyed" box says.**
-- **Seizing objective missions start with 1 wave, not 0.** Set Start Waves to `0` if you want none.
+- **Seizing objective missions start with 1 wave, not 0.** So does a mission whose timed respawn component is not on the `COA_Lobby` entity. Set Start Waves to `0` if you want none.
+- **Cache Hunt with "respawn on cache destroyed" off:** sides ticked in Sides still get a wave per cache. A side you untick gets nothing, as without the component.
+- **A rule for one side replaces the built-in wave for that side only.** The other side still gets its wave from the game mode.
 - **To start with a wave anyway,** set Start Waves to `1`.
 
 To change what the moment gives, add your own rule with that mode's event (Cache destroyed (Cache Hunt), Zone cleared (Rush), Objective fallen (Objective Chain)). As soon as one such rule exists, your rules replace the built-in wave. For example, a single rule with Side `BLUFOR`, Event Cache destroyed (Cache Hunt), Amount `1`, Repeat "Every time", gives only BLUFOR a wave per cache and the other side nothing.

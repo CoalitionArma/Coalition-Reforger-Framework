@@ -4,6 +4,7 @@ modded class COA_UtilityRadialActions
 {
 	protected ref SCR_SelectionMenuEntry m_LeaderRespawnWave;
 	protected string m_sLeaderRespawnWaveBlocked;	//!< why the entry does nothing right now, empty when it works
+	protected int m_iLeaderRespawnWaveSide = -1;	//!< the side the open confirmation is for
 
 	//------------------------------------------------------------------------------------------------
 	override void OnPostInit(IEntity owner)
@@ -78,10 +79,13 @@ modded class COA_UtilityRadialActions
 
 		dialog.SetTitle("Call Reinforcement wave");
 		// A wave also brings back the side's destroyed vehicles, so a call with nobody dead still works
-		int side;
+		int side = -1;
 		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
 		if (leaderWaves)
 			leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side);
+
+		// The server refuses the call if the caller has changed side by the time they confirm
+		m_iLeaderRespawnWaveSide = side;
 
 		if (leaderWaves && side >= 0 && leaderWaves.CountDead(side) == 0)
 			dialog.SetMessage("Nobody on your side is dead right now. Calling now only brings back destroyed vehicles and still uses one of your side's waves. Call anyway?");
@@ -95,7 +99,7 @@ modded class COA_UtilityRadialActions
 	{
 		COA_PlayerRplToAuthorityManager authorityManager = COA_PlayerRplToAuthorityManager.GetInstance();
 		if (authorityManager)
-			authorityManager.RequestLeaderRespawnWave();
+			authorityManager.RequestLeaderRespawnWave(m_iLeaderRespawnWaveSide);
 	}
 }
 

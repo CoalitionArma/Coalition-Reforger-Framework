@@ -1200,8 +1200,9 @@ class CRF_CacheHuntGamemodeManager: SCR_BaseGameModeComponent
 		if (!respawnManager)
 			return;
 
-		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_AttackingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED);
-		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_DefendingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED);
+		// A side the wave component leaves out respawns only when this mode's own setting says so
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_AttackingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED, m_bRespawnOnCacheDestroyed);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_DefendingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED, m_bRespawnOnCacheDestroyed);
 	}
 
 	//===================================================================================

@@ -59,6 +59,10 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 		if (m_DamageManager)
 			m_DamageManager.GetOnDamageStateChanged().Remove(OnDamageStateChanged);
 
+		SCR_BaseTriggerEntity trigger = SCR_BaseTriggerEntity.Cast(owner);
+		if (trigger)
+			trigger.GetOnActivate().Remove(OnTriggerActivate);
+
 		super.OnDelete(owner);
 	}
 
