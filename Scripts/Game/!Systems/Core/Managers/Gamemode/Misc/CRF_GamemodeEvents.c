@@ -1,10 +1,5 @@
-//------------------------------------------------------------------------------------------------
-// CRF_GamemodeEvents: named server-side events that game modes raise and other components listen to
-// (CRF_LeaderRespawnWaveComponent turns them into respawn waves).
-//   OnEvent(string eventName, FactionKey side)
-// side is the faction the event is for; empty means every side.
-// A mission script can raise its own: CRF_GamemodeEvents.Fire("BridgeBlown");
-//------------------------------------------------------------------------------------------------
+//! Named server-side events that game modes raise and other components listen to: OnEvent(eventName, side).
+//! An empty side means every side. A mission script can raise its own: CRF_GamemodeEvents.Fire("BridgeBlown");
 class CRF_GamemodeEvents
 {
 	static const string CACHE_DESTROYED = "CacheDestroyed";			//!< Cache Hunt: a cache was destroyed

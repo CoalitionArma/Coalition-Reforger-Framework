@@ -1,13 +1,5 @@
-//------------------------------------------------------------------------------------
-// CRF_RespawnWaveEventComponent: a mission maker's own respawn wave trigger, no scripting
-//
-// Put it on any object that can be destroyed (it has a damage manager) or on a trigger entity
-// (SCR_BaseTriggerEntity and its children). When the object is destroyed, or a player sets off the
-// trigger, a side's leader gets one respawn wave.
-//
-// Needs CRF_LeaderRespawnWaveComponent on the COA_Lobby gamemode entity; without it this logs one
-// warning and does nothing. Server only: two event handlers, no frame event, no timer.
-//------------------------------------------------------------------------------------
+//! Gives a side one reinforcement wave when its object is destroyed or its trigger is set off.
+//! Needs CRF_LeaderRespawnWaveComponent on the gamemode entity. Server only, two event handlers.
 [ComponentEditorProps(category: "CRF Respawn Wave", description: "Gives a side's leader a respawn wave when this object is destroyed or this trigger is set off")]
 class CRF_RespawnWaveEventComponentClass : ScriptComponentClass {}
 
@@ -91,7 +83,6 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 		Happen();
 	}
 
-	//! The object was destroyed or the trigger was set off
 	void Happen()
 	{
 		if (m_bDone && m_iRepeat == 0)
