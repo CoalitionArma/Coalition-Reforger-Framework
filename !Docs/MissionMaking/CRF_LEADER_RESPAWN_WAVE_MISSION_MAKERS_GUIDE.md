@@ -17,10 +17,10 @@ That is all for a basic mission. The settings and rules below are optional.
 
 ## What players see
 
-- **The leader:** in the player radial menu, in its own **Command** category, the entry `Call Reinforcement wave (2)`. The number is the waves the side holds. Choosing it asks for confirmation, then the wave runs.
+- **The leader:** in the player radial menu, in its own **Command** category (rank chevrons over a pointing hand), the entry `Call Reinforcement wave (2)`. The number is the waves the side holds. Choosing it asks for confirmation, then the wave runs.
 - **When the leader cannot call:** the entry stays but says why, for example `Reinforcement wave: none held` or `Reinforcement wave (2): ready in 45 s`. Choosing it does nothing.
 - **Everyone else:** no entry. Every player slotted on the side, dead or alive, gets a message when the side gains a wave, naming the leader who can call it (`REINFORCEMENTS AVAILABLE`), and another when it is called, naming who called it (`REINFORCEMENTS CALLED IN`).
-- **Dead players:** when the side gains a wave, players who are dead and waiting get their own text in place of the standard one: `<leader> has a reinforcement wave available. You will respawn when they call it in.` With nobody up to call it: `Your side holds a reinforcement wave, but nobody is up to call it yet.` A player who dies while the side already holds a wave gets the same message on death. Unconscious players count as alive here. Dead players get every message of this feature in the hint box only, without the centre banner, so nothing covers the spectator screen's own header.
+- **Dead players:** when the side gains a wave, players who are dead and waiting get their own text in place of the standard one: `<leader> has a reinforcement wave available. You will respawn when they call it in.` With nobody up to call it: `Your side holds a reinforcement wave, but nobody is up to call it yet.` A player who dies while the side already holds a wave gets the same message on death. Unconscious players count as alive here. Dead players get every message of this feature in the hint box only, without the centre banner, so nothing covers the spectator screen's own header. Their hint stays up for 30 seconds instead of the usual 8.
 - **Admins:** each called wave is in the admin log.
 
 ## Who the leader is

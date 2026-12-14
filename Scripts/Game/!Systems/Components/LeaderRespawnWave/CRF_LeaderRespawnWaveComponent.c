@@ -671,6 +671,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			Tell(playerId, "REINFORCEMENTS AVAILABLE", DeadText(GetHolder(side)), false);
 	}
 
+	static const int DEAD_HINT_MS = 30000;	//!< how long a dead player's hint stays up
+
 	//! Hint to one player, with the centre banner unless they are dead: in the spectator view
 	//! the banner would cover the Lobby's own header
 	protected void Tell(int playerId, string title, string message, bool banner)
@@ -678,9 +680,24 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (banner)
 			CRF_RadioTransmissionEvents.PopupToPlayer(playerId, title, message, 8);
 
+		string hint = string.Format("[Reinforcement wave] %1", message);
+		if (!banner)
+		{
+			SendLongHint(playerId, hint);
+			return;
+		}
+
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (broadcastManager)
-			broadcastManager.SendHint(string.Format("[Reinforcement wave] %1", message), playerId);
+			broadcastManager.SendHint(hint, playerId);
+	}
+
+	//! The Lobby's SendHint always shows for 8 s. A dead player has only the hint, so theirs stays longer.
+	protected void SendLongHint(int playerId, string hint)
+	{
+		SCR_PlayerController playerController = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
+		if (playerController)
+			playerController.CRF_ShowLeaderRespawnWaveHint(hint, DEAD_HINT_MS);
 	}
 
 	//! "Name (ROLE)" of a slotted player
@@ -1010,5 +1027,23 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	protected string SideName(int side)
 	{
 		return CRF_SpecialsHelper.GetFactionName(SIDES[side]);
+	}
+}
+
+modded class SCR_PlayerController
+{
+	//! Server -> this player: the Lobby's hint box, shown for durationMs instead of its fixed 8 s.
+	//! It replaces the hint that is up, like every Lobby hint.
+	void CRF_ShowLeaderRespawnWaveHint(string hint, int durationMs)
+	{
+		Rpc(RpcDo_CRF_ShowLeaderRespawnWaveHint, hint, durationMs);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_CRF_ShowLeaderRespawnWaveHint(string hint, int durationMs)
+	{
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.ShowLocalHint(hint, durationMs);
 	}
 }

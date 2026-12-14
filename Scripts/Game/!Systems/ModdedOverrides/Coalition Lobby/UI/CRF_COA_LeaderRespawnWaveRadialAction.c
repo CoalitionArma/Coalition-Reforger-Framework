@@ -89,3 +89,27 @@ modded class COA_UtilityRadialActions
 			authorityManager.RequestLeaderRespawnWave();
 	}
 }
+
+//! Gives the radial menu's Command category its icon. The Lobby builds each category with the default
+//! icon and has no way to set one, so it is set here once the menu is built, each time it opens.
+//! Any entry registered under "Command" by any feature gets the same category.
+modded class COA_PlayerRadialMenuManager
+{
+	//------------------------------------------------------------------------------------------------
+	override protected void BuildMenu()
+	{
+		super.BuildMenu();
+
+		if (!m_RadialMenu)
+			return;
+
+		foreach (SCR_SelectionMenuEntry entry : m_RadialMenu.GetEntries())
+		{
+			if (entry && entry.GetId() == "Command")
+			{
+				entry.SetIcon("{39726705E9706337}UI/Textures/RadialMenu/Radial-Menu-icons.imageset", "Commanding");
+				return;
+			}
+		}
+	}
+}
