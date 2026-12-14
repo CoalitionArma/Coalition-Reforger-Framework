@@ -77,7 +77,16 @@ modded class COA_UtilityRadialActions
 			return;
 
 		dialog.SetTitle("Call Reinforcement wave");
-		dialog.SetMessage("Bring back every dead player on your side now? This uses one of your side's waves.");
+		// A wave also brings back the side's destroyed vehicles, so a call with nobody dead still works
+		int side;
+		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
+		if (leaderWaves)
+			leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side);
+
+		if (leaderWaves && side >= 0 && leaderWaves.CountDead(side) == 0)
+			dialog.SetMessage("Nobody on your side is dead right now. Calling now only brings back destroyed vehicles and still uses one of your side's waves. Call anyway?");
+		else
+			dialog.SetMessage("Bring back every dead player on your side now? This uses one of your side's waves.");
 		dialog.m_OnConfirm.Insert(OnLeaderRespawnWaveConfirmed);
 	}
 

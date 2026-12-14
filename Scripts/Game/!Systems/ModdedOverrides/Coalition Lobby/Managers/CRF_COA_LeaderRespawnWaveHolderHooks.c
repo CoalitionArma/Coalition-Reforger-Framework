@@ -9,7 +9,8 @@ modded class SCR_CharacterControllerComponent
 		super.OnLifeStateChanged(previousLifeState, newLifeState, isJIP);
 
 		// AI characters cannot hold a wave
-		if (CRF_LeaderRespawnWaveComponent.TakesOverAutoWaves() && GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(GetOwner()) > 0)
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		if (CRF_LeaderRespawnWaveComponent.TakesOverAutoWaves() && playerManager && GetOwner() && playerManager.GetPlayerIdFromControlledEntity(GetOwner()) > 0)
 			CRF_LeaderRespawnWaveComponent.OnHolderMayHaveChanged();
 	}
 }
@@ -32,6 +33,13 @@ modded class COA_SlottingManager
 	override void UpdateSlotLockedState(int slotId, bool isLocked = false)
 	{
 		super.UpdateSlotLockedState(slotId, isLocked);
+		CRF_LeaderRespawnWaveComponent.OnHolderMayHaveChanged();
+	}
+
+	//! A Game Master deleting a possession group removes its slots
+	override protected void RemoveSlot(int slotId)
+	{
+		super.RemoveSlot(slotId);
 		CRF_LeaderRespawnWaveComponent.OnHolderMayHaveChanged();
 	}
 

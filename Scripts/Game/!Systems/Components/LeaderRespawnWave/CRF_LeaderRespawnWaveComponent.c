@@ -1085,6 +1085,24 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		return (m_iSides & (1 << side)) != 0;
 	}
 
+	//! Slotted players of a side who are dead and waiting (unconscious is not dead). Every machine:
+	//! the Lobby sends each slot's death state to every client, so this needs no character in view.
+	int CountDead(int side)
+	{
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager || side < 0)
+			return 0;
+
+		int dead;
+		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
+		{
+			if (slotData.GetSlotCurrentPlayerId() > 0 && slotData.GetIsDeadSlot() && slotData.GetSlotFactionKey() == SIDES[side])
+				dead++;
+		}
+
+		return dead;
+	}
+
 	int GetWavesHeld(int side)
 	{
 		return m_aWavesHeld[side];
