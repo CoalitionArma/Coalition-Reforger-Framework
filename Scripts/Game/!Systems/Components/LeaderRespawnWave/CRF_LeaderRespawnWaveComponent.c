@@ -331,6 +331,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			GetGame().GetCallqueue().Remove(RefreshHolders);
 			GetGame().GetCallqueue().Remove(ResendDead);
 			GetGame().GetCallqueue().Remove(AnnounceQueued);
+			GetGame().GetCallqueue().Remove(TellDeadOfSide);
 		}
 
 		CRF_GamemodeEvents.GetOnEvent().Remove(OnGamemodeEvent);
@@ -655,7 +656,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	{
 		if (rule.m_iResult != 0)
 		{
-			FireWave(side, "REINFORCEMENT WAVE", string.Format("%1 dead players are coming back.", SideName(side)));
+			FireWave(side, string.Format("%1 dead players are coming back.", SideName(side)));
 			return;
 		}
 
@@ -752,7 +753,10 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (holder > 0)
 			text = string.Format("%1 has a reinforcement wave to call in. Your side holds %2.", PlayerLabel(holder), m_aWavesHeld[side]);
 
-		Announce(side, "REINFORCEMENTS AVAILABLE", text, DeadText(holder));
+		Announce(side, text);
+
+		// Dead players get their own text for longer. Sent after the side's hint, which it replaces.
+		GetGame().GetCallqueue().CallLater(TellDeadOfSide, DEAD_HINT_DELAY_MS, false, side);
 	}
 
 	//! What a dead player is told while their side holds a wave
@@ -770,8 +774,31 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (!IsSideEnabled(side) || m_aWavesHeld[side] <= 0 || !IsLive())
 			return false;
 
-		Tell(playerId, "REINFORCEMENTS AVAILABLE", DeadText(GetHolder(side)), false);
+		SCR_PlayerController playerController = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
+		if (playerController)
+			playerController.CRF_ShowLeaderRespawnWaveHint(HINT_TITLE + DeadText(GetHolder(side)), DEAD_HINT_MS);
+
 		return true;
+	}
+
+	//! The dead players of a side that gained a wave. The one message sent player by player:
+	//! their text differs and stays up longer than a Lobby hint.
+	protected void TellDeadOfSide(int side)
+	{
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager)
+			return;
+
+		int now = GetGame().GetWorld().GetWorldTime();
+		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
+		{
+			int playerId = slotData.GetSlotCurrentPlayerId();
+			if (playerId <= 0 || !slotData.GetIsDeadSlot() || slotData.GetSlotFactionKey() != SIDES[side] || !TellDead(playerId, side))
+				continue;
+
+			if (m_mDeathTime.Contains(playerId) && now - m_mDeathTime.Get(playerId) < DEAD_TIP_WINDOW_MS)
+				m_sDeadResendDue.Insert(playerId);
+		}
 	}
 
 	// The Lobby shows new players a one-time spectating tip 6 s after they die, which replaces the hint
@@ -806,33 +833,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	}
 
 	static const int DEAD_HINT_MS = 30000;	//!< how long a dead player's hint stays up
-
-	//! Hint to one player, with the centre banner unless they are dead: in the spectator view
-	//! the banner would cover the Lobby's own header
-	protected void Tell(int playerId, string title, string message, bool banner)
-	{
-		if (banner)
-			CRF_RadioTransmissionEvents.PopupToPlayer(playerId, title, message, 8);
-
-		string hint = string.Format("[Reinforcement wave] %1", message);
-		if (!banner)
-		{
-			SendLongHint(playerId, hint);
-			return;
-		}
-
-		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
-		if (broadcastManager)
-			broadcastManager.SendHint(hint, playerId);
-	}
-
-	//! The Lobby's SendHint always shows for 8 s. A dead player has only the hint, so theirs stays longer.
-	protected void SendLongHint(int playerId, string hint)
-	{
-		SCR_PlayerController playerController = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
-		if (playerController)
-			playerController.CRF_ShowLeaderRespawnWaveHint(hint, DEAD_HINT_MS);
-	}
+	static const int DEAD_HINT_DELAY_MS = 500;
+	protected static const string HINT_TITLE = "[Reinforcement wave] ";
 
 	//! "Name (ROLE)" of a slotted player
 	string PlayerLabel(int playerId)
@@ -919,7 +921,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	{
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (broadcastManager)
-			broadcastManager.SendHint(string.Format("[Reinforcement wave] %1You now hold the reinforcement wave. Your side holds %2. Open the radial menu > Command to call it.", why, m_aWavesHeld[side]), holder);
+			broadcastManager.SendHint(string.Format(HINT_TITLE + "%1You now hold the reinforcement wave. Your side holds %2. Open the radial menu > Command to call it.", why, m_aWavesHeld[side]), holder);
 	}
 
 	//! Server: the Lobby can bring this side's dead back right now
@@ -952,14 +954,13 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		return character && character.GetCharacterController() && character.GetCharacterController().GetLifeState() != ECharacterLifeState.ALIVE;
 	}
 
-	protected void FireWave(int side, string title, string message, int callerId = -1)
+	protected void FireWave(int side, string message, int callerId = -1)
 	{
 		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
 		if (!respawnManager || !IsLive())
 			return;
 
-		// Told first, while the dead still count as dead: they get the hint, not the banner
-		Announce(side, title, message);
+		Announce(side, message);
 
 		respawnManager.RespawnSide(SIDES[side]);
 
@@ -968,46 +969,14 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			broadcastManager.LogAdminAction(message, callerId, false, COA_EAdminLogLevel.Medium);
 	}
 
-	//! To every player slotted on the side, dead or alive: the popup goes to each of them by slot,
-	//! the hint to every client whose own faction is the side
-	//! To every player slotted on the side. The living get the centre banner and the hint; dead
-	//! players (dead and waiting, not unconscious) get the hint only, with deadMessage when given.
-	protected void Announce(int side, string title, string message, string deadMessage = "")
+	//! One Lobby hint to every client of the side
+	protected void Announce(int side, string message)
 	{
-		Print(string.Format("%1 To %2: %3: %4", LOG, SIDES[side], title, message), LogLevel.NORMAL);
+		Print(string.Format("%1 To %2: %3", LOG, SIDES[side], message), LogLevel.NORMAL);
 
-		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
-		if (!slottingManager)
-			return;
-
-		// Only the wave available message has its own dead text; that one is sent again after the Lobby tip
-		bool resend = !deadMessage.IsEmpty();
-		if (!resend)
-			deadMessage = message;
-
-		int now = GetGame().GetWorld().GetWorldTime();
-		int dead;
-		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
-		{
-			int playerId = slotData.GetSlotCurrentPlayerId();
-			if (playerId <= 0 || slotData.GetSlotFactionKey() != SIDES[side])
-				continue;
-
-			if (slotData.GetIsDeadSlot())
-			{
-				Tell(playerId, title, deadMessage, false);
-				dead++;
-				if (resend && m_mDeathTime.Contains(playerId) && now - m_mDeathTime.Get(playerId) < DEAD_TIP_WINDOW_MS)
-					m_sDeadResendDue.Insert(playerId);
-			}
-			else
-			{
-				Tell(playerId, title, message, true);
-			}
-		}
-
-		if (dead > 0)
-			Print(string.Format("%1 %2 dead players of %3 were told by hint only: %4", LOG, dead, SIDES[side], deadMessage), LogLevel.NORMAL);
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.SendHint(HINT_TITLE + message, -1, SIDES[side]);
 	}
 
 	//===================================================================================
@@ -1058,7 +1027,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		m_aCooldownEnd[side] = GetSecondsSinceLive() + 1 + Math.Max(m_iCooldown, CALL_GUARD_S);
 		Replication.BumpMe();
 
-		FireWave(side, "REINFORCEMENTS CALLED IN", string.Format("%1 called a reinforcement wave for %2. Waves left: %3.", GetGame().GetPlayerManager().GetPlayerName(playerId), SideName(side), m_aWavesHeld[side]), playerId);
+		FireWave(side, string.Format("%1 called a reinforcement wave for %2. Waves left: %3.", GetGame().GetPlayerManager().GetPlayerName(playerId), SideName(side), m_aWavesHeld[side]), playerId);
 	}
 
 	string GetRefusalText(CRF_ELeaderRespawnWaveState state, int side)
