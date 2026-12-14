@@ -668,13 +668,15 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	protected void TellDead(int playerId, int side)
 	{
 		if (IsSideEnabled(side) && m_aWavesHeld[side] > 0)
-			Tell(playerId, "REINFORCEMENTS AVAILABLE", DeadText(GetHolder(side)));
+			Tell(playerId, "REINFORCEMENTS AVAILABLE", DeadText(GetHolder(side)), false);
 	}
 
-	//! Banner and hint to one player
-	protected void Tell(int playerId, string title, string message)
+	//! Hint to one player, with the centre banner unless they are dead: in the spectator view
+	//! the banner would cover the Lobby's own header
+	protected void Tell(int playerId, string title, string message, bool banner)
 	{
-		CRF_RadioTransmissionEvents.PopupToPlayer(playerId, title, message, 8);
+		if (banner)
+			CRF_RadioTransmissionEvents.PopupToPlayer(playerId, title, message, 8);
 
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (broadcastManager)
@@ -778,8 +780,9 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (!respawnManager)
 			return;
 
-		respawnManager.RespawnSide(SIDES[side]);
+		// Told first, while the dead still count as dead: they get the hint, not the banner
 		Announce(side, title, message);
+		respawnManager.RespawnSide(SIDES[side]);
 
 		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (broadcastManager)
@@ -788,41 +791,39 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 	//! To every player slotted on the side, dead or alive: the popup goes to each of them by slot,
 	//! the hint to every client whose own faction is the side
-	//! deadMessage: what the side's dead players (dead and waiting, not unconscious) get in its place
+	//! To every player slotted on the side. The living get the centre banner and the hint; dead
+	//! players (dead and waiting, not unconscious) get the hint only, with deadMessage when given.
 	protected void Announce(int side, string title, string message, string deadMessage = "")
 	{
 		Print(string.Format("%1 To %2: %3: %4", LOG, SIDES[side], title, message), LogLevel.NORMAL);
 
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
-		if (!deadMessage.IsEmpty() && slottingManager)
-		{
-			int dead;
-			foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
-			{
-				int playerId = slotData.GetSlotCurrentPlayerId();
-				if (playerId <= 0 || slotData.GetSlotFactionKey() != SIDES[side])
-					continue;
-
-				if (slottingManager.IsPlayerConsideredDead(playerId))
-				{
-					Tell(playerId, title, deadMessage);
-					dead++;
-				}
-				else
-				{
-					Tell(playerId, title, message);
-				}
-			}
-
-			Print(string.Format("%1 %2 dead players of %3 were told: %4", LOG, dead, SIDES[side], deadMessage), LogLevel.NORMAL);
+		if (!slottingManager)
 			return;
+
+		if (deadMessage.IsEmpty())
+			deadMessage = message;
+
+		int dead;
+		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
+		{
+			int playerId = slotData.GetSlotCurrentPlayerId();
+			if (playerId <= 0 || slotData.GetSlotFactionKey() != SIDES[side])
+				continue;
+
+			if (slottingManager.IsPlayerConsideredDead(playerId))
+			{
+				Tell(playerId, title, deadMessage, false);
+				dead++;
+			}
+			else
+			{
+				Tell(playerId, title, message, true);
+			}
 		}
 
-		CRF_RadioTransmissionEvents.PopupToFaction(SIDES[side], title, message, 8);
-
-		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
-		if (broadcastManager)
-			broadcastManager.SendHint(string.Format("[Reinforcement wave] %1", message), -1, SIDES[side]);
+		if (dead > 0)
+			Print(string.Format("%1 %2 dead players of %3 were told by hint only: %4", LOG, dead, SIDES[side], deadMessage), LogLevel.NORMAL);
 	}
 
 	//===================================================================================
