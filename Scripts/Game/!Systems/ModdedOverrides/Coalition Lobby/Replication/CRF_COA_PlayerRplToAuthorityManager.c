@@ -275,6 +275,25 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Leader respawn wave: the caller asks for one of their side's waves. The server checks they
+	//! hold them (CRF_LeaderRespawnWaveComponent.RequestWave); a mission without the component ignores it.
+	void RequestLeaderRespawnWave()
+	{
+		Rpc(RpcAsk_RequestLeaderRespawnWave);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_RequestLeaderRespawnWave()
+	{
+		LogTelemetry("RpcAsk_RequestLeaderRespawnWave", 0);
+
+		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
+		if (leaderWaves)
+			leaderWaves.RequestWave(GetCallerPlayerId());
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Admin only (checked on the server). See CRF_SlotBalancer.
 	//! \param reset reopen what the balancer locked instead of balancing
 	void RequestBalanceSlots(bool reset)

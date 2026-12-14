@@ -1,0 +1,90 @@
+//! Adds "Call respawn wave" to the player radial menu, under Support, for the leader who holds
+//! their side's waves (CRF_LeaderRespawnWaveComponent). Missions without the component never show it.
+modded class COA_UtilityRadialActions
+{
+	protected ref SCR_SelectionMenuEntry m_LeaderRespawnWave;
+	protected string m_sLeaderRespawnWaveBlocked;	//!< why the entry does nothing right now, empty when it works
+
+	//------------------------------------------------------------------------------------------------
+	override void OnPostInit(IEntity owner)
+	{
+		super.OnPostInit(owner);
+
+		COA_PlayerRadialMenuManager radialMenu = COA_PlayerRadialMenuManager.Cast(owner.FindComponent(COA_PlayerRadialMenuManager));
+		if (!radialMenu)
+			return;
+
+		m_LeaderRespawnWave = new SCR_SelectionMenuEntry();
+		m_LeaderRespawnWave.SetId("support_leader_respawn_wave");
+		m_LeaderRespawnWave.SetName("Call respawn wave");
+		radialMenu.RegisterEntry("Support", m_LeaderRespawnWave);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Runs when the radial menu opens. The menu leaves out disabled entries, so "hidden" is disabled,
+	//! and "can't right now" stays enabled with the reason as its name.
+	override protected void UpdateAvailability()
+	{
+		super.UpdateAvailability();
+
+		if (!m_LeaderRespawnWave)
+			return;
+
+		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
+		if (!leaderWaves)
+		{
+			m_LeaderRespawnWave.Enable(false);
+			return;
+		}
+
+		int side;
+		CRF_ELeaderRespawnWaveState state = leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side);
+		m_LeaderRespawnWave.Enable(state != CRF_ELeaderRespawnWaveState.NOT_HOLDER && state != CRF_ELeaderRespawnWaveState.NOT_LIVE);
+		if (!m_LeaderRespawnWave.IsEnabled())
+			return;
+
+		m_sLeaderRespawnWaveBlocked = string.Empty;
+		if (state == CRF_ELeaderRespawnWaveState.READY)
+		{
+			m_LeaderRespawnWave.SetName(string.Format("Call respawn wave (%1)", leaderWaves.GetWavesHeld(side)));
+			return;
+		}
+
+		if (state == CRF_ELeaderRespawnWaveState.NO_WAVES)
+			m_sLeaderRespawnWaveBlocked = "Respawn wave: none held";
+		else
+			m_sLeaderRespawnWaveBlocked = string.Format("Respawn wave (%1): ready in %2 s", leaderWaves.GetWavesHeld(side), leaderWaves.GetCooldownRemaining(side));
+
+		m_LeaderRespawnWave.SetName(m_sLeaderRespawnWaveBlocked);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void OnPerformAction(SCR_SelectionMenuEntry entry)
+	{
+		if (entry != m_LeaderRespawnWave)
+		{
+			super.OnPerformAction(entry);
+			return;
+		}
+
+		if (!m_sLeaderRespawnWaveBlocked.IsEmpty())
+			return;
+
+		// Vanilla OK / Cancel dialog with our own text
+		SCR_ConfigurableDialogUi dialog = SCR_CommonDialogs.CreateDialog("scenario_restart");
+		if (!dialog)
+			return;
+
+		dialog.SetTitle("Call respawn wave");
+		dialog.SetMessage("Bring back every dead player on your side now? This uses one of your side's waves.");
+		dialog.m_OnConfirm.Insert(OnLeaderRespawnWaveConfirmed);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnLeaderRespawnWaveConfirmed(SCR_ConfigurableDialogUi dialog)
+	{
+		COA_PlayerRplToAuthorityManager authorityManager = COA_PlayerRplToAuthorityManager.GetInstance();
+		if (authorityManager)
+			authorityManager.RequestLeaderRespawnWave();
+	}
+}

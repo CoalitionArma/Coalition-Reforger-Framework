@@ -1082,7 +1082,10 @@ class CRF_CacheHuntGamemodeManager: SCR_BaseGameModeComponent
 
 		Print(string.Format("[CRF_CacheHunt] Cache %1 destroyed. %2/%3 down.", GetCacheLabel(index), m_iCachesDestroyed, m_iCacheTotal), LogLevel.NORMAL);
 
-		if (m_bRespawnOnCacheDestroyed)
+		CRF_GamemodeEvents.Fire(CRF_GamemodeEvents.CACHE_DESTROYED);
+
+		// With the leader respawn wave component on the mission, each side's leader gets a wave to call instead
+		if (m_bRespawnOnCacheDestroyed && !CRF_LeaderRespawnWaveComponent.HandlesCacheHuntWaves())
 			RespawnBothSides();
 
 		Replication.BumpMe();
