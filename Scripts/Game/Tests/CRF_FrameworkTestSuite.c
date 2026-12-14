@@ -99,11 +99,16 @@ class CRF_Test_LeaderRespawnWave_HolderRule : SCR_AutotestCaseBase
 		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, mask, true) == 30, "Next in line is the other squad lead");
 
 		dead[2] = true;
-		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, mask, true) == 0, "Every ticked leader dead: nobody, never the rifleman");
+		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, mask, true) == 40, "Every ticked leader dead, pass down on: the rifleman, the highest-ranking player alive");
+		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, mask, false) == 0, "Every ticked leader dead, pass down off: nobody, never the rifleman");
 
 		dead[1] = false;
 		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, mask, false) == 20, "Pass down off: the top leader holds the waves while alive");
-		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, CRF_ELeaderRespawnWaveRole.SQUAD_LEAD, true) == 0, "Only squad leads ticked and both dead: nobody");
+		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, CRF_ELeaderRespawnWaveRole.SQUAD_LEAD, true) == 20, "Only squad leads ticked and both dead: the highest-ranking player alive, here the platoon leader");
+
+		dead[1] = true;
+		dead[3] = true;
+		AssertTrue(CRF_LeaderRespawnWaveComponent.PickHolder(roles, slotIds, playerIds, dead, mask, true) == 0, "Everybody dead: nobody");
 
 		return true;
 	}

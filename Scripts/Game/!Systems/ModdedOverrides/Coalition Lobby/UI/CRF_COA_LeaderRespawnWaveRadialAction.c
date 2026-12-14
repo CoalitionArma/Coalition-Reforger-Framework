@@ -16,7 +16,7 @@ modded class COA_UtilityRadialActions
 
 		m_LeaderRespawnWave = new SCR_SelectionMenuEntry();
 		m_LeaderRespawnWave.SetId("support_leader_respawn_wave");
-		m_LeaderRespawnWave.SetName("Call respawn wave");
+		m_LeaderRespawnWave.SetName("Call Reinforcement wave");
 		m_LeaderRespawnWave.SetIconFromDeafaultImageSet("players");	// the game's own spelling
 		radialMenu.RegisterEntry("Support", m_LeaderRespawnWave);
 	}
@@ -47,14 +47,14 @@ modded class COA_UtilityRadialActions
 		m_sLeaderRespawnWaveBlocked = string.Empty;
 		if (state == CRF_ELeaderRespawnWaveState.READY)
 		{
-			m_LeaderRespawnWave.SetName(string.Format("Call respawn wave (%1)", leaderWaves.GetWavesHeld(side)));
+			m_LeaderRespawnWave.SetName(string.Format("Call Reinforcement wave (%1)", leaderWaves.GetWavesHeld(side)));
 			return;
 		}
 
 		if (state == CRF_ELeaderRespawnWaveState.NO_WAVES)
-			m_sLeaderRespawnWaveBlocked = "Respawn wave: none held";
+			m_sLeaderRespawnWaveBlocked = "Reinforcement wave: none held";
 		else
-			m_sLeaderRespawnWaveBlocked = string.Format("Respawn wave (%1): ready in %2 s", leaderWaves.GetWavesHeld(side), leaderWaves.GetCooldownRemaining(side));
+			m_sLeaderRespawnWaveBlocked = string.Format("Reinforcement wave (%1): ready in %2 s", leaderWaves.GetWavesHeld(side), leaderWaves.GetCooldownRemaining(side));
 
 		m_LeaderRespawnWave.SetName(m_sLeaderRespawnWaveBlocked);
 	}
@@ -76,7 +76,7 @@ modded class COA_UtilityRadialActions
 		if (!dialog)
 			return;
 
-		dialog.SetTitle("Call respawn wave");
+		dialog.SetTitle("Call Reinforcement wave");
 		dialog.SetMessage("Bring back every dead player on your side now? This uses one of your side's waves.");
 		dialog.m_OnConfirm.Insert(OnLeaderRespawnWaveConfirmed);
 	}
