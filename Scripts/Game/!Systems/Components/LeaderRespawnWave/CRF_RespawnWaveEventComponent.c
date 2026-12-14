@@ -103,6 +103,10 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 			return;
 		}
 
+		// Before the round is live nothing is given, so a "Once" trigger is not used up by it
+		if (!CRF_LeaderRespawnWaveComponent.TakesOverAutoWaves())
+			return;
+
 		m_bDone = true;
 
 		if (m_sEventName.IsEmpty())

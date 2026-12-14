@@ -445,6 +445,13 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		Replication.BumpMe();
 		WarnIfLobbyRespawnOn();
 
+		// Waves held from the start are announced like a gained wave
+		for (int startSide = 0; startSide < 4; startSide++)
+		{
+			if (m_aWavesHeld[startSide] > 0)
+				AnnounceAvailable(startSide);
+		}
+
 		CRF_GamemodeEvents.GetOnEvent().Insert(OnGamemodeEvent);
 
 		if (!m_aRules)
@@ -623,7 +630,12 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		Replication.BumpMe();
 
 		Print(string.Format("%1 %2 earned a wave, holds %3.", LOG, SIDES[side], m_aWavesHeld[side]), LogLevel.NORMAL);
+		AnnounceAvailable(side);
+	}
 
+	//! Tells the whole side that its leader has a wave to call
+	protected void AnnounceAvailable(int side)
+	{
 		// Name the leader in charge, so the side knows who to ask
 		string text = string.Format("No leader is alive to call it. Your side holds %1.", m_aWavesHeld[side]);
 		int holder = GetHolder(side);
