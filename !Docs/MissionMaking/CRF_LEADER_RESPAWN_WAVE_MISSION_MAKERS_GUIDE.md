@@ -22,6 +22,7 @@ That is all for a basic mission. The settings and rules below are optional.
 - **Everyone else:** no entry. Every player slotted on the side, dead or alive, gets a message when the side gains a wave, naming the leader who can call it (`REINFORCEMENTS AVAILABLE`), and another when it is called, naming who called it (`REINFORCEMENTS CALLED IN`).
 - **Dead players:** when the side gains a wave, players who are dead and waiting get their own text in place of the standard one: `<leader> has a reinforcement wave available. You will respawn when they call it in.` With nobody up to call it: `Your side holds a reinforcement wave, but nobody is up to call it yet.` A player who dies while the side already holds a wave gets the same message on death. Unconscious players count as alive here. Dead players get every message of this feature in the hint box only, without the centre banner, so nothing covers the spectator screen's own header. Their hint stays up for 30 seconds instead of the usual 8. A hint sent in the first seconds after a death is sent once more 15 seconds after it, because the Lobby's one-time spectating tip for new players would otherwise replace it.
 - **Admins:** each called wave is in the admin log.
+- **New players:** the Lobby's one-time radial menu tip gains the sentence `Leaders can also give commands there, such as calling in a reinforcement wave.` on missions with the component.
 
 ## Who the leader is
 
