@@ -1,0 +1,216 @@
+COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.et" {
+ coords 2030 0 2200
+ Points {
+  ShapePoint "{6B1213F170E0F242}" {
+   Position -1950 0 1780
+  }
+  ShapePoint "{6B1213F1E1DF4273}" {
+   Position 1950 0 1780
+  }
+  ShapePoint "{6B1213F18D377FDD}" {
+   Position 1950 0.5 -1800
+  }
+  ShapePoint "{6B1213F13CF95F79}" {
+   Position -1950 0 -1800
+  }
+ }
+}
+$grp COA_SafestartBorder : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
+ brass_safestart_asp {
+  coords 780 3.34 3286
+  Points {
+   ShapePoint "{6B1213F1131252CC}" {
+    Position -35.355 0 35.355
+   }
+   ShapePoint "{6B1213F10BD478A7}" {
+    Position 0 0 50
+   }
+   ShapePoint "{6B1213F1F45069E4}" {
+    Position 35.355 0 35.355
+   }
+   ShapePoint "{6B1213F14825C54D}" {
+    Position 50 0 0
+   }
+   ShapePoint "{6B1213F10D2F896B}" {
+    Position 35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F10D842A94}" {
+    Position 0 0 -50
+   }
+   ShapePoint "{6B1213F1E211EBC2}" {
+    Position -35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F14F32A1D7}" {
+    Position -50 0 0
+   }
+  }
+ }
+ brass_safestart_cobra {
+  coords 2048 0.59 2254
+  Points {
+   ShapePoint "{6B1213F11CED01F2}" {
+    Position -35.355 0 35.355
+   }
+   ShapePoint "{6B1213F1434C2DE1}" {
+    Position 0 0 50
+   }
+   ShapePoint "{6B1213F15597F29E}" {
+    Position 35.355 0 35.355
+   }
+   ShapePoint "{6B1213F1EF6FB36B}" {
+    Position 50 0 0
+   }
+   ShapePoint "{6B1213F1D3F0C422}" {
+    Position 35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F1AC933157}" {
+    Position 0 0 -50
+   }
+   ShapePoint "{6B1213F17ED92FA4}" {
+    Position -35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F155464B23}" {
+    Position -50 0 0
+   }
+  }
+ }
+ brass_safestart_krait {
+  coords 2030 6.25 1218
+  Points {
+   ShapePoint "{6B1213F1578EC367}" {
+    Position -35.355 0 35.355
+   }
+   ShapePoint "{6B1213F1AFA54E82}" {
+    Position 0 0 50
+   }
+   ShapePoint "{6B1213F11D9A4D26}" {
+    Position 35.355 0 35.355
+   }
+   ShapePoint "{6B1213F15A25A240}" {
+    Position 50 0 0
+   }
+   ShapePoint "{6B1213F1917FC796}" {
+    Position 35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F1B286385E}" {
+    Position 0 0 -50
+   }
+   ShapePoint "{6B1213F166EEC7C7}" {
+    Position -35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F1E271E917}" {
+    Position -50 0 0
+   }
+  }
+ }
+ brass_safestart_viper {
+  coords 1166 47.41 704
+  Points {
+   ShapePoint "{6B1213F1AEAF91D9}" {
+    Position -35.355 0 35.355
+   }
+   ShapePoint "{6B1213F12B6648D0}" {
+    Position 0 0 50
+   }
+   ShapePoint "{6B1213F14C422779}" {
+    Position 35.355 0 35.355
+   }
+   ShapePoint "{6B1213F131F84C21}" {
+    Position 50 0 0
+   }
+   ShapePoint "{6B1213F1C25854C7}" {
+    Position 35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F1D27D8633}" {
+    Position 0 0 -50
+   }
+   ShapePoint "{6B1213F19BEC19A0}" {
+    Position -35.355 0 -35.355
+   }
+   ShapePoint "{6B1213F181E19CF5}" {
+    Position -50 0 0
+   }
+  }
+ }
+}
+COA_SafestartBorder brass_safestart_airbase : "{36DDFCD0D6C43000}PrefabsMissionMaking/GameBorders/Safestart/INDFOR_SafestartZone.et" {
+ coords 3028 10.75 3126
+ Points {
+  ShapePoint "{6B1213F1584B0447}" {
+   Position -63.64 0 63.64
+  }
+  ShapePoint "{6B1213F12B221A02}" {
+   Position 0 0 90
+  }
+  ShapePoint "{6B1213F17F8C4332}" {
+   Position 63.64 0 63.64
+  }
+  ShapePoint "{6B1213F1DD6B05C7}" {
+   Position 90 0 0
+  }
+  ShapePoint "{6B1213F1E74080D5}" {
+   Position 63.64 0 -63.64
+  }
+  ShapePoint "{6B1213F110D9B6DC}" {
+   Position 0 0 -90
+  }
+  ShapePoint "{6B1213F1CD4BFBC3}" {
+   Position -63.64 0 -63.64
+  }
+  ShapePoint "{6B1213F123C0F9FC}" {
+   Position -90 0 0
+  }
+ }
+}
+COA_SafestartBorder brass_safestart_pavn : "{D8E7812AC12E29EB}PrefabsMissionMaking/GameBorders/Safestart/OPFOR_SafestartZone.et" {
+ coords 454 4.02 2133
+ Points {
+  ShapePoint "{6B1213F1F170CCE8}" {
+   Position -42.426 0 42.426
+  }
+  ShapePoint "{6B1213F11685E504}" {
+   Position 0 0 60
+  }
+  ShapePoint "{6B1213F18F2861B1}" {
+   Position 42.426 0 42.426
+  }
+  ShapePoint "{6B1213F1E54BA3B4}" {
+   Position 60 0 0
+  }
+  ShapePoint "{6B1213F10C27AFBF}" {
+   Position 42.426 0 -42.426
+  }
+  ShapePoint "{6B1213F1FDD6E9A5}" {
+   Position 0 0 -60
+  }
+  ShapePoint "{6B1213F15665B0E5}" {
+   Position -42.426 0 -42.426
+  }
+  ShapePoint "{6B1213F1EE0D0CDC}" {
+   Position -60 0 0
+  }
+ }
+}
+COA_ForwardDeployBorder brass_pavn_area : "{99F0DBB2C9FEC7D9}PrefabsMissionMaking/GameBorders/ForwardDeploy/OPFOR_ForardDeployZone.et" {
+ coords 1000 0 2000
+ Points {
+  ShapePoint "{6B1213F18C9A95ED}" {
+   Position -820 0 1050
+  }
+  ShapePoint "{6B1213F1B6A3ECA6}" {
+   Position 500 0 1050
+  }
+  ShapePoint "{6B1213F1B69ECBD5}" {
+   Position 900 0 450
+  }
+  ShapePoint "{6B1213F14E8AB9F2}" {
+   Position 900 0.5 -650
+  }
+  ShapePoint "{6B1213F15596991E}" {
+   Position 250 0 -1050
+  }
+  ShapePoint "{6B1213F102EC3477}" {
+   Position -820 0 -1050
+  }
+ }
+}

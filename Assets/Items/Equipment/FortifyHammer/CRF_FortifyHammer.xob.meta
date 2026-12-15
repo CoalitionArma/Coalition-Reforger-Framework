@@ -1,0 +1,45 @@
+MetaFileClass {
+ Name "{C0A11F0271F1E001}Assets/Items/Equipment/FortifyHammer/CRF_FortifyHammer.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{C0A11F0271F1E101}" {
+     SourceMaterial "CRF_FortifyHammer_Steel"
+     AssignedMaterial "{C0A11F0271F1D001}Assets/Items/Equipment/FortifyHammer/Data/CRF_FortifyHammer_Steel.emat"
+    }
+    MaterialAssignClass "{C0A11F0271F1E102}" {
+     SourceMaterial "CRF_FortifyHammer_Wood"
+     AssignedMaterial "{C0A11F0271F1D002}Assets/Items/Equipment/FortifyHammer/Data/CRF_FortifyHammer_Wood.emat"
+    }
+   }
+   MeshParams {
+    MeshParam CRF_FortifyHammer {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_CRF_FortifyHammer {
+     SurfaceProperties {
+      "{CE9253778DD8FBDE}Common/Materials/Game/metal.gamemat"
+     }
+    }
+   }
+   Common TXOCommonClass "{C0A11F0271F1E103}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass Xbox : PC {
+  }
+ }
+}

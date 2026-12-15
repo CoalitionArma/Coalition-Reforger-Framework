@@ -1,0 +1,147 @@
+FrameWidgetClass {
+ Name "rootFrame"
+ Slot FrameWidgetSlot "{C0A11F0271F13001}" {
+  Anchor 0 0 1 1
+  PositionX 0
+  OffsetLeft 0
+  PositionY 0
+  OffsetTop 0
+  SizeX 0
+  OffsetRight 0
+  SizeY 0
+  OffsetBottom 0
+ }
+ "Ignore Cursor" 1
+ "Z Order" 99
+ {
+  OverlayWidgetClass "{C0A11F0271F13002}" {
+   Name "Panel"
+   Slot FrameWidgetSlot "{C0A11F0271F13003}" {
+    Anchor 0.5 1 0.5 1
+    PositionX 0
+    OffsetLeft 0
+    PositionY -230
+    OffsetTop -230
+    SizeX 340
+    OffsetRight -340
+    SizeY 100
+    OffsetBottom 130
+    Alignment 0.5 1
+    SizeToContent 1
+   }
+   "Ignore Cursor" 1
+   {
+    ImageWidgetClass "{C0A11F0271F13004}" {
+     Name "Background"
+     Slot OverlayWidgetSlot "{C0A11F0271F13005}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     "Ignore Cursor" 1
+     Color 0.0075 0.0086 0.0123 0.92
+    }
+    ImageWidgetClass "{C0A11F0271F13006}" {
+     Name "AccentEdge"
+     Slot OverlayWidgetSlot "{C0A11F0271F13007}" {
+      HorizontalAlign 3
+      VerticalAlign 0
+     }
+     "Ignore Cursor" 1
+     Color 0.5841 0.0369 0.0369 1
+     Size 1 3
+    }
+    SizeLayoutWidgetClass "{C0A11F0271F13008}" {
+     Name "Sizer"
+     Slot OverlayWidgetSlot "{C0A11F0271F13009}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+      Padding 18 12 18 12
+     }
+     "Ignore Cursor" 1
+     AllowWidthOverride 1
+     WidthOverride 340
+     {
+      VerticalLayoutWidgetClass "{C0A11F0271F1300A}" {
+       Name "Content"
+       Slot AlignableSlot "{C0A11F0271F1300B}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       "Ignore Cursor" 1
+       {
+        TextWidgetClass "{C0A11F0271F1300C}" {
+         Name "Kicker"
+         Slot LayoutSlot "{C0A11F0271F1300D}" {
+          HorizontalAlign 3
+         }
+         "Ignore Cursor" 1
+         Color 0.3968 0.4564 0.6038 1
+         Text "BUILDING"
+         "Font Size" 14
+         "Min Font Size" 10
+         "Horizontal Alignment" Center
+         FontProperties FontProperties "{C0A11F0271F1300E}" {
+          Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+         }
+        }
+        TextWidgetClass "{C0A11F0271F1300F}" {
+         Name "TitleText"
+         Slot LayoutSlot "{C0A11F0271F13010}" {
+          HorizontalAlign 3
+         }
+         "Ignore Cursor" 1
+         Color 0.8632 0.8879 0.9301 1
+         Text "OBJECT"
+         "Font Size" 24
+         "Min Font Size" 10
+         "Horizontal Alignment" Center
+         FontProperties FontProperties "{C0A11F0271F13011}" {
+          Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+         }
+        }
+        SizeLayoutWidgetClass "{C0A11F0271F13012}" {
+         Name "BarSizer"
+         Slot LayoutSlot "{C0A11F0271F13013}" {
+          HorizontalAlign 3
+          Padding 0 6 0 6
+         }
+         "Ignore Cursor" 1
+         AllowHeightOverride 1
+         HeightOverride 8
+         {
+          ProgressBarWidgetClass "{C0A11F0271F13014}" {
+           Name "Bar"
+           Slot AlignableSlot "{C0A11F0271F13015}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.807 0.402 0.065 1
+           Maximum 1
+           Current 0
+          }
+         }
+        }
+        TextWidgetClass "{C0A11F0271F13016}" {
+         Name "TimeText"
+         Slot LayoutSlot "{C0A11F0271F13017}" {
+          HorizontalAlign 3
+         }
+         "Ignore Cursor" 1
+         Color 0.6038 0.6584 0.7454 1
+         Text "15 s  |  Stay close"
+         "Font Size" 17
+         "Min Font Size" 10
+         "Horizontal Alignment" Center
+         FontProperties FontProperties "{C0A11F0271F13018}" {
+          Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

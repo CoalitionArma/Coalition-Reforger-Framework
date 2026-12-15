@@ -1,0 +1,29 @@
+$grp GameEntity {
+ fm_target_1 {
+  coords 1310 95.22 2750
+ }
+ fm_target_2 {
+  coords 344 38.97 2660
+ }
+ fm_target_3 {
+  coords 1080 25.41 2382
+ }
+ fm_target_4 {
+  coords 1648 3.66 2160
+ }
+ fm_target_5 {
+  coords 998 50.88 1618
+ }
+ fm_target_6 {
+  coords 1698 3.66 1598
+ }
+ fm_target_7 {
+  coords 816 3.66 1146
+ }
+ fm_target_8 {
+  coords 348 2.09 1258
+ }
+ fm_extraction {
+  coords 2048 0.59 2254
+ }
+}

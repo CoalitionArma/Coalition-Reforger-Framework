@@ -1,0 +1,146 @@
+FrameWidgetClass {
+ Name "rootFrame"
+ Slot FrameWidgetSlot "{F0A1F1B0C0E00001}" {
+  OffsetLeft 0
+  OffsetTop 0
+  SizeX 520
+  OffsetRight -520
+  SizeY 68
+  OffsetBottom -68
+ }
+ {
+  ButtonWidgetClass "{F0A1F1B0C0E00002}" {
+   Name "RowButton"
+   Slot FrameWidgetSlot "{F0A1F1B0C0E00003}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    SizeX 0
+    OffsetRight 0
+    SizeY -4
+    OffsetBottom 4
+   }
+   Color 0.011 0.0137 0.0212 1
+   components {
+    CRF_FortifyMenuRowButton "{F0A1F1B0C0E00004}" {
+    }
+   }
+  }
+  ImageWidgetClass "{F0A1F1B0C0E00005}" {
+   Name "Thumb"
+   Slot FrameWidgetSlot "{F0A1F1B0C0E00006}" {
+    PositionX 8
+    OffsetLeft 8
+    PositionY 4
+    OffsetTop 4
+    SizeX 84
+    OffsetRight -92
+    SizeY 56
+    OffsetBottom -60
+   }
+  }
+  ItemPreviewWidgetClass "{F0A1F1B0C0E00F01}" {
+   Name "Preview3D"
+   Slot FrameWidgetSlot "{F0A1F1B0C0E00F02}" {
+    PositionX 8
+    OffsetLeft 8
+    PositionY 4
+    OffsetTop 4
+    SizeX 84
+    OffsetRight -92
+    SizeY 56
+    OffsetBottom -60
+   }
+   "Is Visible" 0
+   "Ignore Cursor" 1
+  }
+  TextWidgetClass "{F0A1F1B0C0E00007}" {
+   Name "NameText"
+   Slot FrameWidgetSlot "{F0A1F1B0C0E00008}" {
+    PositionX 104
+    OffsetLeft 104
+    PositionY 8
+    OffsetTop 8
+    SizeX 300
+    OffsetRight -404
+    SizeY 26
+    OffsetBottom -34
+   }
+   Color 0.8632 0.8879 0.9301 1
+   Text "Object"
+   "Font Size" 17
+   "Min Font Size" 10
+   "Horizontal Alignment" Left
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0E00009}" {
+    Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+   }
+  }
+  TextWidgetClass "{F0A1F1B0C0E0000A}" {
+   Name "DetailText"
+   Slot FrameWidgetSlot "{F0A1F1B0C0E0000B}" {
+    PositionX 104
+    OffsetLeft 104
+    PositionY 34
+    OffsetTop 34
+    SizeX 300
+    OffsetRight -404
+    SizeY 20
+    OffsetBottom -54
+   }
+   Color 0.3968 0.4564 0.6038 1
+   Text ""
+   "Font Size" 14
+   "Min Font Size" 10
+   "Horizontal Alignment" Left
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0E0000C}" {
+    Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+   }
+  }
+  TextWidgetClass "{F0A1F1B0C0E0000D}" {
+   Name "CostText"
+   Slot FrameWidgetSlot "{F0A1F1B0C0E0000E}" {
+    PositionX 402
+    OffsetLeft 402
+    PositionY 12
+    OffsetTop 12
+    SizeX 70
+    OffsetRight -472
+    SizeY 40
+    OffsetBottom -52
+   }
+   Color 0.8632 0.8879 0.9301 1
+   Text "0"
+   "Font Size" 24
+   "Min Font Size" 10
+   "Horizontal Alignment" Right
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0E0000F}" {
+    Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+   }
+  }
+  TextWidgetClass "{F0A1F1B0C0E00010}" {
+   Name "CostUnit"
+   Slot FrameWidgetSlot "{F0A1F1B0C0E00011}" {
+    PositionX 476
+    OffsetLeft 476
+    PositionY 20
+    OffsetTop 20
+    SizeX 32
+    OffsetRight -508
+    SizeY 28
+    OffsetBottom -48
+   }
+   Color 0.3968 0.4564 0.6038 1
+   Text "PTS"
+   "Font Size" 13
+   "Min Font Size" 10
+   "Horizontal Alignment" Right
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0E00012}" {
+    Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+   }
+  }
+ }
+}
