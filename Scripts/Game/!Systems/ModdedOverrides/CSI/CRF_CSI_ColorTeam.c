@@ -300,6 +300,25 @@ modded class COA_SlottingManager
 			gamemodeManager.ApplyDefaultColorTeam(slotData.GetSlotCurrentPlayerId());
 		}
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Color picks reach the players already in those slots; other members keep their colors
+	//! \param[in] slotIds
+	override protected void OnSlotColorsChanged(notnull array<int> slotIds)
+	{
+		super.OnSlotColorsChanged(slotIds);
+
+		COA_GamemodeManager gamemodeManager = COA_GamemodeManager.GetInstance();
+		if (!gamemodeManager)
+			return;
+
+		foreach (int slotId : slotIds)
+		{
+			COA_SlotData slotData = GetSlotData(slotId);
+			if (slotData && slotData.GetSlotCurrentPlayerId() > 0)
+				gamemodeManager.ApplyDefaultColorTeam(slotData.GetSlotCurrentPlayerId());
+		}
+	}
 }
 
 //! The popup shows CRF's default color teams for the pending slot order
