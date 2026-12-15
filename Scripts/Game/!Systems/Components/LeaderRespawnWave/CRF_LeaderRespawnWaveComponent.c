@@ -935,7 +935,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		{
 			COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 			if (broadcastManager)
-				broadcastManager.SendHint(GetRefusalText(state, side), playerId);
+				broadcastManager.SendHint(TEXT_TITLE + GetRefusalText(state, side), playerId);
 
 			// Their client showed the entry, so it may hold an old holder: send the current one
 			if (state == CRF_ELeaderRespawnWaveState.NOT_HOLDER)
@@ -948,7 +948,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		{
 			COA_RplBroadcastManager hintManager = COA_RplBroadcastManager.GetInstance();
 			if (hintManager)
-				hintManager.SendHint(TEXT_NO_SPAWN, playerId);
+				hintManager.SendHint(TEXT_TITLE + TEXT_NO_SPAWN, playerId);
 
 			return;
 		}
