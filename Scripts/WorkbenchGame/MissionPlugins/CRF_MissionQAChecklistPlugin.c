@@ -1072,9 +1072,6 @@ class CRF_MissionQAChecklistPlugin : WorkbenchPlugin
 		failCount++;
 	}
 
-	//------------------------------------------------------------------------------------------------
-	//! Leader respawn waves (CRF_LeaderRespawnWaveComponent) only matter when dead players stay dead
-	//! until a leader calls them back
 	protected void CheckLeaderRespawnWaves(array<string> lines, COA_Gamemode gamemode, IEntitySource lobbyEntitySource, inout int warnCount)
 	{
 		if (SCR_BaseContainerTools.FindComponentIndex(lobbyEntitySource, CRF_LeaderRespawnWaveComponent) < 0)

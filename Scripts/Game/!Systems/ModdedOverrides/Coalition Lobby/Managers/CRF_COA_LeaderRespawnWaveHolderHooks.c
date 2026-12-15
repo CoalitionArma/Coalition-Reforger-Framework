@@ -1,11 +1,9 @@
-//! Tells CRF_LeaderRespawnWaveComponent when the leader who holds a side's respawn waves may have changed.
 modded class SCR_CharacterControllerComponent
 {
 	override void OnLifeStateChanged(ECharacterLifeState previousLifeState, ECharacterLifeState newLifeState, bool isJIP)
 	{
 		super.OnLifeStateChanged(previousLifeState, newLifeState, isJIP);
 
-		// AI characters cannot hold a wave
 		PlayerManager playerManager = GetGame().GetPlayerManager();
 		if (CRF_LeaderRespawnWaveComponent.TakesOverAutoWaves() && playerManager && GetOwner() && playerManager.GetPlayerIdFromControlledEntity(GetOwner()) > 0)
 			CRF_LeaderRespawnWaveComponent.OnHolderMayHaveChanged();
@@ -26,14 +24,12 @@ modded class COA_SlottingManager
 		CRF_LeaderRespawnWaveComponent.OnHolderMayHaveChanged();
 	}
 
-	//! Locking a slot empties it
 	override void UpdateSlotLockedState(int slotId, bool isLocked = false)
 	{
 		super.UpdateSlotLockedState(slotId, isLocked);
 		CRF_LeaderRespawnWaveComponent.OnHolderMayHaveChanged();
 	}
 
-	//! A Game Master deleting a possession group removes its slots
 	override protected void RemoveSlot(int slotId)
 	{
 		super.RemoveSlot(slotId);
@@ -47,7 +43,6 @@ modded class COA_SlottingManager
 	}
 }
 
-//! Every change of a slot's role goes out through here: the slotting screen and an admin's gear change
 modded class COA_RplBroadcastManager
 {
 	override void UpdateSlotRoleDelta(int slotId, COA_EGearRole role)

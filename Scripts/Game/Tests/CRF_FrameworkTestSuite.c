@@ -64,17 +64,12 @@ class CRF_TestHelper
 	}
 }
 
-//------------------------------------------------------------------------------------------------
-//! Leader respawn wave: who holds a side's waves (CRF_LeaderRespawnWaveComponent.PickHolder).
-//! Pure logic, so it needs neither the gamemode nor the component in the world.
-//------------------------------------------------------------------------------------------------
 [Test(suite: CRF_FrameworkTestSuite, timeoutMs: 60000)]
 class CRF_Test_LeaderRespawnWave_HolderRule : SCR_AutotestCaseBase
 {
 	[TestStep(TestStage.Main)]
 	bool Execute()
 	{
-		// The default ticked roles
 		int mask = CRF_ELeaderRespawnWaveRole.COMPANY_COMMANDER | CRF_ELeaderRespawnWaveRole.FIRST_SERGEANT | CRF_ELeaderRespawnWaveRole.PLATOON_LEADER | CRF_ELeaderRespawnWaveRole.PLATOON_SERGEANT | CRF_ELeaderRespawnWaveRole.SQUAD_LEAD;
 		AssertTrue(mask == 143, "The default role mask in the component attribute (143) no longer matches the role enum");
 		AssertTrue(CRF_LeaderRespawnWaveComponent.IsRoleTicked(COA_EGearRole.SQUAD_LEAD, mask), "Squad lead should be ticked by default");
@@ -82,8 +77,6 @@ class CRF_Test_LeaderRespawnWave_HolderRule : SCR_AutotestCaseBase
 		AssertTrue(!CRF_LeaderRespawnWaveComponent.IsRoleTicked(COA_EGearRole.RIFLEMAN, 2047), "A non-leadership role can never be ticked");
 		AssertTrue(!CRF_LeaderRespawnWaveComponent.IsRoleTicked(COA_EGearRole.UNARMED, 2047), "UNARMED can never be ticked");
 
-		// Player 10: squad lead in slot 1. Player 20: platoon leader in slot 5. Player 30: squad lead in slot 3.
-		// Player 40: rifleman in slot 2. An empty company commander slot 9.
 		array<int> roles = {COA_EGearRole.SQUAD_LEAD, COA_EGearRole.PLATOON_LEADER, COA_EGearRole.SQUAD_LEAD, COA_EGearRole.RIFLEMAN, COA_EGearRole.COMPANY_COMMANDER};
 		array<int> slotIds = {1, 5, 3, 2, 9};
 		array<int> playerIds = {10, 20, 30, 40, 0};
@@ -114,10 +107,6 @@ class CRF_Test_LeaderRespawnWave_HolderRule : SCR_AutotestCaseBase
 	}
 }
 
-//------------------------------------------------------------------------------------------------
-//! Leader respawn wave: a rule's counter (CRF_LeaderRespawnWaveRule.Count) reaches its amount
-//! once, or every time, and counts each side on its own.
-//------------------------------------------------------------------------------------------------
 [Test(suite: CRF_FrameworkTestSuite, timeoutMs: 60000)]
 class CRF_Test_LeaderRespawnWave_RuleCounters : SCR_AutotestCaseBase
 {

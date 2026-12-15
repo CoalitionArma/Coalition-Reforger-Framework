@@ -1,4 +1,3 @@
-//! Reinforcement wave entry in the radial menu's Command category. Missions without CRF_LeaderRespawnWaveComponent never show it.
 modded class COA_UtilityRadialActions
 {
 	protected static const string CRF_WAVE_ENTRY = "Call Reinforcement wave";
@@ -12,10 +11,9 @@ modded class COA_UtilityRadialActions
 	protected static const string CRF_WAVE_DIALOG_CONFIRM = "Bring back every dead player on %F now? This uses one of your side's waves.";
 
 	protected ref SCR_SelectionMenuEntry m_LeaderRespawnWave;
-	protected string m_sLeaderRespawnWaveBlocked;	//!< why the entry does nothing right now, empty when it works
-	protected int m_iLeaderRespawnWaveSide = -1;	//!< the side the open confirmation is for
+	protected string m_sLeaderRespawnWaveBlocked;
+	protected int m_iLeaderRespawnWaveSide = -1;
 
-	//------------------------------------------------------------------------------------------------
 	override void OnPostInit(IEntity owner)
 	{
 		super.OnPostInit(owner);
@@ -27,13 +25,10 @@ modded class COA_UtilityRadialActions
 		m_LeaderRespawnWave = new SCR_SelectionMenuEntry();
 		m_LeaderRespawnWave.SetId("support_leader_respawn_wave");
 		m_LeaderRespawnWave.SetName(CRF_WAVE_ENTRY);
-		m_LeaderRespawnWave.SetIconFromDeafaultImageSet("players");	// the game's own spelling
+		m_LeaderRespawnWave.SetIconFromDeafaultImageSet("players");
 		radialMenu.RegisterEntry("Command", m_LeaderRespawnWave);
 	}
 
-	//------------------------------------------------------------------------------------------------
-	//! Runs when the radial menu opens. The menu leaves out disabled entries, so "hidden" is disabled,
-	//! and "can't right now" stays enabled with the reason as its name.
 	override protected void UpdateAvailability()
 	{
 		super.UpdateAvailability();
@@ -85,7 +80,6 @@ modded class COA_UtilityRadialActions
 		m_LeaderRespawnWave.SetName(m_sLeaderRespawnWaveBlocked);
 	}
 
-	//------------------------------------------------------------------------------------------------
 	override protected void OnPerformAction(SCR_SelectionMenuEntry entry)
 	{
 		if (entry != m_LeaderRespawnWave)
@@ -102,17 +96,14 @@ modded class COA_UtilityRadialActions
 		if (!leaderWaves || leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side) != CRF_ELeaderRespawnWaveState.READY)
 			return;
 
-		// Vanilla OK / Cancel dialog with our own text
 		SCR_ConfigurableDialogUi dialog = SCR_CommonDialogs.CreateDialog("scenario_restart");
 		if (!dialog)
 			return;
 
 		dialog.SetTitle(CRF_WAVE_DIALOG_TITLE);
 
-		// The server refuses the call if the caller has changed side by the time they confirm
 		m_iLeaderRespawnWaveSide = side;
 
-		// A wave also brings back the side's destroyed vehicles, so a call with nobody dead still works
 		if (leaderWaves.CountDead(side) == 0)
 			dialog.SetMessage(CRF_LeaderRespawnWaveComponent.WithSide(CRF_WAVE_DIALOG_NOBODY_DEAD, side));
 		else
@@ -121,7 +112,6 @@ modded class COA_UtilityRadialActions
 		dialog.m_OnConfirm.Insert(OnLeaderRespawnWaveConfirmed);
 	}
 
-	//------------------------------------------------------------------------------------------------
 	protected void OnLeaderRespawnWaveConfirmed(SCR_ConfigurableDialogUi dialog)
 	{
 		COA_PlayerRplToAuthorityManager authorityManager = COA_PlayerRplToAuthorityManager.GetInstance();
@@ -130,12 +120,8 @@ modded class COA_UtilityRadialActions
 	}
 }
 
-//! Gives the radial menu's Command category its icon. The Lobby builds each category with the default
-//! icon and has no way to set one, so it is set here once the menu is built, each time it opens.
-//! Any entry registered under "Command" by any feature gets the same category.
 modded class COA_PlayerRadialMenuManager
 {
-	//------------------------------------------------------------------------------------------------
 	override protected void BuildMenu()
 	{
 		super.BuildMenu();
@@ -147,7 +133,6 @@ modded class COA_PlayerRadialMenuManager
 		{
 			if (entry && entry.GetId() == "Command")
 			{
-				// The game's "Commanding" radial icon, redrawn to fill its cell like the other category icons
 				entry.SetIcon("{9DA1E6D890B2C6E9}UI/Images/Icons/CRF_RadialCommand.edds");
 				return;
 			}

@@ -1,5 +1,3 @@
-//! Gives a side one reinforcement wave when its object is destroyed or its trigger is set off.
-//! Needs CRF_LeaderRespawnWaveComponent on the gamemode entity.
 [ComponentEditorProps(category: "CRF Respawn Wave", description: "Gives a side's leader a respawn wave when this object is destroyed or this trigger is set off")]
 class CRF_RespawnWaveEventComponentClass : ScriptComponentClass {}
 
@@ -98,7 +96,6 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 			return;
 		}
 
-		// Before the round is live nothing is given, so a "Once" trigger is not used up by it
 		if (!CRF_LeaderRespawnWaveComponent.TakesOverAutoWaves())
 			return;
 
@@ -110,7 +107,6 @@ class CRF_RespawnWaveEventComponent : ScriptComponent
 			return;
 		}
 
-		// m_iSide is one bit of CRF_ELeaderRespawnWaveSide, or 0 for every side
 		FactionKey side;
 		for (int i = 0; i < 4; i++)
 		{

@@ -1,11 +1,9 @@
-//! Named server-side events that game modes raise and other components listen to: OnEvent(eventName, side).
-//! An empty side means every side. A mission script can raise its own: CRF_GamemodeEvents.Fire("BridgeBlown");
 class CRF_GamemodeEvents
 {
-	static const string CACHE_DESTROYED = "CacheDestroyed";			//!< Cache Hunt: a cache was destroyed
-	static const string OBJECTIVE_FALLEN = "ObjectiveFallen";		//!< Objective Chain: an objective was taken
-	static const string ZONE_CLEARED = "ZoneCleared";				//!< Rush: a zone was cleared
-	static const string TASK_COMPLETED = "TaskCompleted:";			//!< Task Creator: followed by the task's label; side = who completed it
+	static const string CACHE_DESTROYED = "CacheDestroyed";
+	static const string OBJECTIVE_FALLEN = "ObjectiveFallen";
+	static const string ZONE_CLEARED = "ZoneCleared";
+	static const string TASK_COMPLETED = "TaskCompleted:";
 
 	protected static ref ScriptInvoker s_OnEvent = new ScriptInvoker();
 
