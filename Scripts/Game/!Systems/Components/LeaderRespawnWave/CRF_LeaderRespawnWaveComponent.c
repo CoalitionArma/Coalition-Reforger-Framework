@@ -43,7 +43,7 @@ enum CRF_ELeaderRespawnWaveEvent
 enum CRF_ELeaderRespawnWaveState
 {
 	NOT_HOLDER,		//!< no component side, no slot, or someone else holds the waves
-	NOT_LIVE,		//!< the round is not live
+	NOT_LIVE,
 	NO_WAVES,
 	COOLDOWN,
 	READY
@@ -181,7 +181,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	[Attribute("", UIWidgets.Object, "Extra ways to earn a wave. Each rule is one line: for this side, when this has happened this many times, do this. Leave empty to use only the waves at round start (and the ones a game mode gives).", category: "Leader Respawn Wave - Rules")]
 	protected ref array<ref CRF_LeaderRespawnWaveRule> m_aRules;
 
-	// Player-facing text
 	static const string TEXT_TITLE = "[Reinforcement wave] ";
 	static const string TEXT_AVAILABLE = "%F has %1 reinforcement wave(s) available.";
 	static const string TEXT_AVAILABLE_NO_LEADER = "%F earned a reinforcement wave but no leader is up to call it.";
@@ -218,9 +217,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	[RplProp()]
 	protected ref array<int> m_aHolder = {0, 0, 0, 0};			//!< player ID of each side's holder, kept by the server
 	[RplProp()]
-	protected WorldTimestamp m_RoundLiveTime;					//!< server clock when the round went live
+	protected WorldTimestamp m_RoundLiveTime;
 
-	// Server
 	protected bool m_bRunning;
 	protected bool m_bOff;					//!< switched itself off (unsupported game mode, broken mission setup)
 	protected bool m_bHasKillRules;
@@ -231,10 +229,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	protected static const string LOG = "[CRF_LeaderRespawnWave]";
 
 	protected static CRF_LeaderRespawnWaveComponent s_Instance;
-
-	//===================================================================================
-	// LIFECYCLE
-	//===================================================================================
 
 	void CRF_LeaderRespawnWaveComponent(IEntityComponentSource src, IEntity ent, IEntity parent)
 	{
@@ -320,10 +314,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 		super.OnDelete(owner);
 	}
-
-	//===================================================================================
-	// SERVER: START
-	//===================================================================================
 
 	protected void WaitForRoundLive()
 	{
@@ -491,10 +481,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		COA_SafestartManager safestart = COA_SafestartManager.GetInstance();
 		return gamemode && safestart && gamemode.m_GamemodeState == COA_EGamemodeState.GAME && safestart.IsRoundLive();
 	}
-
-	//===================================================================================
-	// SERVER: RULES
-	//===================================================================================
 
 	protected void OnTimerRule(CRF_LeaderRespawnWaveRule rule)
 	{
@@ -768,7 +754,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	static const int DEAD_RESEND_MS = 15000;	//!< resend this long after the death
 	static const int DEAD_TIP_WINDOW_MS = 10000;	//!< a hint sent this soon after the death may be covered
 	protected ref map<int, int> m_mDeathTime = new map<int, int>();	//!< player -> world time of their last death
-	protected ref set<int> m_sDeadResendDue = new set<int>();	//!< players whose hint is sent again
+	protected ref set<int> m_sDeadResendDue = new set<int>();
 
 	protected void NoteDeath(int playerId, int side)
 	{
@@ -793,10 +779,9 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			TellDead(playerId, side);
 	}
 
-	static const int DEAD_HINT_MS = 30000;	//!< how long a dead player's hint stays up
+	static const int DEAD_HINT_MS = 30000;
 	static const int DEAD_HINT_DELAY_MS = 500;
 
-	//! "Name (ROLE)" of a slotted player
 	string PlayerLabel(int playerId)
 	{
 		string label = GetGame().GetPlayerManager().GetPlayerName(playerId);
@@ -808,10 +793,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		role.Replace("_", " ");
 		return string.Format("%1 (%2)", label, role);
 	}
-
-	//===================================================================================
-	// SERVER: WHO HOLDS THE WAVES
-	//===================================================================================
 
 	//! Server: a leader may have gone down, come back, left or changed slot. Called from the hooks in
 	//! CRF_COA_LeaderRespawnWaveHolderHooks.c. Many calls in one moment (a death is several) make one check.
@@ -935,10 +916,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			broadcastManager.SendHint(TEXT_TITLE + message, -1, SIDES[side]);
 	}
 
-	//===================================================================================
-	// SERVER: THE LEADER'S REQUEST
-	//===================================================================================
-
 	//! Shortest time between two calls of one side, whatever the Cooldown setting: a double click spends one wave
 	static const int CALL_GUARD_S = 3;
 
@@ -996,10 +973,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 		return TEXT_REFUSED_NOT_HOLDER;
 	}
-
-	//===================================================================================
-	// EVERY MACHINE: STATE (from replicated values and the Lobby's slot list)
-	//===================================================================================
 
 	//! What this player can do right now. side is their side's index in SIDES (-1 when NOT_HOLDER).
 	CRF_ELeaderRespawnWaveState GetCallState(int playerId, out int side)
@@ -1123,8 +1096,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		return playerIds[best];
 	}
 
-	//! \param role a COA_EGearRole value
-	//! \param roleMask bits of CRF_ELeaderRespawnWaveRole
 	static bool IsRoleTicked(int role, int roleMask)
 	{
 		return role >= COA_EGearRole.COMPANY_COMMANDER && role <= COA_EGearRole.LOGI_LEAD && (roleMask & (1 << (role - 1))) != 0;

@@ -2,7 +2,6 @@
 //! their side's waves (CRF_LeaderRespawnWaveComponent). Missions without the component never show it.
 modded class COA_UtilityRadialActions
 {
-	// Player-facing text. Every sentence a player reads from this file is here.
 	protected static const string CRF_WAVE_ENTRY = "Call Reinforcement wave";
 	protected static const string CRF_WAVE_ENTRY_READY = "Call Reinforcement wave (%1)";
 	protected static const string CRF_WAVE_ENTRY_NONE = "Reinforcement wave (0 available)";
@@ -63,7 +62,6 @@ modded class COA_UtilityRadialActions
 		m_sLeaderRespawnWaveBlocked = string.Empty;
 		if (state == CRF_ELeaderRespawnWaveState.NOT_HOLDER)
 		{
-			// The rest of the side sees who holds the waves, from the replicated holder
 			int holder = leaderWaves.GetHolder(side);
 			if (holder > 0)
 				m_sLeaderRespawnWaveBlocked = string.Format(CRF_WAVE_ENTRY_HELD_BY, leaderWaves.GetWavesHeld(side), leaderWaves.PlayerLabel(holder));
@@ -100,7 +98,6 @@ modded class COA_UtilityRadialActions
 		if (!m_sLeaderRespawnWaveBlocked.IsEmpty())
 			return;
 
-		// Only a holder who can call right now gets the dialog
 		int side = -1;
 		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
 		if (!leaderWaves || leaderWaves.GetCallState(SCR_PlayerController.GetLocalPlayerId(), side) != CRF_ELeaderRespawnWaveState.READY)
