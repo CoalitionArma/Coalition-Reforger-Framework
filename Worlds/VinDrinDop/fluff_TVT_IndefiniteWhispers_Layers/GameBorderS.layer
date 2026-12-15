@@ -1,0 +1,527 @@
+COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.et" {
+ coords 2710.264 232.76 2181.902
+ Points {
+  ShapePoint "{6B1B7B742269CB58}" {
+   Position 0.708 -0.417 5.705
+  }
+  ShapePoint "{6B1B7B74215C6881}" {
+   Position -454.717 -164.883 237.658
+  }
+  ShapePoint "{6B1B7B742EEA15B4}" {
+   Position -512.253 -174.306 252.321
+  }
+  ShapePoint "{6B1B7B742CAA757B}" {
+   Position -535.348 -175.733 265.49
+  }
+  ShapePoint "{6B1B7B742D6F4410}" {
+   Position -555.977 -178.2 288.032
+  }
+  ShapePoint "{6B1B7B74F522344E}" {
+   Position -581.753 -176.733 323.89
+  }
+  ShapePoint "{6B1B7B74F2B9073B}" {
+   Position -594.087 -178.963 369.3
+  }
+  ShapePoint "{6B1B7B74E75AE7C6}" {
+   Position -957.908 -182.392 420.075
+  }
+  ShapePoint "{6B1B7B74D0E4D717}" {
+   Position -1072.957 -200.502 418.18
+  }
+  ShapePoint "{6B1B7B74DEBB94EE}" {
+   Position -1090.629 -200.941 456.933
+  }
+  ShapePoint "{6B1B7B74DC1666AA}" {
+   Position -1122.745 -200.414 495.294
+  }
+  ShapePoint "{6B1B7B74DCCE8BE2}" {
+   Position -1122.689 -200.56 512.706
+  }
+  ShapePoint "{6B1B7B74DAB2EFF7}" {
+   Position -1108.124 -202.562 540.431
+  }
+  ShapePoint "{6B1B7B74D808BA6E}" {
+   Position -1068.24 -203.026 594.822
+  }
+  ShapePoint "{6B1B7B74D93E7690}" {
+   Position -1057.966 -203.201 614.143
+  }
+  ShapePoint "{6B1B7B74C50D08C7}" {
+   Position -1224.531 -233.385 661.875
+  }
+  ShapePoint "{6B1B7B74C9B6EF75}" {
+   Position -1164.329 -232.672 880.226
+  }
+  ShapePoint "{6B1B7B74BFBD788F}" {
+   Position -1283.506 -230.294 895.167
+  }
+  ShapePoint "{6B1B7B74BA4CEB8F}" {
+   Position -1347.438 -225.829 1033.553
+  }
+  ShapePoint "{6B1B7B74B9DF4CC6}" {
+   Position -1331.221 -189.139 1283.515
+  }
+  ShapePoint "{6B1B7B74A56CE9AA}" {
+   Position -1298.372 -189.132 1519.146
+  }
+  ShapePoint "{6B1B7B74AA247F56}" {
+   Position -1299.827 -200.534 1550.113
+  }
+  ShapePoint "{6B1B7B74AAB07DA4}" {
+   Position -1274.842 -206.958 1563.879
+  }
+  ShapePoint "{6B1B7B74AB21A959}" {
+   Position -1262.859 -232.697 1600.9
+  }
+  ShapePoint "{6B1B7B74970A815E}" {
+   Position -1278.512 -212.047 1615.433
+  }
+  ShapePoint "{6B1B7B749408BFE0}" {
+   Position -1304.093 -210.884 1652.572
+  }
+  ShapePoint "{6B1B7B7490FC515E}" {
+   Position -1319.341 -190.388 1749.67
+  }
+  ShapePoint "{6B1B7B7498F2D586}" {
+   Position -1361.365 -195.198 1796.963
+  }
+  ShapePoint "{6B1B7B7487CF33B6}" {
+   Position -1422.207 -230.439 1850.896
+  }
+  ShapePoint "{6B1B7B7484BE5775}" {
+   Position -1444.008 -230.134 1985.26
+  }
+  ShapePoint "{6B1B7B7480136332}" {
+   Position -1348.61 -217.639 2062.065
+  }
+  ShapePoint "{6B1B7B757713D3F4}" {
+   Position -1210.299 -214.951 2146.971
+  }
+  ShapePoint "{6B1B7B757430E6B6}" {
+   Position -1198.464 -229.101 2194.505
+  }
+  ShapePoint "{6B1B7B757505003B}" {
+   Position -1179.916 -215.415 2252.178
+  }
+  ShapePoint "{6B1B7B7573864175}" {
+   Position -696.867 -240.229 2374.059
+  }
+  ShapePoint "{6B1B7B757D14B6DB}" {
+   Position -767.527 -233.114 2270.394
+  }
+  ShapePoint "{6B1B7B757A588935}" {
+   Position -831.346 -233.15 2201.983
+  }
+  ShapePoint "{6B1B7B757B0F0968}" {
+   Position -854.445 -233.004 2153.557
+  }
+  ShapePoint "{6B1B7B757865F363}" {
+   Position -859.847 -233.761 2049.157
+  }
+  ShapePoint "{6B1B7B756426AB6C}" {
+   Position -836.094 -234.064 1937.237
+  }
+  ShapePoint "{6B1B7B7565F4B925}" {
+   Position -807.783 -233.646 1838.239
+  }
+  ShapePoint "{6B1B7B75632759C2}" {
+   Position -749.238 -233.151 1568.075
+  }
+  ShapePoint "{6B1B7B7561DE9D5B}" {
+   Position -605.879 -233.238 1042.015
+  }
+  ShapePoint "{6B1B7B756CACF0C9}" {
+   Position -506.665 -233.218 858.979
+  }
+  ShapePoint "{6B1B7B75568E43EC}" {
+   Position -448.851 -233.304 828.939
+  }
+  ShapePoint "{6B1B7B7557127FCF}" {
+   Position -383.794 -233.164 814.43
+  }
+  ShapePoint "{6B1B7B75579CDCE5}" {
+   Position -286.19 -234.02 822.98
+  }
+  ShapePoint "{6B1B7B7544109C02}" {
+   Position 88.495 -11.645 43.364
+  }
+ }
+ m_fHeight 20
+}
+COA_SafestartBorder : "{36DDFCD0D6C43000}PrefabsMissionMaking/GameBorders/Safestart/INDFOR_SafestartZone.et" {
+ coords 1883.634 49.909 2829.989
+ Points {
+  ShapePoint "{6B1B7B7583E73CB4}" {
+   Position 9.752 -10.841 -237.059
+  }
+  ShapePoint "{6B1B7B7589E039C0}" {
+   Position -131.348 -0.024 -225.108
+  }
+  ShapePoint "{6B1B7B7277EDE6CF}" {
+   Position -245.488 -18.074 -229.096
+  }
+  ShapePoint "{6B1B7B7275265528}" {
+   Position -263.901 -18.049 -189.844
+  }
+  ShapePoint "{6B1B7B7275D8F14A}" {
+   Position -295.437 -17.517 -153.021
+  }
+  ShapePoint "{6B1B7B727271216A}" {
+   Position -294.383 -17.398 -136.256
+  }
+  ShapePoint "{6B1B7B7273E9CA0E}" {
+   Position -280.082 -19.723 -108.322
+  }
+  ShapePoint "{6B1B7B72711D5190}" {
+   Position -240.642 -19.765 -53.466
+  }
+  ShapePoint "{6B1B7B7271B7CC34}" {
+   Position -230.161 -20.384 -32.461
+  }
+  ShapePoint "{6B1B7B727F1AF396}" {
+   Position -396.978 -50.523 14.623
+  }
+  ShapePoint "{6B1B7B727CFFE6BA}" {
+   Position -336.733 -49.73 232.758
+  }
+  ShapePoint "{6B1B7B727B4A7608}" {
+   Position -456.78 -47.409 247.654
+  }
+  ShapePoint "{6B1B7B7279049927}" {
+   Position -518.592 -42.962 386.542
+  }
+  ShapePoint "{6B1B7B72673B2A97}" {
+   Position -503.116 -8.254 633.608
+  }
+  ShapePoint "{6B1B7B7265004BFB}" {
+   Position -480.286 -5.069 793.645
+  }
+  ShapePoint "{6B1B7B7262413856}" {
+   Position -473.226 -24.46 899.716
+  }
+  ShapePoint "{6B1B7B7262EF1A1B}" {
+   Position -450.342 -32.995 912.74
+  }
+  ShapePoint "{6B1B7B72638E1A8B}" {
+   Position -435.37 -49.846 952.392
+  }
+  ShapePoint "{6B1B7B7260ACDCDE}" {
+   Position -452.196 -35.383 968.849
+  }
+  ShapePoint "{6B1B7B726119DBFB}" {
+   Position -477.158 -35.435 1004.632
+  }
+  ShapePoint "{6B1B7B726EBDFBA6}" {
+   Position -484.683 11.35 1106.422
+  }
+  ShapePoint "{6B1B7B726F443EDE}" {
+   Position -534.114 -12.346 1152.979
+  }
+  ShapePoint "{6B1B7B726CC29590}" {
+   Position -592.247 -46.97 1201.95
+  }
+  ShapePoint "{6B1C08802AB4D63D}" {
+   Position -608.086 -48.969 1276.156
+  }
+  ShapePoint "{6B1C088028EE1CDC}" {
+   Position -592.768 -49.074 1289.187
+  }
+  ShapePoint "{6B1C08802973E0CF}" {
+   Position -579.837 -49.115 1287.593
+  }
+  ShapePoint "{6B1C088016A7C451}" {
+   Position -560.174 -49.179 1269.367
+  }
+  ShapePoint "{6B1C088017038920}" {
+   Position -545.763 -49.144 1265.017
+  }
+  ShapePoint "{6B1C0880149C6AB1}" {
+   Position -526.52 -49.1 1275.097
+  }
+  ShapePoint "{6B1C0880152A4C9A}" {
+   Position -507.432 -49.081 1287.511
+  }
+  ShapePoint "{6B1C088015FCD797}" {
+   Position -490.002 -49.128 1281.958
+  }
+  ShapePoint "{6B1C0880133BF64B}" {
+   Position -472.816 -49.126 1274.118
+  }
+  ShapePoint "{6B1C088010225B49}" {
+   Position -413.283 -49.081 1301.075
+  }
+  ShapePoint "{6B1C08801ECC8CA8}" {
+   Position -370.421 -49.083 1291.73
+  }
+  ShapePoint "{6B1C08801C8DBF42}" {
+   Position -344.691 -49.165 1287.772
+  }
+  ShapePoint "{6B1C08801D204C6E}" {
+   Position -328.669 -49.742 1287.317
+  }
+  ShapePoint "{6B1C08801822BEE0}" {
+   Position -148.732 -51.808 1287.095
+  }
+  ShapePoint "{6B1C088018B2070F}" {
+   Position -139.006 -49.894 1287.495
+  }
+  ShapePoint "{6B1C088019A54A59}" {
+   Position -131.011 -49.678 1287.894
+  }
+  ShapePoint "{6B1C0880071516B0}" {
+   Position -118.176 -49.972 1279.832
+  }
+  ShapePoint "{6B1C088004BFE356}" {
+   Position -94.382 -50.353 1271.101
+  }
+  ShapePoint "{6B1C08800520786B}" {
+   Position -74.096 -50.321 1262.21
+  }
+  ShapePoint "{6B1C088002321D0A}" {
+   Position -55.849 -50.065 1258.823
+  }
+  ShapePoint "{6B1C088002F5D963}" {
+   Position -23.57 -50.122 1256.925
+  }
+  ShapePoint "{6B1B7B724AA45978}" {
+   Position 5.807 -50.867 1221.57
+  }
+  ShapePoint "{6B1B7B724B6D49A9}" {
+   Position 18.152 -50.743 1190.239
+  }
+  ShapePoint "{6B1B7B7248FE56B0}" {
+   Position 79.14 -50.364 918.772
+  }
+  ShapePoint "{6B1B7B7236A48F2B}" {
+   Position 220.229 -50.362 393.442
+  }
+  ShapePoint "{6B1B7B723BDF2DA7}" {
+   Position 301.127 -50.452 244.688
+  }
+  ShapePoint "{6B1B7B722777AE50}" {
+   Position 169.447 -43.972 86.042
+  }
+  ShapePoint "{6B1B7B7224C6E11F}" {
+   Position 144.039 -29.737 59.562
+  }
+  ShapePoint "{6B1B7B7223F9D712}" {
+   Position 123.761 -20.572 29.287
+  }
+  ShapePoint "{6B1B7B72207B7557}" {
+   Position 118.867 -9.696 1.243
+  }
+  ShapePoint "{6B1B7B722179F24A}" {
+   Position 103.005 -2.992 -84.698
+  }
+  ShapePoint "{6B1B7B722C4F7510}" {
+   Position 65.213 -4.78 -80.848
+  }
+  ShapePoint "{6B1B7B722DCCDEC9}" {
+   Position 26.654 -7.81 -97.799
+  }
+  ShapePoint "{6B1B7B722A8AA1C2}" {
+   Position 11.308 -9.822 -152.32
+  }
+ }
+}
+COA_ForwardDeployBorder : "{85AD1A3A28F1CC62}PrefabsMissionMaking/GameBorders/ForwardDeploy/INDFOR_ForardDeployZone.et" {
+ coords 1514.328 112.827 2835.583
+ Points {
+  ShapePoint "{6B1CFC94F3EEFAF1}" {
+   Position -28.355 -113.452 8.305
+  }
+  ShapePoint "{6B1CFC94FF5F9F5F}" {
+   Position 32.438 -112.662 226.958
+  }
+  ShapePoint "{6B1CFC94FDC012C7}" {
+   Position -87.756 -110.298 242.314
+  }
+  ShapePoint "{6B1CFC94F8D5D850}" {
+   Position -149.448 -105.877 380.985
+  }
+  ShapePoint "{6B1CFC94E7547440}" {
+   Position -133.6 -71.284 628.091
+  }
+  ShapePoint "{6B1CFC94E59E6F59}" {
+   Position -111.439 -68.115 787.661
+  }
+  ShapePoint "{6B1CFC94E39D2062}" {
+   Position -103.935 -87.203 894.099
+  }
+  ShapePoint "{6B1CFC94EDE6AE3E}" {
+   Position -81.245 -96.059 907.116
+  }
+  ShapePoint "{6B1CFC94EAA519C9}" {
+   Position -67.116 -112.765 947.328
+  }
+  ShapePoint "{6B1CFC94E90ED67D}" {
+   Position -82.907 -98.276 963.41
+  }
+  ShapePoint "{6B1CFC94E9EBAB39}" {
+   Position -107.252 -97.365 998.339
+  }
+  ShapePoint "{6B1CFC94D77549E4}" {
+   Position -115.669 -51.68 1100.82
+  }
+  ShapePoint "{6B1CFC94D23C1F0C}" {
+   Position -222.387 -109.736 1196.325
+  }
+  ShapePoint "{6B1CFC94D12C04EB}" {
+   Position -238.249 -111.906 1271.225
+  }
+  ShapePoint "{6B1CFC94DC5078B9}" {
+   Position -223.654 -112.006 1283.278
+  }
+  ShapePoint "{6B1CFC94DD3D9261}" {
+   Position -210.602 -112.031 1281.94
+  }
+  ShapePoint "{6B1CFC94DA3BF306}" {
+   Position -191.174 -112.072 1263.673
+  }
+  ShapePoint "{6B1CFC94DB7334FD}" {
+   Position -176.928 -112.063 1259.519
+  }
+  ShapePoint "{6B1CFC94D8724C1C}" {
+   Position -157.226 -112.018 1269.468
+  }
+  ShapePoint "{6B1CFC94C604D14E}" {
+   Position -138.35 -112 1281.883
+  }
+  ShapePoint "{6B1CFC94C54D8B3A}" {
+   Position -120.479 -112.046 1276.31
+  }
+  ShapePoint "{6B1CFC94C5CF0F7A}" {
+   Position -103.651 -112.042 1268.673
+  }
+  ShapePoint "{6B1CFC94C3FD7E65}" {
+   Position -44.078 -112.002 1295.431
+  }
+  ShapePoint "{6B1CFC94C18CBA79}" {
+   Position -0.951 -112.013 1286.385
+  }
+  ShapePoint "{6B1CFC94CE44F6F1}" {
+   Position 24.64 -112.084 1282.174
+  }
+  ShapePoint "{6B1CFC94CD16F898}" {
+   Position 220.634 -114.647 1281.604
+  }
+  ShapePoint "{6B1CFC94CA763A5A}" {
+   Position 238.23 -112.599 1282.298
+  }
+  ShapePoint "{6B1CFC94CBC49DDC}" {
+   Position 249.363 -112.904 1275.084
+  }
+  ShapePoint "{6B1CFC94C99B5811}" {
+   Position 295.203 -113.245 1256.797
+  }
+  ShapePoint "{6B1CFC94B6E0E0CC}" {
+   Position 313.137 -112.983 1253.508
+  }
+  ShapePoint "{6B1CFC94B4673FAB}" {
+   Position 345.704 -113.044 1251.388
+  }
+  ShapePoint "{6B1CFC94B5D01C38}" {
+   Position 375.207 -113.799 1216.071
+  }
+  ShapePoint "{6B1CFC94B3F24E1F}" {
+   Position 387.397 -113.658 1184.705
+  }
+  ShapePoint "{6B1CFC94BED0E5A4}" {
+   Position 448.807 -113.299 913.231
+  }
+  ShapePoint "{6B1CFC94BA05D3D7}" {
+   Position 589.639 -113.284 387.752
+  }
+  ShapePoint "{6B1CFC94BB9A3488}" {
+   Position 670.446 -113.368 239.149
+  }
+  ShapePoint "{6B1CFC94A6992A1C}" {
+   Position 538.728 -106.693 80.346
+  }
+  ShapePoint "{6B1CFC94A4B40E5F}" {
+   Position 513.353 -92.544 53.917
+  }
+  ShapePoint "{6B1CFC94A2587A1F}" {
+   Position 493.163 -83.212 23.693
+  }
+  ShapePoint "{6B1CFC94A133D38C}" {
+   Position 488.178 -72.638 -4.272
+  }
+  ShapePoint "{6B1CFC94AE959DAB}" {
+   Position 481.8 -72.214 -42.877
+  }
+  ShapePoint "{6B1CFC94AD24F16B}" {
+   Position 472.383 -65.879 -90.349
+  }
+  ShapePoint "{6B1CFC9497808B5C}" {
+   Position 434.636 -67.747 -86.35
+  }
+  ShapePoint "{6B1CFC949463AD95}" {
+   Position 396.234 -70.563 -103.494
+  }
+  ShapePoint "{6B1CFC9495FA0A40}" {
+   Position 380.682 -72.74 -157.988
+  }
+  ShapePoint "{6B1CFC9493BE7961}" {
+   Position 379.039 -73.744 -242.512
+  }
+  ShapePoint "{6B1CFC949EB0139C}" {
+   Position 237.852 -62.904 -230.926
+  }
+  ShapePoint "{6B1CFC949D58B50E}" {
+   Position 123.764 -81.025 -234.252
+  }
+  ShapePoint "{6B1CFC9486BAEAAB}" {
+   Position 105.429 -80.972 -195.323
+  }
+  ShapePoint "{6B1CFC9484B61279}" {
+   Position 74.031 -80.41 -158.417
+  }
+  ShapePoint "{6B1CFC948206155B}" {
+   Position 74.879 -80.342 -141.772
+  }
+  ShapePoint "{6B1CFC9482E501FF}" {
+   Position 89.139 -82.647 -113.731
+  }
+  ShapePoint "{6B1CFC948E4099D0}" {
+   Position 128.545 -82.735 -59.022
+  }
+  ShapePoint "{6B1CFC948FF63CFE}" {
+   Position 139.229 -83.31 -38.036
+  }
+ }
+}
+COA_SafestartBorder : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
+ coords 2621.509 133.805 2500.488
+ Points {
+  ShapePoint "{6B1B7B75AE71C723}" {
+   Position 7.142 0.489 2.904
+  }
+  ShapePoint "{6B1B7B75AF6B51AA}" {
+   Position -20.801 -3.048 55.522
+  }
+  ShapePoint "{6B1B7B75AD83B28F}" {
+   Position -87.344 -11.899 18.54
+  }
+  ShapePoint "{6B1B7B75ADF72FBD}" {
+   Position -48.532 -0.466 -28.231
+  }
+ }
+}
+COA_SafestartBorder : "{D8E7812AC12E29EB}PrefabsMissionMaking/GameBorders/Safestart/OPFOR_SafestartZone.et" {
+ coords 2788.263 267.185 2220.763
+ Points {
+  ShapePoint "{6B1B7B75B1F57F5B}" {
+   Position -77.396 -34.841 -30.452
+  }
+  ShapePoint "{6B1B7B75BC70566C}" {
+   Position 4.564 -44.382 5.324
+  }
+  ShapePoint "{6B1B7B75BB4E568E}" {
+   Position -38.723 -52.067 86.228
+  }
+  ShapePoint "{6B1B7B75B84D89C6}" {
+   Position -150.131 -58.873 8.389
+  }
+ }
+}
