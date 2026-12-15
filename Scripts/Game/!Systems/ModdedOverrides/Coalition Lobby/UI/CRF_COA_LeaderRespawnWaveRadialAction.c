@@ -10,6 +10,7 @@ modded class COA_UtilityRadialActions
 	protected static const string CRF_WAVE_DIALOG_NOBODY_DEAD = "Nobody on %F is dead. Calling now only brings back destroyed vehicles. Call anyway?";
 	protected static const string CRF_WAVE_DIALOG_CONFIRM = "Bring back every dead player on %F now? This uses one of your side's waves.";
 
+	protected ref COA_PlayerRadialMenuCategory m_Command;
 	protected ref SCR_SelectionMenuEntry m_LeaderRespawnWave;
 	protected string m_sLeaderRespawnWaveBlocked;
 	protected int m_iLeaderRespawnWaveSide = -1;
@@ -26,7 +27,8 @@ modded class COA_UtilityRadialActions
 		m_LeaderRespawnWave.SetId("support_leader_respawn_wave");
 		m_LeaderRespawnWave.SetName(CRF_WAVE_ENTRY);
 		m_LeaderRespawnWave.SetIconFromDeafaultImageSet("players");
-		radialMenu.RegisterEntry("Command", m_LeaderRespawnWave);
+		m_Command = radialMenu.RegisterCategory("Command", "{9DA1E6D890B2C6E9}UI/Images/Icons/CRF_RadialCommand.edds", "");
+		radialMenu.RegisterEntry(m_Command, m_LeaderRespawnWave);
 	}
 
 	override protected void UpdateAvailability()
@@ -117,25 +119,5 @@ modded class COA_UtilityRadialActions
 		COA_PlayerRplToAuthorityManager authorityManager = COA_PlayerRplToAuthorityManager.GetInstance();
 		if (authorityManager)
 			authorityManager.RequestLeaderRespawnWave(m_iLeaderRespawnWaveSide);
-	}
-}
-
-modded class COA_PlayerRadialMenuManager
-{
-	override protected void BuildMenu()
-	{
-		super.BuildMenu();
-
-		if (!m_RadialMenu)
-			return;
-
-		foreach (SCR_SelectionMenuEntry entry : m_RadialMenu.GetEntries())
-		{
-			if (entry && entry.GetId() == "Command")
-			{
-				entry.SetIcon("{9DA1E6D890B2C6E9}UI/Images/Icons/CRF_RadialCommand.edds");
-				return;
-			}
-		}
 	}
 }
