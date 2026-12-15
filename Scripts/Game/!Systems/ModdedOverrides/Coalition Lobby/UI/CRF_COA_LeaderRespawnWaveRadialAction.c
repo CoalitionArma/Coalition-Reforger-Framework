@@ -5,13 +5,13 @@ modded class COA_UtilityRadialActions
 	// Player-facing text. Every sentence a player reads from this file is here.
 	protected static const string CRF_WAVE_ENTRY = "Call Reinforcement wave";
 	protected static const string CRF_WAVE_ENTRY_READY = "Call Reinforcement wave (%1)";
-	protected static const string CRF_WAVE_ENTRY_NONE = "Reinforcement wave: none held";
+	protected static const string CRF_WAVE_ENTRY_NONE = "Reinforcement wave (0 available)";
 	protected static const string CRF_WAVE_ENTRY_COOLDOWN = "Reinforcement wave (%1): ready in %2 s";
 	protected static const string CRF_WAVE_ENTRY_HELD_BY = "Reinforcement wave (%1): held by %2";
 	protected static const string CRF_WAVE_ENTRY_NO_LEADER = "Reinforcement wave (%1): no leader up";
-	protected static const string CRF_WAVE_DIALOG_TITLE = "Call Reinforcement wave";
-	protected static const string CRF_WAVE_DIALOG_NOBODY_DEAD = "Nobody on your side is dead right now. Calling now only brings back destroyed vehicles and still uses one of your side's waves. Call anyway?";
-	protected static const string CRF_WAVE_DIALOG_CONFIRM = "Bring back every dead player on your side now? This uses one of your side's waves.";
+	protected static const string CRF_WAVE_DIALOG_TITLE = "Call Reinforcement Wave";
+	protected static const string CRF_WAVE_DIALOG_NOBODY_DEAD = "Nobody on %F is dead. Calling now only brings back destroyed vehicles. Call anyway?";
+	protected static const string CRF_WAVE_DIALOG_CONFIRM = "Bring back every dead player on %F now? This uses one of your side's waves.";
 
 	protected ref SCR_SelectionMenuEntry m_LeaderRespawnWave;
 	protected string m_sLeaderRespawnWaveBlocked;	//!< why the entry does nothing right now, empty when it works
@@ -118,9 +118,9 @@ modded class COA_UtilityRadialActions
 
 		// A wave also brings back the side's destroyed vehicles, so a call with nobody dead still works
 		if (leaderWaves.CountDead(side) == 0)
-			dialog.SetMessage(CRF_WAVE_DIALOG_NOBODY_DEAD);
+			dialog.SetMessage(CRF_LeaderRespawnWaveComponent.WithSide(CRF_WAVE_DIALOG_NOBODY_DEAD, side));
 		else
-			dialog.SetMessage(CRF_WAVE_DIALOG_CONFIRM);
+			dialog.SetMessage(CRF_LeaderRespawnWaveComponent.WithSide(CRF_WAVE_DIALOG_CONFIRM, side));
 		dialog.m_OnConfirm.Insert(OnLeaderRespawnWaveConfirmed);
 	}
 
