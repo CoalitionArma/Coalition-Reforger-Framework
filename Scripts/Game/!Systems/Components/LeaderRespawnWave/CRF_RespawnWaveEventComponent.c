@@ -1,5 +1,5 @@
 //! Gives a side one reinforcement wave when its object is destroyed or its trigger is set off.
-//! Needs CRF_LeaderRespawnWaveComponent on the gamemode entity. Server only, two event handlers.
+//! Needs CRF_LeaderRespawnWaveComponent on the gamemode entity.
 [ComponentEditorProps(category: "CRF Respawn Wave", description: "Gives a side's leader a respawn wave when this object is destroyed or this trigger is set off")]
 class CRF_RespawnWaveEventComponentClass : ScriptComponentClass {}
 

@@ -1,5 +1,5 @@
 //! Reinforcement waves a side's leader calls from the radial menu (Command).
-//! The server decides and everything runs on events, nothing per frame. Without the component a mission is unchanged.
+//! The server decides. Without the component a mission is unchanged.
 //! Mission makers: !Docs/MissionMaking/CRF_LEADER_RESPAWN_WAVE_MISSION_MAKERS_GUIDE.md
 
 //! Sides as checkboxes. Bit n is CRF_LeaderRespawnWaveComponent.SIDES[n].
@@ -196,6 +196,15 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	static const string TEXT_REFUSED_COOLDOWN = "Reinforcement wave on cooldown (ready in %1 s)";
 	static const string TEXT_REFUSED_NOT_HOLDER = "You are not the active leader, reinforcements not called.";
 
+	//! Shortest time between two calls of one side, whatever the Cooldown setting: a double click spends one wave
+	static const int CALL_GUARD_S = 3;
+	static const int DEAD_HINT_MS = 30000;
+	static const int DEAD_HINT_DELAY_MS = 500;
+	// The Lobby shows new players a one-time spectating tip 6 s after they die, which replaces the hint
+	// that is up. A dead-player hint sent in the first seconds after a death is sent once more after it.
+	static const int DEAD_RESEND_MS = 15000;	//!< resend this long after the death
+	static const int DEAD_TIP_WINDOW_MS = 10000;	//!< a hint sent this soon after the death may be covered
+
 	//! Faction keys the Lobby uses; a side's index here is its bit in CRF_ELeaderRespawnWaveSide
 	static const ref array<string> SIDES = {"BLUFOR", "OPFOR", "INDFOR", "CIV"};
 
@@ -225,6 +234,9 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	protected bool m_bHolderCheckQueued;
 	protected Faction m_aFactions[4];
 	protected ref map<int, IEntity> m_mLastCountedVictim = new map<int, IEntity>();
+	protected int m_iAnnounceQueued;	//!< one bit per side
+	protected ref map<int, int> m_mDeathTime = new map<int, int>();	//!< player -> world time of their last death
+	protected ref set<int> m_sDeadResendDue = new set<int>();
 
 	protected static const string LOG = "[CRF_LeaderRespawnWave]";
 
@@ -463,7 +475,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 					break;
 
 				case CRF_ELeaderRespawnWaveEvent.TIMER:
-					// One timer per timer rule, minutes apart: not a poll
 					GetGame().GetCallqueue().CallLater(OnTimerRule, Math.Max(1, rule.m_iAmount) * 60000, rule.m_iRepeat != 0, rule);
 					break;
 
@@ -659,8 +670,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		QueueAvailable(side);
 	}
 
-	protected int m_iAnnounceQueued;	//!< one bit per side
-
 	//! Waves a side gains in the same moment make one announcement with the total: one delayed call per side
 	protected void QueueAvailable(int side)
 	{
@@ -678,8 +687,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 		m_iAnnounceQueued &= ~(1 << side);
 
-		// A holder change in the same moment (the holder's death earned this wave) is told here, in the one
-		// message that names the new holder: RefreshHolders leaves the side alone while this is queued
+		// A holder change in the same moment (the holder's death earned this wave) is handled here:
+		// RefreshHolders leaves the side alone while this is queued
 		int previous = m_aHolder[side];
 		int holder = ComputeHolder(side);
 		if (holder != previous)
@@ -717,14 +726,14 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		return string.Format(WithSide(TEXT_DEAD, side), PlayerLabel(holder));
 	}
 
-	protected bool TellDead(int playerId, int side)
+	protected bool TellDead(int playerId, int side, string text)
 	{
 		if (!IsSideEnabled(side) || m_aWavesHeld[side] <= 0 || !IsLive())
 			return false;
 
 		SCR_PlayerController playerController = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
 		if (playerController)
-			playerController.CRF_ShowLeaderRespawnWaveHint(TEXT_TITLE + DeadText(side), DEAD_HINT_MS);
+			playerController.CRF_ShowLeaderRespawnWaveHint(TEXT_TITLE + text, DEAD_HINT_MS);
 
 		return true;
 	}
@@ -737,11 +746,12 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (!slottingManager)
 			return;
 
+		string text = DeadText(side);
 		int now = GetGame().GetWorld().GetWorldTime();
 		foreach (int slotId, COA_SlotData slotData : slottingManager.GetSlotMap())
 		{
 			int playerId = slotData.GetSlotCurrentPlayerId();
-			if (playerId <= 0 || !slotData.GetIsDeadSlot() || slotData.GetSlotFactionKey() != SIDES[side] || !TellDead(playerId, side))
+			if (playerId <= 0 || !slotData.GetIsDeadSlot() || slotData.GetSlotFactionKey() != SIDES[side] || !TellDead(playerId, side, text))
 				continue;
 
 			if (m_mDeathTime.Contains(playerId) && now - m_mDeathTime.Get(playerId) < DEAD_TIP_WINDOW_MS)
@@ -749,19 +759,12 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		}
 	}
 
-	// The Lobby shows new players a one-time spectating tip 6 s after they die, which replaces the hint
-	// that is up. A dead-player hint sent in the first seconds after a death is sent once more after it.
-	static const int DEAD_RESEND_MS = 15000;	//!< resend this long after the death
-	static const int DEAD_TIP_WINDOW_MS = 10000;	//!< a hint sent this soon after the death may be covered
-	protected ref map<int, int> m_mDeathTime = new map<int, int>();	//!< player -> world time of their last death
-	protected ref set<int> m_sDeadResendDue = new set<int>();
-
 	protected void NoteDeath(int playerId, int side)
 	{
 		int now = GetGame().GetWorld().GetWorldTime();
 		m_mDeathTime.Set(playerId, now);
 		m_sDeadResendDue.RemoveItem(playerId);
-		if (TellDead(playerId, side))
+		if (TellDead(playerId, side, DeadText(side)))
 			m_sDeadResendDue.Insert(playerId);
 
 		GetGame().GetCallqueue().CallLater(ResendDead, DEAD_RESEND_MS, false, playerId, side, now);
@@ -776,11 +779,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		m_sDeadResendDue.RemoveItem(playerId);
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		if (slottingManager && slottingManager.IsPlayerConsideredDead(playerId) && IsConnected(playerId) && SIDES.Find(CRF_RadioTransmissionEvents.GetPlayerFactionKey(playerId)) == side)
-			TellDead(playerId, side);
+			TellDead(playerId, side, DeadText(side));
 	}
-
-	static const int DEAD_HINT_MS = 30000;
-	static const int DEAD_HINT_DELAY_MS = 500;
 
 	string PlayerLabel(int playerId)
 	{
@@ -916,9 +916,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 			broadcastManager.SendHint(TEXT_TITLE + message, -1, SIDES[side]);
 	}
 
-	//! Shortest time between two calls of one side, whatever the Cooldown setting: a double click spends one wave
-	static const int CALL_GUARD_S = 3;
-
 	//! \param expectedSide the side index the caller saw when they confirmed, -1 for none: a caller who has
 	//! changed side since is refused
 	void RequestWave(int playerId, int expectedSide = -1)
@@ -931,9 +928,9 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (expectedSide >= 0 && side != expectedSide)
 			state = CRF_ELeaderRespawnWaveState.NOT_HOLDER;
 
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 		if (state != CRF_ELeaderRespawnWaveState.READY || !m_bRunning)
 		{
-			COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
 			if (broadcastManager)
 				broadcastManager.SendHint(TEXT_TITLE + GetRefusalText(state, side), playerId);
 
@@ -946,9 +943,8 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 		if (!CanRespawn(side))
 		{
-			COA_RplBroadcastManager hintManager = COA_RplBroadcastManager.GetInstance();
-			if (hintManager)
-				hintManager.SendHint(TEXT_TITLE + TEXT_NO_SPAWN, playerId);
+			if (broadcastManager)
+				broadcastManager.SendHint(TEXT_TITLE + TEXT_NO_SPAWN, playerId);
 
 			return;
 		}
@@ -1026,7 +1022,6 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		return m_aHolder[side];
 	}
 
-	//! Server. Runs on a leader's request and after a leader's state changed, never on a timer.
 	protected int ComputeHolder(int side)
 	{
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();

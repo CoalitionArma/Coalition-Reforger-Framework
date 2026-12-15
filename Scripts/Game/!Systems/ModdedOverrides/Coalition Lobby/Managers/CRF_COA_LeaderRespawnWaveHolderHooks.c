@@ -1,7 +1,4 @@
-//! Tells CRF_LeaderRespawnWaveComponent when the leader who holds a side's respawn waves may have
-//! changed: a player's character died, went unconscious or woke up, or a slot changed hands, role,
-//! lock or death state.
-//! Event calls only, no subscriptions and no timers. Without the component each call returns at once.
+//! Tells CRF_LeaderRespawnWaveComponent when the leader who holds a side's respawn waves may have changed.
 modded class SCR_CharacterControllerComponent
 {
 	override void OnLifeStateChanged(ECharacterLifeState previousLifeState, ECharacterLifeState newLifeState, bool isJIP)

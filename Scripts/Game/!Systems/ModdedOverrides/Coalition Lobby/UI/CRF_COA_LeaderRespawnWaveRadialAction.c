@@ -1,5 +1,4 @@
-//! Adds "Call Reinforcement wave" to the player radial menu, in its own Command category, for the leader who holds
-//! their side's waves (CRF_LeaderRespawnWaveComponent). Missions without the component never show it.
+//! Reinforcement wave entry in the radial menu's Command category. Missions without CRF_LeaderRespawnWaveComponent never show it.
 modded class COA_UtilityRadialActions
 {
 	protected static const string CRF_WAVE_ENTRY = "Call Reinforcement wave";
@@ -118,6 +117,7 @@ modded class COA_UtilityRadialActions
 			dialog.SetMessage(CRF_LeaderRespawnWaveComponent.WithSide(CRF_WAVE_DIALOG_NOBODY_DEAD, side));
 		else
 			dialog.SetMessage(CRF_LeaderRespawnWaveComponent.WithSide(CRF_WAVE_DIALOG_CONFIRM, side));
+
 		dialog.m_OnConfirm.Insert(OnLeaderRespawnWaveConfirmed);
 	}
 
