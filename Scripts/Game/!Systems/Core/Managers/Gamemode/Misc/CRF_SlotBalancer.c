@@ -100,6 +100,11 @@ class CRF_SlotBalancer
 		int openTwo = BalanceFaction(factionTwo, targetTwo, toLock, toUnlock);
 		BroadcastChanges(toLock, toUnlock);
 
+		// Sign-ups for slots it locked end
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (slottingManager && !toLock.IsEmpty())
+			slottingManager.ClearStaleSignUps();
+
 		summary = string.Format("%1 players at %2 %3:%4 %5 - %6 %7 open, %8 %9 open",
 			playerCount, gamemode.m_sFactionOneKey, gamemode.m_iFactionOneRatio, gamemode.m_iFactionTwoRatio, gamemode.m_sFactionTwoKey,
 			factionOne, openOne, factionTwo, openTwo);
@@ -683,33 +688,25 @@ class CRF_SlotBalancePlan
 //=============================================================================================================================================================================================================================================================================================================================================================
 
 	//------------------------------------------------------------------------------------------------
-	//! Skips dead slots, hand-locked slots and Game Master possession groups
+	//! Skips dead slots and hand-locked slots
 	void Build(FactionKey factionKey, set<int> lockedByBalance)
 	{
 		m_aElements.Clear();
 
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
-		COA_Gamemode gamemode = COA_Gamemode.GetInstance();
-		if (!slottingManager || !gamemode)
+		if (!slottingManager)
 			return;
-
-		COA_GMPossessionManager possessionManager = COA_GMPossessionManager.GetInstance();
 
 		array<SCR_AIGroup> groups = {};
 		foreach (SCR_AIGroup group : slottingManager.GetAllGroups(factionKey))
 		{
-			if (group && !possessionManager.IsGroupAlreadyRegistered(group))
+			if (group)
 				groups.Insert(group);
 		}
 
-		// Group flags come from the config, matched by creation order. If the counts don't line up,
-		// classify on roles alone.
-		array<ref COA_SlottingGroup> configGroups = gamemode.GetSlots(factionKey);
-		bool configMatches = configGroups && configGroups.Count() == groups.Count();
-
 		int currentCompany = -1;
 		int currentPlatoon = -1;
-		foreach (int groupIndex, SCR_AIGroup group : groups)
+		foreach (SCR_AIGroup group : groups)
 		{
 			RplId groupId;
 			if (!COA_ReplicationHelper.GetRplId(group, groupId))
@@ -717,9 +714,15 @@ class CRF_SlotBalancePlan
 
 			array<int> slotIds = slottingManager.GetAllSlotIDsForGroup(groupId);
 
+			// Each squad's own map symbol; -1 classifies on roles alone
 			int flag = -1;
-			if (configMatches && configGroups[groupIndex] && configGroups[groupIndex].m_aSlots && configGroups[groupIndex].m_aSlots.Count() == slotIds.Count())
-				flag = configGroups[groupIndex].m_FlagType;
+			SCR_Faction faction = SCR_Faction.Cast(group.GetFaction());
+			if (faction)
+			{
+				array<string> flagNames = {};
+				faction.GetFlagNames(flagNames);
+				flag = flagNames.Find(group.GetGroupFlag());
+			}
 
 			CRF_BalanceElement element = new CRF_BalanceElement();
 			foreach (int slotId : slotIds)
