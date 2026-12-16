@@ -100,6 +100,11 @@ class CRF_SlotBalancer
 		int openTwo = BalanceFaction(factionTwo, targetTwo, toLock, toUnlock);
 		BroadcastChanges(toLock, toUnlock);
 
+		// Sign-ups for slots it locked end
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (slottingManager && !toLock.IsEmpty())
+			slottingManager.ClearStaleSignUps();
+
 		summary = string.Format("%1 players at %2 %3:%4 %5 - %6 %7 open, %8 %9 open",
 			playerCount, gamemode.m_sFactionOneKey, gamemode.m_iFactionOneRatio, gamemode.m_iFactionTwoRatio, gamemode.m_sFactionTwoKey,
 			factionOne, openOne, factionTwo, openTwo);
