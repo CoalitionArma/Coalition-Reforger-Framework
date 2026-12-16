@@ -190,7 +190,7 @@ def collect_singleton_components(roots: list[str]) -> set[str]:
     """Component classes that guard a static instance.
 
     Detected by the class holding a `static <ClassName> ...` member - which
-    covers both `protected static CRF_SlotLottery m_sInstance;` and
+    covers both `protected static CRF_LoggingManager m_sInstance;` and
     `static CRF_ServerStatsManager GetInstance()`.
     """
     singletons: set[str] = set()
