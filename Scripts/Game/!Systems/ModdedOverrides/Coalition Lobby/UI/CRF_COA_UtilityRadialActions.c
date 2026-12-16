@@ -15,7 +15,7 @@ modded class COA_UtilityRadialActions
 		m_ForwardDeploy = new SCR_SelectionMenuEntry();
 		m_ForwardDeploy.SetId("support_forward_deploy");
 		m_ForwardDeploy.SetName("Forward deploy");
-		radialMenu.RegisterEntry("Support", m_ForwardDeploy);
+		radialMenu.RegisterEntry(m_Support, m_ForwardDeploy);
 	}
 
 	//------------------------------------------------------------------------------------------------
