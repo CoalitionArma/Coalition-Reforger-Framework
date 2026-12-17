@@ -19,6 +19,9 @@ class CRF_SupplyArsenalVehicle: ChimeraMenuBase
 	bool m_bSupplyEnabled;
 	
 	ref array<Widget> m_aNotifications = {};
+	protected TextWidget m_wCurrentSupplies;
+	protected int m_iShownSupply = -1;
+
 	
 	InputManager m_InputManager;
 	bool m_bFocused = true;
@@ -27,6 +30,10 @@ class CRF_SupplyArsenalVehicle: ChimeraMenuBase
 	{
 		m_InputManager = GetGame().GetInputManager();
 		m_bSupplyEnabled = SCR_ResourceSystemHelper.IsGlobalResourceTypeEnabled(EResourceType.SUPPLIES);
+		m_wCurrentSupplies = TextWidget.Cast(GetRootWidget().FindAnyWidget("CurrentSupplies"));
+		if (m_wCurrentSupplies)
+			m_wCurrentSupplies.SetVisible(m_bSupplyEnabled);
+
 		m_aTrucks.Clear();
 		m_Items = VerticalLayoutWidget.Cast(GetRootWidget().FindAnyWidget("ItemButtons"));
 		m_Notifications = VerticalLayoutWidget.Cast(GetRootWidget().FindAnyWidget("Notifications"));
@@ -55,40 +62,7 @@ class CRF_SupplyArsenalVehicle: ChimeraMenuBase
 			m_UIPolish.Update(tDelta);
 
 		super.OnMenuUpdate(tDelta);
-		array<Widget> notificationsToDelete = {};
-		foreach (Widget notification: m_aNotifications)
-		{
-			if (!notification)
-				continue;
-
-			CRF_SupplyNotification notificationComp = CRF_SupplyNotification.Cast(notification.FindHandler(CRF_SupplyNotification));
-			if (!notificationComp)
-				continue;
-
-			notificationComp.m_fTimeAlive += tDelta;
-			if (notificationComp.m_fTimeAlive > 3 && !notificationComp.m_bAnimationStarted)
-			{
-				notificationComp.m_bAnimationStarted = true;
-				AnimateWidget.Opacity(notification, 0, 3);
-			}
-			
-			if (notificationComp.m_bAnimationStarted && notification.GetOpacity() <= 0)
-				notificationsToDelete.Insert(notification);
-		}
-		
-		foreach (Widget notification: notificationsToDelete)
-		{
-			m_aNotifications.RemoveItem(notification);
-			notification.RemoveFromHierarchy();
-		}
-		
-		if (m_bSupplyEnabled)
-			GetRootWidget().FindAnyWidget("CurrentSupplies").SetVisible(true);
-		else
-			GetRootWidget().FindAnyWidget("CurrentSupplies").SetVisible(false);
-		
-		if (m_RearmComponent && m_bSupplyEnabled)
-			TextWidget.Cast(GetRootWidget().FindAnyWidget("CurrentSupplies")).SetText("Current Supplies: " + m_RearmComponent.GetCurrentSupply().ToString());
+		UpdateSupplyText(m_RearmComponent);
 	}
 	
 	void InitMenu()
@@ -250,81 +224,15 @@ class CRF_SupplyArsenalVehicle: ChimeraMenuBase
 		if (!itemButton || (m_bSupplyEnabled && !m_RearmComponent))
 			return;
 		
-		int supplyNeeded = itemButton.m_iSupplyCost;
-		
-		int totalAvailable = 0;
+		// One look at the supply points in range decides who pays what
 		array<RplId> supplyObjectRplId = {};
-		array<IEntity> supplyObjects = {};
 		array<int> supplyToSubtract = {};
-		if (m_bSupplyEnabled)
+		if (m_bSupplyEnabled && !m_RearmComponent.PlanSupplyDraw(itemButton.m_iSupplyCost, supplyObjectRplId, supplyToSubtract))
 		{
-			foreach (int supply : m_RearmComponent.GetLocalSupplyCounts())
-			    totalAvailable += supply;
-			
-			if (totalAvailable < supplyNeeded)
-			{
-			    NoSupplyNotification();
-			    return;
-			}
-			
-			while (supplyNeeded > 0)
-			{
-			    IEntity supplyObject = null;
-			    int minSupply = int.MAX;
-			    int minIndex = -1;
-			
-			    // Find the supply object with the *smallest* nonzero count
-			    array<int> supplyCounts = m_RearmComponent.GetLocalSupplyCounts();
-			    int availableCount = Math.Min(m_RearmComponent.GetLocalEntityArray().Count(), supplyCounts.Count());
-			    for (int i = 0; i < availableCount; i++)
-			    {
-			        int count = supplyCounts[i];
-			        if (count <= 0)
-			            continue;
-			
-			        if (count < minSupply)
-			        {
-			            minSupply = count;
-			            supplyObject = m_RearmComponent.GetLocalEntityArray()[i];
-			            minIndex = i;
-			        }
-			    }
-			
-			    // If no supply was found, break out
-			    if (minIndex == -1)
-			        break;
-			
-			    // Decide how much to subtract
-			    int subtractAmount;
-			    if (supplyNeeded < minSupply)
-			    {
-			        subtractAmount = supplyNeeded;
-			        supplyNeeded = 0;
-			    }
-			    else
-			    {
-			        subtractAmount = minSupply;
-			        supplyNeeded -= minSupply;
-			    }
-			
-			    // Store results
-			    supplyObjects.Insert(supplyObject);
-			    supplyToSubtract.Insert(subtractAmount);
-			
-			    // Reduce the count of that supply item
-			    supplyCounts[minIndex] = supplyCounts[minIndex] - subtractAmount;
-			}
-			
-			foreach (IEntity supplyObject: supplyObjects)
-			{
-				RplId supplyObjectId;
-				if (!COA_ReplicationHelper.GetRplId(supplyObject, supplyObjectId))
-					return;
-
-				supplyObjectRplId.Insert(supplyObjectId);
-			}
+			NoSupplyNotification();
+			return;
 		}
-		
+
 		RplId rearmTruckId;
 		COA_PlayerRplToAuthorityManager rplManager = COA_PlayerRplToAuthorityManager.GetInstance();
 		if (!rplManager || !COA_ReplicationHelper.GetRplId(m_Truck, rearmTruckId))
@@ -335,12 +243,58 @@ class CRF_SupplyArsenalVehicle: ChimeraMenuBase
 		GetGame().GetCallqueue().CallLater(InitMenu, 100, false);
 	}
 	
+	//------------------------------------------------------------------------------------------------
+	//! Show a notification line for 3 seconds, then fade it out and remove it
+	protected void ShowNotification(Widget item)
+	{
+		if (!item)
+			return;
+
+		m_aNotifications.Insert(item);
+		GetGame().GetCallqueue().CallLater(FadeNotification, 3000, false, item);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FadeNotification(Widget item)
+	{
+		if (!item)
+			return;
+
+		AnimateWidget.Opacity(item, 0, 3);
+		GetGame().GetCallqueue().CallLater(RemoveNotification, 500, false, item);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RemoveNotification(Widget item)
+	{
+		if (!item)
+			return;
+
+		m_aNotifications.RemoveItem(item);
+		item.RemoveFromHierarchy();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The supply counter changes rarely: write the text when the number changes, not every frame
+	protected void UpdateSupplyText(CRF_SupplyArsenalComponent supplyComponent)
+	{
+		if (!m_bSupplyEnabled || !m_wCurrentSupplies || !supplyComponent)
+			return;
+
+		int supply = supplyComponent.GetCurrentSupply();
+		if (supply == m_iShownSupply)
+			return;
+
+		m_iShownSupply = supply;
+		m_wCurrentSupplies.SetText("Current Supplies: " + supply.ToString());
+	}
+
 	void NoSupplyNotification()
 	{
 		Widget item = GetGame().GetWorkspace().CreateWidgets("{8DE299D2A550FAFB}UI/layouts/Menus/Arsenal/SupplyArsenalNotification.layout", m_Notifications);
 		TextWidget.Cast(item.FindAnyWidget("ArsenalItemText")).SetText(string.Format("Not Enough Supply Nearby"));
 		item.FindAnyWidget("Image0").SetColor(Color.FromInt(Color.RED));
-		m_aNotifications.Insert(item);
+		ShowNotification(item);
 	}
 	
 	void AddNotification(RplId truckId)
@@ -362,7 +316,7 @@ class CRF_SupplyArsenalVehicle: ChimeraMenuBase
 			return;
 
 		TextWidget.Cast(item.FindAnyWidget("ArsenalItemText")).SetText(string.Format("%1 has been rearmed", editComp.GetInfo().GetName()));
-		m_aNotifications.Insert(item);
+		ShowNotification(item);
 	}
 	
 	override void OnMenuFocusLost()
@@ -396,6 +350,8 @@ class CRF_SupplyArsenalVehicle: ChimeraMenuBase
 		{
 			GetGame().GetCallqueue().Remove(InitMenu);
 			GetGame().GetCallqueue().Remove(RequestCurrentVehicleSupply);
+			GetGame().GetCallqueue().Remove(FadeNotification);
+			GetGame().GetCallqueue().Remove(RemoveNotification);
 		}
 
 		foreach (Widget notification : m_aNotifications)

@@ -1,6 +1,9 @@
 GenericEntity : "{BE99D77D1155B127}Prefabs/Props/Military/Arsenal/ArsenalBoxes/US/ArsenalBox_US.et" {
  ID "56F2C6D6F7C6DAFA"
  components {
+  CRF_LogisticsCargoComponent "{95412D54629B8124}" {
+   m_bLoadable 0
+  }
   SCR_ArsenalComponent "{56F2C6D1431AD9AF}" {
    m_eSupportedArsenalItemTypes 493046
    m_eSupportedArsenalItemModes 94

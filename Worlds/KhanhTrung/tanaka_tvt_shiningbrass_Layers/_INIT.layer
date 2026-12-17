@@ -1,0 +1,532 @@
+SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{609CD1881686E4FC}" {
+     NavmeshFile "{3DF554C803ADC8CC}Worlds/Navmesh/KhanhTrung.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60CA9BE5536BF701}" {
+     NavmeshFile "{812F508F75047A3F}Worlds/Navmesh/KhanhTrungBTR.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90BD0EC793647D}" {
+     NavmeshFile "{A3485AA071F7F3DA}Worlds/Navmesh/KhanhTrungLow.nmn"
+    }
+    LowResolutionNavmesh "None"
+   }
+  }
+ }
+ coords 2048 60 2048
+}
+COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
+ components {
+  CVON_VONGameModeComponent "{6624E607CC6D4CC8}" {
+   m_aSharedFrequencies {
+    CVON_SharedFrequencyObject "{6B1213F1E8D8D9DE}" {
+     m_aFactionIds {
+      "BLUFOR"
+      "INDFOR"
+     }
+     m_sSharedFrequency "57000"
+    }
+   }
+  }
+  CRF_FireMissionGamemodeComponent "{6B1213F1311A4BA0}" {
+   m_sObserverFaction "BLUFOR"
+   m_sGunFaction "INDFOR"
+   m_sEnemyFaction "OPFOR"
+   m_iTargetsToWin 6
+   m_fHitRadius 30
+   m_iHitsToDestroy 3
+   m_bTurretsOnly 1
+   m_bReportHits 1
+   m_fSearchRadius 150
+   m_bShowTargetsToEnemy 1
+   m_iTimeLimitMinutes 70
+   m_bPrisoners 1
+   m_sPrisonerCampName "fm_pow_camp"
+   m_iPrisonerRespawnSeconds 15
+   m_bRestrainPrisoners 1
+   m_sExtractionName "fm_extraction"
+   m_fExtractionRadius 40
+   m_iRescueMinutes 25
+   m_aTargets {
+    CRF_FireMissionTarget "{6B1213F1408C591D}" {
+     m_sEntityName "fm_target_1"
+     m_sTeam "RT ASP"
+     m_sLabel "Ammunition dump"
+    }
+    CRF_FireMissionTarget "{6B1213F1FC69C0EB}" {
+     m_sEntityName "fm_target_2"
+     m_sTeam "RT ASP"
+     m_sLabel "Radio station"
+    }
+    CRF_FireMissionTarget "{6B1213F19078DBC7}" {
+     m_sEntityName "fm_target_3"
+     m_sTeam "RT COBRA"
+     m_sLabel "Fuel dump"
+    }
+    CRF_FireMissionTarget "{6B1213F164A33E5A}" {
+     m_sEntityName "fm_target_4"
+     m_sTeam "RT COBRA"
+     m_sLabel "Headquarters"
+    }
+    CRF_FireMissionTarget "{6B1213F153614197}" {
+     m_sEntityName "fm_target_5"
+     m_sTeam "RT KRAIT"
+     m_sLabel "Radio station"
+    }
+    CRF_FireMissionTarget "{6B1213F11731751B}" {
+     m_sEntityName "fm_target_6"
+     m_sTeam "RT KRAIT"
+     m_sLabel "Ammunition dump"
+    }
+    CRF_FireMissionTarget "{6B1213F161C8958D}" {
+     m_sEntityName "fm_target_7"
+     m_sTeam "RT VIPER"
+     m_sLabel "Headquarters"
+    }
+    CRF_FireMissionTarget "{6B1213F1A3F9A690}" {
+     m_sEntityName "fm_target_8"
+     m_sTeam "RT VIPER"
+     m_sLabel "Fuel dump"
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
+   m_bRandomStartingWeather 0
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
+     m_sWeatherPresetName "Cloudy"
+     m_iStartingHour 6
+     m_iStartingMinutes 0
+    }
+   }
+   m_bRandomWeatherChanges 0
+  }
+ }
+ coords 0 0 0
+ m_bRespawnEnabled 0
+ m_bWaveRespawn 0
+ m_bRallyPointsEnabled 0
+ m_iTimeToRespawn 60
+ m_iRespawnCutoffMinutes 0
+ m_eRespawnMode 0
+ m_iTimeLimitMinutes 90
+ m_bLockUnusedSlots 1
+ m_bUseSafestartTimeLimit 1
+ m_iSafestartTimeLimit 15
+ m_bUseCVON 1
+ m_aMissionDescriptors {
+  COA_MissionDescriptor "{6B1213F1A503377C}" {
+   m_sTitle "Mission: Situation"
+   m_sTextData "Khanh Trung, 1968. 0600, overcast."\
+   ""\
+   "A PAVN company runs a supply and command network in the jungle west of the lake. Four MACV-SOG recon teams go in on foot from four sides to find its sites and bring artillery down on them. The guns are a US Army 105 mm battery on Trung Airbase, 1.5 to 3 km to the north-east."\
+   ""\
+   "BLUFOR: MACV-SOG, four recon teams (24). INDFOR: US Army battery, three M2A1 howitzers (12), on BLUFOR's side. OPFOR: PAVN company (40)."
+   m_aFactionKeys {
+   }
+   m_bShowForAnyFaction 1
+  }
+  COA_MissionDescriptor "{6B1213F16616C65F}" {
+   m_sTitle "BLUFOR OPORD"
+   m_sTextData "1. SITUATION"\
+   "a. Enemy: PAVN company (40) in the marked area of operations. A headquarters section and four rifle squads with RPD and B-40. They know where their own sites are and they are looking for you."\
+   "b. Friendly: four recon teams of six. RT ASP comes in from the north, RT COBRA from the east across the lake shore, RT KRAIT from the south-east, RT VIPER from the south. REDLEG, a US Army battery of three 105 mm howitzers, is on Trung Airbase in the north-east."\
+   ""\
+   "2. MISSION"\
+   "Each team finds its two targets and calls REDLEG's fire onto them. Six of the eight targets have to be destroyed."\
+   ""\
+   "3. EXECUTION"\
+   "a. Your targets: your team's map shows a red search circle (150 m) for each of your two targets and what to look for there. The target is somewhere inside the circle. Nobody else has them on the map: REDLEG and the other teams see nothing of yours."\
+   "b. Target types: ammunition dump, fuel dump, radio station (antenna mast), headquarters (command tent under a net). Bivouacs with huts and a fire are worth nothing."\
+   "c. Fire missions: get eyes on the site, work out its grid and send it to REDLEG. Watch the fall of shot and send corrections. A shell within 30 m of the site is a hit and you are told about each one. Three hits destroy the target."\
+   "d. Only REDLEG's shells count. Your own grenades and charges do nothing to a target."\
+   "e. Victory: 6 of 8 targets destroyed."\
+   "f. Defeat: a team with nobody left alive loses its open targets. When 6 can't be reached any more the mission has failed. 70 minutes after the round goes live it has failed too."\
+   "g. The first result is final and announced. Play continues until an admin ends the mission."\
+   "h. Prisoners: a man who is killed before the result wakes up 15 seconds later in the enemy's prisoner camp, unarmed and tied up. He is out of the fight and no longer keeps his team's targets alive."\
+   "i. Secondary objective, once 6 targets are destroyed: the prisoner camp appears on your map. Free the prisoners (release the cuffs), give each one a weapon and bring them to the extraction point on the lake shore, where RT COBRA came in. A prisoner needs a weapon in his hands or on his back to be extracted. You have 25 minutes. Spare pistols and enemy weapons both do."\
+   "j. Coordinating instructions:"\
+   "- Stay unseen. You are six against forty."\
+   "- You are danger close to your own targets. Give REDLEG time to adjust."\
+   "- A team that never slotted takes its two targets out of the count."\
+   ""\
+   "4. SERVICE SUPPORT"\
+   "One respawn each, as a prisoner. No vehicles. What you carry is what you have."\
+   ""\
+   "5. COMMAND AND SIGNAL"\
+   "Fire net: 57000, shared with REDLEG and the other teams. Each team's RTO carries the radio. It starts on the fire net and every radio has 57000 as a channel. The PAVN can't listen in."
+   m_aFactionKeys {
+    "BLUFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1213F1846660BE}" {
+   m_sTitle "INDFOR OPORD"
+   m_sTextData "1. SITUATION"\
+   "a. Enemy: PAVN company (40) in the jungle 1.5 to 3 km west and south-west of you. The nearest target is 1.5 km from the guns, so keep a watch out."\
+   "b. Friendly: four MACV-SOG recon teams (RT ASP, COBRA, KRAIT, VIPER), six men each, walking into the area of operations."\
+   "- REDLEG 1-3: gun crews (4). One M2A1 105 mm howitzer each"\
+   ""\
+   "2. MISSION"\
+   "REDLEG fires the missions the recon teams call and destroys six of their eight targets."\
+   ""\
+   "3. EXECUTION"\
+   "a. You see none of the targets. The teams send you grids and corrections by radio."\
+   "b. Each gun commander takes the calls for his gun, plots them on the map and works out direction, elevation and charge from the ballistic table."\
+   "c. A shell within 30 m of a target is a hit. Three hits destroy it. You are told when a target is destroyed."\
+   "d. Victory: 6 of 8 targets destroyed."\
+   "e. Defeat: too many teams lost to reach 6, or 70 minutes after the round goes live."\
+   "f. The first result is final and announced. Play continues until an admin ends the mission."\
+   "g. Recon men who are killed become prisoners in an enemy camp. Once 6 targets are destroyed the teams go in for them and bring them to an extraction point on the lake shore. Both go on your map then. Be ready to cover the raid and the withdrawal."\
+   "h. Coordinating instructions:"\
+   "- The teams are close to what they call. Fire what they ask for, where they ask for it."\
+   "- Smoke (WP) marks a point for a team that has lost its bearings."\
+   ""\
+   "4. SERVICE SUPPORT"\
+   "No respawns. 3x M2A1 105 mm howitzer. 180 HE (a crate of 60 at each gun) and 100 WP. Ballistic tables at the guns."\
+   ""\
+   "5. COMMAND AND SIGNAL"\
+   "Fire net: 57000, shared with the four recon teams. The gun commanders carry the radios. Every radio has 57000 as a channel: check yours is on it in safe start."
+   m_aFactionKeys {
+    "INDFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1213F1FC834033}" {
+   m_sTitle "OPFOR OPORD"
+   m_sTextData "1. SITUATION"\
+   "a. Enemy: four American recon teams of six, coming in on foot from the north, east, south-east and south. An American battery of three 105 mm howitzers on Trung Airbase in the north-east fires for them."\
+   "b. Friendly: PAVN company (40)."\
+   "- SONG 6: company commander, first sergeant, RTO, medical officer"\
+   "- SONG 1-4: rifle squads (9). RPD, B-40"\
+   "c. Your eight sites are marked on your map: two ammunition dumps, two fuel dumps, two radio stations, two headquarters."\
+   ""\
+   "2. MISSION"\
+   "Find and destroy the recon teams before their artillery destroys six of your eight sites."\
+   ""\
+   "3. EXECUTION"\
+   "a. Each team looks for two of the sites. You don't know which team has which."\
+   "b. A site is lost when three shells land within 30 m of it. Only the battery's shells count."\
+   "c. A team that is wiped out takes its unfinished targets with it."\
+   "d. Victory: the enemy can no longer reach 6 destroyed sites, or 70 minutes pass after the round goes live."\
+   "e. Defeat: 6 sites destroyed."\
+   "f. The first result is final and announced. Play continues until an admin ends the mission."\
+   "g. Prisoners: every American you kill before the result is brought to your prisoner camp (marked) alive, unarmed and tied up. If the enemy destroys 6 sites, the teams that are left come for the prisoners and try to walk them out to the lake shore in the east. Hold the camp for 25 minutes."\
+   "h. Prisoner ROE (admin enforced): prisoners are not shot, and they stay in the camp."\
+   "i. Coordinating instructions:"\
+   "- Safe start: leaders open the map, right-click inside the red zone, Forward Deploy Element."\
+   "- Shells landing near a site mean a team has eyes on it. Sweep the ground around it."\
+   "- Stay off a site that is being adjusted onto."\
+   ""\
+   "4. SERVICE SUPPORT"\
+   "No respawns. No vehicles."\
+   ""\
+   "5. COMMAND AND SIGNAL"\
+   "RTOs have radios."
+   m_aFactionKeys {
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1213F10A6C267B}" {
+   m_sTitle "Administration"
+   m_sTextData "No respawns, except that a MACV-SOG player killed before the result respawns once as a prisoner. A prisoner who dies is dead. Prisoners don't untie themselves, don't leave the camp before they are freed and don't pass on what they see. Safe start up to 15 min. The 70 min clock starts when the round goes live. The mode never ends the round: the first result is announced and logged to admins, and an admin ends the mission."\
+   ""\
+   "Shells and their distance to the nearest target are written to the server log."\
+   ""\
+   "Mission by tanaKa-."
+   m_aFactionKeys {
+    "BLUFOR"
+    "INDFOR"
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+ }
+ m_iFactionOneRatio 1
+ m_iFactionTwoRatio 1
+ m_sFactionOneKey "BLU"
+ m_sFactionTwoKey "OPF"
+ m_BLUFORSlots {
+  COA_SlottingGroup "{6B1213F1D92C1663}" {
+   m_sCallsign "RT ASP"
+   m_FlagType RECON
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F18B9EC821}" {
+   m_sCallsign "RT COBRA"
+   m_FlagType RECON
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F176F4C897}" {
+   m_sCallsign "RT KRAIT"
+   m_FlagType RECON
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F179D4E963}" {
+   m_sCallsign "RT VIPER"
+   m_FlagType RECON
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    GRENADIER
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_OPFORSlots {
+  COA_SlottingGroup "{6B1213F1F85C6CB9}" {
+   m_sCallsign "SONG 6"
+   m_FlagType COMBINED
+   m_aSlots {
+    COMPANY_COMMANDER
+    FIRST_SERGEANT
+    RADIO_TELEPHONE_OPERATOR
+    MEDICAL_OFFICER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F1478BE121}" {
+   m_sCallsign "SONG 1"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F1B7571DB7}" {
+   m_sCallsign "SONG 2"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F1FD0DD934}" {
+   m_sCallsign "SONG 3"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F1B7DABC28}" {
+   m_sCallsign "SONG 4"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    RIFLEMAN
+    RIFLEMAN
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_INDFORSlots {
+  COA_SlottingGroup "{6B1213F18AC460D4}" {
+   m_sCallsign "REDLEG 1"
+   m_FlagType ARTILLERY
+   m_aSlots {
+    INDIRECT_LEAD
+    INDIRECT_GUNNER
+    INDIRECT_LOADER
+    INDIRECT_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F1030246FD}" {
+   m_sCallsign "REDLEG 2"
+   m_FlagType ARTILLERY
+   m_aSlots {
+    INDIRECT_LEAD
+    INDIRECT_GUNNER
+    INDIRECT_LOADER
+    INDIRECT_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1213F1570D503C}" {
+   m_sCallsign "REDLEG 3"
+   m_FlagType ARTILLERY
+   m_aSlots {
+    INDIRECT_LEAD
+    INDIRECT_GUNNER
+    INDIRECT_LOADER
+    INDIRECT_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_iBLUFORTickets 0
+ m_iOPFORTickets 0
+ m_iINDFORTickets 0
+ m_iCIVTickets 0
+ m_fMissionTimeScale 1
+ m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
+  m_rGearScript "{4D4A46FF9D84028C}Configs/Gearscripts/Standard/Vietnam/COA_GS_Vietnam_US_MACV_SOG.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_OPFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B11EAAD}" {
+  m_rGearScript "{9A81CE33F7348F82}Configs/Gearscripts/Standard/Vietnam/COA_GS_Vietnam_PAVN.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_INDFORGearScriptSettings COA_GearScriptContainer "{64570ACB9AE1C9ED}" {
+  m_rGearScript "{338B91A9E5653CD2}Configs/Gearscripts/Standard/Vietnam/COA_GS_Vietnam_US_Army.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 1
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ m_CIVILIANGearScriptSettings COA_GearScriptContainer "{64570ACB9A9C5C52}" {
+  m_rGearScript "{6FFD426FE0C1079B}Configs/Gearscripts/Standard/COA_GS_CIV.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ {
+  SCR_FactionManager "6A283830C79B67D2" {
+   ID "632A77473B3CC3A8"
+   Factions {
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds {
+      "BLUFOR"
+      "OPFOR"
+      "INDFOR"
+     }
+    }
+    SCR_Faction "{628B22E9B4056C88}" {
+     m_aFriendlyFactionsIds {
+      "INDFOR"
+     }
+     UIInfo SCR_FactionUIInfo "{528C961236B7DCD3}" {
+      Name "MACVSOG"
+     }
+     m_CallsignInfo SCR_FactionCallsignInfo "{5DA0F2A6677ADA9E}" {
+      m_aGroupFrequencyOverrides {
+       CVON_GroupFrequencyContainer "{6B1213F11E5BBC07}" {
+        m_aGroupNames {
+         "RT"
+        }
+        m_aLRFrequencies {
+         "57000"
+        }
+       }
+      }
+     }
+    }
+    SCR_Faction "{628C2D2BFC8C6447}" {
+     m_aFriendlyFactionsIds {
+     }
+     UIInfo SCR_FactionUIInfo "{528C96127F8B6B08}" {
+      Name "VC"
+     }
+    }
+    SCR_Faction "{628CDE9209CA3FF9}" {
+     m_aFriendlyFactionsIds {
+      "BLUFOR"
+     }
+     UIInfo SCR_FactionUIInfo "{5570936866E0AD08}" {
+      Name "US Artillery"
+     }
+     m_CallsignInfo SCR_FactionCallsignInfo "{60A6B21E18F28741}" {
+      m_aGroupFrequencyOverrides {
+       CVON_GroupFrequencyContainer "{6B1213F1DD6B65E7}" {
+        m_aGroupNames {
+         "REDLEG"
+        }
+        m_aLRFrequencies {
+         "57000"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

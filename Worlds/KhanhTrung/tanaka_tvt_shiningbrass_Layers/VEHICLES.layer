@@ -1,0 +1,33 @@
+Turret redleg_gun_1 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2A1/Howitzer_M2A1.et" {
+ coords 3028 10.85 3126
+ angles 0 241 0
+}
+GenericEntity : "{F4257999B3421370}Prefabs/Props/Military/AmmoBoxes/CRF_AmmoBox_105mm_M2A1_HE.et" {
+ coords 3032 10.77 3129
+}
+GenericEntity : "{0D2C38AB8E984AA0}Prefabs/Items/Equipment/BallisticTable/BallisticTable_USA_105mm_M2A1.et" {
+ coords 3032 10.8 3130.2
+}
+Turret redleg_gun_2 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2A1/Howitzer_M2A1.et" {
+ coords 3056 10.85 3114
+ angles 0 242 0
+}
+GenericEntity : "{F4257999B3421370}Prefabs/Props/Military/AmmoBoxes/CRF_AmmoBox_105mm_M2A1_HE.et" {
+ coords 3060 10.77 3117
+}
+GenericEntity : "{0D2C38AB8E984AA0}Prefabs/Items/Equipment/BallisticTable/BallisticTable_USA_105mm_M2A1.et" {
+ coords 3060 10.8 3118.2
+}
+Turret redleg_gun_3 : "{3BD6ADF7ED80F156}Prefabs/Weapons/Artillery/Howitzer/M2A1/Howitzer_M2A1.et" {
+ coords 3016 10.85 3098
+ angles 0 241 0
+}
+GenericEntity : "{F4257999B3421370}Prefabs/Props/Military/AmmoBoxes/CRF_AmmoBox_105mm_M2A1_HE.et" {
+ coords 3020 10.77 3101
+}
+GenericEntity : "{0D2C38AB8E984AA0}Prefabs/Items/Equipment/BallisticTable/BallisticTable_USA_105mm_M2A1.et" {
+ coords 3020 10.8 3102.2
+}
+GenericEntity : "{B2845440E61281E3}Prefabs/Props/Military/AmmoBoxes/CRF_AmmoBox_105mm_M2A1_WP.et" {
+ coords 3045 10.77 3143
+}

@@ -421,15 +421,21 @@ class CRF_VehicleGearscriptManager : ScriptComponent
 		invManager.GetItems(items);
 		array<ResourceName> itemToScan = {};
 		array<int> amountOfItem = {};
+		map<ResourceName, int> indexByPrefab = new map<ResourceName, int>();
 		foreach (IEntity item: items)
 		{
-			string prefab = item.GetPrefabData().GetPrefabName();
-			if (itemToScan.Contains(prefab))
+			if (!item || !item.GetPrefabData())
+				continue;
+
+			ResourceName prefab = item.GetPrefabData().GetPrefabName();
+			int index;
+			if (indexByPrefab.Find(prefab, index))
 			{
-				int index = itemToScan.Find(prefab);
-				amountOfItem.Set(index, amountOfItem.Get(index) + 1);
+				amountOfItem[index] = amountOfItem[index] + 1;
 				continue;
 			}
+
+			indexByPrefab.Insert(prefab, itemToScan.Count());
 			itemToScan.Insert(prefab);
 			amountOfItem.Insert(1);
 		}

@@ -26,6 +26,15 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
   CRF_CommunityTagManager "{69651E04AFDA77E5}" {
   }
+  CRF_FortifyManagerComponent "{6B1E07B360C0B022}" {
+   m_aBudgets {
+    CRF_FortifyBudget "{6B1E07B2BB8E0CC1}" {
+     m_iBudget 1000
+     m_sAreaEntityName "blu_build"
+    }
+   }
+   m_bSafestartOnly 0
+  }
   CRF_TaskCreatorComponent "{69C31CE99C05917A}" {
    m_aTaskEntries {
     CRF_TaskCreatorEntry "{69C31CE992E0C33A}" {
@@ -729,6 +738,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_iOPFORTickets 0
  m_iINDFORTickets 0
  m_iCIVTickets 0
+ m_bSafestartEnabledOnMissionStart 0
  m_fMissionTimeScale 1
  m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
   m_rGearScript "{DF772B41EA36E3D7}Configs/Gearscripts/Standard/80s/COA_GS_US80s.conf"
@@ -805,6 +815,9 @@ $grp GameEntity {
  }
  ctf_teamB_base {
   coords 1371.938 38 2871.863
+ }
+ blu_build {
+  coords 1225.077 38.3 2822.359
  }
 }
 GenericEntity : "{25782F94FA996F41}Prefabs/Items/Demining/MineFlags/CRF_CTF_Flag.et" {

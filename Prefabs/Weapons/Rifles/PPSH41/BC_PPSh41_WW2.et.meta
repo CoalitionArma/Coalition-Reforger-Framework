@@ -1,5 +1,5 @@
 MetaFileClass {
- Name "{994B3AC680126AA0}Prefabs/Weapons/Rifles/PPSH41/BC_PPSh41_WW2.et"
+ Name "{994B3AC680126AA0}Prefabs/Weapons/Rifles/PPSh41/BC_PPSh41_WW2.et"
  Configurations {
   EntityTemplateResourceClass PC {
   }

@@ -1,0 +1,10 @@
+GenericEntity : "{587076AAD5B4A6E6}Prefabs/Props/Military/Arsenal/AmmoBoxes/US/CO_DropOffCrate_Weapons_US.et" {
+ ID "F0DBA538AC2A0552"
+ components {
+  SCR_UniversalInventoryStorageComponent "{58A17A341AB8F069}" {
+   MaxItemSize 100 100 100
+  }
+  SCR_VehicleInventoryStorageManagerComponent "{58A0B19B1E191CC1}" {
+  }
+ }
+}

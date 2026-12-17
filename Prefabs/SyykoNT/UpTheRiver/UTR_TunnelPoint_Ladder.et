@@ -1,0 +1,134 @@
+GameEntity : "{BBDDA3451F899CE0}Imported Models/KT changed Tunnels/Newrootladder.et" {
+ ID "6684E4F7472FC32B"
+ components {
+  NavmeshCustomLinkComponent "{6684E4F7472FC30C}" {
+   Enabled 0
+  }
+  ActionsManagerComponent "{6684E4F7472FC313}" {
+   ActionContexts {
+    UserActionContext "{991EDB9695E0D0C0}" {
+     ContextName "tunnel"
+     Position PointInfo "{C409F592995A01C7}" {
+      Offset 0 0 0.8
+     }
+     Radius 2.5
+     Height 0
+    }
+   }
+   additionalActions {
+    UTR_TunnelAction "{016685535D5B7A09}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{86F97AFF25165473}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 1
+    }
+    UTR_TunnelAction "{8D6E1EE909A8CB76}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{B9FD5AE8BB04062C}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 2
+    }
+    UTR_TunnelAction "{1B38A439A1D2303D}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{FD711BBDD057265A}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 3
+    }
+    UTR_TunnelAction "{9A23C99B7B34EA1E}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{6F21298BFB99A254}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 4
+    }
+    UTR_TunnelAction "{8697EFEE90FF5B7A}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{29F50F1B5226FF0E}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 5
+    }
+    UTR_TunnelAction "{80C104F0B96B87ED}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{8549F8D34DA18EF0}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 6
+    }
+    UTR_TunnelAction "{76AFB602D11CF929}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{A9B7808DF5FB02C8}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 7
+    }
+    UTR_TunnelAction "{C66798043F1C6FFE}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{E08780BA27D444F3}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 8
+    }
+    UTR_TunnelAction "{A4A240A585BCC319}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{BBB02D71563C03A1}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 9
+    }
+   }
+  }
+ }
+ coords 0 0 0
+ angleX 0
+ angleY 0
+ angleZ 0
+}

@@ -30,14 +30,17 @@ enum CRF_ETankBattleState
 	ENDED
 }
 
-//! What the local player's field repair is doing (server -> that player, CRF_TankBattleGamemodeComponent.UpdateRepairs)
+//! What the local player's field service is doing (server -> that player, CRF_TankBattleGamemodeComponent.UpdateRepairs
+//! and UpdatePointRearm). New values go at the end: the number is what's sent.
 enum CRF_ETankBattleRepair
 {
 	NONE,
-	REPAIRING,		//!< this player's vehicle is repairing a friendly one
-	BEING_REPAIRED,	//!< a friendly repair vehicle is repairing this player's
-	REPAIRED,		//!< this player's vehicle was just repaired
-	REPAIR_DONE		//!< this player just finished repairing a friendly vehicle
+	REPAIRING,		//!< this player's vehicle is servicing (repair, fuel, ammunition) a friendly one
+	BEING_REPAIRED,	//!< a friendly service vehicle is servicing this player's
+	REPAIRED,		//!< this player's vehicle was just serviced
+	REPAIR_DONE,	//!< this player just finished servicing a friendly vehicle
+	REARMING,		//!< this player's vehicle is taking on ammunition at a capture point its side holds
+	REARMED			//!< ...and is full again
 }
 
 //------------------------------------------------------------------------------------------------
@@ -59,7 +62,7 @@ class CRF_TankBattleTank
 	[Attribute("0", UIWidgets.EditBox, "Which turret the driver controls, counting the vehicle's turret seats from 0. The main gun is usually 0; try 1 if the mouse turns the commander's machine gun instead.", params: "0 8 1")]
 	int m_iTurretSeat;
 
-	[Attribute("0", UIWidgets.CheckBox, "Field repair: stopped next to a friendly vehicle whose engine or gearbox is destroyed, this one repairs it (the light IFVs, APCs and scout cars)")]
+	[Attribute("0", UIWidgets.CheckBox, "Field service: stopped next to a stopped friendly vehicle, this one repairs all of its damage, refuels it and rearms it (the light IFVs, APCs and scout cars)")]
 	bool m_bCanRepair;
 
 	protected int m_iAvailable = -1;	//!< -1 not checked yet, 0 no, 1 yes
@@ -128,6 +131,15 @@ class CRF_TankBattlePoint
 }
 
 //------------------------------------------------------------------------------------------------
+//! Server: the magazines (belts, shells) one of a vehicle's inventories held when its player first sat
+//! in it, loaded ones included - what a rearm brings it back to
+class CRF_TankBattleAmmoStore
+{
+	InventoryStorageManagerComponent m_Manager;	//!< the inventory its turrets reload from (null: a turret without one)
+	ref map<ResourceName, int> m_mMagazines = new map<ResourceName, int>();	//!< magazine prefab -> how many
+}
+
+//------------------------------------------------------------------------------------------------
 //! Server: one player's state in the mode
 class CRF_TankBattlePlayer
 {
@@ -140,6 +152,7 @@ class CRF_TankBattlePlayer
 	int m_iSeatTriedAtMs;
 	int m_iDeadSinceMs = -1;
 	int m_iRequestedAtMs = -100000;
+	ref array<ref CRF_TankBattleAmmoStore> m_aAmmo;	//!< their tank's full ammunition load (null until they first sit in it)
 }
 
 
@@ -198,14 +211,17 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 	[Attribute("60", UIWidgets.EditBox, "Seconds a wreck, or a tank whose player is gone, stays before it's removed", params: "0 600 1", category: "Tank Battle - Players")]
 	protected float m_fWreckSeconds;
 
-	[Attribute("15", UIWidgets.EditBox, "Seconds a repair vehicle (Can Repair on its tank option) needs, stopped next to a friendly vehicle with a destroyed engine or gearbox, to repair it (0 = no field repair)", params: "0 120 1", category: "Tank Battle - Repair")]
+	[Attribute("15", UIWidgets.EditBox, "Seconds a service vehicle (Can Repair on its tank option) needs, stopped next to a stopped friendly vehicle, to repair all of its damage, refuel it and rearm it (0 = no field service)", params: "0 120 1", category: "Tank Battle - Repair")]
 	protected float m_fRepairSeconds;
 
-	[Attribute("15", UIWidgets.EditBox, "How close the repair vehicle has to be: metres between the two vehicles' centres", params: "5 50 1", category: "Tank Battle - Repair")]
+	[Attribute("15", UIWidgets.EditBox, "How close the service vehicle has to be: metres between the two vehicles' centres", params: "5 50 1", category: "Tank Battle - Repair")]
 	protected float m_fRepairRange;
 
 	[Attribute("1.5", UIWidgets.EditBox, "Both vehicles have to be (nearly) stopped: metres per second", params: "0 10 0.1", category: "Tank Battle - Repair")]
 	protected float m_fRepairMaxSpeed;
+
+	[Attribute("20", UIWidgets.EditBox, "Seconds a vehicle has to spend in a capture point its side holds to be rearmed to its full load (0 = points don't rearm)", params: "0 600 1", category: "Tank Battle - Repair")]
+	protected float m_fPointRearmSeconds;
 
 	[Attribute("1.6", UIWidgets.EditBox, "Third person camera distance in a tank, as a multiple of the tank's own (1 = vanilla)", params: "1 4 0.05", category: "Tank Battle - Camera")]
 	protected float m_fCameraDistanceScale;
@@ -269,7 +285,9 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 	protected ref array<RplId> m_aWreckIds = {};
 	protected ref array<int> m_aWreckRemoveAtMs = {};
 	protected int m_iPositionTicks;
-	protected ref map<RplId, float> m_mRepairProgress = new map<RplId, float>();	//!< seconds of field repair each broken vehicle has had
+	protected ref map<RplId, float> m_mRepairProgress = new map<RplId, float>();	//!< seconds of field service each vehicle has had
+	protected ref map<RplId, float> m_mRearmProgress = new map<RplId, float>();	//!< seconds each vehicle short of ammunition has spent in a held point
+	protected ref array<RplId> m_aServiced = {};	//!< vehicles a service vehicle worked on this tick (UpdateRepairs)
 
 	// Every machine
 	protected ref array<IEntity> m_aPointEntities = {};
@@ -314,6 +332,7 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 	protected static const int TICK_MS = 500;
 	protected static const float TICK_SECONDS = 0.5;
 	protected static const int POSITION_EVERY_TICKS = 2;	//!< SendTankPositions: every second
+	protected static const float FUEL_LOW = 0.9;			//!< a vehicle under this fraction of its fuel is worth a service
 	protected static const int POSITION_STALE_MS = 3500;	//!< client: drop the server's positions this long after the last arrived
 	protected static const int SEAT_MAX_TRIES = 5;
 	protected static const int SEAT_RETRY_MS = 1500;
@@ -551,10 +570,12 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		ManagePlayers(now);
 		RemoveWrecks(now);
 
+		bool everySecond;
 		m_iPositionTicks++;
 		if (m_iPositionTicks >= POSITION_EVERY_TICKS)
 		{
 			m_iPositionTicks = 0;
+			everySecond = true;
 			SendTankPositions();
 		}
 
@@ -563,6 +584,8 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 			UpdatePoints();
 			UpdateScore();
 			UpdateRepairs();
+			if (everySecond)
+				UpdatePointRearm();
 		}
 
 		if (m_bDirty)
@@ -654,6 +677,10 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		{
 			state.m_bWasSeated = true;
 			state.m_iSeatTries = 0;
+
+			// Its full load, for rearming: taken once, before they can have fired
+			if (!state.m_aAmmo)
+				state.m_aAmmo = SnapshotAmmo(tank);
 
 			// No revives in a tank
 			if (controller && controller.GetLifeState() == ECharacterLifeState.INCAPACITATED)
@@ -899,6 +926,7 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		state.m_iOption = -1;
 		state.m_bWasSeated = false;
 		state.m_iSeatTries = 0;
+		state.m_aAmmo = null;
 		RebuildTankList();
 	}
 
@@ -1020,22 +1048,25 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 	}
 
 	//===================================================================================
-	// SERVER: FIELD REPAIR
+	// SERVER: FIELD SERVICE AND REARMING
 	//===================================================================================
 
-	//! Server, twice a second while live: a repair vehicle (its tank option has Can Repair) stopped
-	//! within m_fRepairRange of a stopped friendly mode vehicle whose engine or gearbox is destroyed
-	//! repairs it in m_fRepairSeconds. One repair at a time per repair vehicle, the nearest broken
-	//! one first; a repair vehicle can't repair itself. Progress drains while nobody is repairing.
+	//! Server, twice a second while live: a service vehicle (its tank option has Can Repair) stopped
+	//! within m_fRepairRange of a stopped friendly mode vehicle that is damaged, low on fuel or short of
+	//! ammunition services it in m_fRepairSeconds: every hit zone repaired, fires out, tanks full, full
+	//! ammunition load. One vehicle at a time per service vehicle, immobile ones (engine or gearbox
+	//! destroyed) first; a service vehicle can't service itself. Progress drains while nobody is working
+	//! on it.
 	protected void UpdateRepairs()
 	{
+		m_aServiced.Clear();
 		if (m_fRepairSeconds <= 0)
 			return;
 
 		array<Vehicle> repairers = {};
 		array<int> repairerIndices = {};
-		array<Vehicle> broken = {};
-		array<int> brokenIndices = {};
+		array<Vehicle> targets = {};
+		array<int> targetIndices = {};
 		foreach (int i, RplId tankId : m_aTankIds)
 		{
 			if (!m_aTankSides.IsIndexValid(i) || !m_aTankOptions.IsIndexValid(i) || !m_aTankPlayers.IsIndexValid(i))
@@ -1045,10 +1076,16 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 			if (!tank || IsWrecked(tank) || GetSpeed(tank) > m_fRepairMaxSpeed)
 				continue;
 
+			// Immobile ones are looked at first: they can't go to another service vehicle
 			if (HasBrokenDrive(tank))
 			{
-				broken.Insert(tank);
-				brokenIndices.Insert(i);
+				targets.InsertAt(tank, 0);
+				targetIndices.InsertAt(i, 0);
+			}
+			else
+			{
+				targets.Insert(tank);
+				targetIndices.Insert(i);
 			}
 
 			CRF_TankBattleTank option = GetTankOption(m_aTankSides[i], m_aTankOptions[i]);
@@ -1059,14 +1096,13 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 			}
 		}
 
-		array<RplId> worked = {};
 		if (!repairers.IsEmpty())
 		{
 			array<int> busy = {};
 			float range = m_fRepairRange * m_fRepairRange;
-			foreach (int b, Vehicle target : broken)
+			foreach (int t, Vehicle target : targets)
 			{
-				int targetIndex = brokenIndices[b];
+				int targetIndex = targetIndices[t];
 				int best = -1;
 				float bestDistance = range;
 				foreach (int r, Vehicle repairer : repairers)
@@ -1086,20 +1122,25 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 				if (best < 0)
 					continue;
 
+				// Only now, for a vehicle with a service vehicle beside it: its hit zones, fuel and magazines
+				CRF_TankBattlePlayer targetState = m_mPlayers.Get(m_aTankPlayers[targetIndex]);
+				if (!NeedsService(target, targetState))
+					continue;
+
 				busy.Insert(best);
 				RplId targetId = m_aTankIds[targetIndex];
-				worked.Insert(targetId);
+				m_aServiced.Insert(targetId);
 
-				float progress;
+				float progress = 0;
 				m_mRepairProgress.Find(targetId, progress);
 				progress += TICK_SECONDS;
 				if (progress >= m_fRepairSeconds)
 				{
-					RepairDrive(target);
+					ServiceVehicle(target, targetState);
 					m_mRepairProgress.Remove(targetId);
 					SendRepairStatus(m_aTankPlayers[targetIndex], CRF_ETankBattleRepair.REPAIRED, 100);
 					SendRepairStatus(m_aTankPlayers[best], CRF_ETankBattleRepair.REPAIR_DONE, 100);
-					Print(string.Format("[CRF_TankBattle] Player %1 repaired player %2's vehicle", m_aTankPlayers[best], m_aTankPlayers[targetIndex]), LogLevel.NORMAL);
+					Print(string.Format("%1 Player %2 serviced player %3's vehicle", LOG, m_aTankPlayers[best], m_aTankPlayers[targetIndex]), LogLevel.NORMAL);
 					continue;
 				}
 
@@ -1110,11 +1151,11 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 			}
 		}
 
-		// Nobody working on it (it or the repair vehicle moved off, or left): the progress drains
+		// Nobody working on it (it or the service vehicle moved off, or left): the progress drains
 		array<RplId> idle = {};
 		foreach (RplId idleId, float idleProgress : m_mRepairProgress)
 		{
-			if (!worked.Contains(idleId))
+			if (!m_aServiced.Contains(idleId))
 				idle.Insert(idleId);
 		}
 
@@ -1128,21 +1169,325 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		}
 	}
 
-	//! Server: engine and gearbox back to full health (the damage manager turns them back on; the
-	//! driver's machine restarts the engine by itself, UpdateLocalTank)
-	protected void RepairDrive(notnull Vehicle vehicle)
+	//! Server, once a second while live: a vehicle short of ammunition inside a capture point its own
+	//! side holds is rearmed to its full load after m_fPointRearmSeconds there (moving or not; the
+	//! count starts again if it leaves or the point is lost). Not while a service vehicle is working on
+	//! it: that rearms it too.
+	protected void UpdatePointRearm()
+	{
+		if (m_fPointRearmSeconds <= 0)
+			return;
+
+		array<RplId> rearming = {};
+		foreach (int playerId, CRF_TankBattlePlayer state : m_mPlayers)
+		{
+			if (!state.m_bWasSeated || !state.m_TankId.IsValid() || m_aServiced.Contains(state.m_TankId))
+				continue;
+
+			Vehicle tank = GetStateTank(state);
+			if (!tank || IsWrecked(tank))
+				continue;
+
+			int point = GetPointAt(tank.GetOrigin());
+			if (point < 0 || GetPointOwner(point) != state.m_iSide)
+				continue;
+
+			if (!ResupplyAmmo(tank, state, false))
+				continue;
+
+			RplId tankId = state.m_TankId;
+			float progress = 0;
+			m_mRearmProgress.Find(tankId, progress);
+			progress += POSITION_EVERY_TICKS * TICK_SECONDS;
+			if (progress >= m_fPointRearmSeconds)
+			{
+				ResupplyAmmo(tank, state, true);
+				m_mRearmProgress.Remove(tankId);
+				SendRepairStatus(playerId, CRF_ETankBattleRepair.REARMED, 100);
+				continue;
+			}
+
+			rearming.Insert(tankId);
+			m_mRearmProgress.Set(tankId, progress);
+			int percent = progress * 100 / m_fPointRearmSeconds;
+			SendRepairStatus(playerId, CRF_ETankBattleRepair.REARMING, percent);
+		}
+
+		// Off the point, full, or gone: nothing is kept
+		array<RplId> stopped = {};
+		foreach (RplId stoppedId, float stoppedProgress : m_mRearmProgress)
+		{
+			if (!rearming.Contains(stoppedId))
+				stopped.Insert(stoppedId);
+		}
+
+		foreach (RplId removeId : stopped)
+		{
+			m_mRearmProgress.Remove(removeId);
+		}
+	}
+
+	//! Server: is there anything a service vehicle could do for this one?
+	protected bool NeedsService(notnull Vehicle vehicle, CRF_TankBattlePlayer state)
+	{
+		if (HasBrokenDrive(vehicle) || NeedsRepair(vehicle))
+			return true;
+
+		SCR_FuelManagerComponent fuelManager = SCR_FuelManagerComponent.Cast(vehicle.FindComponent(SCR_FuelManagerComponent));
+		if (fuelManager)
+		{
+			float fuel;
+			float maxFuel;
+			float fraction;
+			fuelManager.GetTotalValuesOfFuelNodes(fuel, maxFuel, fraction);
+			if (maxFuel > 0 && fraction < FUEL_LOW)
+				return true;
+		}
+
+		return ResupplyAmmo(vehicle, state, false);
+	}
+
+	//! Server: any hit zone of the vehicle (turret and wheels included) damaged, or burning?
+	protected bool NeedsRepair(notnull IEntity vehicle)
 	{
 		SCR_VehicleDamageManagerComponent damageManager = SCR_VehicleDamageManagerComponent.Cast(vehicle.FindComponent(SCR_VehicleDamageManagerComponent));
 		if (!damageManager)
-			return;
+			return false;
 
 		array<HitZone> hitZones = {};
 		damageManager.GetAllHitZonesInHierarchy(hitZones);
+		if (hitZones.IsEmpty())
+			return false;
+
 		foreach (HitZone hitZone : hitZones)
 		{
-			if (SCR_EngineHitZone.Cast(hitZone) || SCR_GearboxHitZone.Cast(hitZone))
-				hitZone.SetHealthScaled(1);
+			if (hitZone && hitZone.GetDamageState() != EDamageState.UNDAMAGED)
+				return true;
 		}
+
+		return damageManager.IsOnFire(hitZones);
+	}
+
+	//! Server: everything a service vehicle does. Every hit zone back to full health and fires out
+	//! (vanilla's FullHeal; the damage manager turns the engine and gearbox back on and the driver's
+	//! machine restarts the engine by itself, UpdateLocalTank), fuel tanks full, full ammunition load.
+	protected void ServiceVehicle(notnull Vehicle vehicle, CRF_TankBattlePlayer state)
+	{
+		SCR_VehicleDamageManagerComponent damageManager = SCR_VehicleDamageManagerComponent.Cast(vehicle.FindComponent(SCR_VehicleDamageManagerComponent));
+		if (damageManager)
+			damageManager.FullHeal();
+
+		SCR_FuelManagerComponent fuelManager = SCR_FuelManagerComponent.Cast(vehicle.FindComponent(SCR_FuelManagerComponent));
+		if (fuelManager)
+			fuelManager.SetTotalFuelPercentage(1);
+
+		ResupplyAmmo(vehicle, state, true);
+	}
+
+	//===================================================================================
+	// SERVER: AMMUNITION
+	//===================================================================================
+
+	//! Server: the vehicle's ammunition as it is now, per inventory its turrets reload from. Taken when
+	//! the player first sits in it, so it is the full load, whatever the prefab or its mod gives it.
+	protected array<ref CRF_TankBattleAmmoStore> SnapshotAmmo(notnull Vehicle vehicle)
+	{
+		array<ref CRF_TankBattleAmmoStore> stores = {};
+		array<TurretControllerComponent> turrets = {};
+		CollectTurrets(vehicle, turrets);
+
+		array<IEntity> magazines = {};
+		foreach (TurretControllerComponent turret : turrets)
+		{
+			InventoryStorageManagerComponent manager = turret.GetInventoryManager();
+			bool known = false;
+			foreach (CRF_TankBattleAmmoStore knownStore : stores)
+			{
+				if (knownStore.m_Manager == manager)
+					known = true;
+			}
+
+			if (known)
+				continue;
+
+			CRF_TankBattleAmmoStore store = new CRF_TankBattleAmmoStore();
+			store.m_Manager = manager;
+			magazines.Clear();
+			CollectMagazines(turrets, manager, magazines);
+			foreach (IEntity magazine : magazines)
+			{
+				ResourceName prefab = GetPrefabName(magazine);
+				if (!prefab.IsEmpty())
+					store.m_mMagazines.Set(prefab, store.m_mMagazines.Get(prefab) + 1);
+			}
+
+			stores.Insert(store);
+		}
+
+		return stores;
+	}
+
+	//! Server: the vehicle's ammunition against its full load (the player's m_aAmmo).
+	//! \param[in] apply false: only say whether anything is short. true: fill every magazine that is
+	//! left (belts, the round in the gun) and put back the ones that were used up, in the inventory
+	//! they came from; the crew loads them as usual.
+	//! \return something was short
+	protected bool ResupplyAmmo(notnull Vehicle vehicle, CRF_TankBattlePlayer state, bool apply)
+	{
+		if (!state || !state.m_aAmmo)
+			return false;
+
+		array<TurretControllerComponent> turrets = {};
+		CollectTurrets(vehicle, turrets);
+
+		bool wasShort;
+		array<IEntity> magazines = {};
+		map<ResourceName, int> have = new map<ResourceName, int>();
+		array<ResourceName> shortPrefabs = {};
+		array<int> shortCounts = {};
+		foreach (CRF_TankBattleAmmoStore store : state.m_aAmmo)
+		{
+			magazines.Clear();
+			have.Clear();
+			CollectMagazines(turrets, store.m_Manager, magazines);
+			foreach (IEntity magazine : magazines)
+			{
+				BaseMagazineComponent magazineComponent = BaseMagazineComponent.Cast(magazine.FindComponent(BaseMagazineComponent));
+				if (!magazineComponent)
+					continue;
+
+				ResourceName prefab = GetPrefabName(magazine);
+				have.Set(prefab, have.Get(prefab) + 1);
+
+				int maxAmmo = magazineComponent.GetMaxAmmoCount();
+				if (magazineComponent.GetAmmoCount() >= maxAmmo)
+					continue;
+
+				if (!apply)
+					return true;
+
+				wasShort = true;
+				magazineComponent.SetAmmoCount(maxAmmo);
+			}
+
+			shortPrefabs.Clear();
+			shortCounts.Clear();
+			foreach (ResourceName wantedPrefab, int wanted : store.m_mMagazines)
+			{
+				int missing = wanted - have.Get(wantedPrefab);
+				if (missing <= 0)
+					continue;
+
+				if (!apply)
+					return true;
+
+				shortPrefabs.Insert(wantedPrefab);
+				shortCounts.Insert(missing);
+			}
+
+			foreach (int s, ResourceName shortPrefab : shortPrefabs)
+			{
+				wasShort = true;
+				int spawned = 0;
+				if (store.m_Manager)
+				{
+					while (spawned < shortCounts[s] && store.m_Manager.TrySpawnPrefabToStorage(shortPrefab))
+					{
+						spawned++;
+					}
+				}
+
+				if (spawned == shortCounts[s])
+					continue;
+
+				// It won't go back in (no inventory, or no room for it): the load is that much smaller from now
+				// on, or the vehicle would count as short of ammunition for the rest of its life
+				int kept = store.m_mMagazines.Get(shortPrefab) - (shortCounts[s] - spawned);
+				store.m_mMagazines.Set(shortPrefab, kept);
+				Print(string.Format("%1 %2: %3 of %4 x %5 couldn't be put back in its inventory.", LOG, vehicle, shortCounts[s] - spawned, shortCounts[s], shortPrefab), LogLevel.WARNING);
+			}
+		}
+
+		return wasShort;
+	}
+
+	//! Every turret in the vehicle: the hull's own and those on the entities slotted on it (the crew aside)
+	protected static void CollectTurrets(notnull IEntity entity, notnull array<TurretControllerComponent> turrets)
+	{
+		TurretControllerComponent turret = TurretControllerComponent.Cast(entity.FindComponent(TurretControllerComponent));
+		if (turret)
+			turrets.Insert(turret);
+
+		IEntity child = entity.GetChildren();
+		while (child)
+		{
+			if (!ChimeraCharacter.Cast(child))
+				CollectTurrets(child, turrets);
+
+			child = child.GetSibling();
+		}
+	}
+
+	//! The magazines of one inventory: those stored in it, and those loaded in the weapons of the turrets
+	//! that reload from it (a loaded magazine is in the weapon, not in the inventory)
+	protected static void CollectMagazines(notnull array<TurretControllerComponent> turrets, InventoryStorageManagerComponent manager, notnull array<IEntity> magazines)
+	{
+		if (manager)
+		{
+			array<IEntity> items = {};
+			manager.GetItems(items);
+			foreach (IEntity item : items)
+			{
+				if (item && item.FindComponent(BaseMagazineComponent) && !magazines.Contains(item))
+					magazines.Insert(item);
+			}
+		}
+
+		array<IEntity> weapons = {};
+		array<BaseMuzzleComponent> muzzles = {};
+		foreach (TurretControllerComponent turret : turrets)
+		{
+			if (turret.GetInventoryManager() != manager)
+				continue;
+
+			BaseWeaponManagerComponent weaponManager = turret.GetWeaponManager();
+			if (!weaponManager)
+				continue;
+
+			weapons.Clear();
+			weaponManager.GetWeaponsList(weapons);
+			foreach (IEntity weapon : weapons)
+			{
+				if (!weapon)
+					continue;
+
+				BaseWeaponComponent weaponComponent = BaseWeaponComponent.Cast(weapon.FindComponent(BaseWeaponComponent));
+				if (!weaponComponent)
+					continue;
+
+				muzzles.Clear();
+				weaponComponent.GetMuzzlesList(muzzles);
+				foreach (BaseMuzzleComponent muzzle : muzzles)
+				{
+					BaseMagazineComponent loaded = muzzle.GetMagazine();
+					if (!loaded)
+						continue;
+
+					IEntity loadedEntity = loaded.GetOwner();
+					if (loadedEntity && !magazines.Contains(loadedEntity))
+						magazines.Insert(loadedEntity);
+				}
+			}
+		}
+	}
+
+	protected static ResourceName GetPrefabName(notnull IEntity entity)
+	{
+		EntityPrefabData prefabData = entity.GetPrefabData();
+		if (!prefabData)
+			return ResourceName.Empty;
+
+		return prefabData.GetPrefabName();
 	}
 
 	protected void SendRepairStatus(int playerId, CRF_ETankBattleRepair status, int percent)
@@ -1189,7 +1534,7 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 			m_iRepairStatusAtMs = world.GetWorldTime();
 	}
 
-	//! Client: what the local player's field repair is doing (CRF_ETankBattleRepair; NONE once the
+	//! Client: what the local player's field service or rearming is doing (CRF_ETankBattleRepair; NONE once the
 	//! server stops saying - progress comes twice a second, the "done" ones are shown for 4 s)
 	int GetRepairStatus(out int percent)
 	{
@@ -1199,7 +1544,7 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 			return CRF_ETankBattleRepair.NONE;
 
 		int age = world.GetWorldTime() - m_iRepairStatusAtMs;
-		if (m_iRepairStatus == CRF_ETankBattleRepair.REPAIRED || m_iRepairStatus == CRF_ETankBattleRepair.REPAIR_DONE)
+		if (m_iRepairStatus == CRF_ETankBattleRepair.REPAIRED || m_iRepairStatus == CRF_ETankBattleRepair.REPAIR_DONE || m_iRepairStatus == CRF_ETankBattleRepair.REARMED)
 		{
 			if (age < 4000)
 				return m_iRepairStatus;
@@ -1213,7 +1558,7 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		return CRF_ETankBattleRepair.NONE;
 	}
 
-	//! Client: can the local player's vehicle do field repairs?
+	//! Client: can the local player's vehicle service friendly ones?
 	bool CanLocalRepair()
 	{
 		if (!m_LocalTank || m_fRepairSeconds <= 0)
@@ -1406,6 +1751,7 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		state.m_iOption = option;
 		state.m_bWasSeated = false;
 		state.m_iSeatTries = 0;
+		state.m_aAmmo = null;
 		RebuildTankList();
 
 		CRF_RadioTransmissionEvents.PopupToPlayer(playerId, tankOption.m_sName, "W/A/S/D drive. Mouse aims, left click fires, right click for the sight.", 8);
@@ -1576,7 +1922,7 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		int pointCount = m_aPointOwner.Count();
 		for (int side = 0; side < 2; side++)
 		{
-			int held;
+			int held = 0;
 			foreach (int owner : m_aPointOwner)
 			{
 				if (owner == side)

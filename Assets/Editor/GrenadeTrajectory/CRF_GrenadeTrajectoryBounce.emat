@@ -1,0 +1,10 @@
+MatCommon {
+ Color 1 0.05 0.03 1
+ Cull none
+ Sort translucent
+ CastShadow 0
+ ReceiveShadow 0
+ AlphaMul 0.8
+ BlendMode AlphaBlend
+ DisablePrexposure 1
+}

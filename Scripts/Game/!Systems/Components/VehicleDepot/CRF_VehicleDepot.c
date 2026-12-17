@@ -3,6 +3,8 @@
     * - Allows ticket/custom use count/supply management
     * - Collision detection to prevent spawning into blocked areas
     * - Leadership role restriction (optional)
+	* - Faction restriction (optional)
+	* - Added automatic snapping to static surfaces (terrain+meshes)
  */
 [ComponentEditorProps(category: "CRF/Vehicle Depot", description: "Enhanced vehicle depot with collision detection and real resource integration")]
 class CRF_VehicleDepotClass : ScriptComponentClass
@@ -68,7 +70,7 @@ class CRF_VehicleDepot : ScriptComponent
 	[Attribute("1.0", UIWidgets.Slider, "Spawn clearance scale - grows the vehicle sized box checked for obstructions at each slot. 1.0 fits a truck. Scales every axis except downward, so the box never sinks into the ground.", "0.5 3.0 0.1", category: "Spawn Configuration")]
 	protected float m_fClearanceScale;
 	
-	[Attribute("0", UIWidgets.CheckBox, "Spawn vehicles level with the depot instead of snapping them to the terrain height under each slot. For pads, decks and bridges where the terrain sits well below the depot.", category: "Spawn Configuration")]
+	[Attribute("0", UIWidgets.CheckBox, "Spawn vehicles level with the depot instead of snapping each slot to the surface under it (terrain, or a pad, deck or bridge).", category: "Spawn Configuration")]
 	protected bool m_bDisableTerrainSnapping;
 	
 	[Attribute("0", UIWidgets.CheckBox, "Skip the spawn clearance check and spawn regardless of what is in the slot.", category: "Spawn Configuration")]
@@ -107,6 +109,7 @@ class CRF_VehicleDepot : ScriptComponent
 	// Component references
 	protected COA_RespawnManager m_RespawnManager;
 	protected COA_SlottingManager m_SlottingManager;
+	protected SCR_FactionAffiliationComponent m_FactionAffiliation;
 	
 	// Debug/Collision Bounding Box Shape Size
 	protected static const vector CLEARANCE_MINS = "-1.9 0.15 -3.5";
@@ -170,6 +173,9 @@ class CRF_VehicleDepot : ScriptComponent
 			m_RespawnManager = COA_RespawnManager.Cast(gameMode.FindComponent(COA_RespawnManager));
 			m_SlottingManager = COA_SlottingManager.Cast(gameMode.FindComponent(COA_SlottingManager));
 		}
+		
+		// Restricts the depot to its faction if present
+		m_FactionAffiliation = SCR_FactionAffiliationComponent.Cast(owner.FindComponent(SCR_FactionAffiliationComponent));
 		
 		// Set up interaction
 		SetEventMask(owner, EntityEvent.INIT);
@@ -359,7 +365,10 @@ class CRF_VehicleDepot : ScriptComponent
 		if (!vehicle)
 			return false;
 			
-		// Check role restrictions first
+		// Check faction+role restrictions
+		if (!IsFactionAllowed(playerId))
+			return false;
+		
 		if (m_bRestrictToLeadership && !HasRequiredLeadershipRole(playerId))
 			return false;
 		
@@ -380,6 +389,20 @@ class CRF_VehicleDepot : ScriptComponent
 		}
 		
 		return false;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Faction check for depot access
+	bool IsFactionAllowed(int playerId)
+	{
+		if (!m_FactionAffiliation)
+			return true;
+		
+		Faction depotFaction = m_FactionAffiliation.GetAffiliatedFaction();
+		if (!depotFaction)
+			return true;
+		
+		return m_SlottingManager && m_SlottingManager.GetPlayerSlotFaction(playerId) == depotFaction;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -776,7 +799,11 @@ class CRF_VehicleDepot : ScriptComponent
 		if (!CanAffordVehicle(playerId, vehicle, vehicleIndex, liveSupplies))
 		{
 			// Send notification to player explaining why they can't spawn
-			if (m_bRestrictToLeadership && !HasRequiredLeadershipRole(playerId))
+			if (!IsFactionAllowed(playerId))
+			{
+				ShowNotificationToPlayer(playerId, "Access Denied", "This depot belongs to another faction");
+			}
+			else if (m_bRestrictToLeadership && !HasRequiredLeadershipRole(playerId))
 			{
 				ShowNotificationToPlayer(playerId, "Access Denied", "You lack the required leadership role to spawn vehicles");
 			}
@@ -832,6 +859,18 @@ class CRF_VehicleDepot : ScriptComponent
 		{
 			return false;
 		}
+		
+		// Wake vehicle physics
+		Physics physics = spawnedVehicle.GetPhysics();
+		if (physics)
+		{
+			physics.SetActive(ActiveState.ACTIVE);
+			physics.SetVelocity("0 -1 0");
+		}
+		
+		CarControllerComponent carController = CarControllerComponent.Cast(spawnedVehicle.FindComponent(CarControllerComponent));
+		if (carController)
+			carController.SetPersistentHandBrake(true);
 		
 		// Deduct cost (passing live supplies to avoid redundant aggregation calls)
 		DeductCost(playerId, vehicle, vehicleIndex, liveSupplies);
@@ -1016,13 +1055,32 @@ class CRF_VehicleDepot : ScriptComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Slot height, depot level when terrain snapping is off
+	//! Slot height, snaps to terrain+object surface via trace, depot level when terrain snapping is off
 	protected float GetSlotHeight(vector slotPos, vector depotPos, BaseWorld world)
 	{
 		if (m_bDisableTerrainSnapping || !world)
 			return depotPos[1];
 		
-		return world.GetSurfaceY(slotPos[0], slotPos[2]);
+		float terrainY = world.GetSurfaceY(slotPos[0], slotPos[2]);
+		
+		// Trace to find the spawn surface
+		TraceParam trace = new TraceParam();
+		trace.Start = Vector(slotPos[0], Math.Max(depotPos[1], terrainY) + CLEARANCE_MAXS[1], slotPos[2]);
+		trace.End = Vector(slotPos[0], terrainY, slotPos[2]);
+		trace.Flags = TraceFlags.ENTS;
+		trace.LayerMask = EPhysicsLayerPresets.Projectile;
+		trace.Exclude = GetOwner();
+		
+		float hit = world.TraceMove(trace, FloorTraceFilter);
+		return trace.Start[1] + (terrainY - trace.Start[1]) * hit;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Static geometry only on trace
+	protected bool FloorTraceFilter(notnull IEntity ent, vector start = "0 0 0", vector dir = "0 0 0")
+	{
+		Physics physics = ent.GetPhysics();
+		return physics && !physics.IsDynamic();
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -1100,7 +1158,7 @@ class CRF_VehicleDepot : ScriptComponent
 		trace.Start = groundPos;
 		trace.Mins = mins;
 		trace.Maxs = maxs;
-		trace.Flags = TraceFlags.ENTS; // Entities only, terrain height comes from GetSurfaceY
+		trace.Flags = TraceFlags.ENTS; // Entities only, floor height comes from GetSlotHeight
 		trace.LayerMask = EPhysicsLayerPresets.Projectile;
 		trace.Exclude = owner; // Depot carries its own static collision
 		
@@ -1205,7 +1263,10 @@ class CRF_VehicleDepot : ScriptComponent
 		// Get player ID for resource checking
 		int playerId = SCR_PlayerController.GetLocalPlayerId();
 		
-		// Check if there's a role restriction first
+		// Check faction + role restrictions
+		if (!IsFactionAllowed(playerId))
+			return string.Format("[BLOCKED: WRONG FACTION] Spawn %1", vehicle.m_sVehicleName);
+		
 		if (m_bRestrictToLeadership)
 		{
 			bool hasRoleAccess = HasRequiredLeadershipRole(playerId);
@@ -1379,6 +1440,14 @@ class CRF_VehicleDepot : ScriptComponent
 			vector arrowEnd = arrowStart + (slotTransform[2] * 4.0); // 4 meter line
 			m_aDebugShapes.Insert(Shape.CreateSphere(boxColor, slotMarkerFlags, arrowStart, 0.2));
 			m_aDebugShapes.Insert(Shape.CreateArrow(arrowStart, arrowEnd, 0.3, ARGB(255, 0, 255, 0), arrowFlags));
+			
+			// Draw line to show height snapping
+			if (!m_bDisableTerrainSnapping && world)
+			{
+				vector terrainPoint = Vector(slotPos[0], world.GetSurfaceY(slotPos[0], slotPos[2]), slotPos[2]);
+				if (slotPos[1] - terrainPoint[1] > 0.05)
+					m_aDebugShapes.Insert(Shape.CreateArrow(terrainPoint, slotPos, 0.2, ARGB(255, 0, 200, 255), arrowFlags));
+			}
 		}
 	}
 	

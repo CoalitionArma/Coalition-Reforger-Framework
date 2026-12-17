@@ -720,4 +720,29 @@ modded class COA_RplBroadcastManager : ScriptComponent
 
 		AudioSystem.PlaySound("{E23715DAF7FE2E8A}Sounds/Items/Equipment/Radios/Samples/Items_Radio_Turn_On.wav");
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tells every client that the server has launched a thrown grenade again (a lob, see
+	//! CRF_GrenadeTrajectoryPreview), from where and with what velocity, so they show the same flight.
+	void RelaunchGrenade(RplId grenadeId, vector position, vector velocity)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		Rpc(RpcDo_RelaunchGrenade, grenadeId, position, velocity);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	void RpcDo_RelaunchGrenade(RplId grenadeId, vector position, vector velocity)
+	{
+		IEntity grenade = COA_EntityHelper.GetEntityFromRplId(grenadeId);
+		if (!grenade)
+			return;
+
+		// This machine's copy has flown on along the original throw in the meantime
+		grenade.SetOrigin(position);
+		grenade.Update();
+		CRF_GrenadeTrajectoryPreview.Relaunch(grenade, velocity, null);
+	}
 };

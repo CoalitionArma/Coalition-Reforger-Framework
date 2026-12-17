@@ -27,17 +27,55 @@ class CRF_SupplyArsenalComponent: ScriptComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	// Needed to see which supply point we take the supply from
-	array<int> GetLocalSupplyCounts()
+	//! Client: decide which supply points in range pay for a purchase, smallest stock first, so
+	//! nearly empty points are used up before full ones. Looks at the area once per call.
+	//! \param[in] needed supplies the purchase costs
+	//! \param[out] outSupplyPoints the supply points to take from
+	//! \param[out] outAmounts how much to take from each, same order
+	//! \return false when the points in range hold less than needed together
+	bool PlanSupplyDraw(int needed, notnull array<RplId> outSupplyPoints, notnull array<int> outAmounts)
 	{
-		// Rebuild inventory arrays
+		outSupplyPoints.Clear();
+		outAmounts.Clear();
+
 		m_aSupplyItems.Clear();
 		m_aSupplyCounts.Clear();
 		GetGame().GetWorld().QueryEntitiesBySphere(GetOwner().GetOrigin(), 50, FindSupplyCallback, null);
-		
-		return m_aSupplyCounts;
+
+		int available;
+		foreach (int stock : m_aSupplyCounts)
+		{
+			available += stock;
+		}
+
+		if (available < needed)
+			return false;
+
+		while (needed > 0)
+		{
+			int minIndex = -1;
+			foreach (int i, int count : m_aSupplyCounts)
+			{
+				if (count > 0 && (minIndex < 0 || count < m_aSupplyCounts[minIndex]))
+					minIndex = i;
+			}
+
+			if (minIndex < 0)
+				break;
+
+			int amount = m_aSupplyCounts[minIndex];
+			if (amount > needed)
+				amount = needed;
+
+			needed -= amount;
+			m_aSupplyCounts[minIndex] = m_aSupplyCounts[minIndex] - amount;
+			outSupplyPoints.Insert(m_aSupplyItems[minIndex]);
+			outAmounts.Insert(amount);
+		}
+
+		return true;
 	}
-	
+
 	//------------------------------------------------------------------------------------------------
 	// Get supply counts array (server-side only - used for calculations)
 	array<int> GetSupplyCounts()
@@ -64,26 +102,6 @@ class CRF_SupplyArsenalComponent: ScriptComponent
 		}
 		
 		return m_aSupplyItems;
-	}
-	
-	//------------------------------------------------------------------------------------------------
-	// Get full entity array for clients to see which supply points to request supply consumption from
-	array<IEntity> GetLocalEntityArray()
-	{
-		array<IEntity> entityArray = {};
-		foreach (RplId entityId: m_aSupplyItems)
-		{
-			// Safely get the RplComponent - might be null if item was deleted or streamed out
-			RplComponent rplComp = RplComponent.Cast(Replication.FindItem(entityId));
-			if (!rplComp)
-				continue;
-			
-			IEntity itemEntity = rplComp.GetEntity();
-			if (itemEntity)
-				entityArray.Insert(itemEntity);
-		}
-		
-		return entityArray;
 	}
 	
 	//------------------------------------------------------------------------------------------------

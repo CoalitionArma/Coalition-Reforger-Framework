@@ -1,0 +1,157 @@
+GenericEntity : "{A9F3EFE4CA6321B2}Assets/Structures/BuildingsParts/Doors/Data/Bamboo Hatch Door.et" {
+ ID "26326831C74F1A1C"
+ components {
+  DoorSlotComponent "{62CACEEBD8980C92}" {
+   Enabled 0
+  }
+  ActionsManagerComponent "{098895B2E8CAB958}" {
+   ActionContexts {
+    UserActionContext "{4677D0E581030A95}" {
+     ContextName "tunnel"
+     Position PointInfo "{E0B347EA91914ED8}" {
+      Offset 0 0 -1
+     }
+     Radius 2.5
+     Height 0
+    }
+   }
+   additionalActions {
+    UTR_TunnelAction "{AFEB469DE63DE6A1}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{D50DBFEA31AFD3B3}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 1
+    }
+    UTR_TunnelAction "{3B47718ECF9514BE}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{A306CF242C86837C}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 2
+    }
+    UTR_TunnelAction "{4390A2E508F02C9D}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{0C0B2D5F5A557EFA}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 3
+    }
+    UTR_TunnelAction "{BBCF615170BB0F04}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{CEFB1C70391692B6}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 4
+    }
+    UTR_TunnelAction "{B579BFCDBDD94F3D}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{8424DC2A8EB77512}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 5
+    }
+    UTR_TunnelAction "{99F9B98AD638E2DF}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{A6E8AD6D05DDBB03}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 6
+    }
+    UTR_TunnelAction "{231BEAD821D81579}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{1DE89AEFB8B576E1}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 7
+    }
+    UTR_TunnelAction "{D6FB08FFD67E6D84}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{844388B9C4A069F8}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 8
+    }
+    UTR_TunnelAction "{0D10454D9C3989FC}" {
+     ParentContextList {
+      "tunnel"
+     }
+     UIInfo UIInfo "{908D96EE2AE91CB4}" {
+      Name "Tunnel"
+     }
+     ActionTitle "Tunnel"
+     VisibilityRange 2.5
+     Duration 0
+     m_iSlot 9
+    }
+   }
+  }
+ }
+ coords 0 0 0
+ angles 90 0 0
+ {
+  GenericEntity {
+   ID "65A70CD651A3C319"
+   components {
+    MeshObject "{309366462BDAFB24}" {
+     Object "{80B5FA7255921D09}Assets/Structures/BuildingsParts/Doors/Door_Lighthouse/HatchDoor_Lightbeacon_L_EXT_COV_B.xob"
+    }
+    Hierarchy "{7642683606C70747}" {
+     PivotID "socket_hatchdoor"
+    }
+    DoorComponent "{221C667A9F7D4B69}" {
+     Enabled 0
+    }
+    SCR_AISmartActionComponent "{5890ED6117CBB20D}" {
+     Enabled 0
+    }
+    NavmeshCustomLinkComponent "{559E7AC91AFA25BA}" {
+     Enabled 0
+    }
+    ActionsManagerComponent "{F32B667C3C823800}" {
+     Enabled 0
+    }
+   }
+  }
+ }
+}

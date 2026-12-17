@@ -1,0 +1,17 @@
+UTR_BridgePartEntity {
+ ID "D4810EA89513B297"
+ components {
+  MeshObject "{5B2C4A672C663B62}" {
+   Object "{8E37C25F8DD387AE}Imported Models/Bamoo.xob"
+   Materials {
+    MaterialAssignClass "{AFFE213AAF367809}" {
+     SourceMaterial "Bamboo_001"
+     AssignedMaterial "{AD6F1D89FD502E80}Imported Models/Data/Bamboo_.emat"
+    }
+   }
+  }
+  Hierarchy "{3C880EADD40D3748}" {
+  }
+ }
+ Flags 0x403 0
+}

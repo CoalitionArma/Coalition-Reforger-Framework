@@ -1,0 +1,32 @@
+COA_ForwardDeployBorder : "{19D5747507E8906B}PrefabsMissionMaking/GameBorders/ForwardDeploy/BLUFOR_ForardDeployZone.et" {
+ coords 2060.178 203.934 3135.175
+ Points {
+  ShapePoint "{6B04031947DB6C79}" {
+   Position 60.235 0 372.431
+  }
+  ShapePoint "{6B0403194679EA79}" {
+   Position -480.185 0 -3.364
+  }
+  ShapePoint "{6B040319442AB73B}" {
+   Position -598.791 0 -1161.612
+  }
+  ShapePoint "{6B040319505494F8}" {
+   Position -326.481 0 -1310.482
+  }
+  ShapePoint "{6B04031950D9599F}" {
+   Position 115.656 0 -1498.459
+  }
+  ShapePoint "{6B04031956BBB56B}" {
+   Position 399.521 0 -1430.684
+  }
+  ShapePoint "{6B0403195476D8D6}" {
+   Position 888.982 0 -1199.731
+  }
+  ShapePoint "{6B0403195BB33F45}" {
+   Position 1225.962 0 -1050.154
+  }
+  ShapePoint "{6B0403195AA9E668}" {
+   Position 967.354 0 -5.807
+  }
+ }
+}

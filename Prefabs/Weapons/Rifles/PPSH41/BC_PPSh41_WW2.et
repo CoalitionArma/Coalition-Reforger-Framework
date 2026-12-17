@@ -3,32 +3,32 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
  components {
   WeaponSoundComponent "{5A8685198A9AEEDD}" {
    Filenames {
-    "{C0A90F246CC742E2}Sounds/Weapons/Rifles/PPSh/Weapons_Rifles_Ppsh_Shot.acp" "{7F7D4AED3FB6459A}Sounds/Weapons/Rifles/PPSh/Weapons_Rifles_Ppsh_Handling.acp" "{68E023371FDD3B12}Sounds/Weapons/_SharedData/Drop/Weapons_Drop_Rifle_WoodMetal.acp" "{A84D9F22F2C0D9CE}Sounds/Weapons/_SharedData/PickUp/Weapons_PickUp_Rifle_WoodMetal.acp" "{332983CC95EE1E1E}Sounds/Weapons/_SharedData/Melee/Weapons_Melee_Rifle.acp" "{D8F675F3468362E2}Sounds/Weapons/_SharedData/Weapons_Sights_Actions.acp" "{10C1421961C34D26}Sounds/Weapons/_SharedData/Weapons_Deployment.acp"
+    "{C0A90F246CC742E2}Sounds/Weapons/Rifles/PPSh41/Weapons_Rifles_PPSh41_Shot.acp" "{7F7D4AED3FB6459A}Sounds/Weapons/Rifles/PPSh41/Weapons_Rifles_PPSh41_Handling.acp" "{68E023371FDD3B12}Sounds/Weapons/_SharedData/Drop/Weapons_Drop_Rifle_WoodMetal.acp" "{A84D9F22F2C0D9CE}Sounds/Weapons/_SharedData/PickUp/Weapons_PickUp_Rifle_WoodMetal.acp" "{332983CC95EE1E1E}Sounds/Weapons/_SharedData/Melee/Weapons_Melee_Rifle.acp" "{D8F675F3468362E2}Sounds/Weapons/_SharedData/Weapons_Sights_Actions.acp" "{10C1421961C34D26}Sounds/Weapons/_SharedData/Weapons_Deployment.acp"
    }
   }
-  BaseWeaponStatsManagerComponent "{6AB02E95F3E82EC1}" {
+  BaseWeaponStatsManagerComponent "{6B0839809E0E0CC5}" {
   }
   MeshObject "{CFBAA4B701F95D69}" {
-   Object "{EA4BB565D0D52A4D}Assets/Weapons/Rifles/PPSh-41/BC_PPSh-41.xob"
+   Object "{EA4BB565D0D52A4D}Assets/Weapons/Rifles/PPSh41/BC_PPSh41.xob"
    LODFactors {
     1 1 1 1 1 1
    }
   }
-  RigidBody "{6AB02E95F3E82EFB}" {
+  RigidBody "{6B0839809E0E0CD5}" {
    CenterOfMass 0 0.058 0.068
    SimState None
    ModelGeometry 1
   }
-  SCR_MeleeWeaponProperties "{6AB02E95F3E82EF5}" {
+  SCR_MeleeWeaponProperties "{6B0839809E0E0CD0}" {
    m_fDamage 20
   }
   SCR_WeaponAttachmentsStorageComponent "{51F080D5CE45A1A2}" {
    Attributes SCR_ItemAttributeCollection "{51F080D5C64F12C5}" {
-    ItemDisplayName WeaponUIInfo "{6AB02E95F3E82EF1}" {
+    ItemDisplayName WeaponUIInfo "{6B0839809E0E0CD8}" {
      Name "PPSh-41"
-     Description "7.62x25mm Tokarev submachine gun."
+     Description "7.62x25mm Tokarev submachine gun. Manufactured by Chungus Arms."
     }
-    ItemPhysAttributes ItemPhysicalAttributes "{6AB02E95F3E82EF3}" {
+    ItemPhysAttributes ItemPhysicalAttributes "{6B0839809E0E0CE6}" {
      Weight 3.63
      SizeSetupStrategy Manual
      ItemDimensions 25 25 25
@@ -38,40 +38,40 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
      RestingAdditiveRotationLS 0 0 0
      RestingAdditiveOffsetLS 0 0 0
     }
-    ItemAnimationAttributes ItemAnimationAttributes "{6AB02E95F3E82EEC}" {
+    ItemAnimationAttributes ItemAnimationAttributes "{6B0839809E0E0CE2}" {
      IkSettings {
-      ItemIKSettings "{6AB02E95F3E82EEE}" {
+      ItemIKSettings "{6B0839809E0E0CEE}" {
        MovementSpeedRange 0 1
        IkSettingsStand 0x7 0
        IkSettingsCrouch 0x7 0
        IkSettingsProne 0x7 0
       }
-      ItemIKSettings "{6AB02E95F3E82EE9}" {
+      ItemIKSettings "{6B0839809E0E0CEB}" {
       }
-      ItemIKSettings "{6AB02E95F3E82EEB}" {
+      ItemIKSettings "{6B0839809E0E0CF4}" {
        MovementSpeedRange 1 2.5
        IkSettingsStand 0x7 0
        IkSettingsCrouch 0x7 0
        IkSettingsProne 0x6 0
       }
-      ItemIKSettings "{6AB02E95F3E82EEA}" {
+      ItemIKSettings "{6B0839809E0E0CF6}" {
        ProneTurn 1
        MovementSpeedRange 2.5 3
        IkSettingsStand 0x7 0
        IkSettingsCrouch 0x6 0
        IkSettingsProne 0x6 0
       }
-      ItemIKSettings "{6AB02E95F3E82EE4}" {
+      ItemIKSettings "{6B0839809E0E0CF1}" {
       }
-      ItemIKSettings "{6AB02E95F3E82EE7}" {
+      ItemIKSettings "{6B0839809E0E0CF3}" {
       }
-      ItemIKSettings "{6AB02E95F3E8A563}" {
+      ItemIKSettings "{6B0839809E0E0CF2}" {
       }
-      ItemIKSettings "{6AB02E95F3E8A51B}" {
+      ItemIKSettings "{6B0839809E0E0C78}" {
       }
      }
      AnimationInstance "{0350283642830782}anims/workspaces/player/player_main_rifle.asi"
-     AnimationIKPose "{02D717B65334C5E4}Assets/Weapons/Rifles/PPSh-41/Anims/anm/p_rfl_ppsh41_ik.anm"
+     AnimationIKPose "{02D717B65334C5E4}Assets/Weapons/Rifles/PPSh41/Anims/anm/p_rfl_ppsh41_ik.anm"
      AnimIkposeBlendDuration 0.09
      AnimRecoilLimit 0.08
      AnimRecoilRecoveryTime 0.175
@@ -83,7 +83,7 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
       DeploymentAimSpeedMultiplier 1 1
       DeploymentHorizontalAimSensitivityMax 120
       DeploymentPoints {
-       PivotPointInfoItem "{6AB02E95F3E8A51E}" {
+       PivotPointInfoItem "{6B0839809E0E0C06}" {
         "Point info" DeploymentPointInfo deploy {
          Offset 0 0.0542 0.4129
         }
@@ -95,24 +95,24 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
      }
      SCR_RecoilCameraShakeParams "{58DEF2AB0413E346}" {
      }
-     PreviewRenderAttributes "{6AB02E95F3E8A509}" {
+     PreviewRenderAttributes "{6B0839809E0E0C0B}" {
       CameraPreset Right
       CameraDistanceToItem 1
       FOV 30
       AspectRatio 3
       AnimationInstance "{5E862EB6989F8833}anims/workspaces/player/player_inventory_rifle.asi"
      }
-     CharacterModifierAttributes "{6AB02E95F3E8A50B}" {
+     CharacterModifierAttributes "{6B0839809E0E0C14}" {
       ADSSpeedLimit 1.9
       SpeedLimitHighready 1.9
       Supress1hShooting 0
      }
-     PreviewRenderAttributes "{6AB02E95F3E8A50A}" {
+     PreviewRenderAttributes "{6B0839809E0E0C16}" {
       LodModel 0
      }
-     CharacterModifierAttributes "{6AB02E95F3E8A50D}" {
+     CharacterModifierAttributes "{6B0839809E0E0C10}" {
      }
-     ItemOneHandAnimAttributes "{6AB02E95F3E8A50F}" {
+     ItemOneHandAnimAttributes "{6B0839809E0E0C12}" {
      }
     }
    }
@@ -125,29 +125,29 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
       Offset 0 -0.0202 -0.0244
      }
      SightsRanges {
-      SightRangeInfo "{6AB02E95F3E8A502}" {
+      SightRangeInfo "{6B0839809E0E0C25}" {
        Range 0 100
-       WeaponPosition PointInfo "{6AB02E95F3E8A505}" {
+       WeaponPosition PointInfo "{6B0839809E0E0C26}" {
         Offset 0 -0.02013 -0.00037
         Angles 0.19775 0 0
        }
       }
-      SightRangeInfo "{6AB02E95F3E8A507}" {
+      SightRangeInfo "{6B0839809E0E0C21}" {
        Range 1 200
-       WeaponPosition PointInfo "{6AB02E95F3E8A506}" {
+       WeaponPosition PointInfo "{6B0839809E0E0C22}" {
         Offset 0 -0.0224 -0.0009
         Angles 0.4834 0 0
        }
       }
      }
-     SightsPointFront PointInfo "{6AB02E95F3E8A53F}" {
+     SightsPointFront PointInfo "{6B0839809E0E0C3C}" {
       PivotID "ironsight_front"
      }
-     SightsPointRear PointInfo "{6AB02E95F3E8A531}" {
+     SightsPointRear PointInfo "{6B0839809E0E0C39}" {
       PivotID "ironsight_rear"
      }
      ADSTime 0.3
-     ZeroingGenerator BaseZeroingGenerator "{6AB02E95F3E8A533}" {
+     ZeroingGenerator BaseZeroingGenerator "{6B0839809E0E03C5}" {
       ZeroRaiseToEye 0
      }
     }
@@ -161,14 +161,14 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
         Angles 14.9629 90 0
        }
       }
-      SCR_MuzzleEffectComponent "{6AB02E95F3E8A536}" {
+      SCR_MuzzleEffectComponent "{6B0839809E0E03CD}" {
        ParticleEffect "{664AB55FA8F17B89}Particles/Weapon/Smoke_AKS74U.ptc"
        EffectPosition EntitySlotInfo "{648509CE01B20261}" {
         PivotID "barrel_muzzle"
        }
       }
       SCR_MuzzleEffectComponent "{C9B3271BB22CDB68}" {
-       ParticleEffect "{4DEF02F09203DF08}Particles/Weapon/Muzzle_Base_Medium_01.ptc"
+       ParticleEffect "{950626D73DDA6C7E}Particles/Weapon/Muzzle_AKS74U.ptc"
        EffectPosition EntitySlotInfo "{C9B3271BB85B5D32}" {
         Offset 0 0 0.1767
        }
@@ -191,12 +191,12 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
        RoundsPerMinute 1000
        UIName "Auto"
       }
-      BaseFireMode "{6AB02E95F3E8A52F}" {
+      BaseFireMode "{6B0839809E0E03D4}" {
        RoundsPerMinute 1000
        UIName "Single"
       }
      }
-     MagazineWell MagazineWell762x25_PPSH41 "{6AB02E95F3E8A521}" {
+     MagazineWell MagazineWell762x25_PPSh41 "{6B0839809E0E03D0}" {
      }
      WeaponAimModifiers {
       SwayWeaponAimModifier "{521AE9A27BDC1E6F}" {
@@ -204,11 +204,11 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
        "Lower Rotation" -12 -8 -10
        OneHandMultiplier 2
       }
-      OnHitAimModifier "{6AB02E95F3E8A522}" {
+      OnHitAimModifier "{6B0839809E0E03DF}" {
        IsEnabled 0
       }
-      RecoilWeaponAimModifier "{6AB02E95F3E8A527}" {
-       LinearData RecoilData "{6AB02E95F3E8A526}" {
+      RecoilWeaponAimModifier "{6B0839809E0E03D8}" {
+       LinearData RecoilData "{6B0839809E0E03E5}" {
         "Curve X" {
          0 0.5 0.034 0.553 0.05 0.793 0.203 0.641 0.301 0.518 1 0.5
         }
@@ -225,7 +225,7 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
         "Base Recoil Scale" 3
         "OneHand Scale" 2
        }
-       AngularData RecoilData "{6AB02E95F3E8A4D8}" {
+       AngularData RecoilData "{6B0839809E0E03E6}" {
         "Curve X" {
          0 0.5 0.019 0.411 0.055 0.539 0.11 0.474 0.216 0.497 1 0.5
         }
@@ -242,7 +242,7 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
         "Base Recoil Scale" 3
         "OneHand Scale" 2
        }
-       TurnOffsetData RecoilData "{6AB02E95F3E8A4DA}" {
+       TurnOffsetData RecoilData "{6B0839809E0E03E1}" {
         "Curve X" {
          0 0.5 0.018 0.66 0.053 0.841 0.077 0.644 0.103 0.524 0.148 0.502 1 0.5
         }
@@ -257,7 +257,7 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
         "OneHand Scale" 2
        }
       }
-      ZeroingWeaponAimModifier "{6AB02E95F3E8A4DC}" {
+      ZeroingWeaponAimModifier "{6B0839809E0E03E3}" {
        "Rotation Interpolation Speed" 5
        "Translation Interpolation Speed" 5
       }
@@ -280,12 +280,12 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
       Prefab ""
       InspectionWidgetOffset 0 -0.0281 0.093
      }
-     MagazineTemplate "{5587A9FD1C78FE17}Prefabs/Weapons/Magazines/PPSH41/BC_Magazine_Ppsh41_35rnd_Stick.et"
+     MagazineTemplate "{5587A9FD1C78FE17}Prefabs/Weapons/Magazines/PPSh41/BC_Magazine_762x25_PPSh41_35rnd_Stick.et"
     }
-    BC_PpshAnimationComponent "{60B4EA76EB15F6E0}" {
+    BC_PPSh41AnimationComponent "{60B4EA76EB15F6E0}" {
      AnimGraph "{D9434CF67FCF7577}Assets/Weapons/Rifles/workspaces/bc_ppsh41.agr"
      AnimInstance "{EB8914D869557101}Assets/Weapons/Rifles/workspaces/bc_ppsh41_weapon.asi"
-     AnimInjection AnimationAttachmentInfo "{6AB02E95F3E8A4D5}" {
+     AnimInjection AnimationAttachmentInfo "{6B0839809E0E03F7}" {
       AnimGraph "{D9434CF67FCF7577}Assets/Weapons/Rifles/workspaces/bc_ppsh41.agr"
       AnimInstance "{10D785E9F15415ED}Assets/Weapons/Rifles/workspaces/bc_ppsh41_player.asi"
       BindingName "Weapon"
@@ -306,7 +306,7 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
    SoundInt 1020100
    UIInfo WeaponUIInfo "{CC3BA6A2C42F09F4}" {
     Name "PPSh-41"
-    Description "7.62x25mm Tokarev submachine gun."
+    Description "7.62x25mm Tokarev submachine gun. Manufactured by Chungus Arms."
    }
    CanBeOnSling 1
   }
@@ -326,7 +326,7 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
      Height 0
     }
     UserActionContext "{5A1E58F7B04F9BE5}" {
-     Position PointInfo "{6AB02E95F3E8A4CA}" {
+     Position PointInfo "{6B0839809E0E03F8}" {
       PivotID "slot_magazine"
       Offset 0 -0.0601 -0.0215
      }
@@ -334,7 +334,7 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
      Height 0
     }
     UserActionContext "{5A1E58F7AED270D4}" {
-     Position PointInfo "{6AB02E95F3E8A4CC}" {
+     Position PointInfo "{6B0839809E0E0386}" {
       PivotID "w_fire_mode"
       Angles 0 90 0
      }
@@ -342,11 +342,11 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
      Height 0
      Omnidirectional 0
     }
-    UserActionContext "{6AB02E95F3E8A4C0}" {
-     UIInfo SCR_ActionContextUIInfo "{6AB02E95F3E8A4C3}" {
+    UserActionContext "{6B0839809E0E0383}" {
+     UIInfo SCR_ActionContextUIInfo "{6B0839809E0E038D}" {
      }
      ContextName "muzzle"
-     Position PointInfo "{6AB02E95F3E8A4C2}" {
+     Position PointInfo "{6B0839809E0E038F}" {
       PivotID "slot_barrel_muzzle"
      }
      Radius 0.1
@@ -384,11 +384,11 @@ GenericEntity : "{E1F14DB52DBFBC57}Prefabs/Weapons/Core/Weapon_Base.et" {
      UIInfo SCR_ActionUIInfo "{5A1E74156A71364F}" {
      }
     }
-    SCR_AttachItemFromInventoryAction "{6AB02E95F3E8A4FB}" {
+    SCR_AttachItemFromInventoryAction "{6B0839809E0E039D}" {
      ParentContextList {
       "magazine"
      }
-     UIInfo UIInfo "{6AB02E95F3E8A4FA}" {
+     UIInfo UIInfo "{6B0839809E0E039F}" {
       Name "Attach"
      }
     }

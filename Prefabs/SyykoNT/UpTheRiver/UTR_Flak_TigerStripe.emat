@@ -1,0 +1,4 @@
+MatPBRCloth {
+ BCRMap "{E8E43BE2E27ABDBF}Assets/Characters/Uniforms/Jacket_BDU_M81/Data/Jacket_BDU_TigerStripe_BCR.edds"
+ NMOMap "{176A20C3AF080272}Assets/Characters/Equipment/Flak_Vest/Data/flak_vest_nmo.edds"
+}

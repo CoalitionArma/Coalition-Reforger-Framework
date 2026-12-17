@@ -1,0 +1,17 @@
+COA_ManualMarker : "{C3939B6C408F27CA}PrefabsMissionMaking/Markers/ObjectiveMarkers/BLUFOR_ObjectiveMarker.et" {
+ coords 1586.979 5.1 481.628
+ m_fWorldSize 60
+ m_sDescription "Ship"
+}
+COA_ManualMarker : "{BA688A2E51546A69}PrefabsMissionMaking/Markers/ObjectiveMarkers/OPFOR_ObjectiveMarker.et" {
+ coords 824.83 183.68 4519.53
+ m_fWorldSize 60
+ m_sDescription "VC HQ"
+}
+COA_ManualMarker : "{C3939B6C408F27CA}PrefabsMissionMaking/Markers/ObjectiveMarkers/BLUFOR_ObjectiveMarker.et" {
+ coords 2732.3 232.344 2208.03
+ m_MarkerColor 0 0.125 0.502 1
+ m_sQuadName "point-special"
+ m_fWorldSize 60
+ m_sDescription "THUNDER"
+}

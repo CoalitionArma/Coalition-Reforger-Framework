@@ -414,7 +414,7 @@ class CRF_TankBattleHUD
 		}
 		else
 		{
-			// Field repair first: it's what the player has to act on
+			// Field service and rearming first: it's what the player has to act on
 			detail = GetRepairDetail(mode);
 			if (detail.IsEmpty())
 				detail = GetPointDetail(mode, left);
@@ -431,8 +431,8 @@ class CRF_TankBattleHUD
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Field repair, twice a second: the server's progress for this player, else what they can do
-	//! about it - their own engine is out, or (in a repair vehicle) a friendly one nearby is
+	//! Field service and rearming, twice a second: the server's progress for this player, else what
+	//! they can do about it - their own engine is out, or (in a service vehicle) a friendly one nearby is
 	protected string GetRepairDetail(notnull CRF_TankBattleGamemodeComponent mode)
 	{
 		Vehicle tank = mode.GetLocalTank();
@@ -442,16 +442,22 @@ class CRF_TankBattleHUD
 		int percent;
 		int status = mode.GetRepairStatus(percent);
 		if (status == CRF_ETankBattleRepair.REPAIRING)
-			return "REPAIRING FRIENDLY " + percent.ToString() + "%";
+			return "SERVICING FRIENDLY " + percent.ToString() + "%";
 
 		if (status == CRF_ETankBattleRepair.BEING_REPAIRED)
-			return "BEING REPAIRED " + percent.ToString() + "%";
+			return "REPAIR AND RESUPPLY " + percent.ToString() + "%";
 
 		if (status == CRF_ETankBattleRepair.REPAIRED)
-			return "ENGINE REPAIRED";
+			return "REPAIRED, REFUELLED AND REARMED";
 
 		if (status == CRF_ETankBattleRepair.REPAIR_DONE)
-			return "REPAIR COMPLETE";
+			return "SERVICE COMPLETE";
+
+		if (status == CRF_ETankBattleRepair.REARMING)
+			return "REARMING " + percent.ToString() + "%";
+
+		if (status == CRF_ETankBattleRepair.REARMED)
+			return "REARMED";
 
 		if (mode.HasBrokenDrive(tank))
 			return "ENGINE OUT - WAIT FOR A FRIENDLY IFV/APC";

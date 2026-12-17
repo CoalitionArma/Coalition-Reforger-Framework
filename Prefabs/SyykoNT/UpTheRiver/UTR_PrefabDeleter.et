@@ -1,0 +1,7 @@
+UTR_PrefabDeleterEntity {
+ ID "A602877F06F8B152"
+ Flags 0 0x80000
+ m_fRadius 0.3
+ m_bDeleteRootEntities 0
+ m_bUsePrefabsListAsProtectedList 0
+}
