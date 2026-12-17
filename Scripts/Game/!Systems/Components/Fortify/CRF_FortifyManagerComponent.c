@@ -805,4 +805,33 @@ class CRF_FortifyManagerComponent : SCR_BaseGameModeComponent
 
 		return true;
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Fortify");
+		settings.AddBool("m_bSafestartOnly", "Safestart only", m_bSafestartOnly);
+		settings.AddFloat("m_fBuildTimePerPointSafestart", "Build time per point, safestart", m_fBuildTimePerPointSafestart);
+		settings.AddFloat("m_fBuildTimePerPointLive", "Build time per point, round live", m_fBuildTimePerPointLive);
+		settings.AddFloat("m_fBuildTimeMax", "Build time (longest)", m_fBuildTimeMax);
+		settings.AddFloat("m_fRefundPercent", "Refund (%)", m_fRefundPercent);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_bSafestartOnly": m_bSafestartOnly = value != 0; return true;
+			case "m_fBuildTimePerPointSafestart": m_fBuildTimePerPointSafestart = value; return true;
+			case "m_fBuildTimePerPointLive": m_fBuildTimePerPointLive = value; return true;
+			case "m_fBuildTimeMax": m_fBuildTimeMax = value; return true;
+			case "m_fRefundPercent": m_fRefundPercent = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

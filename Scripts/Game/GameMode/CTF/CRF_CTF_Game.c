@@ -771,4 +771,29 @@ class CRF_CTFGamemodeManager : SCR_BaseGameModeComponent
 			m_aDebugShapes.Clear();
 	}
 	#endif
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Capture the Flag");
+		settings.AddInt("m_iScoreToWin", "Score to win", m_iScoreToWin);
+		settings.AddBool("m_bRequireOwnFlagAtHomeToCapture", "Require own flag at home to capture", m_bRequireOwnFlagAtHomeToCapture);
+		settings.AddFloat("m_fAutoReturnSeconds", "Auto return (seconds)", m_fAutoReturnSeconds);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iScoreToWin": m_iScoreToWin = value; return true;
+			case "m_bRequireOwnFlagAtHomeToCapture": m_bRequireOwnFlagAtHomeToCapture = value != 0; return true;
+			case "m_fAutoReturnSeconds": m_fAutoReturnSeconds = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

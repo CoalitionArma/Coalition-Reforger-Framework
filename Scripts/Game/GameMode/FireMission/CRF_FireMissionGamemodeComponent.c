@@ -424,9 +424,7 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 			return;
 		}
 
-		m_iNeeded = m_iTargetsToWin;
-		if (m_iNeeded <= 0 || m_iNeeded > m_iInPlay)
-			m_iNeeded = m_iInPlay;
+		UpdateNeeded();
 
 		m_bRoundLive = true;
 		FindPrisonerCamp();
@@ -846,6 +844,14 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 		Replication.BumpMe();
 		UpdateTasks();
 		CheckResult();
+	}
+
+	//! The targets to destroy: the setting, never more than there are in play
+	protected void UpdateNeeded()
+	{
+		m_iNeeded = m_iTargetsToWin;
+		if (m_iNeeded <= 0 || m_iNeeded > m_iInPlay)
+			m_iNeeded = m_iInPlay;
 	}
 
 	protected void CheckResult()
@@ -1590,6 +1596,76 @@ class CRF_FireMissionGamemodeComponent : SCR_BaseGameModeComponent
 
 		if (m_iSecondsLeft >= 0)
 			lines.Insert(string.Format("Fire Mission: %1 left", CRF_SpecialsHelper.FormatSeconds(m_iSecondsLeft)));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Fire Mission");
+		settings.AddFloat("m_fHitRadius", "Hit radius", m_fHitRadius);
+		settings.AddBool("m_bTurretsOnly", "Turrets only", m_bTurretsOnly);
+		settings.AddBool("m_bReportHits", "Report hits", m_bReportHits);
+		settings.AddInt("m_iPrisonerRespawnSeconds", "Prisoner respawn (seconds)", m_iPrisonerRespawnSeconds);
+		settings.AddBool("m_bRestrainPrisoners", "Restrain prisoners", m_bRestrainPrisoners);
+		settings.AddFloat("m_fExtractionRadius", "Extraction radius", m_fExtractionRadius);
+		settings.AddInt("m_iRescueMinutes", "Rescue (minutes)", m_iRescueMinutes);
+		settings.AddInt("m_iTargetsToWin", "Targets to win", m_iTargetsToWin, COA_EMissionSettingLock.NEVER, "How many targets have to be destroyed. 0 = all of them. The round is decided at once when the number is already reached.");
+		settings.AddInt("m_iHitsToDestroy", "Hits to destroy a target", m_iHitsToDestroy, COA_EMissionSettingLock.NEVER, "Hits a target takes before it is destroyed. A target that already has enough goes with its next hit.");
+		settings.AddBool("m_bShowTargetsToEnemy", "Show targets to enemy", m_bShowTargetsToEnemy, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes, COA_EMissionSettingLock.NEVER, "The running clock moves by the minutes you add or take away. Less than has already passed ends the round. 0 = no limit.");
+		settings.AddBool("m_bPrisoners", "Prisoners", m_bPrisoners, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fHitRadius": m_fHitRadius = value; return true;
+			case "m_bTurretsOnly": m_bTurretsOnly = value != 0; return true;
+			case "m_bReportHits": m_bReportHits = value != 0; return true;
+			case "m_iPrisonerRespawnSeconds": m_iPrisonerRespawnSeconds = value; return true;
+			case "m_bRestrainPrisoners": m_bRestrainPrisoners = value != 0; return true;
+			case "m_fExtractionRadius": m_fExtractionRadius = value; return true;
+			case "m_iRescueMinutes": m_iRescueMinutes = value; return true;
+			case "m_iTargetsToWin":
+			{
+				m_iTargetsToWin = value;
+
+				if (Replication.IsServer() && m_iPhase == CRF_EFireMissionPhase.LIVE)
+				{
+					UpdateNeeded();
+					Replication.BumpMe();
+					UpdateTasks();
+					CheckResult();
+				}
+
+				return true;
+			}
+			case "m_iHitsToDestroy": m_iHitsToDestroy = value; return true;
+			case "m_bShowTargetsToEnemy": m_bShowTargetsToEnemy = value != 0; return true;
+			case "m_iTimeLimitMinutes":
+			{
+				int oldMinutes = m_iTimeLimitMinutes;
+				m_iTimeLimitMinutes = value;
+
+				// The round's clock is already running
+				if (Replication.IsServer() && m_iPhase == CRF_EFireMissionPhase.LIVE)
+				{
+					m_fDeadline = CRF_SpecialsHelper.MoveDeadline(m_fDeadline, oldMinutes, m_iTimeLimitMinutes);
+					m_iSecondsLeft = CRF_SpecialsHelper.GetSecondsUntil(m_fDeadline);
+					Replication.BumpMe();
+				}
+
+				return true;
+			}
+			case "m_bPrisoners": m_bPrisoners = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
 	}
 }
 

@@ -1070,4 +1070,45 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 			lines.Insert(string.Format("Control: %1%%", percent));
 		}
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Objective Chain");
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddBool("m_bAutoAssignTasks", "Auto assign tasks", m_bAutoAssignTasks);
+		settings.AddFloat("m_fBreachFuseSeconds", "Breach fuse (seconds)", m_fBreachFuseSeconds);
+		settings.AddFloat("m_fBreachReach", "Breach reach", m_fBreachReach);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes, COA_EMissionSettingLock.NEVER, "The running clock moves by the minutes you add or take away. Less than has already passed ends the round. 0 = no limit.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_bAutoAssignTasks": m_bAutoAssignTasks = value != 0; return true;
+			case "m_fBreachFuseSeconds": m_fBreachFuseSeconds = value; return true;
+			case "m_fBreachReach": m_fBreachReach = value; return true;
+			case "m_iTimeLimitMinutes":
+			{
+				int oldMinutes = m_iTimeLimitMinutes;
+				m_iTimeLimitMinutes = value;
+
+				// The round's clock is already running
+				if (Replication.IsServer() && m_bRoundLive)
+				{
+					m_fDeadline = CRF_SpecialsHelper.MoveDeadline(m_fDeadline, oldMinutes, m_iTimeLimitMinutes);
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

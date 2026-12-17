@@ -934,4 +934,66 @@ class CRF_EvacuationGamemodeComponent : SCR_BaseGameModeComponent
 			lines.Insert(string.Format("Evacuation: %1 of %2 loads out, %3 on the road, %4 at the site, %5 lost", m_iDelivered, m_iLoadsToWin, m_iInTransit, m_iStock, m_iLost));
 		lines.Insert(string.Format("Evacuation: %1 left", SCR_FormatHelper.FormatTime(m_iSecondsLeft)));
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Evacuation");
+		settings.AddInt("m_iLoadsToWin", "Loads to win", m_iLoadsToWin).SetLimits(1, m_iTotalLoads);
+		settings.AddFloat("m_fSiteRadius", "Site radius", m_fSiteRadius);
+		settings.AddFloat("m_fCaptureSeconds", "Capture (seconds)", m_fCaptureSeconds);
+		settings.AddBool("m_bAttackersStopLoading", "Attackers stop loading", m_bAttackersStopLoading);
+		settings.AddFloat("m_fLoadingRadius", "Loading radius", m_fLoadingRadius);
+		settings.AddFloat("m_fLoadSeconds", "Load (seconds)", m_fLoadSeconds);
+		settings.AddFloat("m_fMaxWorkSpeed", "Maximum work speed", m_fMaxWorkSpeed);
+		settings.AddFloat("m_fExtractionRadius", "Extraction radius", m_fExtractionRadius);
+		settings.AddFloat("m_fUnloadSeconds", "Unload (seconds)", m_fUnloadSeconds);
+		settings.AddBool("m_bRequireWithdrawal", "Require withdrawal", m_bRequireWithdrawal);
+		settings.AddFloat("m_fWithdrawShare", "Share that must withdraw", m_fWithdrawShare);
+		settings.AddFloat("m_fWithdrawRadius", "Withdraw radius", m_fWithdrawRadius);
+		settings.AddBool("m_bWipeLoses", "A wiped out side loses", m_bWipeLoses);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddInt("m_iStartSeconds", "Round time (seconds)", m_iStartSeconds, COA_EMissionSettingLock.NEVER, "The running clock moves by the seconds you add or take away.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iLoadsToWin": m_iLoadsToWin = value; return true;
+			case "m_fSiteRadius": m_fSiteRadius = value; return true;
+			case "m_fCaptureSeconds": m_fCaptureSeconds = value; return true;
+			case "m_bAttackersStopLoading": m_bAttackersStopLoading = value != 0; return true;
+			case "m_fLoadingRadius": m_fLoadingRadius = value; return true;
+			case "m_fLoadSeconds": m_fLoadSeconds = value; return true;
+			case "m_fMaxWorkSpeed": m_fMaxWorkSpeed = value; return true;
+			case "m_fExtractionRadius": m_fExtractionRadius = value; return true;
+			case "m_fUnloadSeconds": m_fUnloadSeconds = value; return true;
+			case "m_bRequireWithdrawal": m_bRequireWithdrawal = value != 0; return true;
+			case "m_fWithdrawShare": m_fWithdrawShare = value; return true;
+			case "m_fWithdrawRadius": m_fWithdrawRadius = value; return true;
+			case "m_bWipeLoses": m_bWipeLoses = value != 0; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+
+			case "m_iStartSeconds":
+			{
+				int added = value - m_iStartSeconds;
+				m_iStartSeconds = value;
+
+				if (Replication.IsServer() && m_iState != CRF_EEvacuationState.ENDED)
+				{
+					m_iSecondsLeft = Math.Max(0, m_iSecondsLeft + added);
+					Replication.BumpMe();
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

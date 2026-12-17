@@ -1425,4 +1425,61 @@ class CRF_TheTurnGamemodeComponent : SCR_BaseGameModeComponent
 		CRF_SpecialsHelper.GetAlivePlayers(m_sCivilianFactionKey, civilians);
 		outPlayers.InsertAll(civilians);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("The Turn");
+		settings.AddInt("m_iLateWave", "Late wave number", m_iLateWave);
+		settings.AddFloat("m_fWaveSeconds", "Time between waves (seconds)", m_fWaveSeconds);
+		settings.AddInt("m_iFirstWaveGroups", "First wave groups", m_iFirstWaveGroups);
+		settings.AddFloat("m_fGroupsAddedPerWave", "Groups added per wave", m_fGroupsAddedPerWave);
+		settings.AddInt("m_iMaxGroupsPerWave", "Maximum groups per wave", m_iMaxGroupsPerWave);
+		settings.AddInt("m_iMaxZombies", "Maximum zombies", m_iMaxZombies);
+		settings.AddFloat("m_fMinSpawnDistance", "Minimum spawn distance", m_fMinSpawnDistance);
+		settings.AddFloat("m_fMaxSpawnDistance", "Maximum spawn distance", m_fMaxSpawnDistance);
+		settings.AddFloat("m_fRetargetSeconds", "Retarget (seconds)", m_fRetargetSeconds);
+		settings.AddFloat("m_fDespawnDistance", "Despawn distance", m_fDespawnDistance);
+		settings.AddFloat("m_fExtractionCallMinutes", "Extraction call (minutes)", m_fExtractionCallMinutes);
+		settings.AddInt("m_iInboundSeconds", "Inbound (seconds)", m_iInboundSeconds);
+		settings.AddInt("m_iBoardingSeconds", "Boarding (seconds)", m_iBoardingSeconds);
+		settings.AddFloat("m_fBoardingRadius", "Boarding radius", m_fBoardingRadius);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddFloat("m_fCivilianDelaySeconds", "Civilian delay (seconds)", m_fCivilianDelaySeconds);
+		settings.AddFloat("m_fRefugeeRadius", "Refugee radius", m_fRefugeeRadius);
+		settings.AddBool("m_bMarkCaches", "Mark caches", m_bMarkCaches);
+		settings.AddFloat("m_fOutbreakMinutes", "Outbreak after (minutes)", m_fOutbreakMinutes, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iLateWave": m_iLateWave = value; return true;
+			case "m_fWaveSeconds": m_fWaveSeconds = value; return true;
+			case "m_iFirstWaveGroups": m_iFirstWaveGroups = value; return true;
+			case "m_fGroupsAddedPerWave": m_fGroupsAddedPerWave = value; return true;
+			case "m_iMaxGroupsPerWave": m_iMaxGroupsPerWave = value; return true;
+			case "m_iMaxZombies": m_iMaxZombies = value; return true;
+			case "m_fMinSpawnDistance": m_fMinSpawnDistance = value; return true;
+			case "m_fMaxSpawnDistance": m_fMaxSpawnDistance = value; return true;
+			case "m_fRetargetSeconds": m_fRetargetSeconds = value; return true;
+			case "m_fDespawnDistance": m_fDespawnDistance = value; return true;
+			case "m_fExtractionCallMinutes": m_fExtractionCallMinutes = value; return true;
+			case "m_iInboundSeconds": m_iInboundSeconds = value; return true;
+			case "m_iBoardingSeconds": m_iBoardingSeconds = value; return true;
+			case "m_fBoardingRadius": m_fBoardingRadius = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_fCivilianDelaySeconds": m_fCivilianDelaySeconds = value; return true;
+			case "m_fRefugeeRadius": m_fRefugeeRadius = value; return true;
+			case "m_bMarkCaches": m_bMarkCaches = value != 0; return true;
+			case "m_fOutbreakMinutes": m_fOutbreakMinutes = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

@@ -786,4 +786,37 @@ class CRF_AttritionGamemodeComponent : SCR_BaseGameModeComponent
 		AnimateWidget.StopAllAnimations(alert);
 		alert.RemoveFromHierarchy();
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Attrition");
+		settings.AddFloat("m_fTeamAVictoryThreshold", "Side A victory threshold", m_fTeamAVictoryThreshold);
+		settings.AddFloat("m_fTeamBVictoryThreshold", "Side B victory threshold", m_fTeamBVictoryThreshold);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddFloat("m_fNotifyIncrementPercent", "Notify increment (%)", m_fNotifyIncrementPercent);
+		settings.AddBool("m_bCountPlayers", "Count players", m_bCountPlayers, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_bCountVehicles", "Count vehicles", m_bCountVehicles, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fVehicleGracePeriodSeconds", "Vehicle grace period (seconds)", m_fVehicleGracePeriodSeconds, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fTeamAVictoryThreshold": m_fTeamAVictoryThreshold = value; return true;
+			case "m_fTeamBVictoryThreshold": m_fTeamBVictoryThreshold = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_fNotifyIncrementPercent": m_fNotifyIncrementPercent = value; return true;
+			case "m_bCountPlayers": m_bCountPlayers = value != 0; return true;
+			case "m_bCountVehicles": m_bCountVehicles = value != 0; return true;
+			case "m_fVehicleGracePeriodSeconds": m_fVehicleGracePeriodSeconds = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

@@ -2289,4 +2289,39 @@ class CRF_PropHuntGamemode : SCR_BaseGameModeComponent
 			#endif
 		}
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Prop Hunt");
+		settings.AddInt("m_iTotalRounds", "Total rounds", m_iTotalRounds);
+		settings.AddInt("m_iGracePeriodSeconds", "Grace period (seconds)", m_iGracePeriodSeconds);
+		settings.AddInt("m_iHuntTimeLimitSeconds", "Hunt time limit (seconds)", m_iHuntTimeLimitSeconds);
+		settings.AddInt("m_iHunterShotPenalty", "Hunter shot penalty", m_iHunterShotPenalty);
+		settings.AddInt("m_iInterRoundPauseSeconds", "Pause between rounds (seconds)", m_iInterRoundPauseSeconds);
+		settings.AddFloat("m_fPropNoiseCooldown", "Prop noise cooldown", m_fPropNoiseCooldown);
+		settings.AddInt("m_iWarmupSeconds", "Warmup (seconds)", m_iWarmupSeconds, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddInt("m_iHunterMaxHealth", "Hunter max health", m_iHunterMaxHealth, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iTotalRounds": m_iTotalRounds = value; return true;
+			case "m_iGracePeriodSeconds": m_iGracePeriodSeconds = value; return true;
+			case "m_iHuntTimeLimitSeconds": m_iHuntTimeLimitSeconds = value; return true;
+			case "m_iHunterShotPenalty": m_iHunterShotPenalty = value; return true;
+			case "m_iInterRoundPauseSeconds": m_iInterRoundPauseSeconds = value; return true;
+			case "m_fPropNoiseCooldown": m_fPropNoiseCooldown = value; return true;
+			case "m_iWarmupSeconds": m_iWarmupSeconds = value; return true;
+			case "m_iHunterMaxHealth": m_iHunterMaxHealth = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

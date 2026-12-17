@@ -1391,4 +1391,33 @@ class CRF_HighValueTargetGamemodeManager: SCR_BaseGameModeComponent
 		}
 	}
 #endif
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("High Value Target");
+		settings.AddInt("m_timeBetweenPings", "Time between pings", m_timeBetweenPings);
+		settings.AddBool("m_updateDefender", "Update defenders too", m_updateDefender);
+		settings.AddBool("m_bEnableTransponderMarker", "Enable transponder marker", m_bEnableTransponderMarker, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_bInitialPing", "Initial ping", m_bInitialPing, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_filterFaction", "Only the searching side sees the marker", m_filterFaction, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_timeBetweenPings": m_timeBetweenPings = value; return true;
+			case "m_updateDefender": m_updateDefender = value != 0; return true;
+			case "m_bEnableTransponderMarker": m_bEnableTransponderMarker = value != 0; return true;
+			case "m_bInitialPing": m_bInitialPing = value != 0; return true;
+			case "m_filterFaction": m_filterFaction = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

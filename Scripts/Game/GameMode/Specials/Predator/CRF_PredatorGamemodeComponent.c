@@ -878,6 +878,49 @@ class CRF_PredatorGamemodeComponent : SCR_BaseGameModeComponent
 
 		return 1;
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Predator");
+		settings.AddBool("m_bTireless", "Tireless", m_bTireless);
+		settings.AddFloat("m_fDamageTaken", "Damage taken", m_fDamageTaken);
+		settings.AddFloat("m_fBodyRemoveDelay", "Body remove delay", m_fBodyRemoveDelay);
+		settings.AddFloat("m_fPresenceRadius", "Presence radius", m_fPresenceRadius);
+		settings.AddBool("m_bAnnounceKills", "Announce kills", m_bAnnounceKills);
+		settings.AddBool("m_bCloakEnabled", "Cloak enabled", m_bCloakEnabled);
+		settings.AddFloat("m_fCloakSeconds", "Cloak (seconds)", m_fCloakSeconds);
+		settings.AddFloat("m_fCloakRechargeSeconds", "Cloak recharge (seconds)", m_fCloakRechargeSeconds);
+		settings.AddInt("m_iCloakMinimumPercent", "Cloak minimum (%)", m_iCloakMinimumPercent);
+		settings.AddFloat("m_fCloakHitLockout", "Cloak hit lockout", m_fCloakHitLockout);
+		settings.AddFloat("m_fCloakRevealDistance", "Cloak reveal distance", m_fCloakRevealDistance);
+		settings.AddBool("m_bThermalEnabled", "Thermal enabled", m_bThermalEnabled);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_bTireless": m_bTireless = value != 0; return true;
+			case "m_fDamageTaken": m_fDamageTaken = value; return true;
+			case "m_fBodyRemoveDelay": m_fBodyRemoveDelay = value; return true;
+			case "m_fPresenceRadius": m_fPresenceRadius = value; return true;
+			case "m_bAnnounceKills": m_bAnnounceKills = value != 0; return true;
+			case "m_bCloakEnabled": m_bCloakEnabled = value != 0; return true;
+			case "m_fCloakSeconds": m_fCloakSeconds = value; return true;
+			case "m_fCloakRechargeSeconds": m_fCloakRechargeSeconds = value; return true;
+			case "m_iCloakMinimumPercent": m_iCloakMinimumPercent = value; return true;
+			case "m_fCloakHitLockout": m_fCloakHitLockout = value; return true;
+			case "m_fCloakRevealDistance": m_fCloakRevealDistance = value; return true;
+			case "m_bThermalEnabled": m_bThermalEnabled = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }
 
 //------------------------------------------------------------------------------------------------
