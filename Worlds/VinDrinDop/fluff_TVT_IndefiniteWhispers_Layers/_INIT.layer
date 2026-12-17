@@ -26,6 +26,12 @@ SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
 }
 COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
  components {
+  CRF_LeaderRespawnWaveComponent "{6B223EB18738A017}" {
+   m_iSides OPFOR
+   m_iStartWaves 1
+   m_iMaxWaves 1
+   m_iWhoCanCall 140
+  }
   SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
    m_iStartingHours 2
    m_bRandomStartingWeather 0
@@ -44,8 +50,8 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
  }
  coords 0 0 0
- m_bRespawnEnabled 1
- m_bWaveRespawn 1
+ m_bRespawnEnabled 0
+ m_bWaveRespawn 0
  m_bRallyPointsEnabled 0
  m_iTimeToRespawn 5
  m_iRespawnCutoffMinutes 0
@@ -327,6 +333,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_iOPFORTickets 0
  m_iINDFORTickets 0
  m_iCIVTickets 0
+ m_bHideOtherSpectatorFactions 1
  m_fMissionTimeScale 4
  m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
   m_rGearScript "{C88EF6D0631C15C0}Configs/Gearscripts/Custom/fluff/COA_GS_Vietnam_ARVN_Night_fluff.conf"
