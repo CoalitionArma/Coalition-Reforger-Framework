@@ -36,6 +36,7 @@ class CRF_CampaignForce
 
 	int m_iSide;			// CRF_ECampaignOwner
 	int m_iTickets = -1;	// -1 = not given
+	int m_iFortifyPoints;	// the side's Fortify budget for this battle
 	ref array<ref CRF_CampaignForceItem> m_aHulls = {};
 	ref array<ref CRF_CampaignForceItem> m_aPackages = {};
 	ref array<ref CRF_CampaignForceItem> m_aStratagems = {};
@@ -243,6 +244,9 @@ class CRF_CampaignForce
 
 		if (!m_aPackages.IsEmpty())
 			lines.Insert("Weapon packages: " + Join(m_aPackages));
+
+		if (m_iFortifyPoints > 0)
+			lines.Insert(string.Format("Fortify budget: %1 points. Build with a Fortify Hammer during safe start.", m_iFortifyPoints));
 
 		if (!m_aStratagems.IsEmpty())
 			lines.Insert("Stratagems: " + Join(m_aStratagems));

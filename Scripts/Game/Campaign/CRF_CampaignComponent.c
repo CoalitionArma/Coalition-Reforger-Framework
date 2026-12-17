@@ -159,6 +159,7 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	protected static ref array<string> s_aLocalBrief = {};		// this player's own side's briefing, a line each
 	protected ref CRF_CampaignBattle m_Battle;					// server: the website's battle, null without one
 	protected bool m_bBattleAnswered;
+	protected bool m_bFortifyCounted;			// the campaign's Fortify budgets are in force on this mission
 	protected bool m_bRoundLive;
 	protected bool m_bEnded;
 	protected bool m_bResultSent;
@@ -525,6 +526,7 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 				m_sBattleLabel = BattleLabel(battle);
 				Replication.BumpMe();
 				ApplyTickets(battle);
+				ApplyFortifyBudgets(battle);
 				Print(string.Format("%1 %2 battle %3: %4 (sector %5, %6 attacking, mode %7)", LOG, battle.m_sCampaign, battle.m_iBattle, battle.m_sSectorName, battle.m_iSectorIndex, battle.m_sAttacker, battle.m_sMode), LogLevel.NORMAL);
 				Print(string.Format("%1 BLUFOR force: %2", LOG, battle.m_sForceBlufor), LogLevel.NORMAL);
 				Print(string.Format("%1 OPFOR force: %2", LOG, battle.m_sForceOpfor), LogLevel.NORMAL);
@@ -621,6 +623,44 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 		SetTickets(respawnManager, SIDE_BLUFOR, battle.m_iTicketsBlufor);
 		SetTickets(respawnManager, SIDE_OPFOR, battle.m_iTicketsOpfor);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The Fortify points each side reserved in the campaign replace the budgets on the mission's
+	//! CRF_FortifyManagerComponent. A resumed battle gets the whole budget again: what was built before
+	//! the crash is gone.
+	protected void ApplyFortifyBudgets(notnull CRF_CampaignBattle battle)
+	{
+		SetFortifyBudget(CRF_ECampaignOwner.BLUFOR, battle.m_iFortifyBlufor);
+		SetFortifyBudget(CRF_ECampaignOwner.OPFOR, battle.m_iFortifyOpfor);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SetFortifyBudget(int side, int points)
+	{
+		if (points < 0)
+			return;
+
+		CRF_FortifyManagerComponent fortifyManager = CRF_FortifyManagerComponent.GetInstance();
+		if (fortifyManager && fortifyManager.SetSideBudget(KeyOf(side), points))
+		{
+			m_bFortifyCounted = true;
+			Print(string.Format("%1 %2 fortify budget set to %3 points", LOG, KeyOf(side), points), LogLevel.NORMAL);
+			return;
+		}
+
+		if (points > 0)
+			NotifyGameMasters(string.Format("[Campaign] %1 reserved %2 fortify points, and this mission has no Fortify budget for that side. Build their fortifications for them.", DisplayName(side), points));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected int FortifyPointsUsed(int side)
+	{
+		CRF_FortifyManagerComponent fortifyManager = CRF_FortifyManagerComponent.GetInstance();
+		if (!fortifyManager)
+			return 0;
+
+		return Math.Max(0, fortifyManager.GetPointsSpent(KeyOf(side)));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -999,6 +1039,9 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			json += ",\"secondaries\":" + m_Operations.SecondariesJson();
 			json += ",\"stratagemsUsed\":" + m_Operations.StratagemsUsedJson();
 		}
+
+		if (m_bFortifyCounted)
+			json += ",\"fortifyUsed\":{\"BLUFOR\":" + FortifyPointsUsed(CRF_ECampaignOwner.BLUFOR).ToString() + ",\"OPFOR\":" + FortifyPointsUsed(CRF_ECampaignOwner.OPFOR).ToString() + "}";
 
 		json += ",\"startedAt\":" + m_iStartedAt.ToString();
 		json += ",\"endedAt\":" + endedAt.ToString();

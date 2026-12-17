@@ -50,6 +50,7 @@ class CRF_FortifyManagerComponent : SCR_BaseGameModeComponent
 
 	protected ref array<ref CRF_FortifyObject> m_aObjects = {};
 	protected ref array<int> m_aBudgetLeft = {};				//!< replicated (RPC + RplSave)
+	protected ref array<int> m_aBudgetTotal = {};				//!< server: what each side started with
 	protected ref array<vector> m_aAreaCenters = {};
 	protected ref array<bool> m_aAreaValid = {};
 	protected bool m_bAreasResolved;
@@ -98,6 +99,7 @@ class CRF_FortifyManagerComponent : SCR_BaseGameModeComponent
 		foreach (CRF_FortifyBudget budget : m_aBudgets)
 		{
 			m_aBudgetLeft.Insert(budget.m_iBudget);
+			m_aBudgetTotal.Insert(budget.m_iBudget);
 		}
 
 		if (Replication.IsServer() && m_aBudgets.IsEmpty())
@@ -339,6 +341,34 @@ class CRF_FortifyManagerComponent : SCR_BaseGameModeComponent
 			return 0;
 
 		return m_aBudgetLeft[budgetIndex];
+	}
+
+	//! Server: a side's budget for this round, in place of the one set on the component (the campaign's
+	//! comes from the website). Points already spent stay spent.
+	//! \return false when the component has no Budgets entry for the side
+	bool SetSideBudget(string factionKey, int points)
+	{
+		if (!Replication.IsServer())
+			return false;
+
+		int budgetIndex = FindBudget(factionKey);
+		if (!m_aBudgetTotal.IsIndexValid(budgetIndex))
+			return false;
+
+		int spent = m_aBudgetTotal[budgetIndex] - m_aBudgetLeft[budgetIndex];
+		m_aBudgetTotal[budgetIndex] = points;
+		SetBudget(budgetIndex, points - spent);
+		return true;
+	}
+
+	//! Server: points a side has spent, less what it got back. -1 when it has no budget entry.
+	int GetPointsSpent(string factionKey)
+	{
+		int budgetIndex = FindBudget(factionKey);
+		if (!m_aBudgetTotal.IsIndexValid(budgetIndex))
+			return -1;
+
+		return m_aBudgetTotal[budgetIndex] - m_aBudgetLeft[budgetIndex];
 	}
 
 	//! Invoked with (int budgetIndex, int pointsLeft) whenever a budget changes

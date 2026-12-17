@@ -63,6 +63,8 @@ A battle:
   "mode": "Objective Chain",
   "ticketsBlufor": 40,
   "ticketsOpfor": 60,
+  "fortifyBlufor": 0,
+  "fortifyOpfor": 300,
   "forceBlufor": "2 APC, 1 mortar section",
   "forceOpfor": "...",
   "territory": "1;0;0;100;154;154;2:300,0:5,...",
@@ -109,6 +111,7 @@ What the game does with it:
 | `sectorRuns`, `playSectors` | Only squares whose sector is in `playSectors` can change hands. Without `sectorRuns`, every held square can. |
 | `sectorIndex` | The sector the battle is over: echoed in the result, and its square shares are reported. |
 | `ticketsBlufor`, `ticketsOpfor` | Replace the mission's respawn tickets (team respawn mode, and only with *Apply tickets* on). Leave out or send `-1` to keep the mission's own. |
+| `fortifyBlufor`, `fortifyOpfor` | Replace each side's budget on the mission's `CRF_FortifyManagerComponent`, in points. Only the defender can reserve any. Leave out to keep the mission's own. |
 | `fromSea` | `true` switches the behind-enemy-lines pings off for the round. |
 | `campaign`, `battle` | Echoed in the result. |
 | `sectorName`, `attacker` | Shown in the pause menu's mission info. |
@@ -158,7 +161,8 @@ finished report; the answer is then `200 { "success": true, "ignored": true }`.
   "hullsFielded": { "BLUFOR": { "apc": 2 }, "OPFOR": {} },
   "hullsLost": { "BLUFOR": { "apc": 1 }, "OPFOR": {} },
   "secondaries": { "BLUFOR": 1, "OPFOR": 0 },
-  "stratagemsUsed": { "BLUFOR": ["recon"], "OPFOR": [] }
+  "stratagemsUsed": { "BLUFOR": ["recon"], "OPFOR": [] },
+  "fortifyUsed": { "BLUFOR": 0, "OPFOR": 145 }
 }
 ```
 
@@ -178,8 +182,9 @@ finished report; the answer is then `200 { "success": true, "ignored": true }`.
 | `hullsLost` | v2. Fielded vehicles destroyed before the round ended, by class. The website caps each at the hulls committed. |
 | `secondaries` | v2. Secondary objectives the GM marked achieved, 0 to 2 a side. |
 | `stratagemsUsed` | v2. Stratagem keys each side used, or the GM noted as applied. |
+| `fortifyUsed` | v2. Fortify points each side spent. The website returns the rest of the reserved budget as Supply. **Left out** when the mission has no Fortify budgets, and then nothing is returned unless the GM enters a figure. |
 
-The four v2 fields prefill the GM's result form on the website. The GM can change every one of them
+The v2 fields prefill the GM's result form on the website. The GM can change every one of them
 before applying, and they are also what is used when the GM applies the result with only a winner.
 
 Answers: `200 { "success": true }`. A 4xx is not retried; no answer or a 5xx is retried up to four
@@ -197,6 +202,7 @@ The GM confirms the report on the website before it is applied to the campaign.
 | Vehicles | Zeus places them. A vehicle belongs to the side its faction matches, or to the side of the first player who gets in, and counts as fielded from then. Destroyed while fielded is a lost hull. Checked every 5 s. Going over the commitment is logged as a warning, shown in `/campaign`, and sent as a hint to everyone with the Game Master editor open. |
 | Vehicle classes | A best guess: helicopter with the armed label and without the large passenger label is `attackHelo`, other helicopters `transportHelo`; tracked and typed APC is `ifv`, other tracked `tank`; wheeled and typed APC is `apc`; other wheeled goes by its vehicle type: command truck is `msp`, repair is `repairTruck`, fuel truck is `fuelTruck`, supply truck or arsenal is `ammoTruck` (the repairing, refueling and rearming labels count too), then `gunTruck` when armed, `truck` when typed as a truck, else `light`. Static weapons and planes are not counted. |
 | Weapon packages | Listed in the side's briefing. Five seconds after the battle loads, a supply cache appears 6 m east of each side's first spawn point holding the items of every committed package, once for each package committed. The items come from the component's *Package items* list. A package with no items set for a side is left to the game master, who is told and sees it under "Yours to hand out" in `/campaign`. |
+| Fortify budget | The points the defender reserved become its budget in the Fortify system ([guide](../MissionMaking/CRF_FORTIFY_GUIDE.md)). Each 100 points is one `fortification` package, which puts two Fortify Hammers in the supply cache. Building is open during safe start. The mission needs a `CRF_FortifyManagerComponent` with a budget entry for each side, at 0 points; without one the game masters are told to build it. |
 | Recon flyover | Runs by itself when the round goes live: the enemy's positions, rounded to 100 m, on the side's map for five minutes. |
 | Reserve wave | `/campaign reserve <side>`: every dead player of the side respawns at once, at no ticket cost. Once. |
 | Off-map fire mission | `/campaign fire <side> <east> <north>`: twelve 82 mm rounds within 60 m of the grid, 20 s after the side is told. Once. |
@@ -247,7 +253,8 @@ goes live, puts back:
 - both spawn points, the hour and the weather
 
 Players start from their side's spawn point with fresh kit, the supply caches are full again, and the
-game master places the vehicles that were still alive. The final report keeps the interrupted round's
+game master places the vehicles that were still alive. Fortifications are gone too, so the defender gets its
+whole Fortify budget back to rebuild with before going live. The final report keeps the interrupted round's
 `sessionId`. Going live without resuming plays the battle from the start and keeps the old files as
 `interrupted_<sessionId>_a.json` and `_b.json`.
 
@@ -268,7 +275,8 @@ from `specs/harvestred.toml` in CRF-MissionKit. Any other TvT mission can carry 
 4. Under *Campaign - Weapon Packages*, add an entry for each package the mission should hand out:
    its key (`mg`, `marksman`, `lat`, `mat`, `hmg`, `aa`, `engineers`, `fortification`, `mortar`) and
    the item prefabs one package gives each side. List an item once for each one wanted.
-5. Leave *Run Battlefield* off when the mission has its own game mode. That mode then decides the winner,
+5. To let the defender build, add **CRF_FortifyManagerComponent** with a budget of 0 points for each side.
+6. Leave *Run Battlefield* off when the mission has its own game mode. That mode then decides the winner,
    and the component tracks the ground and the losses.
 
 Other modes can read the grid through `CRF_CampaignComponent.GetInstance()`:

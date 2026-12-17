@@ -25,6 +25,8 @@ class CRF_CampaignBattle
 	string m_sMode;
 	int m_iTicketsBlufor = -1;	// -1 = not given, the mission keeps its own
 	int m_iTicketsOpfor = -1;
+	int m_iFortifyBlufor = -1;	// Fortify points reserved. -1 = not given, the mission keeps its own
+	int m_iFortifyOpfor = -1;
 	string m_sForceBlufor;
 	string m_sForceOpfor;
 	string m_sTerritory;
@@ -84,6 +86,8 @@ class CRF_CampaignBattle
 		context.ReadValue("mode", battle.m_sMode);
 		context.ReadValue("ticketsBlufor", battle.m_iTicketsBlufor);
 		context.ReadValue("ticketsOpfor", battle.m_iTicketsOpfor);
+		context.ReadValue("fortifyBlufor", battle.m_iFortifyBlufor);
+		context.ReadValue("fortifyOpfor", battle.m_iFortifyOpfor);
 		context.ReadValue("forceBlufor", battle.m_sForceBlufor);
 		context.ReadValue("forceOpfor", battle.m_sForceOpfor);
 		context.ReadValue("territory", battle.m_sTerritory);

@@ -66,6 +66,8 @@ class CRF_CampaignOperations
 		m_Battle = battle;
 		m_ForceBlufor = CRF_CampaignForce.Build(CRF_ECampaignOwner.BLUFOR, battle.m_iTicketsBlufor, battle.m_aHullsBlufor, battle.m_aPackagesBlufor, battle.m_aStratagemsBlufor, battle.m_aAssignmentsBlufor, battle.m_aSecondariesBlufor);
 		m_ForceOpfor = CRF_CampaignForce.Build(CRF_ECampaignOwner.OPFOR, battle.m_iTicketsOpfor, battle.m_aHullsOpfor, battle.m_aPackagesOpfor, battle.m_aStratagemsOpfor, battle.m_aAssignmentsOpfor, battle.m_aSecondariesOpfor);
+		m_ForceBlufor.m_iFortifyPoints = battle.m_iFortifyBlufor;
+		m_ForceOpfor.m_iFortifyPoints = battle.m_iFortifyOpfor;
 		m_Roster = new CRF_CampaignRoster(battle.m_aRosterBlufor, battle.m_aRosterOpfor);
 	}
 
@@ -828,6 +830,10 @@ class CRF_CampaignOperations
 
 		if (!force.m_aPackages.IsEmpty())
 			text += "\nPackages: " + CRF_CampaignForce.Join(force.m_aPackages);
+
+		CRF_FortifyManagerComponent fortifyManager = CRF_FortifyManagerComponent.GetInstance();
+		if (fortifyManager && force.m_iFortifyPoints > 0)
+			text += string.Format("\nFortify budget: %1 of %2 points used", Math.Max(0, fortifyManager.GetPointsSpent(m_Campaign.KeyOf(side))), force.m_iFortifyPoints);
 
 		array<string> manual = m_aManualPackagesOpfor;
 		if (side == CRF_ECampaignOwner.BLUFOR)

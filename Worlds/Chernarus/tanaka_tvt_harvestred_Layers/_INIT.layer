@@ -26,6 +26,18 @@ SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
 }
 COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
  components {
+  CRF_FortifyManagerComponent "{6B0115A1A2356EE3}" {
+   m_aBudgets {
+    CRF_FortifyBudget "{6B0115A12D0AED55}" {
+     m_sFactionKey "BLUFOR"
+     m_iBudget 0
+    }
+    CRF_FortifyBudget "{6B0115A1508C06B8}" {
+     m_sFactionKey "OPFOR"
+     m_iBudget 0
+    }
+   }
+  }
   CRF_CampaignComponent "{6B0115A1FA2475A6}" {
    m_bRunBattlefield 1
    m_iBattleMinutes 75
@@ -34,6 +46,17 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_iMinPlayers 3
    m_aPackageItems {
     CRF_CampaignPackageItems "{6B0115A15C67B035}" {
+     m_sKey "fortification"
+     m_aBluforItems {
+      "{C0A11F0271F1C001}Prefabs/Items/Equipment/Tools/CRF_FortifyHammer.et"
+      "{C0A11F0271F1C001}Prefabs/Items/Equipment/Tools/CRF_FortifyHammer.et"
+     }
+     m_aOpforItems {
+      "{C0A11F0271F1C001}Prefabs/Items/Equipment/Tools/CRF_FortifyHammer.et"
+      "{C0A11F0271F1C001}Prefabs/Items/Equipment/Tools/CRF_FortifyHammer.et"
+     }
+    }
+    CRF_CampaignPackageItems "{6B0115A1D2CF08EC}" {
      m_sKey "mg"
      m_aBluforItems {
       "{E233F4F03E05301E}Prefabs/Weapons/MachineGuns/M240/MG_M240_Light_AP.et"
@@ -50,7 +73,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{E5E9C5897CF47F44}Prefabs/Weapons/Magazines/Box_762x54_PK_100rnd_4Ball_1Tracer.et"
      }
     }
-    CRF_CampaignPackageItems "{6B0115A1D2CF08EC}" {
+    CRF_CampaignPackageItems "{6B0115A1BD132DF7}" {
      m_sKey "marksman"
      m_aBluforItems {
       "{56CE827F9AD5880E}Prefabs/Weapons/Rifles/M40/Rifle_M40A5_Optic_PEQ.et"
@@ -83,7 +106,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{9CCB46C6EE632C1A}Prefabs/Weapons/Magazines/Magazine_762x54_SVD_10rnd_Sniper.et"
      }
     }
-    CRF_CampaignPackageItems "{6B0115A1BD132DF7}" {
+    CRF_CampaignPackageItems "{6B0115A1C5D6EB4C}" {
      m_sKey "lat"
      m_aBluforItems {
       "{169BF0F0AA06C787}Prefabs/Weapons/Launchers/AT4/Launcher_AT4_HEDP.et"
@@ -98,7 +121,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{3FEEC75992196DAC}Prefabs/Weapons/Launchers/RPG18/Launcher_RPG18.et"
      }
     }
-    CRF_CampaignPackageItems "{6B0115A1C5D6EB4C}" {
+    CRF_CampaignPackageItems "{6B0115A1BADD2DEF}" {
      m_sKey "mat"
      m_aBluforItems {
       "{DA376E83952F1DFD}Prefabs/Weapons/Launchers/M2CG/Launcher_M2CG.et"
@@ -119,7 +142,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{86A7681BD1D4E4BB}Prefabs/Weapons/Ammo/RPG/RHS_AmmoRocket_PG7VR.et"
      }
     }
-    CRF_CampaignPackageItems "{6B0115A1BADD2DEF}" {
+    CRF_CampaignPackageItems "{6B0115A12DC3A446}" {
      m_sKey "hmg"
      m_aBluforItems {
       "{9B625CAE6DEE1DAB}Prefabs/Items/Equipment/Tripods/M2/Part_M2_Gun.et"
@@ -148,7 +171,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{843D9B182BCD2765}Prefabs/Weapons/Magazines/NSV/Box_127x108_NSV_50rnd_4AP_1APIT.et"
      }
     }
-    CRF_CampaignPackageItems "{6B0115A12DC3A446}" {
+    CRF_CampaignPackageItems "{6B0115A107A6433F}" {
      m_sKey "aa"
      m_aBluforItems {
       "{3DF204EEE0534EF2}Prefabs/Weapons/Launchers/FIM92_Stinger/Launcher_FIM92_Stinger.et"
@@ -159,7 +182,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{962C400354E4BD6C}Prefabs/Weapons/Launchers/9K38_IGLA/Launcher_9K38_IGLA.et"
      }
     }
-    CRF_CampaignPackageItems "{6B0115A107A6433F}" {
+    CRF_CampaignPackageItems "{6B0115A136E47F8D}" {
      m_sKey "engineers"
      m_aBluforItems {
       "{49FFE8F373F55960}Prefabs/Weapons/Explosives/Mine_M15AT/Mine_M15AT.et"
@@ -202,7 +225,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
       "{42232FFE6E7AC415}Prefabs/Items/Core/Wirecutters/wirecutters.et"
      }
     }
-    CRF_CampaignPackageItems "{6B0115A136E47F8D}" {
+    CRF_CampaignPackageItems "{6B0115A14CEDA20F}" {
      m_sKey "mortar"
      m_aBluforItems {
       "{62B704DD79A3B5BE}Prefabs/Items/Equipment/Mortars/M252/Part_M252_Barrel.et"
@@ -321,7 +344,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    "The pause menu names the battle, its objective and who owns it. Your side's force, your own element's assignments and your secondary objectives are listed there too. The map shows the ground each side holds."\
    ""\
    "YOUR START"\
-   "Your side starts in or beside the sector being fought over. The supply cache at your spawn holds the weapons your commander committed."
+   "Your side starts in or beside the sector being fought over. The supply cache at your spawn holds the weapons your commander committed. If your commander reserved a fortify budget, it holds Fortify Hammers too. Take one in hand and press R to build until safe start ends."
    m_aFactionKeys {
     "BLUFOR"
     "OPFOR"
