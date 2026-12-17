@@ -29,7 +29,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   CRF_CampaignComponent "{6B0115A1FA2475A6}" {
    m_bRunBattlefield 1
    m_iBattleMinutes 75
-   m_iHoldMinutes 10
+   m_iHoldMinutes 15
    m_iSecureSeconds 60
    m_iMinPlayers 3
    m_aPackageItems {
@@ -333,7 +333,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    m_sTextData "THE OBJECTIVE"\
    "It belongs to the defender when the round goes live. A side takes it by having at least three living players inside the area and outnumbering the enemy there two to one for 60 seconds. It can change hands as often as you can manage."\
    ""\
-   "THE ATTACKER WINS by owning the objective for ten minutes without losing it, or by owning it when time runs out."\
+   "THE ATTACKER WINS by owning the objective for fifteen minutes without losing it, or by owning it when time runs out."\
    "THE DEFENDER WINS by owning it when time runs out."\
    "A side with no respawn tickets left and nobody alive loses."\
    ""\

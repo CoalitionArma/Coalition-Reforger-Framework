@@ -60,7 +60,7 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	[Attribute("75", UIWidgets.EditBox, "Length of the battle [min], only when the mission has no Lobby time limit. With one, the Lobby's timer is the battle's clock.", params: "1 600 1", category: "Campaign - Battlefield")]
 	protected int m_iBattleMinutes;
 
-	[Attribute("10", UIWidgets.EditBox, "The attacker wins early by owning the objective this long without a break [min]. 0: only the clock decides.", params: "0 600 1", category: "Campaign - Battlefield")]
+	[Attribute("15", UIWidgets.EditBox, "The attacker wins early by owning the objective this long without a break [min]. 0: only the clock decides.", params: "0 600 1", category: "Campaign - Battlefield")]
 	protected int m_iHoldMinutes;
 
 	[Attribute("60", UIWidgets.EditBox, "How long a side must outnumber the other two to one inside the objective to take it [s].", params: "1 600 1", category: "Campaign - Battlefield")]
