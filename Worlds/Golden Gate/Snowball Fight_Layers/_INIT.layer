@@ -55,6 +55,27 @@ SCR_AIWorld SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
 }
 COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
  components {
+  CRF_RushGamemodeManager "{6B234663128ECF9A}" {
+   m_bEnableDynamicRespawns 1
+   m_aZoneRespawnConfigs {
+    CRF_Rush_ZoneRespawnConfig "{6B23466319570A6A}" {
+     m_aRespawnPoints {
+      CRF_Rush_RespawnPointEntry "{6B23466300E211F9}" {
+       m_sMarkerEntityName "OPFOR_1"
+       m_eFaction "OPFOR"
+      }
+     }
+    }
+    CRF_Rush_ZoneRespawnConfig "{6B234663026B08A7}" {
+     m_aRespawnPoints {
+      CRF_Rush_RespawnPointEntry "{6B2346630F28267A}" {
+       m_sMarkerEntityName "OPFOR_2"
+       m_eFaction "OPFOR"
+      }
+     }
+    }
+   }
+  }
   SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
    m_bRandomStartingWeather 0
    m_aStartingWeatherAndTime {

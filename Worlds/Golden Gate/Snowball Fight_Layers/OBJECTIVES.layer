@@ -1,0 +1,28 @@
+$grp BaseGameTriggerEntity {
+ mcom_a_trigger {
+  coords 4989.877 8.844 3578.699
+ }
+ mcom_b_trigger {
+  coords 4982.847 31.562 3689.424
+ }
+ mcom_c_trigger {
+  coords 4920.134 14.881 1201.067
+ }
+ mcom_d_trigger {
+  coords 4698.815 22.853 960.314
+ }
+ mcom_e_trigger {
+  coords 5457.752 9.219 1347.144
+ }
+ mcom_f_trigger {
+  coords 5541.531 9.881 1318.234
+ }
+}
+$grp GameEntity {
+ OPFOR_1 {
+  coords 4856.708 17.938 1084.205
+ }
+ OPFOR_2 {
+  coords 5495.685 9.219 1311.673
+ }
+}
