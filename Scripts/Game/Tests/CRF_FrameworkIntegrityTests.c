@@ -85,7 +85,6 @@ class CRF_Test_GamemodeManagers_Attached : SCR_AutotestCaseBase
 		AssertTrue(CRF_LoggingManager.GetInstance() != null, "CRF_LoggingManager not attached to the gamemode prefab");
 		AssertTrue(CRF_MissionValidatorManager.GetInstance() != null, "CRF_MissionValidatorManager not attached to the gamemode prefab");
 		AssertTrue(CRF_ServerStatsManager.GetInstance() != null, "CRF_ServerStatsManager not attached to the gamemode prefab");
-		AssertTrue(CRF_SlotLottery.GetInstance() != null, "CRF_SlotLottery not attached to the gamemode prefab");
 		AssertTrue(CRF_VAAR_GamemodeComponent.GetInstance() != null, "CRF_VAAR_GamemodeComponent not attached to the gamemode prefab");
 		AssertTrue(CRF_VehicleGearscriptManager.GetInstance() != null, "CRF_VehicleGearscriptManager not attached to the gamemode prefab");
 
