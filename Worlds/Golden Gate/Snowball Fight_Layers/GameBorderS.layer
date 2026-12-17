@@ -1,0 +1,111 @@
+COA_GameBorder : "{318DDE6633C34CF1}PrefabsMissionMaking/GameBorders/GameBorder.et" {
+ coords 5003.651 31.862 3629.327
+ Points {
+  ShapePoint "{6B23466936CD2BC3}" {
+   Position -1208.425 0 -2971.214
+  }
+  ShapePoint "{6B234669322143B7}" {
+   Position -1407.073 0 -2301.223
+  }
+  ShapePoint "{6B2346693D9FF21A}" {
+   Position -1368.723 0 -1649.384
+  }
+  ShapePoint "{6B2346693C2244F4}" {
+   Position -1359.778 0 -731.433
+  }
+  ShapePoint "{6B2346693F09F4D9}" {
+   Position -1093.377 0 294.042
+  }
+  ShapePoint "{6B2346693962C52A}" {
+   Position -754.32 0 716.992
+  }
+  ShapePoint "{6B234669384BD805}" {
+   Position 148.475 0 952.381
+  }
+  ShapePoint "{6B23466927E3B543}" {
+   Position 1155.113 0 613.317
+  }
+  ShapePoint "{6B23466926146BBB}" {
+   Position 1462.665 0 -316.046
+  }
+  ShapePoint "{6B23466ED5F1DE68}" {
+   Position 861.032 0 -1190.985
+  }
+  ShapePoint "{6B23466ED403668F}" {
+   Position 464.795 0 -1332.243
+  }
+  ShapePoint "{6B23466ED77909DD}" {
+   Position -267.677 0 -1741.576
+  }
+  ShapePoint "{6B23466EDD9CAEB9}" {
+   Position -312.06 0 -2030.203
+  }
+  ShapePoint "{6B23466EDE51EC44}" {
+   Position 707.309 0 -1861.782
+  }
+  ShapePoint "{6B23466ED88284EF}" {
+   Position 757.865 0 -2258.592
+  }
+  ShapePoint "{6B23466EDB821507}" {
+   Position 681.333 0 -2820.25
+  }
+  ShapePoint "{6B23466EC767D998}" {
+   Position 305.448 0 -3022.998
+  }
+  ShapePoint "{6B23466EC199A7D8}" {
+   Position -430.426 0 -3075.024
+  }
+ }
+}
+COA_SafestartBorder : "{8AE1D02BC25C93C5}PrefabsMissionMaking/GameBorders/Safestart/BLUFOR_SafestartZone.et" {
+ coords 3853.059 3.845 1722.469
+ Points {
+  ShapePoint "{6B23467589C13745}" {
+   Position 31.047 0 59.896
+  }
+  ShapePoint "{6B2346758973E29D}" {
+   Position 84.157 0 -24.75
+  }
+  ShapePoint "{6B23467588A1400F}" {
+   Position 16.639 0 -103.106
+  }
+  ShapePoint "{6B2346758825BEAE}" {
+   Position -139.435 0 -3.413
+  }
+  ShapePoint "{6B2346758BA2F472}" {
+   Position -65.792 0 91.208
+  }
+ }
+}
+COA_SafestartBorder : "{D8E7812AC12E29EB}PrefabsMissionMaking/GameBorders/Safestart/OPFOR_SafestartZone.et" {
+ coords 5070.451 30.931 3577.586
+ Points {
+  ShapePoint "{6B234675E96233B6}" {
+   Position -110.405 0 296.817
+  }
+  ShapePoint "{6B234675E889F773}" {
+   Position 101.943 0 192.7
+  }
+  ShapePoint "{6B234675E8C1DDDA}" {
+   Position 279.462 0 69.478
+  }
+  ShapePoint "{6B234675E803DDB1}" {
+   Position 357.335 0 -145.001
+  }
+  ShapePoint "{6B234675E8435633}" {
+   Position 281.113 0 -261.922
+  }
+  ShapePoint "{6B234675EB806107}" {
+   Position 105.092 0 -280.805
+  }
+  ShapePoint "{6B234675EB717C38}" {
+   Position -207.664 0 -51.371
+  }
+  ShapePoint "{6B234675EA88819B}" {
+   Position -292.803 0 92.855
+  }
+  ShapePoint "{6B234675EA39FEF5}" {
+   Position -262.832 0 290.503
+  }
+ }
+}

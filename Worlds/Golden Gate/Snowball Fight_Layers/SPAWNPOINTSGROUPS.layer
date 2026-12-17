@@ -1,0 +1,4 @@
+COA_GroupSpawnPoint : "{29BC39B29CEBFDC6}PrefabsMissionMaking/SpawnPoints/SpawnPoints/Groups/BLUFOR_InitalGroupSpawn.et" {
+ coords 4993.901 31.563 3647.775
+ m_sCallsignOfGroupToSpawn "JINGLE BELLS"
+}

@@ -1,0 +1,31 @@
+Vehicle : "{B120CDDBEF8DB007}Prefabs/Vehicles/Wheeled/M998/M1025_armed_base.et" {
+ ID "BBCBA43A9778AE21"
+ components {
+  MeshObject "{51DAA09FEFBFC0E7}" {
+   Materials {
+    MaterialAssignClass "{6B22ED061667F83E}" {
+     SourceMaterial "Assets/Vehicles/Wheeled/M998/Data/HMMWV_Body"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+    MaterialAssignClass "{6B22ED061667F82E}" {
+     SourceMaterial "HMMWV_Body_Details"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+    MaterialAssignClass "{6B22ED061667F82C}" {
+     SourceMaterial "HMMWV_Body_Int_1C7B4ACE653D9BD1"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    EntitySlotInfo nose {
+     Offset -0.0297 0.8868 1.8307
+     Angles -25.588 0 0
+     Prefab "{954774A4B062F1FC}PrefabLibrary/DefaultLibrary/Props/Airport/RunwayLightPortable_01/RunwayLightPortable_01_red.et"
+     DisablePhysicsInteraction 1
+    }
+   }
+  }
+ }
+}

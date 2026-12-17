@@ -2,5 +2,5 @@ COA_StaticSpawnPoint OPFOR_Spawn1 : "{0B3312C6940005B9}PrefabsMissionMaking/Spaw
  coords 5015.741 31.563 3627.646
 }
 COA_StaticSpawnPoint BLUFOR_Spawn1 : "{62865C82AB534D91}PrefabsMissionMaking/SpawnPoints/SpawnPoints/BLUFOR_Spawn.et" {
- coords 3875.03 1.286 1600.376
+ coords 3845.064 3.622 1725.177
 }

@@ -1,0 +1,35 @@
+Vehicle : "{D7663936ABF75FB0}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_base.et" {
+ ID "65D3E713C5F169B7"
+ components {
+  MeshObject "{51DAA09FEFBFC0E7}" {
+   Materials {
+    MaterialAssignClass "{6B22ED063DC71CDE}" {
+     SourceMaterial "S1203_body"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+    MaterialAssignClass "{6B22ED063DC71CCE}" {
+     SourceMaterial "S1203_body_int_E3C99AF8C813F493"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+    MaterialAssignClass "{6B22ED063DC71CCC}" {
+     SourceMaterial "S1203_interior"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+    MaterialAssignClass "{6B22ED063DC71C32}" {
+     SourceMaterial "S1203_interior2"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    EntitySlotInfo nose {
+     Offset 0.0044 0.9092 1.8343
+     Angles 50.5134 180 0
+     Prefab "{954774A4B062F1FC}PrefabLibrary/DefaultLibrary/Props/Airport/RunwayLightPortable_01/RunwayLightPortable_01_red.et"
+     DisablePhysicsInteraction 1
+    }
+   }
+  }
+ }
+}
