@@ -23,6 +23,11 @@ class CRF_CampaignVehicleRecord
 class CRF_CampaignVehicles
 {
 	static const string CLASS_LIGHT = "light";
+	static const string CLASS_TRUCK = "truck";
+	static const string CLASS_REPAIR_TRUCK = "repairTruck";
+	static const string CLASS_AMMO_TRUCK = "ammoTruck";
+	static const string CLASS_FUEL_TRUCK = "fuelTruck";
+	static const string CLASS_MSP = "msp";
 	static const string CLASS_GUN_TRUCK = "gunTruck";
 	static const string CLASS_APC = "apc";
 	static const string CLASS_IFV = "ifv";
@@ -267,8 +272,25 @@ class CRF_CampaignVehicles
 		if (type == EVehicleType.APC)
 			return CLASS_APC;
 
+		// The truck family, by what the prefab says it is; the labels catch a mod that left the type at its default.
+		// The command truck is the mobile spawn point.
+		if (type == EVehicleType.COMM_TRUCK)
+			return CLASS_MSP;
+
+		if (type == EVehicleType.REPAIR || HasLabel(vehicle, EEditableEntityLabel.TRAIT_REPAIRING))
+			return CLASS_REPAIR_TRUCK;
+
+		if (type == EVehicleType.FUEL_TRUCK || HasLabel(vehicle, EEditableEntityLabel.TRAIT_REFUELING))
+			return CLASS_FUEL_TRUCK;
+
+		if (type == EVehicleType.SUPPLY_TRUCK || type == EVehicleType.ARSENAL || HasLabel(vehicle, EEditableEntityLabel.TRAIT_REARMING))
+			return CLASS_AMMO_TRUCK;
+
 		if (armed)
 			return CLASS_GUN_TRUCK;
+
+		if (type == EVehicleType.TRUCK)
+			return CLASS_TRUCK;
 
 		return CLASS_LIGHT;
 	}
@@ -335,6 +357,51 @@ class CRF_CampaignVehicles
 	string LostJson()
 	{
 		return string.Format("{\"BLUFOR\":%1,\"OPFOR\":%2}", CountsJson(m_mLostBlufor), CountsJson(m_mLostOpfor));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! ["apc|1"] for the checkpoint file
+	string LostListJson(int side)
+	{
+		map<string, int> lost = LostOf(side);
+		string json = "[";
+		foreach (string vehicleClass, int count : lost)
+		{
+			if (json.Length() > 1)
+				json += ",";
+
+			json += CRF_RallyJson.Str(vehicleClass + "|" + count.ToString());
+		}
+
+		return json + "]";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! After a restart: hulls lost before it are lost. They count as fielded too, and the ones that were
+	//! still alive count again when the game master places them.
+	//! \param[in] losses "<vehicle class>|<count>"
+	void RestoreLosses(int side, array<string> losses)
+	{
+		if (!losses)
+			return;
+
+		array<string> parts = {};
+		foreach (string loss : losses)
+		{
+			parts.Clear();
+			loss.Split("|", parts, false);
+			if (parts.Count() < 2)
+				continue;
+
+			int lost = parts[1].ToInt();
+			if (lost <= 0)
+				continue;
+
+			map<string, int> lostCounts = LostOf(side);
+			map<string, int> fieldedCounts = FieldedOf(side);
+			lostCounts.Set(parts[0], lostCounts.Get(parts[0]) + lost);
+			fieldedCounts.Set(parts[0], fieldedCounts.Get(parts[0]) + lost);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

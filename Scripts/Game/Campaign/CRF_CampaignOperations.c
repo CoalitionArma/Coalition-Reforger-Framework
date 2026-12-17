@@ -670,35 +670,41 @@ class CRF_CampaignOperations
 		}
 
 		// The supply cache comes along
-		IEntity cache = m_CacheOpfor;
-		if (side == CRF_ECampaignOwner.BLUFOR)
-			cache = m_CacheBlufor;
-
-		if (cache)
-		{
-			// Moved the way Zeus moves a prop, so every client sees it go
-			vector cacheTransform[4];
-			cache.GetWorldTransform(cacheTransform);
-			vector cachePosition = target + Vector(CACHE_OFFSET, 0, 0);
-			cachePosition[1] = world.GetSurfaceY(cachePosition[0], cachePosition[2]);
-			cacheTransform[3] = cachePosition;
-			SCR_EditableEntityComponent editableCache = SCR_EditableEntityComponent.GetEditableEntity(cache);
-			if (editableCache)
-			{
-				editableCache.SetTransform(cacheTransform);
-			}
-			else
-			{
-				cache.SetWorldTransform(cacheTransform);
-				cache.Update();
-			}
-		}
+		MoveCache(side, target);
 
 		UsedOf(side).Insert(CRF_CampaignForce.STRATAGEM_FORWARD);
 		string grid = CRF_RadioTransmissionEvents.GetGrid100(target);
 		CRF_RadioTransmissionEvents.PopupToFaction(m_Campaign.KeyOf(side), "FORWARD DEPLOYMENT", string.Format("Your side now starts at grid %1.", grid), POPUP_DURATION);
 		Print(string.Format("%1 %2 forward deployed to %3 (grid %4), %5 player(s) moved", LOG, SideName(side), target, grid, moved), LogLevel.NORMAL);
 		return string.Format("%1 forward deployed %2 m to grid %3. %4 player(s) moved. Vehicles stay where they are.", SideName(side), Math.Round(distance), grid, moved);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The side's supply cache goes to a new spawn position
+	protected void MoveCache(int side, vector target)
+	{
+		IEntity cache = m_CacheOpfor;
+		if (side == CRF_ECampaignOwner.BLUFOR)
+			cache = m_CacheBlufor;
+
+		if (!cache)
+			return;
+
+		// Moved the way Zeus moves a prop, so every client sees it go
+		vector cacheTransform[4];
+		cache.GetWorldTransform(cacheTransform);
+		vector cachePosition = target + Vector(CACHE_OFFSET, 0, 0);
+		cachePosition[1] = GetGame().GetWorld().GetSurfaceY(cachePosition[0], cachePosition[2]);
+		cacheTransform[3] = cachePosition;
+		SCR_EditableEntityComponent editableCache = SCR_EditableEntityComponent.GetEditableEntity(cache);
+		if (editableCache)
+		{
+			editableCache.SetTransform(cacheTransform);
+			return;
+		}
+
+		cache.SetWorldTransform(cacheTransform);
+		cache.Update();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -720,11 +726,7 @@ class CRF_CampaignOperations
 		if (time.Length() < 3 || time.Length() > 4 || hours < 0 || hours > 23 || minutes < 0 || minutes > 59)
 			return "Give the time as hours and minutes, like 0530 or 1845.";
 
-		ChimeraWorld world = ChimeraWorld.CastFrom(GetGame().GetWorld());
-		TimeAndWeatherManagerEntity weatherManager;
-		if (world)
-			weatherManager = world.GetTimeAndWeatherManager();
-
+		TimeAndWeatherManagerEntity weatherManager = FindWeatherManager();
 		if (!weatherManager)
 			return "This world has no time and weather manager.";
 
@@ -872,6 +874,120 @@ class CRF_CampaignOperations
 	}
 
 	//===================================================================================
+	// CHECKPOINTS
+	//===================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Fields for the checkpoint file, each with a leading comma
+	string CheckpointJson()
+	{
+		string json = ",\"secondariesBlufor\":" + FlagsJson(m_aSecondariesBlufor);
+		json += ",\"secondariesOpfor\":" + FlagsJson(m_aSecondariesOpfor);
+		json += ",\"stratagemsBlufor\":" + KeysJson(m_aUsedBlufor);
+		json += ",\"stratagemsOpfor\":" + KeysJson(m_aUsedOpfor);
+
+		TimeAndWeatherManagerEntity weatherManager = FindWeatherManager();
+		if (!weatherManager)
+			return json;
+
+		int hours, minutes, seconds;
+		weatherManager.GetHoursMinutesSeconds(hours, minutes, seconds);
+		json += ",\"time\":" + CRF_RallyJson.Str(hours.ToString(2) + minutes.ToString(2));
+
+		WeatherState state = weatherManager.GetCurrentWeatherState();
+		if (state)
+			json += ",\"weather\":" + CRF_RallyJson.Str(state.GetStateName());
+
+		return json;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string FlagsJson(notnull array<bool> flags)
+	{
+		string json = "[";
+		foreach (bool flag : flags)
+		{
+			if (json.Length() > 1)
+				json += ",";
+
+			if (flag)
+				json += "1";
+			else
+				json += "0";
+		}
+
+		return json + "]";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Before the round goes live, after a restart: what was achieved and used stays that way, and the
+	//! battle picks up at the same hour in the same weather
+	void Restore(notnull CRF_CampaignCheckpointData data)
+	{
+		RestoreSecondaries(CRF_ECampaignOwner.BLUFOR, m_aSecondariesBlufor, data.m_aSecondariesBlufor);
+		RestoreSecondaries(CRF_ECampaignOwner.OPFOR, m_aSecondariesOpfor, data.m_aSecondariesOpfor);
+		RestoreUsed(m_aUsedBlufor, data.m_aStratagemsBlufor);
+		RestoreUsed(m_aUsedOpfor, data.m_aStratagemsOpfor);
+
+		vector spawn;
+		IEntity spawnEntity;
+		if (SpawnPosition(CRF_ECampaignOwner.BLUFOR, spawn, spawnEntity))
+			MoveCache(CRF_ECampaignOwner.BLUFOR, spawn);
+
+		if (SpawnPosition(CRF_ECampaignOwner.OPFOR, spawn, spawnEntity))
+			MoveCache(CRF_ECampaignOwner.OPFOR, spawn);
+
+		TimeAndWeatherManagerEntity weatherManager = FindWeatherManager();
+		if (!weatherManager)
+			return;
+
+		if (data.m_sTime.Length() == 4)
+			weatherManager.SetHoursMinutesSeconds(data.m_sTime.Substring(0, 2).ToInt(), data.m_sTime.Substring(2, 2).ToInt(), 0, true);
+
+		if (!data.m_sWeather.IsEmpty())
+			weatherManager.ForceWeatherTo(true, data.m_sWeather, 0, 0.001);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RestoreSecondaries(int side, notnull array<bool> done, array<int> saved)
+	{
+		if (!saved)
+			return;
+
+		foreach (int index, int achieved : saved)
+		{
+			if (achieved != 1 || index >= done.Count() || done[index])
+				continue;
+
+			done[index] = true;
+			CRF_ObjectiveTasks.Finish(SecondaryTaskId(side, index), SCR_ETaskState.COMPLETED);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RestoreUsed(notnull array<string> used, array<string> saved)
+	{
+		if (!saved)
+			return;
+
+		foreach (string key : saved)
+		{
+			if (!used.Contains(key))
+				used.Insert(key);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected TimeAndWeatherManagerEntity FindWeatherManager()
+	{
+		ChimeraWorld world = ChimeraWorld.CastFrom(GetGame().GetWorld());
+		if (!world)
+			return null;
+
+		return world.GetTimeAndWeatherManager();
+	}
+
+	//===================================================================================
 	// RESULT
 	//===================================================================================
 
@@ -949,6 +1065,7 @@ modded class COA_PlayerChatCommandManager
 		RegisterHelp("/campaign forward <blufor|opfor> <grid east> <grid north>", "Forward deploy a side up to 300 m before the round is live", true);
 		RegisterHelp("/campaign weather <blufor|opfor> <time> <state>", "Set the side's chosen time and weather, e.g. /campaign weather opfor 0530 rainy", true);
 		RegisterHelp("/campaign recon <blufor|opfor>", "Run a side's recon flyover again if it has not been used", true);
+		RegisterHelp("/campaign resume", "Carry on an interrupted battle from its last checkpoint, before the round is live", true);
 		RegisterHelp("/campaign roster", "Who of the website roster is here, and who is on the wrong side", true);
 	}
 

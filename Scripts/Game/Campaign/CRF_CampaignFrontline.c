@@ -191,6 +191,26 @@ class CRF_CampaignFrontline
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! A checkpoint's grid over the seeded one, after a restart
+	//! \return false when it can't be read or isn't this battle's grid; nothing changes then
+	bool Restore(string territory)
+	{
+		CRF_CampaignTerritory saved = new CRF_CampaignTerritory();
+		if (!m_bSeeded || territory.IsEmpty() || !saved.Decode(territory))
+			return false;
+
+		if (saved.m_iWidth != m_Territory.m_iWidth || saved.m_iHeight != m_Territory.m_iHeight || saved.m_aOwners.Count() != m_Territory.m_aOwners.Count())
+			return false;
+
+		foreach (int cell, int owner : saved.m_aOwners)
+			m_Territory.m_aOwners[cell] = owner;
+
+		ResetTaking();
+		Publish();
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Campaign sector index at a world position, -1 for the sea, off the grid or without a sector sheet
 	int SectorAt(vector position)
 	{

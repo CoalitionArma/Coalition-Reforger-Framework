@@ -2,7 +2,8 @@
 // The campaign's two calls to coalitiongroup.net (contract version 2, shared with the website backend -
 // field names and meanings must not drift; see !Docs/Scripting/CAMPAIGN_FRONTLINE_CONTRACT.md):
 //   GET  https://api.coalitiongroup.net/api/game/campaign/battle   the battle this server is about to play
-//   POST https://api.coalitiongroup.net/api/game/campaign/result   how it ended, with the territory grid
+//   POST https://api.coalitiongroup.net/api/game/campaign/result   how it ended, with the territory grid;
+//                                                                  also every few minutes while it runs (partial)
 // Both send the game server key (CRF_WebsiteApiConfig) and use the same REST context and headers as the
 // rally results (CRF_RallySessionUpload.GetApiContext). Server only.
 //------------------------------------------------------------------------------------
@@ -45,6 +46,11 @@ class CRF_CampaignBattle
 	ref array<string> m_aAssignmentsOpfor = {};
 	ref array<string> m_aRosterBlufor = {};		// CRF_CampaignRoster reads these
 	ref array<string> m_aRosterOpfor = {};
+
+	// Where it is fought (CRF_CampaignBattlefield). Empty when the website has no site for the sector.
+	string m_sSite;								// "name|x|z|radius"
+	string m_sSpawnBlufor;						// "x|z"
+	string m_sSpawnOpfor;
 	string m_sReason;							// with m_bActive false: why this mission was given no battle
 
 	//------------------------------------------------------------------------------------------------
@@ -99,6 +105,9 @@ class CRF_CampaignBattle
 		context.ReadValue("assignmentsOpfor", battle.m_aAssignmentsOpfor);
 		context.ReadValue("rosterBlufor", battle.m_aRosterBlufor);
 		context.ReadValue("rosterOpfor", battle.m_aRosterOpfor);
+		context.ReadValue("site", battle.m_sSite);
+		context.ReadValue("spawnBlufor", battle.m_sSpawnBlufor);
+		context.ReadValue("spawnOpfor", battle.m_sSpawnOpfor);
 
 		return battle;
 	}
@@ -270,6 +279,7 @@ class CRF_CampaignResultUpload
 
 	protected string m_sSessionId;
 	protected string m_sJson;
+	protected bool m_bPartial;
 	protected int m_iAttempts;
 	protected int m_iRetryDelayMs = FIRST_RETRY_MS;
 	protected bool m_bDone;
@@ -278,12 +288,18 @@ class CRF_CampaignResultUpload
 
 	//------------------------------------------------------------------------------------------------
 	//! Server: back the result up to $profile:campaign and post it to the website
-	static void Send(string sessionId, string json)
+	//! \param[in] partial a checkpoint of a round still being played: one attempt and no file, because the
+	//!            next one replaces it (CRF_CampaignCheckpoint keeps its own on disk)
+	static void Send(string sessionId, string json, bool partial = false)
 	{
-		WriteBackup(sessionId, json);
+		if (!partial)
+			WriteBackup(sessionId, json);
 
 		if (CRF_WebsiteApiConfig.GetGameServerKey().IsEmpty())
 		{
+			if (partial)
+				return;
+
 			Print(string.Format("[CRF_Campaign] No gameServerKey in $profile:CRF_WebsiteApiConfig.json - battle result %1 is only in %2", sessionId, BACKUP_DIR), LogLevel.WARNING);
 			return;
 		}
@@ -297,7 +313,7 @@ class CRF_CampaignResultUpload
 				s_aUploads.Remove(i);
 		}
 
-		CRF_CampaignResultUpload upload = new CRF_CampaignResultUpload(sessionId, json);
+		CRF_CampaignResultUpload upload = new CRF_CampaignResultUpload(sessionId, json, partial);
 		s_aUploads.Insert(upload);
 		upload.Attempt();
 	}
@@ -320,10 +336,11 @@ class CRF_CampaignResultUpload
 	}
 
 	//------------------------------------------------------------------------------------------------
-	void CRF_CampaignResultUpload(string sessionId, string json)
+	void CRF_CampaignResultUpload(string sessionId, string json, bool partial)
 	{
 		m_sSessionId = sessionId;
 		m_sJson = json;
+		m_bPartial = partial;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -370,7 +387,9 @@ class CRF_CampaignResultUpload
 		int httpCode = callback.GetHttpCode();
 		if (httpCode == HttpCode.HTTP_CODE_200)
 		{
-			Print(string.Format("[CRF_Campaign] Battle result %1 uploaded: %2", m_sSessionId, callback.GetData()), LogLevel.NORMAL);
+			if (!m_bPartial)
+				Print(string.Format("[CRF_Campaign] Battle result %1 uploaded: %2", m_sSessionId, callback.GetData()), LogLevel.NORMAL);
+
 			m_bDone = true;
 			return;
 		}
@@ -381,6 +400,12 @@ class CRF_CampaignResultUpload
 		if (httpCode <= 0 || httpCode >= 500)
 		{
 			RetryOrGiveUp(reason);
+			return;
+		}
+
+		if (m_bPartial)
+		{
+			PartialFailed(reason);
 			return;
 		}
 
@@ -400,8 +425,21 @@ class CRF_CampaignResultUpload
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void PartialFailed(string reason)
+	{
+		m_bDone = true;
+		Print(string.Format("[CRF_Campaign] Checkpoint not uploaded (%1). The next one is on its way in a few minutes.", reason), LogLevel.WARNING);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void RetryOrGiveUp(string reason)
 	{
+		if (m_bPartial)
+		{
+			PartialFailed(reason);
+			return;
+		}
+
 		if (m_iAttempts >= MAX_ATTEMPTS)
 		{
 			Print(string.Format("[CRF_Campaign] Giving up on battle result %1 after %2 attempt(s) (%3) - it is in %4", m_sSessionId, m_iAttempts, reason, BACKUP_DIR), LogLevel.ERROR);

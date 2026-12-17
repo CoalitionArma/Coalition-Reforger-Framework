@@ -18,9 +18,13 @@ enum CRF_ECampaignFallback
 //!  - Each side's committed force comes with the battle: players are briefed on their own side's,
 //!    secondary objectives go up as tasks, stratagems are run and vehicles are counted
 //!    (CRF_CampaignOperations, CRF_CampaignVehicles). The game master drives it with /campaign.
-//!  - Server, when the mission goes to the AAR: the result and the final grid go back to the website
-//!    once (CRF_CampaignResultUpload).
-//! It does not decide who wins: the mission's own game mode does, through CRF_LoggingManager as usual.
+//!  - With Run Battlefield on, the mission is the campaign's own: spawn points move to the battle's
+//!    sector and the objective there decides the winner (CRF_CampaignBattlefield). With it off, the
+//!    mission's own game mode decides, through CRF_LoggingManager as usual.
+//!  - Server, when the battle is decided or the mission goes to the AAR: the result and the final grid
+//!    go back to the website once (CRF_CampaignResultUpload).
+//!  - The state is kept on disk while the round is live, so a crashed battle can be carried on with
+//!    /campaign resume (CRF_CampaignCheckpoint).
 //! Add it to the game mode entity next to the mode's own component. Contract:
 //! !Docs/Scripting/CAMPAIGN_FRONTLINE_CONTRACT.md
 [ComponentEditorProps(category: "Game Mode Component", description: "Campaign battle: the campaign's territory grid and front line on this mission, loaded from and reported back to coalitiongroup.net.")]
@@ -49,6 +53,21 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 	[Attribute("", UIWidgets.Object, "What each weapon package puts in a side's supply cache at its spawn. A package left out, or with no items for a side, is handed out by the game master.", category: "Campaign - Weapon Packages")]
 	protected ref array<ref CRF_CampaignPackageItems> m_aPackageItems;
+
+	[Attribute("0", UIWidgets.CheckBox, "This mission is built for the campaign: move each side's spawn point to the battle's sector and let the objective there decide the winner. Off: the mission keeps its own spawns and its own game mode decides.", category: "Campaign - Battlefield")]
+	protected bool m_bRunBattlefield;
+
+	[Attribute("75", UIWidgets.EditBox, "Length of the battle [min], only when the mission has no Lobby time limit. With one, the Lobby's timer is the battle's clock.", params: "1 600 1", category: "Campaign - Battlefield")]
+	protected int m_iBattleMinutes;
+
+	[Attribute("10", UIWidgets.EditBox, "The attacker wins early by owning the objective this long without a break [min]. 0: only the clock decides.", params: "0 600 1", category: "Campaign - Battlefield")]
+	protected int m_iHoldMinutes;
+
+	[Attribute("60", UIWidgets.EditBox, "How long a side must outnumber the other two to one inside the objective to take it [s].", params: "1 600 1", category: "Campaign - Battlefield")]
+	protected int m_iSecureSeconds;
+
+	[Attribute("3", UIWidgets.EditBox, "Fewest players a side needs inside to take the objective. A side with fewer left alive needs all of them.", params: "1 64 1", category: "Campaign - Battlefield")]
+	protected int m_iMinPlayers;
 
 	[Attribute("100", UIWidgets.EditBox, "Fallback only: territory square size [m]. With a battle the website's grid sets it.", params: "25 1000 1", category: "Campaign - Frontline")]
 	protected float m_fFallbackCellSize;
@@ -92,6 +111,21 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	[RplProp()]
 	protected string m_sBattleLabel;
 
+	//! The objective's name, empty when the mission runs no battlefield
+	[RplProp(onRplName: "RefreshObjectiveMarker")]
+	protected string m_sObjectiveName;
+
+	[RplProp(onRplName: "RefreshObjectiveMarker")]
+	protected vector m_vObjectivePosition;
+
+	//! CRF_ECampaignOwner
+	[RplProp(onRplName: "RefreshObjectiveMarker")]
+	protected int m_iObjectiveOwner;
+
+	//! "Mogilevka: held by ChDKZ, 41:15 left" for the pause menu
+	[RplProp()]
+	protected string m_sObjectiveStatus;
+
 	//===================================================================================
 	// RUNTIME
 	//===================================================================================
@@ -103,6 +137,8 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	protected static const int RESULT_DELAY_MS = 3000;				// after the AAR starts, so the winner is logged first
 	protected static const string SIDE_BLUFOR = "BLUFOR";			// the Lobby's own side names (tickets, results)
 	protected static const string SIDE_OPFOR = "OPFOR";
+	protected static const int MARKER_TICK_MS = 5000;				// the map marker manager and the player's slot come later than the objective
+	protected static const ResourceName OBJECTIVE_ICON = "{1B3B38AAA1577734}UI/Textures/Editor/EditableEntities/Waypoints/EditableEntity_Waypoint_Defend.edds";
 
 	protected static CRF_CampaignComponent s_Instance;
 
@@ -117,6 +153,9 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	protected ref CRF_CampaignBattleRequest m_BattleRequest;	// server
 	protected ref CRF_CampaignOperations m_Operations;			// server: briefings, secondaries, stratagems - null without a battle
 	protected ref CRF_CampaignVehicles m_Vehicles;				// server: hulls fielded and lost - null without a battle
+	protected ref CRF_CampaignBattlefield m_Battlefield;		// server: spawns and objective - null when the mission has its own mode
+	protected ref CRF_CampaignCheckpoint m_Checkpoint;			// server: the state on disk - null without a battle
+	protected ref CRF_SpecialsMarkerSet m_ObjectiveMarkers;		// where someone plays
 	protected static ref array<string> s_aLocalBrief = {};		// this player's own side's briefing, a line each
 	protected ref CRF_CampaignBattle m_Battle;					// server: the website's battle, null without one
 	protected bool m_bBattleAnswered;
@@ -131,6 +170,13 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	protected int m_iDeathsOpfor;
 	protected int m_iTicketsStartBlufor = -1;	// -1 = not counted (unlimited, or slot respawns)
 	protected int m_iTicketsStartOpfor = -1;
+	protected int m_iUsedBeforeBlufor;			// tickets used before a restart the battle was resumed from
+	protected int m_iUsedBeforeOpfor;
+	protected string m_sResumedSession;			// set by /campaign resume: the round goes on under its old id
+	protected int m_iResumedStartedAt;
+	protected int m_iEndedAt;
+	protected bool m_bDecided;					// the objective decided the battle, before the mission ended
+	protected string m_sSentWinner;
 	protected float m_fNextSpottedHintBlufor;	// world time [ms] BLUFOR may next be told "enemy behind our lines"
 	protected float m_fNextSpottedHintOpfor;
 
@@ -279,6 +325,16 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Everywhere: what players call the side ("ChDKZ")
+	string DisplayName(int side)
+	{
+		if (side == CRF_ECampaignOwner.NONE)
+			return "nobody";
+
+		return CRF_SpecialsHelper.GetFactionName(KeyOf(side));
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! CRF_ECampaignOwner of a faction key on this mission
 	int GetSideOfKey(FactionKey factionKey)
 	{
@@ -318,6 +374,9 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 			// Joining a running mission: the territory may have arrived before this component was ready for it
 			GetGame().GetCallqueue().CallLater(CatchUpTerritory, 3000, false);
+
+			m_ObjectiveMarkers = new CRF_SpecialsMarkerSet();
+			GetGame().GetCallqueue().CallLater(RefreshObjectiveMarker, MARKER_TICK_MS, true);
 		}
 
 		if (!Replication.IsServer())
@@ -342,14 +401,19 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			GetGame().GetCallqueue().Remove(RequestBattle);
 			GetGame().GetCallqueue().Remove(WaitForRoundLive);
 			GetGame().GetCallqueue().Remove(SendResult);
+			GetGame().GetCallqueue().Remove(ResendIfOverruled);
+			GetGame().GetCallqueue().Remove(RefreshObjectiveMarker);
 		}
 
 		if (m_Gamemode && m_Gamemode.GetOnStateChanged())
 			m_Gamemode.GetOnStateChanged().Remove(OnGamemodeStateChanged);
 
 		m_BattleRequest = null;
+		m_Checkpoint = null;
+		m_Battlefield = null;
 		m_Operations = null;
 		m_Vehicles = null;
+		m_ObjectiveMarkers = null;
 		s_aLocalBrief.Clear();
 		m_BehindLines = null;
 		m_Frontline = null;
@@ -370,6 +434,8 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		EndRound();
 		GetGame().GetCallqueue().Remove(SendResult);
 		SendResult();
+		if (m_bDecided)
+			ResendIfOverruled();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -398,6 +464,9 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 	{
 		if (!m_sBattleLabel.IsEmpty())
 			lines.Insert(m_sBattleLabel);
+
+		if (!m_sObjectiveStatus.IsEmpty())
+			lines.Insert(m_sObjectiveStatus);
 
 		foreach (string line : s_aLocalBrief)
 			lines.Insert(line);
@@ -460,10 +529,16 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 				Print(string.Format("%1 BLUFOR force: %2", LOG, battle.m_sForceBlufor), LogLevel.NORMAL);
 				Print(string.Format("%1 OPFOR force: %2", LOG, battle.m_sForceOpfor), LogLevel.NORMAL);
 
+				// Before the operations: the supply caches go up beside the spawn points a few seconds later
+				StartBattlefield(battle);
+
 				m_Operations = new CRF_CampaignOperations(this, battle);
 				m_Operations.Start();
 				m_Vehicles = new CRF_CampaignVehicles(this, m_Operations.GetForce(CRF_ECampaignOwner.BLUFOR), m_Operations.GetForce(CRF_ECampaignOwner.OPFOR));
 				m_Vehicles.Start();
+
+				m_Checkpoint = new CRF_CampaignCheckpoint(this);
+				m_Checkpoint.Look(battle);
 			}
 			else
 			{
@@ -484,10 +559,28 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		// The answer came after the round went live
 		if (m_bRoundLive && !m_bEnded)
 		{
-			StartFrontline();
-			if (m_Operations)
-				m_Operations.OnRoundLive();
+			StartRound();
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The campaign's own mission: the battle goes to its sector
+	protected void StartBattlefield(notnull CRF_CampaignBattle battle)
+	{
+		if (!m_bRunBattlefield)
+			return;
+
+		m_Battlefield = new CRF_CampaignBattlefield(this, m_iBattleMinutes, m_iHoldMinutes, m_iSecureSeconds, m_iMinPlayers);
+		if (!m_Battlefield.Prepare(battle))
+		{
+			m_Battlefield = null;
+			NotifyGameMasters("[Campaign] The website gave no objective for this battle. Place both spawns by hand and choose the winner when you end the mission.");
+			return;
+		}
+
+		m_sObjectiveName = m_Battlefield.GetName();
+		m_vObjectivePosition = m_Battlefield.GetObjective();
+		SetObjectiveState(m_Battlefield.GetOwner(), string.Format("Objective: %1, held by %2", m_sObjectiveName, DisplayName(m_Battlefield.GetOwner())));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -571,13 +664,38 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		m_bRoundLive = true;
 		m_iStartedAt = System.GetUnixTime();
 		m_sSessionId = BuildSessionId();
+
+		// Counted up from the interrupted round's numbers when one was resumed
+		int playersBeforeBlufor = m_iPlayersBlufor;
+		int playersBeforeOpfor = m_iPlayersOpfor;
 		CountPlayers();
+		if (!m_sResumedSession.IsEmpty())
+		{
+			m_sSessionId = m_sResumedSession;
+			m_iStartedAt = m_iResumedStartedAt;
+			m_iPlayersBlufor = Math.Max(m_iPlayersBlufor, playersBeforeBlufor);
+			m_iPlayersOpfor = Math.Max(m_iPlayersOpfor, playersBeforeOpfor);
+		}
+
 		SnapshotTickets();
 		Print(string.Format("%1 Round live - battle session %2", LOG, m_sSessionId), LogLevel.NORMAL);
+		StartRound();
+	}
 
+	//------------------------------------------------------------------------------------------------
+	//! Round live and the battle known, in whichever order they came
+	protected void StartRound()
+	{
 		StartFrontline();
 		if (m_Operations)
 			m_Operations.OnRoundLive();
+
+		if (m_Battlefield)
+			m_Battlefield.Start();
+
+		// Without a website answer yet there is nothing to save: OnBattleAnswer comes back here
+		if (m_Checkpoint)
+			m_Checkpoint.Start();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -607,6 +725,13 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		if (!m_Gamemode || m_Gamemode.m_GamemodeState == COA_EGamemodeState.GAME)
 			return;
 
+		if (m_bDecided)
+		{
+			GetGame().GetCallqueue().Remove(ResendIfOverruled);
+			GetGame().GetCallqueue().CallLater(ResendIfOverruled, RESULT_DELAY_MS, false);
+			return;
+		}
+
 		if (!m_bRoundLive || m_bEnded)
 			return;
 
@@ -624,6 +749,10 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			return;
 
 		m_bEnded = true;
+		m_iEndedAt = System.GetUnixTime();
+		if (m_Battlefield)
+			m_Battlefield.Stop();
+
 		if (m_Operations)
 			m_Operations.OnRoundEnded();
 
@@ -635,6 +764,70 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 		if (m_Frontline)
 			m_Frontline.Stop();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server (CRF_CampaignBattlefield): the objective decided the battle. The ground and the losses are
+	//! final and the result goes out now. The mission itself goes on until an admin ends it.
+	void OnBattleDecided(int winner, string reason)
+	{
+		if (m_bEnded)
+			return;
+
+		m_bDecided = true;
+		string winnerSide = SIDE_OPFOR;
+		if (winner == CRF_ECampaignOwner.BLUFOR)
+			winnerSide = SIDE_BLUFOR;
+
+		Print(string.Format("%1 Battle decided, %2 wins: %3", LOG, winnerSide, reason), LogLevel.NORMAL);
+
+		// The log line is comma separated
+		string method = reason;
+		method.Replace(",", "");
+		CRF_LoggingManager loggingManager = CRF_LoggingManager.GetInstance();
+		if (loggingManager)
+			loggingManager.SetWinningFaction(winnerSide, method);
+
+		EndRound();
+		SendResult();
+		AnnounceResult(winner, reason);
+		NotifyGameMasters(string.Format("[Campaign] The battle is decided. %1 The ground, tickets and losses are final and the result is on its way to the website. End the mission when you are ready.", reason));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AnnounceResult(int winner, string reason)
+	{
+		string neutralTitle = "Winner: " + DisplayName(winner);
+		array<int> playerIds = {};
+		GetGame().GetPlayerManager().GetPlayers(playerIds);
+		foreach (int playerId : playerIds)
+		{
+			int side = GetSideOfKey(CRF_RadioTransmissionEvents.GetPlayerFactionKey(playerId));
+			string title = neutralTitle;
+			if (side == winner)
+				title = "VICTORY";
+			else if (side != CRF_ECampaignOwner.NONE)
+				title = "DEFEAT";
+
+			CRF_RadioTransmissionEvents.PopupToPlayer(playerId, title, reason, 12);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The mission ended after the objective had decided it. An admin who picked another winner is right:
+	//! the report goes out again, and the website replaces the first one by its session id.
+	protected void ResendIfOverruled()
+	{
+		CRF_LoggingManager loggingManager = CRF_LoggingManager.GetInstance();
+		if (!m_bResultSent || !loggingManager || !loggingManager.IsWinnerDetermined())
+			return;
+
+		if (loggingManager.GetWinningFaction() == m_sSentWinner)
+			return;
+
+		Print(string.Format("%1 The winner was changed from %2 to %3 when the mission ended - sending the result again", LOG, m_sSentWinner, loggingManager.GetWinningFaction()), LogLevel.NORMAL);
+		m_bResultSent = false;
+		SendResult();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -692,7 +885,8 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 	//------------------------------------------------------------------------------------------------
 	//! Tickets a side used since the round went live, -1 when they weren't counted
-	protected int TicketsUsed(string side, int atStart)
+	//! \param[in] before used before a restart the battle was resumed from
+	protected int TicketsUsed(string side, int atStart, int before)
 	{
 		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
 		if (atStart < 0 || !respawnManager)
@@ -702,7 +896,7 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		if (remaining < 0)
 			return -1;
 
-		return Math.Max(0, atStart - remaining);
+		return before + Math.Max(0, atStart - remaining);
 	}
 
 	//===================================================================================
@@ -717,29 +911,53 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 			return;
 
 		m_bResultSent = true;
+		if (m_Checkpoint)
+			m_Checkpoint.Finish();
+
 		if (!m_bUseWebsite || !m_Battle || !m_Frontline)
 		{
 			Print(LOG + " No campaign battle on this round - nothing to upload.", LogLevel.NORMAL);
 			return;
 		}
 
-		CRF_CampaignResultUpload.Send(m_sSessionId, BuildResultJson());
+		CRF_CampaignResultUpload.Send(m_sSessionId, BuildResultJson(false));
+		CRF_LoggingManager loggingManager = CRF_LoggingManager.GetInstance();
+		if (loggingManager && loggingManager.IsWinnerDetermined())
+			m_sSentWinner = loggingManager.GetWinningFaction();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server (CRF_CampaignCheckpoint): how the round stands, in case the server never gets to the end
+	void SendPartialResult()
+	{
+		if (!m_bUseWebsite || !m_Battle || !m_Frontline || !m_bRoundLive || m_bEnded)
+			return;
+
+		CRF_CampaignResultUpload.Send(m_sSessionId, BuildResultJson(true), true);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Contract v2. Written by hand like the rally session: optional fields are left out, not sent as null.
-	protected string BuildResultJson()
+	//! \param[in] partial the round is still being played
+	protected string BuildResultJson(bool partial)
 	{
 		string winner;
 		string endReason;
 		CRF_LoggingManager loggingManager = CRF_LoggingManager.GetInstance();
-		if (loggingManager && loggingManager.IsWinnerDetermined())
+		if (!partial && loggingManager && loggingManager.IsWinnerDetermined())
 		{
 			winner = loggingManager.GetWinningFaction();
 			endReason = loggingManager.GetWinnerMethod();
 		}
 
+		int endedAt = m_iEndedAt;
+		if (endedAt == 0)
+			endedAt = System.GetUnixTime();
+
 		string json = "{\"v\":2";
+		if (partial)
+			json += ",\"partial\":true";
+
 		json += ",\"sessionId\":" + CRF_RallyJson.Str(m_sSessionId);
 		json += ",\"campaign\":" + CRF_RallyJson.Str(m_Battle.m_sCampaign);
 		json += ",\"battle\":" + m_Battle.m_iBattle.ToString();
@@ -748,11 +966,11 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		json += ",\"endReason\":" + CRF_RallyJson.Str(endReason);
 		json += ",\"territory\":" + CRF_RallyJson.Str(m_Frontline.Encode());
 
-		int usedBlufor = TicketsUsed(SIDE_BLUFOR, m_iTicketsStartBlufor);
+		int usedBlufor = TicketsUsed(SIDE_BLUFOR, m_iTicketsStartBlufor, m_iUsedBeforeBlufor);
 		if (usedBlufor >= 0)
 			json += ",\"ticketsUsedBlufor\":" + usedBlufor.ToString();
 
-		int usedOpfor = TicketsUsed(SIDE_OPFOR, m_iTicketsStartOpfor);
+		int usedOpfor = TicketsUsed(SIDE_OPFOR, m_iTicketsStartOpfor, m_iUsedBeforeOpfor);
 		if (usedOpfor >= 0)
 			json += ",\"ticketsUsedOpfor\":" + usedOpfor.ToString();
 
@@ -783,9 +1001,111 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		}
 
 		json += ",\"startedAt\":" + m_iStartedAt.ToString();
-		json += ",\"endedAt\":" + System.GetUnixTime().ToString();
+		json += ",\"endedAt\":" + endedAt.ToString();
 		json += ",\"mission\":" + CRF_RallyJson.Str(GetGame().GetMissionName());
 		return json + "}";
+	}
+
+	//===================================================================================
+	// SERVER - CHECKPOINTS
+	//===================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Server (CRF_CampaignCheckpoint): the battle as it stands, each field with a leading comma
+	string CheckpointJson()
+	{
+		string json = ",\"sessionId\":" + CRF_RallyJson.Str(m_sSessionId);
+		if (!m_Battle || !m_Frontline)
+			return json;
+
+		json += ",\"campaign\":" + CRF_RallyJson.Str(m_Battle.m_sCampaign);
+		json += ",\"battle\":" + m_Battle.m_iBattle.ToString();
+		json += ",\"startedAt\":" + m_iStartedAt.ToString();
+		json += ",\"territory\":" + CRF_RallyJson.Str(m_Frontline.Encode());
+
+		int usedBlufor = TicketsUsed(SIDE_BLUFOR, m_iTicketsStartBlufor, m_iUsedBeforeBlufor);
+		int usedOpfor = TicketsUsed(SIDE_OPFOR, m_iTicketsStartOpfor, m_iUsedBeforeOpfor);
+		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
+		if (respawnManager && usedBlufor >= 0)
+			json += ",\"ticketsBlufor\":" + respawnManager.GetFactionTickets(SIDE_BLUFOR).ToString() + ",\"usedBlufor\":" + usedBlufor.ToString();
+
+		if (respawnManager && usedOpfor >= 0)
+			json += ",\"ticketsOpfor\":" + respawnManager.GetFactionTickets(SIDE_OPFOR).ToString() + ",\"usedOpfor\":" + usedOpfor.ToString();
+
+		json += ",\"deathsBlufor\":" + m_iDeathsBlufor.ToString();
+		json += ",\"deathsOpfor\":" + m_iDeathsOpfor.ToString();
+		json += ",\"playersBlufor\":" + m_iPlayersBlufor.ToString();
+		json += ",\"playersOpfor\":" + m_iPlayersOpfor.ToString();
+
+		if (m_Vehicles)
+		{
+			json += ",\"lostBlufor\":" + m_Vehicles.LostListJson(CRF_ECampaignOwner.BLUFOR);
+			json += ",\"lostOpfor\":" + m_Vehicles.LostListJson(CRF_ECampaignOwner.OPFOR);
+		}
+
+		if (m_Operations)
+			json += m_Operations.CheckpointJson();
+
+		if (m_Battlefield)
+			json += m_Battlefield.CheckpointJson();
+
+		return json;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Game master, before the round is live: back to the interrupted round's last checkpoint
+	//! \param[out] acted false when there was nothing to resume
+	protected string Resume(out bool acted)
+	{
+		acted = false;
+		if (m_bRoundLive)
+			return "The round is already live. A battle can only be resumed before that.";
+
+		if (!m_Checkpoint)
+			return "There is no interrupted round of this battle to resume.";
+
+		CRF_CampaignCheckpointData data = m_Checkpoint.Take();
+		if (!data)
+			return "There is no interrupted round of this battle to resume.";
+
+		acted = true;
+		m_sResumedSession = data.m_sSessionId;
+		m_iResumedStartedAt = data.m_iStartedAt;
+		m_iDeathsBlufor = data.m_iDeathsBlufor;
+		m_iDeathsOpfor = data.m_iDeathsOpfor;
+		m_iPlayersBlufor = data.m_iPlayersBlufor;
+		m_iPlayersOpfor = data.m_iPlayersOpfor;
+		m_iUsedBeforeBlufor = Math.Max(0, data.m_iUsedBlufor);
+		m_iUsedBeforeOpfor = Math.Max(0, data.m_iUsedOpfor);
+
+		string problems;
+		if (!m_Frontline.Restore(data.m_sTerritory))
+			problems += " The ground could not be read, so it starts as the campaign has it.";
+
+		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
+		COA_Gamemode gamemode = COA_Gamemode.GetInstance();
+		if (respawnManager && gamemode && gamemode.m_eRespawnMode == COA_ERespawnMode.TEAM)
+		{
+			SetTickets(respawnManager, SIDE_BLUFOR, data.m_iTicketsBlufor);
+			SetTickets(respawnManager, SIDE_OPFOR, data.m_iTicketsOpfor);
+		}
+
+		// The battlefield first: it puts the spawn points back, and the supply caches go beside them
+		if (m_Battlefield)
+			m_Battlefield.Restore(data);
+
+		if (m_Operations)
+			m_Operations.Restore(data);
+
+		if (m_Vehicles)
+		{
+			m_Vehicles.RestoreLosses(CRF_ECampaignOwner.BLUFOR, data.m_aLostBlufor);
+			m_Vehicles.RestoreLosses(CRF_ECampaignOwner.OPFOR, data.m_aLostOpfor);
+		}
+
+		int played = (data.m_iSavedAt - data.m_iStartedAt) / 60;
+		Print(string.Format("%1 Battle %2 resumed from its checkpoint, %3 minutes in (session %4)", LOG, data.m_iBattle, played, data.m_sSessionId), LogLevel.NORMAL);
+		return string.Format("The battle is back where it was %1 minutes in: ground, tickets, losses, stratagems and clock.%2 Place the vehicles that were still alive, then go live.", played, problems);
 	}
 
 	//===================================================================================
@@ -817,10 +1137,17 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		bool commander = commanderSide != CRF_ECampaignOwner.NONE;
 		if (verb.IsEmpty() || verb == "status")
 		{
-			if (commander)
-				return string.Format("%1\n\n%2\n\nYour commands: /campaign reserve, /campaign fire <east> <north>, /campaign forward <east> <north>, /campaign weather <time> <state>", m_sBattleLabel, m_Operations.StatusText(commanderSide, m_Vehicles));
+			string head = m_sBattleLabel;
+			if (m_Battlefield)
+				head += "\n" + m_Battlefield.StatusText(commanderSide);
 
-			return string.Format("%1\n\n%2\n\n%3", m_sBattleLabel, m_Operations.StatusText(CRF_ECampaignOwner.BLUFOR, m_Vehicles), m_Operations.StatusText(CRF_ECampaignOwner.OPFOR, m_Vehicles));
+			if (!commander && m_Checkpoint && !m_Checkpoint.PendingText().IsEmpty())
+				head += "\n" + m_Checkpoint.PendingText();
+
+			if (commander)
+				return string.Format("%1\n\n%2\n\nYour commands: /campaign reserve, /campaign fire <east> <north>, /campaign forward <east> <north>, /campaign weather <time> <state>", head, m_Operations.StatusText(commanderSide, m_Vehicles));
+
+			return string.Format("%1\n\n%2\n\n%3", head, m_Operations.StatusText(CRF_ECampaignOwner.BLUFOR, m_Vehicles), m_Operations.StatusText(CRF_ECampaignOwner.OPFOR, m_Vehicles));
 		}
 
 		if (commander)
@@ -843,6 +1170,10 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		else if (verb == "roster")
 		{
 			return m_Operations.RosterText();
+		}
+		else if (verb == "resume")
+		{
+			return Resume(acted);
 		}
 
 		int side = CRF_ECampaignOwner.NONE;
@@ -912,7 +1243,7 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 		}
 		else
 		{
-			return "Unknown /campaign command. Use status, roster, sec, reserve, fire, forward, weather, recon or applied.";
+			return "Unknown /campaign command. Use status, roster, resume, sec, reserve, fire, forward, weather, recon or applied.";
 		}
 
 		acted = true;
@@ -954,6 +1285,39 @@ class CRF_CampaignComponent : SCR_BaseGameModeComponent
 
 		metres = (digits.ToInt() + 0.5) * square;
 		return true;
+	}
+
+	//===================================================================================
+	// THE OBJECTIVE, FOR EVERYONE
+	//===================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Server (CRF_CampaignBattlefield): who owns the objective and the pause menu's line about it
+	void SetObjectiveState(int objectiveOwner, string status)
+	{
+		m_iObjectiveOwner = objectiveOwner;
+		m_sObjectiveStatus = status;
+		Replication.BumpMe();
+
+		// Replication callbacks don't run where the change was made - a player hosting needs it too
+		RefreshObjectiveMarker();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Where someone plays: the objective on the map, in its owner's colour. The marker set leaves a
+	//! marker that hasn't changed alone.
+	protected void RefreshObjectiveMarker()
+	{
+		if (!m_ObjectiveMarkers || m_sObjectiveName.IsEmpty() || m_vObjectivePosition == vector.Zero)
+			return;
+
+		int color = ARGB(255, 225, 25, 0);
+		if (m_iObjectiveOwner == CRF_ECampaignOwner.BLUFOR)
+			color = ARGB(255, 0, 110, 220);
+
+		m_ObjectiveMarkers.Begin();
+		m_ObjectiveMarkers.Want(m_vObjectivePosition, m_sObjectiveName, OBJECTIVE_ICON, color);
+		m_ObjectiveMarkers.Apply();
 	}
 
 	//===================================================================================
