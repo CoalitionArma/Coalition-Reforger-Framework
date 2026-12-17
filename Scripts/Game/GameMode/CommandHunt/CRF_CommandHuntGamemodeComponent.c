@@ -353,8 +353,18 @@ class CRF_CommandHuntGamemodeComponent : SCR_BaseGameModeComponent
 		HintAll("Commander captured", string.Format("%1 is in the holding area. Captured: %2 of %3 needed.", name, m_iCaptured, m_iNeeded));
 		Print(string.Format("%1 Captured %2 of %3: %4", LOG, m_iCaptured, m_iNeeded, name), LogLevel.NORMAL);
 
-		if (m_iPhase == CRF_ECommandHuntPhase.LIVE && m_iCaptured >= m_iNeeded)
+		CheckResult();
+	}
+
+	protected void CheckResult()
+	{
+		if (m_iPhase != CRF_ECommandHuntPhase.LIVE)
+			return;
+
+		if (m_iCaptured >= m_iNeeded)
 			Decide(CRF_ECommandHuntOutcome.HUNTERS_WON, string.Format("%1 captured %2 of %3 commanders.", CRF_SpecialsHelper.GetFactionName(m_sHunterFaction), m_iCaptured, m_iCommanders));
+		else if (m_iCommanders - m_iKilled < m_iNeeded)
+			Decide(CRF_ECommandHuntOutcome.COMMAND_WON, string.Format("Too many commanders died to capture %1: %2 of %3 are dead.", m_iNeeded, m_iKilled, m_iCommanders));
 	}
 
 	override void OnPlayerKilled(notnull SCR_InstigatorContextData instigatorContextData)
@@ -377,8 +387,7 @@ class CRF_CommandHuntGamemodeComponent : SCR_BaseGameModeComponent
 		HintAll("Commander killed", string.Format("%1 is dead. Killed: %2. Captured: %3 of %4 needed.", name, m_iKilled, m_iCaptured, m_iNeeded));
 		Print(string.Format("%1 Commander killed (%2 so far): %3", LOG, m_iKilled, name), LogLevel.NORMAL);
 
-		if (m_iPhase == CRF_ECommandHuntPhase.LIVE && m_iCommanders - m_iKilled < m_iNeeded)
-			Decide(CRF_ECommandHuntOutcome.COMMAND_WON, string.Format("Too many commanders died to capture %1: %2 of %3 are dead.", m_iNeeded, m_iKilled, m_iCommanders));
+		CheckResult();
 	}
 
 	protected string GetPlayerName(int playerId)
@@ -845,5 +854,65 @@ class CRF_CommandHuntGamemodeComponent : SCR_BaseGameModeComponent
 
 		if (m_iSecondsLeft >= 0)
 			lines.Insert(string.Format("Command Hunt: %1 left", CRF_SpecialsHelper.FormatSeconds(m_iSecondsLeft)));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Command Hunt");
+		settings.AddFloat("m_fHoldingRadius", "Holding radius", m_fHoldingRadius);
+		settings.AddFloat("m_fPostRadius", "Post radius", m_fPostRadius);
+		settings.AddInt("m_iNetworkHoldSeconds", "Network hold (seconds)", m_iNetworkHoldSeconds);
+		settings.AddBool("m_bReportNetworkToHunters", "Report network to hunters", m_bReportNetworkToHunters);
+		settings.AddBool("m_bEliminationAfterLink", "Elimination after link", m_bEliminationAfterLink);
+		settings.AddInt("m_iCapturesToWin", "Captures to win", m_iCapturesToWin, COA_EMissionSettingLock.NEVER, "How many commanders the hunters have to capture. 0 = all of them. The round is decided at once when the number is already reached.");
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes, COA_EMissionSettingLock.NEVER, "The running clock moves by the minutes you add or take away. Less than has already passed ends the round. 0 = no limit.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fHoldingRadius": m_fHoldingRadius = value; return true;
+			case "m_fPostRadius": m_fPostRadius = value; return true;
+			case "m_iNetworkHoldSeconds": m_iNetworkHoldSeconds = value; return true;
+			case "m_bReportNetworkToHunters": m_bReportNetworkToHunters = value != 0; return true;
+			case "m_bEliminationAfterLink": m_bEliminationAfterLink = value != 0; return true;
+			case "m_iCapturesToWin":
+			{
+				m_iCapturesToWin = value;
+
+				if (Replication.IsServer() && m_iPhase == CRF_ECommandHuntPhase.LIVE)
+				{
+					UpdateNeeded();
+					Replication.BumpMe();
+					UpdateTasks();
+					CheckResult();
+				}
+
+				return true;
+			}
+			case "m_iTimeLimitMinutes":
+			{
+				int oldMinutes = m_iTimeLimitMinutes;
+				m_iTimeLimitMinutes = value;
+
+				// The round's clock is already running
+				if (Replication.IsServer() && m_iPhase == CRF_ECommandHuntPhase.LIVE)
+				{
+					m_fDeadline = CRF_SpecialsHelper.MoveDeadline(m_fDeadline, oldMinutes, m_iTimeLimitMinutes);
+					m_iSecondsLeft = CRF_SpecialsHelper.GetSecondsUntil(m_fDeadline);
+					Replication.BumpMe();
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
 	}
 }

@@ -2191,4 +2191,88 @@ class CRF_HoldoutGamemodeComponent : SCR_BaseGameModeComponent
 
 		m_Markers.Apply();
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Holdout");
+		settings.AddFloat("m_fLullSeconds", "Lull between waves (seconds)", m_fLullSeconds);
+		settings.AddFloat("m_fMinSpawnDistance", "Minimum spawn distance", m_fMinSpawnDistance);
+		settings.AddInt("m_iLargeGroupWave", "Large groups from wave", m_iLargeGroupWave);
+		settings.AddInt("m_iFirstWaveGroups", "First wave groups", m_iFirstWaveGroups);
+		settings.AddFloat("m_fGroupsAddedPerWave", "Groups added per wave", m_fGroupsAddedPerWave);
+		settings.AddInt("m_iMaxGroupsPerWave", "Maximum groups per wave", m_iMaxGroupsPerWave);
+		settings.AddFloat("m_fGroupInterval", "Group interval", m_fGroupInterval);
+		settings.AddFloat("m_fGroupIntervalDropPerWave", "Group interval drop per wave", m_fGroupIntervalDropPerWave);
+		settings.AddInt("m_iMaxZombies", "Maximum zombies", m_iMaxZombies);
+		settings.AddInt("m_iPlayersPerWaveScale", "Players per wave scale", m_iPlayersPerWaveScale);
+		settings.AddFloat("m_fMinPlayerScale", "Minimum player scale", m_fMinPlayerScale);
+		settings.AddFloat("m_fMaxPlayerScale", "Maximum player scale", m_fMaxPlayerScale);
+		settings.AddInt("m_iMaxZombiesCap", "Maximum zombies cap", m_iMaxZombiesCap);
+		settings.AddFloat("m_fToughnessPerWave", "Toughness per wave", m_fToughnessPerWave);
+		settings.AddFloat("m_fMinZombieDamageScale", "Minimum zombie damage scale", m_fMinZombieDamageScale);
+		settings.AddFloat("m_fRetargetSeconds", "Retarget (seconds)", m_fRetargetSeconds);
+		settings.AddInt("m_iSupportEveryWaves", "Support every X waves", m_iSupportEveryWaves);
+		settings.AddBool("m_bEndMissionWhenOverrun", "End mission when overrun", m_bEndMissionWhenOverrun);
+		settings.AddInt("m_iStartingMoney", "Starting money", m_iStartingMoney);
+		settings.AddInt("m_iKillReward", "Kill reward", m_iKillReward);
+		settings.AddInt("m_iAssistReward", "Assist reward", m_iAssistReward);
+		settings.AddFloat("m_fAssistMinDamage", "Assist min damage", m_fAssistMinDamage);
+		settings.AddInt("m_iRepairReward", "Repair reward", m_iRepairReward);
+		settings.AddInt("m_iWaveReward", "Wave reward", m_iWaveReward);
+		settings.AddFloat("m_fReinforcedBoardScale", "Reinforced board scale", m_fReinforcedBoardScale);
+		settings.AddFloat("m_fPrepSeconds", "Preparation time (seconds)", m_fPrepSeconds, COA_EMissionSettingLock.NEVER, "Time before the first wave. The running countdown moves by the seconds you add or take away.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fLullSeconds": m_fLullSeconds = value; return true;
+			case "m_fMinSpawnDistance": m_fMinSpawnDistance = value; return true;
+			case "m_iLargeGroupWave": m_iLargeGroupWave = value; return true;
+			case "m_iFirstWaveGroups": m_iFirstWaveGroups = value; return true;
+			case "m_fGroupsAddedPerWave": m_fGroupsAddedPerWave = value; return true;
+			case "m_iMaxGroupsPerWave": m_iMaxGroupsPerWave = value; return true;
+			case "m_fGroupInterval": m_fGroupInterval = value; return true;
+			case "m_fGroupIntervalDropPerWave": m_fGroupIntervalDropPerWave = value; return true;
+			case "m_iMaxZombies": m_iMaxZombies = value; return true;
+			case "m_iPlayersPerWaveScale": m_iPlayersPerWaveScale = value; return true;
+			case "m_fMinPlayerScale": m_fMinPlayerScale = value; return true;
+			case "m_fMaxPlayerScale": m_fMaxPlayerScale = value; return true;
+			case "m_iMaxZombiesCap": m_iMaxZombiesCap = value; return true;
+			case "m_fToughnessPerWave": m_fToughnessPerWave = value; return true;
+			case "m_fMinZombieDamageScale": m_fMinZombieDamageScale = value; return true;
+			case "m_fRetargetSeconds": m_fRetargetSeconds = value; return true;
+			case "m_iSupportEveryWaves": m_iSupportEveryWaves = value; return true;
+			case "m_bEndMissionWhenOverrun": m_bEndMissionWhenOverrun = value != 0; return true;
+			case "m_iStartingMoney": m_iStartingMoney = value; return true;
+			case "m_iKillReward": m_iKillReward = value; return true;
+			case "m_iAssistReward": m_iAssistReward = value; return true;
+			case "m_fAssistMinDamage": m_fAssistMinDamage = value; return true;
+			case "m_iRepairReward": m_iRepairReward = value; return true;
+			case "m_iWaveReward": m_iWaveReward = value; return true;
+			case "m_fReinforcedBoardScale": m_fReinforcedBoardScale = value; return true;
+
+			case "m_fPrepSeconds":
+			{
+				int added = value - m_fPrepSeconds;
+				m_fPrepSeconds = value;
+
+				if (Replication.IsServer() && m_iPhase == CRF_EHoldoutPhase.PREP)
+				{
+					m_iPhaseSecondsLeft = Math.Max(0, m_iPhaseSecondsLeft + added);
+					Replication.BumpMe();
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

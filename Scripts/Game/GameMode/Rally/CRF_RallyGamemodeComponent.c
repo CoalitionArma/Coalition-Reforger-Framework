@@ -2812,4 +2812,33 @@ class CRF_RallyGamemodeComponent : SCR_BaseGameModeComponent
 		}
 		return string.Format("%1th", pos);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Rally");
+		settings.AddFloat("m_fCheckpointRadius", "Checkpoint radius", m_fCheckpointRadius);
+		settings.AddBool("m_bRequireVehicle", "Require vehicle", m_bRequireVehicle);
+		settings.AddInt("m_iMaxStandingsRows", "Maximum standings rows", m_iMaxStandingsRows);
+		settings.AddInt("m_iLapsToComplete", "Laps to complete", m_iLapsToComplete, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_bTeamMode", "Team mode", m_bTeamMode, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fCheckpointRadius": m_fCheckpointRadius = value; return true;
+			case "m_bRequireVehicle": m_bRequireVehicle = value != 0; return true;
+			case "m_iMaxStandingsRows": m_iMaxStandingsRows = value; return true;
+			case "m_iLapsToComplete": m_iLapsToComplete = value; return true;
+			case "m_bTeamMode": m_bTeamMode = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

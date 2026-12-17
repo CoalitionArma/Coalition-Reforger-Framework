@@ -213,4 +213,37 @@ class CRF_SupplyExtractionGamemodeManager: SCR_BaseGameModeComponent
 		m_PopUpNotification.PopupMsg(m_sMessageContent, 10);
 	};
 	
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Supply Extraction");
+		settings.AddInt("m_winningSupplyCount", "Winning supply count", m_winningSupplyCount);
+		settings.AddInt("m_manpower", "Players needed to extract", m_manpower);
+		settings.AddInt("m_extractionDistance", "Extraction distance", m_extractionDistance);
+		settings.AddBool("m_enableManpowerMessage", "Announce too few players", m_enableManpowerMessage);
+		settings.AddBool("m_enableSuppliesExtracted", "Announce extracted supplies", m_enableSuppliesExtracted);
+		settings.AddBool("m_enableGameMessage1", "Announce extraction with supplies", m_enableGameMessage1);
+		settings.AddBool("m_enableGameMessage2", "Announce everyone dead after extraction", m_enableGameMessage2);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_winningSupplyCount": m_winningSupplyCount = value; return true;
+			case "m_manpower": m_manpower = value; return true;
+			case "m_extractionDistance": m_extractionDistance = value; return true;
+			case "m_enableManpowerMessage": m_enableManpowerMessage = value != 0; return true;
+			case "m_enableSuppliesExtracted": m_enableSuppliesExtracted = value != 0; return true;
+			case "m_enableGameMessage1": m_enableGameMessage1 = value != 0; return true;
+			case "m_enableGameMessage2": m_enableGameMessage2 = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

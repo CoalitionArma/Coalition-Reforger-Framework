@@ -1663,6 +1663,37 @@ class CRF_UpTheRiverGamemodeManager : CRF_CacheHuntGamemodeManager
 	protected static const int SIDE_DEFENDER				= 1;
 	protected static const COA_EGearRole PRISONER_ROLE		= COA_EGearRole.RIFLEMAN;
 	protected static const int PRISONERS_PER_GROUP			= 16;
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Up the River");
+		settings.AddBool("m_bReturnPrisonersAfterLast", "Return prisoners after last", m_bReturnPrisonersAfterLast);
+		settings.AddBool("m_bDefenderWaveAfterLast", "Defender wave after last", m_bDefenderWaveAfterLast);
+		settings.AddInt("m_iWaveDelaySeconds", "Wave delay (seconds)", m_iWaveDelaySeconds);
+		settings.AddInt("m_iPrisonRespawnDelaySeconds", "Prison respawn delay (seconds)", m_iPrisonRespawnDelaySeconds);
+		settings.AddFloat("m_fExfilRadius", "Exfil radius", m_fExfilRadius);
+		settings.AddFloat("m_fExfilFirebaseRadius", "Exfil firebase radius", m_fExfilFirebaseRadius);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_bReturnPrisonersAfterLast": m_bReturnPrisonersAfterLast = value != 0; return true;
+			case "m_bDefenderWaveAfterLast": m_bDefenderWaveAfterLast = value != 0; return true;
+			case "m_iWaveDelaySeconds": m_iWaveDelaySeconds = value; return true;
+			case "m_iPrisonRespawnDelaySeconds": m_iPrisonRespawnDelaySeconds = value; return true;
+			case "m_fExfilRadius": m_fExfilRadius = value; return true;
+			case "m_fExfilFirebaseRadius": m_fExfilFirebaseRadius = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }
 
 //------------------------------------------------------------------------------------

@@ -601,4 +601,25 @@ class CRF_InsurgencyGamemodeManager: SCR_BaseGameModeComponent
         int destroyed = GetDestroyedCacheCountForPhase(phase);
         return (destroyed / (float)total) * 100.0;
     }
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Insurgency");
+		settings.AddInt("m_iPhaseBufferMinutes", "Phase buffer (minutes)", m_iPhaseBufferMinutes);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iPhaseBufferMinutes": m_iPhaseBufferMinutes = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

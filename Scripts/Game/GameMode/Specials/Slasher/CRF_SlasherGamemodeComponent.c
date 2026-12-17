@@ -988,4 +988,69 @@ class CRF_SlasherGamemodeComponent : SCR_BaseGameModeComponent
 		}
 		return count;
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Slasher");
+		settings.AddInt("m_iGeneratorsRequired", "Generators required", m_iGeneratorsRequired);
+		settings.AddInt("m_iGeneratorSeconds", "Generator (seconds)", m_iGeneratorSeconds);
+		settings.AddFloat("m_fExtraWorkerSpeed", "Extra worker speed", m_fExtraWorkerSpeed);
+		settings.AddFloat("m_fWorkRadius", "Work radius", m_fWorkRadius);
+		settings.AddBool("m_bKillerStopsWork", "Killer stops work", m_bKillerStopsWork);
+		settings.AddBool("m_bRevealWork", "Reveal work", m_bRevealWork);
+		settings.AddInt("m_iRadioSeconds", "Radio (seconds)", m_iRadioSeconds);
+		settings.AddInt("m_iInboundSeconds", "Inbound (seconds)", m_iInboundSeconds);
+		settings.AddInt("m_iBoardingSeconds", "Boarding (seconds)", m_iBoardingSeconds);
+		settings.AddFloat("m_fExtractionRadius", "Extraction radius", m_fExtractionRadius);
+		settings.AddInt("m_iSurvivorsToEscape", "Survivors to escape", m_iSurvivorsToEscape);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddBool("m_bKillersTireless", "Killers tireless", m_bKillersTireless);
+		settings.AddFloat("m_fKillerDamageTaken", "Killer damage taken", m_fKillerDamageTaken);
+		settings.AddFloat("m_fSurvivorMaxSpeed", "Survivor max speed", m_fSurvivorMaxSpeed);
+		settings.AddFloat("m_fTerrorRadius", "Terror radius", m_fTerrorRadius);
+		settings.AddFloat("m_fKillerBodyRemoveDelay", "Killer body remove delay", m_fKillerBodyRemoveDelay);
+		settings.AddFloat("m_fKillerMoveInterval", "Killer move interval", m_fKillerMoveInterval);
+		settings.AddFloat("m_fKillerSprintInterval", "Killer sprint interval", m_fKillerSprintInterval);
+		settings.AddFloat("m_fKillerSoundRange", "Killer sound range", m_fKillerSoundRange);
+		settings.AddFloat("m_fSirenIntervalMinutes", "Time between sirens (minutes)", m_fSirenIntervalMinutes);
+		settings.AddFloat("m_fSirenFirstMinutes", "First siren after (minutes)", m_fSirenFirstMinutes, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iGeneratorsRequired": m_iGeneratorsRequired = value; return true;
+			case "m_iGeneratorSeconds": m_iGeneratorSeconds = value; return true;
+			case "m_fExtraWorkerSpeed": m_fExtraWorkerSpeed = value; return true;
+			case "m_fWorkRadius": m_fWorkRadius = value; return true;
+			case "m_bKillerStopsWork": m_bKillerStopsWork = value != 0; return true;
+			case "m_bRevealWork": m_bRevealWork = value != 0; return true;
+			case "m_iRadioSeconds": m_iRadioSeconds = value; return true;
+			case "m_iInboundSeconds": m_iInboundSeconds = value; return true;
+			case "m_iBoardingSeconds": m_iBoardingSeconds = value; return true;
+			case "m_fExtractionRadius": m_fExtractionRadius = value; return true;
+			case "m_iSurvivorsToEscape": m_iSurvivorsToEscape = value; return true;
+			case "m_iTimeLimitMinutes": m_iTimeLimitMinutes = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_bKillersTireless": m_bKillersTireless = value != 0; return true;
+			case "m_fKillerDamageTaken": m_fKillerDamageTaken = value; return true;
+			case "m_fSurvivorMaxSpeed": m_fSurvivorMaxSpeed = value; return true;
+			case "m_fTerrorRadius": m_fTerrorRadius = value; return true;
+			case "m_fKillerBodyRemoveDelay": m_fKillerBodyRemoveDelay = value; return true;
+			case "m_fKillerMoveInterval": m_fKillerMoveInterval = value; return true;
+			case "m_fKillerSprintInterval": m_fKillerSprintInterval = value; return true;
+			case "m_fKillerSoundRange": m_fKillerSoundRange = value; return true;
+			case "m_fSirenIntervalMinutes": m_fSirenIntervalMinutes = value; return true;
+			case "m_fSirenFirstMinutes": m_fSirenFirstMinutes = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

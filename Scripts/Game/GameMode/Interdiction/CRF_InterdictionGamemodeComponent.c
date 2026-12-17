@@ -1276,4 +1276,53 @@ class CRF_InterdictionGamemodeComponent : SCR_BaseGameModeComponent
 		lines.Insert(string.Format("Interdiction: officer %1", officer));
 		lines.Insert(string.Format("Interdiction: HQ %1", hq));
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Interdiction");
+		settings.AddFloat("m_fSurrenderRadius", "Surrender radius", m_fSurrenderRadius);
+		settings.AddFloat("m_fSurrenderDelay", "Surrender delay", m_fSurrenderDelay);
+		settings.AddFloat("m_fHQRadius", "HQ radius", m_fHQRadius);
+		settings.AddInt("m_iHQClearedMaxOpfor", "HQ counts as cleared at (OPFOR left)", m_iHQClearedMaxOpfor);
+		settings.AddFloat("m_fHQSecureSeconds", "HQ secure (seconds)", m_fHQSecureSeconds);
+		settings.AddFloat("m_fHintRadius", "Hint radius", m_fHintRadius);
+		settings.AddFloat("m_fBaseRadius", "Base radius", m_fBaseRadius);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes, COA_EMissionSettingLock.NEVER, "The running clock moves by the minutes you add or take away. Less than has already passed ends the round. 0 = no limit.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fSurrenderRadius": m_fSurrenderRadius = value; return true;
+			case "m_fSurrenderDelay": m_fSurrenderDelay = value; return true;
+			case "m_fHQRadius": m_fHQRadius = value; return true;
+			case "m_iHQClearedMaxOpfor": m_iHQClearedMaxOpfor = value; return true;
+			case "m_fHQSecureSeconds": m_fHQSecureSeconds = value; return true;
+			case "m_fHintRadius": m_fHintRadius = value; return true;
+			case "m_fBaseRadius": m_fBaseRadius = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_iTimeLimitMinutes":
+			{
+				int oldMinutes = m_iTimeLimitMinutes;
+				m_iTimeLimitMinutes = value;
+
+				// The round's clock is already running
+				if (Replication.IsServer() && m_bRoundLive)
+				{
+					m_fDeadline = CRF_SpecialsHelper.MoveDeadline(m_fDeadline, oldMinutes, m_iTimeLimitMinutes);
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

@@ -695,4 +695,41 @@ class CRF_DynamicObjectiveGamemodeComponent : SCR_BaseGameModeComponent
 		}
 		return count;
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Dynamic Objective");
+		settings.AddFloat("m_fRadius", "Radius", m_fRadius);
+		settings.AddFloat("m_fSiteMinutes", "Time per site (minutes)", m_fSiteMinutes);
+		settings.AddInt("m_iMoveWarningSeconds", "Move warning (seconds)", m_iMoveWarningSeconds);
+		settings.AddInt("m_iRelocateSeconds", "Relocate (seconds)", m_iRelocateSeconds);
+		settings.AddInt("m_iSecureSeconds", "Secure (seconds)", m_iSecureSeconds);
+		settings.AddInt("m_iSecureBonus", "Secure bonus", m_iSecureBonus);
+		settings.AddInt("m_iScoreToWin", "Score to win", m_iScoreToWin);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fRadius": m_fRadius = value; return true;
+			case "m_fSiteMinutes": m_fSiteMinutes = value; return true;
+			case "m_iMoveWarningSeconds": m_iMoveWarningSeconds = value; return true;
+			case "m_iRelocateSeconds": m_iRelocateSeconds = value; return true;
+			case "m_iSecureSeconds": m_iSecureSeconds = value; return true;
+			case "m_iSecureBonus": m_iSecureBonus = value; return true;
+			case "m_iScoreToWin": m_iScoreToWin = value; return true;
+			case "m_iTimeLimitMinutes": m_iTimeLimitMinutes = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }
