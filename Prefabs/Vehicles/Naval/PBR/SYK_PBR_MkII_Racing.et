@@ -12,7 +12,7 @@ Vehicle : "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et" {
   SlotManagerComponent "{55BCE45E438E4CFF}" {
    Slots {
     EntitySlotInfo nose {
-     Offset -0.004 2.6548 4.5351
+     Offset -0.004 2.64 4.4967
      Prefab "{954774A4B062F1FC}PrefabLibrary/DefaultLibrary/Props/Airport/RunwayLightPortable_01/RunwayLightPortable_01_red.et"
      DisablePhysicsInteraction 1
     }
