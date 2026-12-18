@@ -1,8 +1,10 @@
 FrameWidgetClass {
  Name "rootFrame"
+ "Ignore Cursor" 1
  {
   TextWidgetClass "{62080BF138A8EE60}" {
    Name "SiteCaptureText"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF138A8EE54}" {
     Anchor 0.5 0 0.5 0
     PositionX -100
@@ -22,6 +24,7 @@ FrameWidgetClass {
   }
   ProgressBarWidgetClass "{62080BF22B256F5E}" {
    Name "SiteCaptureBar"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF22B256FB1}" {
     Anchor 0.5 0 0.5 0
     PositionX -100
@@ -39,6 +42,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{62080BF271278881}" {
    Name "ASite"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -104
@@ -56,6 +60,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{62080BF27F152548}" {
    Name "BSite"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -60.75
@@ -73,6 +78,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{62080BF296F8D660}" {
    Name "CSite"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -17.5
@@ -90,6 +96,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{62080BF24050D52F}" {
    Name "DSite"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX 26.25
@@ -107,6 +114,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{62080BF258B83533}" {
    Name "ESite"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX 70
@@ -124,6 +132,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6208177AB4C29DFE}" {
    Name "ASiteLock"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -104
@@ -141,6 +150,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6208177A9D86FF5A}" {
    Name "BSiteLock"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -60.75
@@ -158,6 +168,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6208177A938D4128}" {
    Name "CSiteLock"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -17.5
@@ -175,6 +186,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6208177A6620885C}" {
    Name "DSiteLock"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX 26.25
@@ -192,6 +204,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6208177A7DAB392D}" {
    Name "ESiteLock"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX 70
@@ -209,6 +222,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6211070EFD91E08E}" {
    Name "ASiteInZone"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -100.75
@@ -226,6 +240,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6211070C9744D98F}" {
    Name "BSiteInZone"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -57.5
@@ -243,6 +258,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6211070C2E35882A}" {
    Name "CSiteInZone"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX -14.25
@@ -260,6 +276,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6211070BEDD612C2}" {
    Name "DSiteInZone"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX 29.5
@@ -277,6 +294,7 @@ FrameWidgetClass {
   }
   ImageWidgetClass "{6211070BA0A2A9C4}" {
    Name "ESiteInZone"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{62080BF33FE8089B}" {
     Anchor 0.5 0 0.5 0
     PositionX 73.25
