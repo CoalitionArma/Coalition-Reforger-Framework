@@ -159,6 +159,8 @@ class CRF_EvacuationGamemodeComponent : SCR_BaseGameModeComponent
 	protected ref array<float> m_aUnloadProgress = {};	//!< matches m_aLoadedTrucks
 	protected ref array<IEntity> m_aQueryResults = {};
 	protected string m_sLastReplicated;
+	protected int m_iLoggedState = -1;		//!< last state written to the server log
+	protected string m_sLastBayReport;		//!< last "why the vehicles in the bay aren't loading" line logged
 
 	protected static const int TICK_MS = 500;
 	protected static const float TICK_SECONDS = 0.5;
@@ -307,6 +309,11 @@ class CRF_EvacuationGamemodeComponent : SCR_BaseGameModeComponent
 		m_iState = CRF_EEvacuationState.IDLE;
 		Replication.BumpMe();
 
+		int cargoPrefabs;
+		if (m_aCargoPrefabs)
+			cargoPrefabs = m_aCargoPrefabs.Count();
+		Print(string.Format("%1 Round live: %2 of %3 loads to win, %4 evacuating, %5 attacking, %6 cargo prefab(s) (0 = any vehicle).", LOG, m_iLoadsToWin, m_iTotalLoads, m_sEvacuatingFaction, m_sAttackingFaction, cargoPrefabs), LogLevel.NORMAL);
+
 		CRF_RadioTransmissionEvents.PopupToFaction(m_sEvacuatingFaction, "EVACUATE THE SUPPLIES", string.Format("Load trucks at the site and get %1 loads to the extraction point. Keep the enemy out of the site.", m_iLoadsToWin), 10);
 		CRF_RadioTransmissionEvents.PopupToFaction(m_sAttackingFaction, "STOP THE EVACUATION", "Take the site, or destroy their loaded trucks before they reach the extraction point.", 10);
 
@@ -349,6 +356,7 @@ class CRF_EvacuationGamemodeComponent : SCR_BaseGameModeComponent
 		UpdateLoading(loadingBlocked);
 
 		UpdateState(attackersInSite, evacuatorsInSite, loadingBlocked);
+		LogStateChange(attackersInSite, evacuatorsInSite);
 		CheckOutcome();
 		if (m_bEndRequested)
 			return;
@@ -501,11 +509,17 @@ class CRF_EvacuationGamemodeComponent : SCR_BaseGameModeComponent
 
 		Vehicle nearest;
 		float nearestDistance = float.MAX;
+		string bayReport;
 		foreach (IEntity entity : m_aQueryResults)
 		{
 			Vehicle truck = Vehicle.Cast(entity);
 			if (!CanLoad(truck))
+			{
+				string reason = GetCantLoadReason(truck);
+				if (!reason.IsEmpty())
+					bayReport += string.Format(" [%1: %2]", GetPrefabLabel(truck), reason);
 				continue;
+			}
 
 			float distance = vector.DistanceXZ(truck.GetOrigin(), m_LoadingBay.GetOrigin());
 			if (distance < nearestDistance)
@@ -516,7 +530,64 @@ class CRF_EvacuationGamemodeComponent : SCR_BaseGameModeComponent
 		}
 
 		m_aQueryResults.Clear();
+
+		// Server log only, and only when it changes: which vehicles sit in the bay without loading, and why
+		if (nearest)
+			bayReport = "";
+		if (bayReport != m_sLastBayReport)
+		{
+			m_sLastBayReport = bayReport;
+			if (!bayReport.IsEmpty())
+				Print(LOG + " In the loading bay but not loading:" + bayReport, LogLevel.NORMAL);
+		}
+
 		return nearest;
+	}
+
+	//! Server log: why a vehicle in the bay doesn't load ("" if it isn't in the bay at all, or can load)
+	protected string GetCantLoadReason(Vehicle truck)
+	{
+		if (!truck)
+			return "";
+
+		if (vector.DistanceXZ(truck.GetOrigin(), m_LoadingBay.GetOrigin()) > m_fLoadingRadius)
+			return "";
+
+		if (IsDestroyed(truck))
+			return "destroyed";
+
+		if (m_aLoadedTrucks.Contains(truck))
+			return "already loaded";
+
+		if (!IsCargoTruck(truck))
+			return "not one of the cargo prefabs";
+
+		if (!IsSlow(truck))
+			return string.Format("moving faster than %1 m/s", m_fMaxWorkSpeed);
+
+		if (HasCrew(truck, m_sAttackingFaction))
+			return "attackers inside";
+
+		return "";
+	}
+
+	protected string GetPrefabLabel(notnull IEntity entity)
+	{
+		EntityPrefabData prefabData = entity.GetPrefabData();
+		if (!prefabData)
+			return entity.ClassName();
+
+		return prefabData.GetPrefabName();
+	}
+
+	//! Server log: every change of state, with who is in the site, so a round can be followed afterwards
+	protected void LogStateChange(int attackers, int evacuators)
+	{
+		if (m_iState == m_iLoggedState)
+			return;
+
+		m_iLoggedState = m_iState;
+		Print(string.Format("%1 %2: %3 attacker(s) and %4 evacuator(s) in the site; %5 at the site, %6 on the road, %7 out, %8 lost.", LOG, typename.EnumToString(CRF_EEvacuationState, m_iState), attackers, evacuators, m_iStock, m_iInTransit, m_iDelivered, m_iLost), LogLevel.NORMAL);
 	}
 
 	protected bool AddQueryResult(IEntity entity)
@@ -760,6 +831,7 @@ class CRF_EvacuationGamemodeComponent : SCR_BaseGameModeComponent
 		Replication.BumpMe();
 
 		CRF_RadioTransmissionEvents.PopupToFaction("", title, text, 10);
+		Print(string.Format("%1 Round decided: %2 - %3", LOG, title, text), LogLevel.NORMAL);
 
 		if (!m_bEndMissionOnVictory)
 			return;
