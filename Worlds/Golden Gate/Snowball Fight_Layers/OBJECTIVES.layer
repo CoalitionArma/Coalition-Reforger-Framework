@@ -1,21 +1,27 @@
 $grp BaseGameTriggerEntity {
  mcom_a_trigger {
   coords 4989.877 8.844 3578.699
+  angles 0 -14.639 0
  }
  mcom_b_trigger {
   coords 4982.847 31.562 3689.424
+  angles 0 -122.147 0
  }
  mcom_c_trigger {
   coords 4920.134 14.881 1201.067
+  angles 0 30.51 0
  }
  mcom_d_trigger {
   coords 4698.815 22.853 960.314
+  angles 0 71.738 0
  }
  mcom_e_trigger {
   coords 5306.958 6.846 1167.395
+  angles 0 59.814 0
  }
  mcom_f_trigger {
   coords 5541.531 9.881 1318.234
+  angles 0 2.615 0
  }
 }
 $grp GameEntity {

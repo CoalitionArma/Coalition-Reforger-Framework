@@ -103,7 +103,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
  m_aMissionDescriptors {
   COA_MissionDescriptor "{6B2346627F437033}" {
    m_sTitle "Mission: Situation"
-   m_sTextData "Santa has been imprisoned by the World Grinch Government for blowing up several dozen orphanages last christmas. They have setup numerous Anti Christmas Cheer transmitters arround, and only Santa can destroy them. The Elf Liberation Front is planning to break him out and destroy these transmitters to bring back Santas good name."\
+   m_sTextData "Santa has been imprisoned by the Soviet Grinch Commune for blowing up several dozen orphanages last christmas. They have setup numerous Anti-Capitalist Christmas Cheer transmitters arround, and only Santa can destroy them. The Elf Liberation Front is planning to break him out and destroy these transmitters to bring back Santas good name."\
    ""\
    "BLUFOR Composition: Mechanized."\
    "BLUFOR Assets: Speedboat PBRs, .50cal Guntrucks"\
@@ -121,9 +121,9 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   COA_MissionDescriptor "{6B2346627F431755}" {
    m_sTitle "BLUFOR Briefing"
    m_sTextData "MISSION"\
-   "Santa has been taken prisoner by the World Grinch Government after blowing up several dozen orphanages last christmas; this cannot stand. You will break him out of prison and push to destroy all the transmitters to restore his powers. You'll need Santa and his present bag to put bombs on each transmitter and only he can reach into his present bag."\
+   "Santa has been taken prisoner by the Soviet Grinch Commune after blowing up several dozen orphanages last christmas; this cannot stand. You will break him out of prison and push to destroy all the transmitters to restore his powers. You'll need Santa and his capitalist present bag to put bombs on each transmitter and only he can reach into his present bag."\
    ""\
-   "We have heard rumors that the president of the WGG is personally overseeing his visit, be warned that after breaking santa out of jail  reinforcements will begin fortifying thetransmitter sites (see administration) so speed it key."\
+   "We have heard rumors that the Supreme Leader of the SGC is personally overseeing his visit, be warned that after breaking santa out of jail  reinforcements will begin fortifying the transmitter sites. (see administration)"\
    ""\
    "INTENT"\
    "Hit the prison island and break santa out of jail then return to the base and break through the enemy lines to bring santa to each transmitter. Do so before enough enemy reinforcements arrive and cut you off."\
@@ -138,7 +138,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   COA_MissionDescriptor "{6B2346627F43146A}" {
    m_sTitle "OPFOR Briefing"
    m_sTextData "MISSION"\
-   "The Elf Liberation Front will attempt to break Santa out of prison, we cannot allow this. If we fail in that effort he must not make it to the transmitters under any circumstances."\
+   "The capitalist Elf Liberation Front will attempt to break Santa out of prison, we cannot allow this. If we fail in that effort he must not make it to the transmitters under any circumstances."\
    ""\
    "See it through to the end."\
    ""\
@@ -148,7 +148,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
    "EXECUTION"\
    "Hold the prison as best as possible but dont cheese it please, other wise its fair game past the prison. "\
    ""\
-   "Reinforcement waves (see administration) will come in from outside the map to help fortify and deal with their vehicle assets, hold out long enough for them to arrive."
+   "Reinforcement waves (see administration) will come in from outside the map to help fortify and deal with their vehicle assets, hold out long enough for them to arrive. All rifleman will become RATs after the first zone is captured"
    m_aFactionKeys {
     "OPFOR"
    }
@@ -171,7 +171,7 @@ COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition L
   }
   COA_MissionDescriptor "{6B2346627F4312F8}" {
    m_sTitle "Administration"
-   m_sTextData "After the prison falls, AI reinforcement waves will begin converging on the other MCOM Sites every 15 minutes. All Opfor Riflemen will also be converted to RATs"
+   m_sTextData "After the prison falls, AI reinforcement waves will begin converging on the other MCOM Sites every 15 minutes."
    m_aFactionKeys {
     "BLUFOR"
     "OPFOR"

@@ -52,6 +52,14 @@ GenericEntity : "{451BE00A37C69679}Prefabs/Structures/Military/Radar/ApproachRad
  coords 0 0 0
  {
   GenericEntity {
+   ID "5A02839A2EE5C455"
+   coords -1.356 1.001 1.007
+  }
+  GenericEntity {
+   ID "5A02839A2EE5C475"
+   coords -0.257 2.832 2.243
+  }
+  GenericEntity {
    ID "6B240697D1BE8D82"
    components {
     MeshObject "{6B2406963A4941B1}" {
@@ -61,6 +69,37 @@ GenericEntity : "{451BE00A37C69679}Prefabs/Structures/Military/Radar/ApproachRad
    coords -0.437 0.236 0.279
    angles 0 -89.836 0
    scale 28.612
+  }
+  $grp GenericEntity : "{0925012C3DDBF283}Prefabs/Props/Armaments/Christmas_Garland_1m.et" {
+   {
+    ID "6B24292AEBB75792"
+    components {
+     SCR_DestructionMultiPhaseComponent "{6684B114DDC8D314}" {
+      Enabled 0
+     }
+    }
+    coords -0.117 12.076 -0.012
+    angles 0 0 0
+    scale 13.628
+   }
+   {
+    ID "6B24292AEBB757FE"
+    components {
+     SCR_DestructionMultiPhaseComponent "{6684B114DDC8D314}" {
+      Enabled 0
+      EnableDamage 1
+     }
+    }
+    coords -0.117 24.422 -0.012
+    angles 0 0 0
+    scale 13.628
+   }
+  }
+  GenericEntity : "{0C78C2C7618ECE56}Prefabs/Props/Armaments/Christmas_CandySickle.et" {
+   ID "6B242928A1834D28"
+   coords -2.042 16.505 6.584
+   angles 0 -90 -45
+   scale 8
   }
   StaticModelEntity : "{7E2380494811A5FB}Prefabs/Structures/Infrastructure/Towers/TransmitterTower_01/TransmitterTower_01_medium.et" {
    ID "6B240695896C8093"
@@ -80,6 +119,12 @@ GenericEntity : "{451BE00A37C69679}Prefabs/Structures/Military/Radar/ApproachRad
      }
     }
    }
+  }
+  GenericEntity : "{AFCC2A1957439AA5}Prefabs/Props/Armaments/Christmas_CandyHammer.et" {
+   ID "6B242928A1834DC3"
+   coords -2.074 18.264 -5.654
+   angles 0 90 -57.74
+   scale 8
   }
  }
 }
