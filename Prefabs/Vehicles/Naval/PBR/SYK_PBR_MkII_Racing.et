@@ -1,0 +1,22 @@
+Vehicle : "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et" {
+ ID "AB930CABB22250D5"
+ components {
+  MeshObject "{51DAA09FEFBFC0E7}" {
+   Materials {
+    MaterialAssignClass "{6B253087FC9984DE}" {
+     SourceMaterial "Mat1"
+     AssignedMaterial "{BAD0864A033BFC80}Assets/Props/Military/AmmoBox/EquipmentBoxStack/Data/XMAS_SupplyStack_01_cover_FIA.emat"
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    EntitySlotInfo nose {
+     Offset -0.004 2.6548 4.5351
+     Prefab "{954774A4B062F1FC}PrefabLibrary/DefaultLibrary/Props/Airport/RunwayLightPortable_01/RunwayLightPortable_01_red.et"
+     DisablePhysicsInteraction 1
+    }
+   }
+  }
+ }
+}

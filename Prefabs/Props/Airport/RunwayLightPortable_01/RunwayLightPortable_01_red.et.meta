@@ -1,5 +1,5 @@
 MetaFileClass {
- Name "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+ Name "{0FE25F81E87E8131}Prefabs/Props/Airport/RunwayLightPortable_01/RunwayLightPortable_01_red.et"
  Configurations {
   EntityTemplateResourceClass PC {
   }

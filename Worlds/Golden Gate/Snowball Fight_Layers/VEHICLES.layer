@@ -1,39 +1,39 @@
 $grp COA_VehicleSpawner : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
  {
   coords 3870.56 0.444 1776.285
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3864.707 0.444 1778.47
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3855.664 0.444 1780.346
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3845.554 0.444 1783.636
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3835.578 0.444 1786.031
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3826.468 0.444 1788.26
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3813.595 0.444 1792.087
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3805.211 0.444 1793.522
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3796.298 0.444 1795.247
-  m_rVehicle "{0A6FCE21C13173BD}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII.et"
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
  }
  {
   coords 3880.438 0.91 1647.177

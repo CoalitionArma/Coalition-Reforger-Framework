@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{03E88CECEB74D814}Assets/Props/Airport/RunwayLightPortable_01/Data/RunwayLightPortable_01_light.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+  EMATResourceClass Xbox : PC {
+  }
+ }
+}
