@@ -481,4 +481,54 @@ class CRF_HoldAndRelieveGamemodeComponent : SCR_BaseGameModeComponent
 		if (m_iSeizeHeld > 0)
 			lines.Insert(string.Format("%1: being seized (%2/%3 s)", m_sZoneLabel, m_iSeizeHeld, m_iSeizeSeconds));
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Hold and Relieve");
+		settings.AddFloat("m_fZoneRadius", "Zone radius", m_fZoneRadius);
+		settings.AddInt("m_iLinkUpPlayers", "Link up players", m_iLinkUpPlayers);
+		settings.AddInt("m_iLinkUpMaxAttackers", "Link up max attackers", m_iLinkUpMaxAttackers);
+		settings.AddInt("m_iLinkUpSeconds", "Link up (seconds)", m_iLinkUpSeconds);
+		settings.AddInt("m_iSeizePlayers", "Seize players", m_iSeizePlayers);
+		settings.AddInt("m_iSeizeSeconds", "Seize (seconds)", m_iSeizeSeconds);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddInt("m_iHoldMinutes", "Hold time (minutes)", m_iHoldMinutes, COA_EMissionSettingLock.NEVER, "The running clock moves by the minutes you add or take away. Less than has already passed ends the round. 0 = no limit.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fZoneRadius": m_fZoneRadius = value; return true;
+			case "m_iLinkUpPlayers": m_iLinkUpPlayers = value; return true;
+			case "m_iLinkUpMaxAttackers": m_iLinkUpMaxAttackers = value; return true;
+			case "m_iLinkUpSeconds": m_iLinkUpSeconds = value; return true;
+			case "m_iSeizePlayers": m_iSeizePlayers = value; return true;
+			case "m_iSeizeSeconds": m_iSeizeSeconds = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_iHoldMinutes":
+			{
+				int oldMinutes = m_iHoldMinutes;
+				m_iHoldMinutes = value;
+
+				// The round's clock is already running
+				if (Replication.IsServer() && m_iPhase == CRF_EHoldAndRelievePhase.LIVE)
+				{
+					m_fDeadline = CRF_SpecialsHelper.MoveDeadline(m_fDeadline, oldMinutes, m_iHoldMinutes);
+					m_iSecondsLeft = CRF_SpecialsHelper.GetSecondsUntil(m_fDeadline);
+					Replication.BumpMe();
+					UpdateTaskText();
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

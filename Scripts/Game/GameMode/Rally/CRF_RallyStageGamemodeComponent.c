@@ -1681,4 +1681,47 @@ class CRF_RallyStageGamemodeComponent : CRF_RallyGamemodeComponent
 		int absMs = Math.AbsInt(ms);
 		return string.Format("%1%2.%3", sign, absMs / 1000, (absMs % 1000).ToString(3));
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Rally Stage");
+		settings.AddFloat("m_fJumpStartPenalty", "Jump start penalty", m_fJumpStartPenalty);
+		settings.AddBool("m_bHoldUntilCalledUp", "Hold until called up", m_bHoldUntilCalledUp);
+		settings.AddFloat("m_fCallUpSeconds", "Call up (seconds)", m_fCallUpSeconds);
+		settings.AddFloat("m_fMoveUpSeconds", "Move up (seconds)", m_fMoveUpSeconds);
+		settings.AddBool("m_bOpenGarageWhenSeated", "Open garage when seated", m_bOpenGarageWhenSeated);
+		settings.AddFloat("m_fFirstStartDelay", "First start delay", m_fFirstStartDelay, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fStartInterval", "Start interval", m_fStartInterval, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddInt("m_iLargeFieldPlayers", "Large field players", m_iLargeFieldPlayers, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fLargeFieldStartInterval", "Large field start interval", m_fLargeFieldStartInterval, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_bRandomStartOrder", "Random start order", m_bRandomStartOrder, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_bSeatCrewsInCars", "Seat crews in cars", m_bSeatCrewsInCars, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fCrewCarSearchRadius", "Crew car search radius", m_fCrewCarSearchRadius, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fJumpStartPenalty": m_fJumpStartPenalty = value; return true;
+			case "m_bHoldUntilCalledUp": m_bHoldUntilCalledUp = value != 0; return true;
+			case "m_fCallUpSeconds": m_fCallUpSeconds = value; return true;
+			case "m_fMoveUpSeconds": m_fMoveUpSeconds = value; return true;
+			case "m_bOpenGarageWhenSeated": m_bOpenGarageWhenSeated = value != 0; return true;
+			case "m_fFirstStartDelay": m_fFirstStartDelay = value; return true;
+			case "m_fStartInterval": m_fStartInterval = value; return true;
+			case "m_iLargeFieldPlayers": m_iLargeFieldPlayers = value; return true;
+			case "m_fLargeFieldStartInterval": m_fLargeFieldStartInterval = value; return true;
+			case "m_bRandomStartOrder": m_bRandomStartOrder = value != 0; return true;
+			case "m_bSeatCrewsInCars": m_bSeatCrewsInCars = value != 0; return true;
+			case "m_fCrewCarSearchRadius": m_fCrewCarSearchRadius = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

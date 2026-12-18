@@ -807,4 +807,39 @@ class CRF_PatrolGamemodeComponent : SCR_BaseGameModeComponent
 		if (m_Gamemode)
 			m_Gamemode.AdvanceGamemodeState(true);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Patrol");
+		settings.AddInt("m_iMinPlayersAtCheckpoint", "Minimum players at checkpoint", m_iMinPlayersAtCheckpoint);
+		settings.AddFloat("m_fReportWindowSeconds", "Report window (seconds)", m_fReportWindowSeconds);
+		settings.AddInt("m_iReportsRequired", "Reports required", m_iReportsRequired);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes);
+		settings.AddBool("m_bAmbushWinsIfPatrolWiped", "Ambush wins if patrol wiped", m_bAmbushWinsIfPatrolWiped);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddBool("m_bAmbushKnowsRoute", "Ambush knows route", m_bAmbushKnowsRoute, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_bAmbushSearchAreas", "Ambush search areas", m_bAmbushSearchAreas, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iMinPlayersAtCheckpoint": m_iMinPlayersAtCheckpoint = value; return true;
+			case "m_fReportWindowSeconds": m_fReportWindowSeconds = value; return true;
+			case "m_iReportsRequired": m_iReportsRequired = value; return true;
+			case "m_iTimeLimitMinutes": m_iTimeLimitMinutes = value; return true;
+			case "m_bAmbushWinsIfPatrolWiped": m_bAmbushWinsIfPatrolWiped = value != 0; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_bAmbushKnowsRoute": m_bAmbushKnowsRoute = value != 0; return true;
+			case "m_bAmbushSearchAreas": m_bAmbushSearchAreas = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

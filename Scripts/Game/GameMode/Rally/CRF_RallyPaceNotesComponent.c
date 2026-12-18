@@ -239,4 +239,27 @@ class CRF_RallyPaceNotesComponent : SCR_BaseGameModeComponent
 		if (broadcastManager)
 			broadcastManager.ShowLocalHint("[Pace notes] " + calls, m_fDisplaySeconds * 1000);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Rally Pace Notes");
+		settings.AddFloat("m_fTriggerRadius", "Trigger radius", m_fTriggerRadius);
+		settings.AddFloat("m_fDisplaySeconds", "Display (seconds)", m_fDisplaySeconds);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fTriggerRadius": m_fTriggerRadius = value; return true;
+			case "m_fDisplaySeconds": m_fDisplaySeconds = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

@@ -824,5 +824,29 @@ class CRF_TaskCreatorComponent : SCR_BaseGameModeComponent
 		return m_aTaskCompletedBySide[taskIndex];
 	}
 
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
 
+		settings.SetGroup("Tasks");
+		settings.AddEnum("m_eWinCondition", "Win condition", m_eWinCondition, CRF_ETaskWinCondition);
+		settings.AddInt("m_iTasksRequiredForWin", "Tasks required to win", m_iTasksRequiredForWin);
+		settings.AddBool("m_bNotifyOnSideWin", "Announce when a side wins", m_bNotifyOnSideWin);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		int number = value;
+		switch (name)
+		{
+			case "m_eWinCondition": m_eWinCondition = number; return true;
+			case "m_iTasksRequiredForWin": m_iTasksRequiredForWin = value; return true;
+			case "m_bNotifyOnSideWin": m_bNotifyOnSideWin = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

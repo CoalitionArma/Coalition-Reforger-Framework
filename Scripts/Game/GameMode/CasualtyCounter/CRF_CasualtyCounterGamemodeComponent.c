@@ -171,7 +171,7 @@ class CRF_CasualtyCounterGamemodeComponent : SCR_BaseGameModeComponent
 			return;
 		}
 
-		m_iLimit = (int)Math.Max(1, Math.Ceil(m_iStartingPlayers * m_fCasualtyLimitPercent / 100));
+		UpdateLimit();
 		m_iCasualties = 0;
 		m_iPhase = CRF_ECasualtyCounterPhase.COUNTING;
 		Replication.BumpMe();
@@ -182,6 +182,12 @@ class CRF_CasualtyCounterGamemodeComponent : SCR_BaseGameModeComponent
 
 		if (m_sWinner.IsEmpty())
 			Print(string.Format("%1 No side hostile to %2 has players: the limit has no winner to announce. Set the winning faction.", LOG, m_sMonitoredFaction), LogLevel.WARNING);
+	}
+
+	//! The limit in players: a share of those the side went live with
+	protected void UpdateLimit()
+	{
+		m_iLimit = (int)Math.Max(1, Math.Ceil(m_iStartingPlayers * m_fCasualtyLimitPercent / 100));
 	}
 
 	//! The configured winner, or the hostile side with the most players
@@ -375,5 +381,48 @@ class CRF_CasualtyCounterGamemodeComponent : SCR_BaseGameModeComponent
 			lines.Insert(string.Format("%1 casualty limit: %2%% of their players, set when the round goes live", MonitoredName(), Math.Round(m_fCasualtyLimitPercent)));
 		else if (m_iPhase == CRF_ECasualtyCounterPhase.COUNTING)
 			lines.Insert(string.Format("%1 casualties: %2 of %3 (%4 wins at %3)", MonitoredName(), m_iCasualties, m_iLimit, WinnerName()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Casualty Counter");
+		settings.AddBool("m_bShowCounter", "Show counter", m_bShowCounter);
+		settings.AddFloat("m_fAnnounceEveryPercent", "Announce every (%)", m_fAnnounceEveryPercent);
+		settings.AddFloat("m_fCasualtyLimitPercent", "Casualty limit (%)", m_fCasualtyLimitPercent, COA_EMissionSettingLock.NEVER, "Share of the players the side went live with. The limit is reached at once when it already has that many casualties.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_bShowCounter": m_bShowCounter = value != 0; return true;
+			case "m_fAnnounceEveryPercent": m_fAnnounceEveryPercent = value; return true;
+			case "m_fCasualtyLimitPercent":
+			{
+				m_fCasualtyLimitPercent = value;
+
+				if (Replication.IsServer() && m_iPhase == CRF_ECasualtyCounterPhase.COUNTING)
+				{
+					UpdateLimit();
+					Replication.BumpMe();
+
+					// The announced steps are shares of the limit
+					if (m_fAnnounceEveryPercent > 0)
+						m_iLastAnnouncedStep = (int)Math.Floor(m_iCasualties * 100.0 / (m_iLimit * m_fAnnounceEveryPercent));
+
+					if (m_iCasualties >= m_iLimit)
+						ReachLimit();
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
 	}
 }
