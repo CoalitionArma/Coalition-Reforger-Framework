@@ -193,6 +193,11 @@ class COA_AARMenu: ChimeraMenuBase
 
 		SetMapWheelBlocked(false);
 
+		// Close our map with the menu - left open, the map UI keeps running with its layout gone and
+		// builds markers on the workspace root, over every later menu (#1110)
+		if (m_MapEntity && m_MapEntity.IsOpen() && m_MapEntity.GetMapMenuRoot() == GetRootWidget())
+			m_MapEntity.CloseMap();
+
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		if (slottingManager)
 		{

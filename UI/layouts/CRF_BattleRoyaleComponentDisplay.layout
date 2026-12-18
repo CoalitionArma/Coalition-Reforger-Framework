@@ -1,9 +1,11 @@
 FrameWidgetClass {
  Name "rootFrame"
+ "Ignore Cursor" 1
  "Is Visible" 0
  {
   ImageWidgetClass "{612734D48040FA26}" {
    Name "Background"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D48040FA7F}" {
     Anchor 0.5 0 0.5 0
     PositionX -64
@@ -24,6 +26,7 @@ FrameWidgetClass {
   }
   TextWidgetClass "{612734D4E397B2B1}" {
    Name "Timer"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D4E397B329}" {
     Anchor 0.5 0 0.5 0
     PositionX -56
@@ -52,6 +55,7 @@ FrameWidgetClass {
   }
   TextWidgetClass "{612734D4E397B2B2}" {
    Name "StageText"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D4E397B330}" {
     Anchor 0.5 0 0.5 0
     PositionX -88
@@ -80,6 +84,7 @@ FrameWidgetClass {
   }
   TextWidgetClass "{612734D4E397B2B3}" {
    Name "PlayerCount"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D4E397B331}" {
     Anchor 0.5 0 0.5 0
     PositionX -72
@@ -105,6 +110,7 @@ FrameWidgetClass {
   }
   BlurWidgetClass "{686E6740E87E5EAA}" {
    Name "Blur"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{686E6740E87E5C4E}" {
     Anchor 0 0 1 1
     PositionX 0
@@ -122,6 +128,7 @@ FrameWidgetClass {
   }
   TextWidgetClass "{686E6770C9EF9DA7}" {
    Name "WinnerText"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D4E397B331}" {
     Anchor 0.5 0 0.5 0
     PositionX -300
