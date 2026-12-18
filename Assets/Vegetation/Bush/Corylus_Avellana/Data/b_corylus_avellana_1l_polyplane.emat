@@ -1,0 +1,37 @@
+MatPBRTreeCrown : "{43AE18CB72CB7084}Assets/Vegetation/_Data/crown_base.emat" {
+ SpecularIBL 0.433 0.456 0.346 1
+ Specular 1 1 1 1
+ SpecularMul 0.7
+ RoughnessScale 1.2
+ GlobalAOPower 0.8
+ BCRMap "{7B1BD74BF6EBFAE3}Assets/Vegetation/_Polyplanes/polyplane_corylus_avellana_BCR.edds"
+ OpacityMap "{716EAFA66DDC0283}Assets/Vegetation/_Polyplanes/polyplane_corylus_avellana_A.edds"
+ NormalPower 1.25
+ NTCMap "{E8753ACC3D9179E6}Assets/Vegetation/_Polyplanes/polyplane_corylus_avellana_NTC.edds"
+ WindSmoothness 1
+ WindObjectScale 1
+ GeometryAOHeight 4
+ GeometryAOWidth 1.412
+ GeometryAOWidthOrtho 4
+ GeometryAOOffset 0.7
+ GeometryAOIntensity 1
+ EllipsoidAOCenter 0 0.7 0
+ EllipsoidAOHeight 2
+ EllipsoidAOWidth 0.494
+ EllipsoidAOWidthOrtho 2.112
+ EllipsoidAOIntensity 0.13
+ WorldColorizeMap "{933013A75A6BD5E7}Assets/Vegetation/Tree/Data/vege_color_noise_02_COLOR.edds"
+ WorldColorizeMapSize 128
+ ColorizeHeightOffset -20
+ ColorizeDir 1
+ ColorizeMaskLerp 0.1
+ ColorizeMapBrightness 0.5
+ ColorizeMapLerp 1
+ ColorizeMapLerpAtCamera 0
+ FadeFaces 0.6
+ ThicknessScale 0.7
+ SSSIndirectionIntensity 0.9
+ SSSColor 0.392 0.392 0.392 1
+ SSSColorMultiply 1
+ GlobalLayerMode Manual
+}

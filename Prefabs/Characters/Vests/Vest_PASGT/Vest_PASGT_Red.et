@@ -1,0 +1,13 @@
+GameEntity : "{CCE569C5F2D46E3D}Prefabs/Characters/Vests/Vest_PASGT/Vest_PASGT_base.et" {
+ ID "50D8C49B3558F152"
+ components {
+  MeshObject "{5312D798A817A294}" {
+   Materials {
+    MaterialAssignClass "{6B22ED3C6ECBF9AB}" {
+     SourceMaterial "Vest_PASGT_item"
+     AssignedMaterial "{E78EFAB1BCF53040}Assets/Characters/Vests/Vest_Lifchik/Data/Vest_Lifchik_red.emat"
+    }
+   }
+  }
+ }
+}

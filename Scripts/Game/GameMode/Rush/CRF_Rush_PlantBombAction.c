@@ -171,6 +171,12 @@ class CRF_RushPlantBombAction : ScriptedUserAction
 			return false;
 		}
 		
+		// SANTA
+		if (COA_RoleHelper.ResourceToRole(user.GetPrefabData().GetPrefabName()) != COA_EGearRole.VIP)
+		{
+			return false;
+		}
+		
 		return true;
 	}	
 	

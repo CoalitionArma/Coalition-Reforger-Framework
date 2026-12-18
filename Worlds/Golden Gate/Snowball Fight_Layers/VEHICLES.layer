@@ -1,0 +1,143 @@
+$grp COA_VehicleSpawner : "{EBAE2FB05F6A0E06}PrefabsMissionMaking/SpawnPoints/VehicleSpawner/BLUFOR_VehicleSpawner.et" {
+ {
+  coords 3870.56 0.444 1776.285
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3864.707 0.444 1778.47
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3855.664 0.444 1780.346
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3845.554 0.444 1783.636
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3835.578 0.444 1786.031
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3826.468 0.444 1788.26
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3813.595 0.444 1792.087
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3805.211 0.444 1793.522
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3796.298 0.444 1795.247
+  m_rVehicle "{519FD1F3A6644ED1}Prefabs/Vehicles/Naval/PBR/SYK_PBR_MkII_Racing.et"
+ }
+ {
+  coords 3880.438 0.91 1647.177
+  angles 0 -143.64 0
+  m_rVehicle "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+ }
+ {
+  coords 3875.722 0.91 1650.648
+  angles 0 -143.64 0
+  m_rVehicle "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+ }
+ {
+  coords 3870.114 0.91 1654.776
+  angles 0 -143.64 0
+  m_rVehicle "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+ }
+ {
+  coords 3875.572 0.91 1661.023
+  angles 0 -143.64 0
+  m_rVehicle "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+ }
+ {
+  coords 3880.115 0.91 1657.679
+  angles 0 -143.64 0
+  m_rVehicle "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+ }
+ {
+  coords 3885.873 0.91 1653.44
+  angles 0 -143.64 0
+  m_rVehicle "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+ }
+ {
+  coords 3895.597 0.91 1646.281
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3892.701 0.91 1642.348
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3889.446 0.91 1637.926
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3894.687 0.91 1634.068
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3898.001 0.91 1638.569
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3901.455 0.91 1643.261
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3906.004 0.91 1639.912
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3902.352 0.91 1634.952
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3899.234 0.91 1630.716
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3904.116 0.91 1627.122
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3907.179 0.91 1631.282
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3910.255 0.91 1635.461
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3914.261 0.91 1640.902
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3907.815 0.91 1645.647
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+ {
+  coords 3900.916 0.91 1650.726
+  angles 0 -143.64 0
+  m_rVehicle "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+ }
+}

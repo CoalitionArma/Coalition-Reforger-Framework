@@ -1,0 +1,26 @@
+MatPBRTreeCrown : "{D9288955BCA7DA4D}Assets/Vegetation/Bush/Corylus_Avellana/Data/b_corylus_avellana_2_polyplane.emat" {
+ SpecularIBL 0.5 0.438 0.25 1
+ Specular 1 1 1 1
+ SpecularMul 1
+ BCRMap "{5F268E3D5FB397D1}Assets/Vegetation/_Polyplanes/polyplane_corylus_avellana_aut_BCR.edds"
+ OpacityMap "{0E5FA805E3D7DDBA}Assets/Vegetation/_Polyplanes/polyplane_corylus_avellana_aut_A.edds"
+ NTCMap "{CC4863BA94C914D4}Assets/Vegetation/_Polyplanes/polyplane_corylus_avellana_aut_NTC.edds"
+ EllipsoidAOIntensity 0.15
+ EnableColorization Full
+ AllowStartColor 1
+ ColorizarionStartColor 0.074 0.08 0.021 1
+ WorldColorizeMap "{0629BDA8D735D860}Assets/Vegetation/_Colorization/vege_color_noise_aut_02_COLOR.edds"
+ ColorizeUsePointSampling 1
+ ColorizeHeightOffset -6
+ ColorizeDir 0.5
+ ColorizeMaskLerp 2
+ ColorizeMapMaskFromTransmittance 0
+ ColorizeMapBlendMask "{CDB8D3CB42CF46DB}Assets/Vegetation/_Polyplanes/polyplane_corylus_avellana_aut_MASK.edds"
+ ColorizeMapBrightness 0.2
+ ColorizeMapLerpAtCamera 1
+ ColorizeBlendToElipticalGrad 0.5
+ ColorizeElipticalBias 0.65
+ ColorizeElipticalPower 3
+ FadeFaces 0.3
+ GlobalLayerMode Manual
+}

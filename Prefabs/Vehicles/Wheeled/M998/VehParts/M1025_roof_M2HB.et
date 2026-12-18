@@ -1,0 +1,17 @@
+GenericEntity : "{343EC0126CCD0F58}Prefabs/Vehicles/Wheeled/M998/VehParts/M1025_roof.et" {
+ ID "4B42E71698F5739C"
+ components {
+  MeshObject "{4B42E716914465B9}" {
+   Materials {
+    MaterialAssignClass "{6B22ED0677344F59}" {
+     SourceMaterial "Base"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+    MaterialAssignClass "{6B22ED0677344F4C}" {
+     SourceMaterial "HMMWV_Body_Roof_Int_38AD25796F1BEB94"
+     AssignedMaterial "{30742ECAABE7BC39}Assets/Props/Construction/SnowPile_01/Data/SnowPile_01.emat"
+    }
+   }
+  }
+ }
+}
