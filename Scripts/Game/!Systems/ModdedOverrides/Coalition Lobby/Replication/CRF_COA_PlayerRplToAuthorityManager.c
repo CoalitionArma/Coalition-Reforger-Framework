@@ -274,6 +274,21 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 		CRF_AARManager.GetInstance().SendAARDataToPlayer(GetCallerPlayerId());
 	}
 
+	void RequestLeaderRespawnWave(int side)
+	{
+		Rpc(RpcAsk_RequestLeaderRespawnWave, side);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_RequestLeaderRespawnWave(int side)
+	{
+		LogTelemetry("RpcAsk_RequestLeaderRespawnWave", COA_BandwidthTelemetryManager.EstimateSize_Int());
+
+		CRF_LeaderRespawnWaveComponent leaderWaves = CRF_LeaderRespawnWaveComponent.GetInstance();
+		if (leaderWaves && side >= 0)
+			leaderWaves.RequestWave(GetCallerPlayerId(), side);
+	}
+
 	//------------------------------------------------------------------------------------------------
 	//! Admin only (checked on the server). See CRF_SlotBalancer.
 	//! \param reset reopen what the balancer locked instead of balancing

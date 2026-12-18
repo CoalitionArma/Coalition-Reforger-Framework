@@ -2010,6 +2010,8 @@ class CRF_RushGamemodeManager: SCR_BaseGameModeComponent
 		// Update 3D markers for new zone
 		GetGame().GetCallqueue().CallLater(Update3DMarkerColors, 600, false);
 		
+		CRF_GamemodeEvents.Fire(CRF_GamemodeEvents.ZONE_CLEARED);
+
 		// Respawn players for zone advance
 		RespawnPlayersForZoneAdvance();
 	}
@@ -2025,8 +2027,8 @@ class CRF_RushGamemodeManager: SCR_BaseGameModeComponent
 			return;
 
 		// Trigger respawn waves for both attacking and defending sides
-		respawnManager.RespawnSide(m_AttackingSide);
-		respawnManager.RespawnSide(m_DefendingSide);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_AttackingSide, CRF_ELeaderRespawnWaveEvent.ZONE_CLEARED);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_DefendingSide, CRF_ELeaderRespawnWaveEvent.ZONE_CLEARED);
 		
 	}
 	

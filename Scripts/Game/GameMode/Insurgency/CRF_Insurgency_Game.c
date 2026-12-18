@@ -462,8 +462,8 @@ class CRF_InsurgencyGamemodeManager: SCR_BaseGameModeComponent
 		if (!respawnMgr)
 			return;
 
-		respawnMgr.RespawnSide(m_AttackingSide);
-		respawnMgr.RespawnSide(m_DefendingSide);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_AttackingSide);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_DefendingSide);
 	}
     
     //------------------------------------------------------------------------------------------------
