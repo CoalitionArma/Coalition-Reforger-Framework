@@ -1,0 +1,48 @@
+GenericEntity : "{492CA9A2919ECA45}Prefabs/Weapons/Warheads/Warhead_Mine_HE.et" {
+ ID "9D9BE68EA2672F76"
+ components {
+  SoundComponent "{D092A75ECEFAE456}" {
+   Filenames {
+    "{010EF953A358A4AF}Sounds/Weapons/Explosives/Mine_M14/Weapons_Explosives_M14.acp" "{5CCF09BCB560E354}Sounds/_SharedData/Signals/Weapons/Flares/RSP30/Weapons_Flares_ProjectileTravelling_RSP30_fluff.acp"
+   }
+  }
+  BaseTriggerComponent "{55129E81CBAA1390}" {
+   PROJECTILE_EFFECTS {
+    ExplosionDamageContainer "{5A12D2D8ABE24913}" : "{04BC445FB74FDAA9}Prefabs/Weapons/Core/Damage/ExplosionContainer_Base.conf" {
+     ExplosionEffects {
+      BaseExplosionDamage "{5D8D1EB3EF9D02C6}" {
+       DamageValue 1
+       DamageDistance 5.2
+       DamageEffect {
+        SCR_CriticalExplosionDamageEffect "{611492CC3EF790B4}" {
+        }
+       }
+      }
+      BaseExplosionDamage "{61DAF5E24D9CA168}" {
+       DamageValue 1
+      }
+      BaseExplosionDamage "{5D8D1EB3EBB36077}" {
+       DamageValue 1
+      }
+     }
+     ChargeWeight 30
+    }
+    SpawnDecalEffect "{5E24CB0404FD81A6}" {
+     Scale 1
+    }
+    SpawnParticleEffect "{6B1B180E9BB553F2}" {
+     UseFrameEvent 1
+     ParticleEffect "{818AF4ECD342182C}Particles/Weapon/Explosion_M14_AP_Mine.ptc"
+    }
+    SpawnPrefabEffect "{6B1B180B8D54E3E5}" {
+     EffectPrefab "{8431C8CB8D63AFCE}PrefabsEditable/EffectsModules/Flares/EffectModule_UGL_Flare_Red.et"
+    }
+   }
+   "Trigger Offset" 0 0.033 0
+  }
+  HitEffectComponent "{9D9BE68D6F65A10F}" {
+   Enabled 1
+   ParticleEffect ""
+  }
+ }
+}
