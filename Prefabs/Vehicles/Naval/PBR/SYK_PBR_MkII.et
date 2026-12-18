@@ -9,14 +9,14 @@ Vehicle : "{62F416029692CE40}Prefabs/Vehicles/Core/Wheeled_Base.et" {
     }
    }
   }
-  RigidBody "{51DAA09FECF52BBF}" {
-   CenterOfMass 0 1.55 -0.3
-  }
   SCR_VehicleBuoyancyComponent "{5ECC936F0C77E390}" {
-   ThurstForward 45
-   ThurstReverse 20
-   ThurstSteering 100
-   SpeedToSteering 10
+   ThurstForward 20
+  }
+  SYK_PBR_RiverFollowerComponent "{6E1A2C5CA1B2C341}" {
+   Enabled 0
+  }
+  SYK_PBR_TurboComponent "{29DEDE922A73DAC9}" {
+   Enabled 0
   }
  }
 }

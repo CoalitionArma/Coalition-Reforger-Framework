@@ -1,3 +1,80 @@
+$grp GenericEntity : "{A9EFCF248928B525}Prefabs/Props/Armaments/Christmas_CandyCane.et" {
+ {
+  coords 3733.169 -168.031 1717.068
+  angles 0 0 0
+  scale 100
+ }
+ {
+  coords 4394.876 -93.378 3051.098
+  angles 0 0 -10.686
+  scale 100
+ }
+ {
+  coords 5219.363 -163.419 3204.247
+  angles 0 0 12.223
+  scale 100
+ }
+ {
+  coords 5658.7 -148.206 3626.991
+  angles -18.76 -91.012 0
+  scale 100
+ }
+ {
+  coords 5109.498 -112.572 4101.966
+  angles 28.442 0 0
+  scale 100
+ }
+ {
+  coords 5066.642 -153.653 1409.141
+  angles 0 0 -23.805
+  scale 100
+ }
+ {
+  coords 4889.292 -100.591 807.427
+  angles 0 -69.643 -30.512
+  scale 100
+ }
+ {
+  coords 5223.461 -81.54 1114.925
+  angles -6.196 157.714 17.274
+  scale 100
+ }
+ {
+  coords 5638.82 -58.306 1617.832
+  angles -20.228 53.97 -25.425
+  scale 100
+ }
+ {
+  coords 5566.889 -163.382 1317.552
+  angles 11.783 -56.834 8.177
+  scale 100
+ }
+ {
+  coords 4596.429 -138.135 1194.108
+  angles 12.152 0 0
+  scale 100
+ }
+ {
+  coords 4783.435 -142.681 3660.638
+  angles -16.287 72.786 4.966
+  scale 100
+ }
+ {
+  coords 4556.741 -69.22 2414.825
+  angles -18.784 -47.442 -50.89
+  scale 100
+ }
+}
+GenericEntity : "{D506F49764BE1F21}Prefabs/Props/Christmas_Presents/Christmas_Present_02.et" {
+ coords 3748.796 -7.691 1684.192
+ angles 0 0 0
+ scale 100
+}
+GenericEntity : "{EA98ADC198992F4C}Prefabs/Props/Christmas_Presents/Christmas_Present_01.et" {
+ coords 3752.886 -7.805 1744.636
+ angles 0 -29.073 0
+ scale 100
+}
 SCR_DestructibleEntity : "{EF5D0E92775AAF15}Prefabs/Structures/Signs/SignLarge_02/SignLarge_Christmas_02_345x166_Sweater_01.et" {
  coords 3792.195 3.156 1746.059
  angles 0 80.515 0
