@@ -254,10 +254,25 @@ class CRF_ReplayKill
 	int d;
 	int x;
 	int z;
+	// Dec 2026, as recorded: the player who knocked the victim out before somebody else finished them
+	int di;
+	string dn;
+	int df;
+	string dw;
+	int dd;
+
+	// Not in the file: who finished the victim, once the kill has been handed to the player above
+	string m_sFinisherName;
+	int m_iFinisherFaction;
 
 	//------------------------------------------------------------------------------------------------
 	bool SerializationLoad(LoadContext context)
 	{
+		context.ReadDefault(di, 0);
+		context.ReadDefault(dn, "");
+		context.ReadDefault(df, 0);
+		context.ReadDefault(dw, "");
+		context.ReadDefault(dd, -1);
 		context.ReadDefault(ki, 0);
 		context.ReadDefault(ti, 0);
 		context.ReadDefault(kn, "");
@@ -268,6 +283,24 @@ class CRF_ReplayKill
 		context.ReadDefault(d, 0);
 		context.ReadDefault(x, 0);
 		context.ReadDefault(z, 0);
+
+		// Knocked out by one player and finished by another (or bled out): the kill is credited to the
+		// first, so they take the killer's place and the finisher moves aside
+		if (di != 0)
+		{
+			if (ki != 0 && ki != ti)
+			{
+				m_sFinisherName = kn;
+				m_iFinisherFaction = kf;
+			}
+
+			ki = di;
+			kn = dn;
+			kf = df;
+			w = dw;
+			d = dd;
+		}
+
 		return true;
 	}
 }

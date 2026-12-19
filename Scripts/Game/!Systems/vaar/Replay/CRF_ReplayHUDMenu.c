@@ -423,6 +423,10 @@ class CRF_ReplayHUDMenu : ChimeraMenuBase
 			if (kill.d > 0)
 				text += "  " + Colored(string.Format("%1 m", kill.d), MUTED_RGBA);
 
+			// The kill went to whoever knocked the victim out; this is who fired the last shot
+			if (!kill.m_sFinisherName.IsEmpty())
+				text += "  " + Colored("finished by", MUTED_RGBA) + " " + Colored(kill.m_sFinisherName, SideColor(kill.m_iFinisherFaction));
+
 			line.SetText(text);
 			killRow.SetVisible(true);
 		}

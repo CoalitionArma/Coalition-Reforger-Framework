@@ -40,6 +40,7 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 
 	protected ref array<ref CRF_VAAR_ShotEvent> m_aShotsBuffer = {};
 	protected ref array<ref CRF_VAAR_KillEvent> m_aKillsBuffer = {};
+	protected ref array<ref CRF_VAAR_DownEvent> m_aDownsBuffer = {};
 
 	// Last roster entry written per ID, so names/roles/factions are only written when they change
 	protected ref map<int, string> m_mCharacterRoster = new map<int, string>();
@@ -69,6 +70,7 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 
 		SetEventMask(owner, EntityEvent.FRAME);
 		COA_GrenadeTracker.GetOnGrenadeThrown().Insert(OnGrenadeThrown);
+		COA_SpectatorDamageReportStore.GetOnPlayerDowned().Insert(OnPlayerDowned);
 
 		GetGame().GetCallqueue().CallLater(InitilizeAAR, 8000, false);
 	}
@@ -133,6 +135,7 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 		}
 
 		COA_GrenadeTracker.GetOnGrenadeThrown().Remove(OnGrenadeThrown);
+		COA_SpectatorDamageReportStore.GetOnPlayerDowned().Remove(OnPlayerDowned);
 	}
 
 	//! Frame being recorded (0.5 s each), or -1 when not recording - lets incident markers point into the playback
@@ -286,6 +289,12 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 			frame.k.Insert(killEvent);
 		}
 		m_aKillsBuffer.Clear();
+
+		foreach (CRF_VAAR_DownEvent downEvent : m_aDownsBuffer)
+		{
+			frame.d.Insert(downEvent);
+		}
+		m_aDownsBuffer.Clear();
 
 		foreach (CRF_VAAR_GrenadeThrowEvent grenadeThrow : m_aGrenadeThrowsBuffer)
 		{
@@ -1127,8 +1136,19 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 		if (!targetEntity)
 			return;
 
-		// Skip self-kills
-		if (killerEntity && killerEntity == targetEntity)
+		// Knocked out by a player and never woke up: the kill is that player's, whoever (or whatever)
+		// finished the victim. The Lobby keeps the hit that knocked them out (COA_SpectatorDamageReport.c).
+		int killerID = GetID(killerEntity);
+		COA_SpectatorDamageReportEntry downedBy;
+		SCR_DamageManagerComponent damageManager = SCR_DamageManagerComponent.GetDamageManager(targetEntity);
+		if (damageManager)
+			downedBy = damageManager.COA_GetDownedByEntry();
+
+		if (downedBy && downedBy.m_iAttackerPlayerId == killerID)
+			downedBy = null;
+
+		// Skip self-kills - unless somebody knocked them out first (bled out, finished themselves)
+		if (!downedBy && killerEntity && killerEntity == targetEntity)
 			return;
 
 		vector targetPos = GetMapPosition(targetEntity);
@@ -1136,11 +1156,98 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 		if (killerEntity)
 			distance = (int)Math.Round(vector.Distance(GetMapPosition(killerEntity), targetPos));
 
-		m_aKillsBuffer.Insert(new CRF_VAAR_KillEvent(
-			GetID(killerEntity), GetID(targetEntity),
+		CRF_VAAR_KillEvent killEvent = new CRF_VAAR_KillEvent(
+			killerID, GetID(targetEntity),
 			GetCharacterName(killerEntity), GetCharacterName(targetEntity),
 			GetFaction(killerEntity), GetFaction(targetEntity),
-			GetKillWeapon(killerEntity), distance, targetPos));
+			GetKillWeapon(killerEntity), distance, targetPos);
+
+		if (downedBy)
+		{
+			killEvent.di = downedBy.m_iAttackerPlayerId;
+			killEvent.dn = downedBy.m_sAttackerName;
+			killEvent.df = GetPlayerFaction(downedBy.m_iAttackerPlayerId);
+			killEvent.dw = GetDownWeapon(downedBy);
+			killEvent.dd = GetDownDistance(downedBy);
+		}
+
+		m_aKillsBuffer.Insert(killEvent);
+	}
+	//------------------------------------------------------------------------------------
+	//! COA_SpectatorDamageReportStore: a player was knocked unconscious
+	//! \param[in] downerPlayerId the player who did it, 0 when nobody gets the credit
+	protected void OnPlayerDowned(int victimPlayerId, int downerPlayerId)
+	{
+		if (!m_bRecording)
+			return;
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		IEntity victim = playerManager.GetPlayerControlledEntity(victimPlayerId);
+		if (!victim)
+			return;
+
+		string downerName;
+		string weapon;
+		int distance = -1;
+		if (downerPlayerId > 0)
+		{
+			downerName = playerManager.GetPlayerName(downerPlayerId);
+
+			COA_SpectatorDamageReportEntry downedBy;
+			SCR_DamageManagerComponent damageManager = SCR_DamageManagerComponent.GetDamageManager(victim);
+			if (damageManager)
+				downedBy = damageManager.COA_GetDownedByEntry();
+
+			if (downedBy)
+			{
+				weapon = GetDownWeapon(downedBy);
+				distance = GetDownDistance(downedBy);
+			}
+		}
+
+		m_aDownsBuffer.Insert(new CRF_VAAR_DownEvent(
+			downerPlayerId, victimPlayerId,
+			downerName, playerManager.GetPlayerName(victimPlayerId),
+			GetPlayerFaction(downerPlayerId), GetFaction(victim),
+			weapon, distance, GetMapPosition(victim)));
+	}
+	//------------------------------------------------------------------------------------
+	//! Faction code of a player: their character's, else their slot's (they may be dead by now)
+	protected int GetPlayerFaction(int playerId)
+	{
+		if (playerId <= 0)
+			return 0;
+
+		int faction = GetFaction(GetGame().GetPlayerManager().GetPlayerControlledEntity(playerId));
+		if (faction != 0)
+			return faction;
+
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager)
+			return 0;
+
+		Faction slotFaction = slottingManager.GetPlayerSlotFaction(playerId, true);
+		if (!slotFaction)
+			return 0;
+
+		return FactionKeyToCode(slotFaction.GetFactionKey());
+	}
+	//------------------------------------------------------------------------------------
+	//! What a knock-out hit was dealt with: the gun for gunshots, else the kind of damage
+	protected string GetDownWeapon(notnull COA_SpectatorDamageReportEntry downedBy)
+	{
+		if (!downedBy.m_sWeaponName.IsEmpty())
+			return downedBy.m_sWeaponName;
+
+		return downedBy.m_sDamageType;
+	}
+	//------------------------------------------------------------------------------------
+	protected int GetDownDistance(notnull COA_SpectatorDamageReportEntry downedBy)
+	{
+		if (downedBy.m_fRangeMeters < 0)
+			return -1;
+
+		return (int)Math.Round(downedBy.m_fRangeMeters);
 	}
 	//------------------------------------------------------------------------------------
 	//! COA_GrenadeTracker: a character threw a grenade - follow it on the playback until it's gone
