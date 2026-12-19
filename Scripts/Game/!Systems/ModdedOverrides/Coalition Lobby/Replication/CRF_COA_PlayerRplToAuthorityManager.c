@@ -891,9 +891,16 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 		// Collect slot info
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		
-		FactionKey faction = slottingManager.GetPlayerSlotFaction(playerID).GetFactionKey();
-		int slotID = slottingManager.GetPlayerSlotID(playerID);
-		string slotGroup = slottingManager.GetPlayerSlotGroup(playerID).GetCustomNameWithOriginal();
+		// Unslotted players (spectators, staff who never took a slot) have no faction or group
+		FactionKey faction = "No faction";
+		Faction slotFaction = slottingManager.GetPlayerSlotFaction(playerID);
+		if (slotFaction)
+			faction = slotFaction.GetFactionKey();
+
+		string slotGroup = "No group";
+		SCR_AIGroup slotAIGroup = slottingManager.GetPlayerSlotGroup(playerID);
+		if (slotAIGroup)
+			slotGroup = slotAIGroup.GetCustomNameWithOriginal();
 		
 		// Set title and body
 		string title = string.Format("[CRF General Bug] During %1 by %2", missionName, playerName);

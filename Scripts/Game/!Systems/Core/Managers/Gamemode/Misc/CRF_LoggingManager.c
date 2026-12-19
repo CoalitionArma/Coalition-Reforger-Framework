@@ -715,10 +715,22 @@ class CRF_LoggingManager: SCR_BaseGameModeComponent
 			return;
 		}
 		
-		// Skip self-kills
 		IEntity killerEntityCheck = instiContext.GetKillerEntity();
 		IEntity targetEntityCheck = instiContext.GetVictimEntity();
-		if (killerEntityCheck && targetEntityCheck && killerEntityCheck == targetEntityCheck)
+
+		// A victim who was knocked unconscious by another player and died without waking up was killed
+		// by that player, whoever (or whatever) finished them. The Lobby keeps the hit that knocked them
+		// out; the kill line then names that player, with the weapon and range of that hit.
+		COA_SpectatorDamageReportEntry downedBy;
+		if (targetEntityCheck)
+		{
+			SCR_DamageManagerComponent victimDamageManager = SCR_DamageManagerComponent.GetDamageManager(targetEntityCheck);
+			if (victimDamageManager)
+				downedBy = victimDamageManager.COA_GetDownedByEntry();
+		}
+
+		// Skip self-kills
+		if (!downedBy && killerEntityCheck && targetEntityCheck && killerEntityCheck == targetEntityCheck)
 			return;
 		
 		// Get victim entity and determine if it's a player
@@ -770,6 +782,28 @@ class CRF_LoggingManager: SCR_BaseGameModeComponent
 		else
 			sKillerName = "AI";
 		sKillerName = sKillerName + "(" + sKillerFaction + ")";
+
+		if (downedBy && downedBy.m_iAttackerPlayerId != killerId)
+		{
+			killerId = downedBy.m_iAttackerPlayerId;
+			sKillerGUID = SCR_PlayerIdentityUtils.GetPlayerIdentityId(killerId);
+
+			// The player may be dead or gone by now, so their slot says which side they are on
+			sKillerFaction = "UNKNOWN";
+			COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+			if (slottingManager)
+			{
+				Faction downerFaction = slottingManager.GetPlayerSlotFaction(killerId, true);
+				if (downerFaction)
+					sKillerFaction = downerFaction.GetFactionKey();
+			}
+
+			sKillerName = m_PlayerManager.GetPlayerName(killerId) + "(" + sKillerFaction + ")";
+		}
+		else
+		{
+			downedBy = null;
+		}
 		
 		// Weapon detection — prefer pre-tracked weapon, fall back to utility then inventory
 		string sWeaponName = "Unknown Weapon";
@@ -803,6 +837,18 @@ class CRF_LoggingManager: SCR_BaseGameModeComponent
 			}
 		}
 		
+		// The hit that knocked the victim out, not the one that finished them
+		if (downedBy)
+		{
+			damageType = downedBy.m_iDamageType;
+			if (!downedBy.m_sWeaponName.IsEmpty())
+				sWeaponName = downedBy.m_sWeaponName;
+			else if (damageType == EDamageType.KINETIC)
+				sWeaponName = "Unknown Weapon";
+			else
+				sWeaponName = downedBy.m_sDamageType;
+		}
+
 		// Damage type — convert int to human-readable label for the log field.
 		string sDamageType;
 		if (damageType == EDamageType.KINETIC)
@@ -845,15 +891,24 @@ class CRF_LoggingManager: SCR_BaseGameModeComponent
 		// which causes bogus 10 000 m+ distances when the projectile is at world origin on impact.
 		// Use the killer's controlled character when we have a valid player ID, falling back to
 		// killerEntity only for AI / vehicle kills.
-		if (!killerEntity)
-			return;
-		IEntity killerCharEntity = null;
-		if (killerId > 0)
-			killerCharEntity = m_PlayerManager.GetPlayerControlledEntity(killerId);
-		if (!killerCharEntity)
-			killerCharEntity = killerEntity; // AI or vehicle — killerEntity is already the agent
-		float fRange = vector.Distance(victimEntity.GetOrigin(), killerCharEntity.GetOrigin());
-		int iRangeMeters = fRange.ToString().ToInt(); // round to whole metres; avoids locale decimal-separator breaking CSV
+		int iRangeMeters;
+		if (downedBy)
+		{
+			// Range of the hit that knocked the victim out
+			iRangeMeters = Math.Round(Math.Max(0, downedBy.m_fRangeMeters));
+		}
+		else
+		{
+			if (!killerEntity)
+				return;
+			IEntity killerCharEntity = null;
+			if (killerId > 0)
+				killerCharEntity = m_PlayerManager.GetPlayerControlledEntity(killerId);
+			if (!killerCharEntity)
+				killerCharEntity = killerEntity; // AI or vehicle — killerEntity is already the agent
+			float fRange = vector.Distance(victimEntity.GetOrigin(), killerCharEntity.GetOrigin());
+			iRangeMeters = fRange.ToString().ToInt(); // round to whole metres; avoids locale decimal-separator breaking CSV
+		}
 		
 		// Time
 		int iTotalSeconds = m_World.GetWorldTime() / 1000;
