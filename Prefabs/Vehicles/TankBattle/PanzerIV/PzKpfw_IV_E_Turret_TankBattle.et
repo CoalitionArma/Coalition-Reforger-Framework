@@ -1,0 +1,11 @@
+Turret : "{3C5251A1EFD82881}Prefabs/Vehicles/Tracked/PanzerIV/VehParts/Turret/PzKpfw_IV_E_Turret.et" {
+ ID "E38C7D362818AE58"
+ components {
+  SCR_TurretControllerComponent "{51ACD09C61C183E4}" {
+   GetUpdateEventsWhenEmpty 1
+   CanBeOverridden 1
+   CanAimOnlyInADS 0
+   UniqueTurretName "tb_maingun"
+  }
+ }
+}

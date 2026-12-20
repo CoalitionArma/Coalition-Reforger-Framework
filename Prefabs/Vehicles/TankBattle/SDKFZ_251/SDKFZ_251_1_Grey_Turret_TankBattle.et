@@ -1,0 +1,11 @@
+Turret : "{1EB6C04BC1F05D3C}Prefabs/Vehicles/HalfTracked/SDKFZ_251/VehParts/Turrets/SDKFZ_251_weapon_mount_front_MG34.et" {
+ ID "51ACD0965653D003"
+ components {
+  SCR_TurretControllerComponent "{51ACD09C61C183E4}" {
+   GetUpdateEventsWhenEmpty 1
+   CanBeOverridden 1
+   CanAimOnlyInADS 0
+   UniqueTurretName "tb_maingun"
+  }
+ }
+}

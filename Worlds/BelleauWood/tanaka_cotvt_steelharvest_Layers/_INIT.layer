@@ -1,0 +1,423 @@
+SCR_AIWorld : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
+ coords 1312.372 173.418 9276.755
+}
+COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
+ components {
+  CRF_ObjectiveChainGamemodeComponent "{6B1220C7AEAF0007}" {
+   m_sAttackerFaction "BLUFOR"
+   m_sDefenderFaction "OPFOR"
+   m_iTimeLimitMinutes 75
+   m_bEndMissionOnVictory 0
+   m_aObjectives {
+    CRF_ObjectiveChainObjective "{6B1220C73FE40ED1}" {
+     m_sTitle "Clear the radio bunkers"
+     m_sDescription "Three covered bunkers linked by a trench sit on the rise south-east of Torcy. Their radios call fire onto the plain. Cross the open ground behind the Shermans and clear all three on foot: at least 4 of you dismounted inside the position, at most 1 German, for 45 seconds. Men in vehicles do not count."
+     m_sDefenderTitle "Hold the radio bunkers"
+     m_sDefenderDescription "The outpost on the rise watches the whole plain. Stop the Shermans before they bring the American infantry up to it. The bunkers fall when dismounted Americans hold them for 45 seconds with 1 or fewer of you inside."
+     m_sZoneEntityName "steel_obj_bunkers"
+     m_fRadius 40
+     m_fHoldSeconds 45
+     m_iMinAttackers 4
+     m_iMaxDefenders 1
+     m_bDismountedOnly 1
+     m_aRespawnMoves {
+      CRF_ObjectiveChainRespawnMove "{6B1220C725258F12}" {
+       m_sMarkerEntityName "steel_us_spawn_bunkers"
+       m_sFaction "BLUFOR"
+      }
+     }
+    }
+    CRF_ObjectiveChainObjective "{6B1220C764F62576}" {
+     m_sTitle "Take the Torcy trench works"
+     m_sDescription "The main German line is a grid of trenches in the cratered ground in front of Torcy-en-Valois. Get into the trenches and clear them on foot: at least 6 of you dismounted inside the works, at most 2 Germans, for 90 seconds. Men in vehicles do not count."
+     m_sDefenderTitle "Hold the Torcy trench works"
+     m_sDefenderDescription "The main line in front of the village. It falls when dismounted Americans hold it for 90 seconds with 2 or fewer of you inside."
+     m_sZoneEntityName "steel_obj_trench"
+     m_fRadius 100
+     m_fHoldSeconds 90
+     m_iMinAttackers 6
+     m_iMaxDefenders 2
+     m_bDismountedOnly 1
+     m_aRespawnMoves {
+      CRF_ObjectiveChainRespawnMove "{6B1220C7C44A8B52}" {
+       m_sMarkerEntityName "steel_us_spawn_trench"
+       m_sFaction "BLUFOR"
+      }
+     }
+    }
+    CRF_ObjectiveChainObjective "{6B1220C768C906D9}" {
+     m_sTitle "Clear Torcy-en-Valois"
+     m_sDescription "The ruined village behind the trenches, around the church. Clear the houses on foot: at least 6 of you dismounted in the village centre, at most 1 German, for 90 seconds. Men in vehicles do not count."
+     m_sDefenderTitle "Hold Torcy-en-Valois"
+     m_sDefenderDescription "The last position. It falls when dismounted Americans hold the village centre for 90 seconds with 1 or fewer of you inside."
+     m_sZoneEntityName "steel_obj_village"
+     m_fRadius 70
+     m_fHoldSeconds 90
+     m_iMinAttackers 6
+     m_iMaxDefenders 1
+     m_bDismountedOnly 1
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
+   m_bRandomStartingWeather 0
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
+     m_sWeatherPresetName "Clear"
+     m_iStartingHour 9
+     m_iStartingMinutes 0
+    }
+   }
+   m_bRandomWeatherChanges 0
+  }
+ }
+ coords 0 0 0
+ m_bRespawnEnabled 0
+ m_bWaveRespawn 0
+ m_bRallyPointsEnabled 0
+ m_iTimeToRespawn 60
+ m_iRespawnCutoffMinutes 0
+ m_eRespawnMode 0
+ m_iTimeLimitMinutes 95
+ m_bLockUnusedSlots 1
+ m_bUseSafestartTimeLimit 1
+ m_iSafestartTimeLimit 15
+ m_bUseCVON 1
+ m_aMissionDescriptors {
+  COA_MissionDescriptor "{6B1220C7A503377C}" {
+   m_sTitle "Mission: Situation"
+   m_sTextData "France, 1944. 0900, clear."\
+   ""\
+   "The Germans hold Torcy-en-Valois behind a trench line. South of the village lies a kilometre of open farmland that slopes down toward the German positions, with no cover on it. An outpost of three radio bunkers on a rise watches all of it."\
+   ""\
+   "A US rifle company with four Sherman tanks attacks north across the plain. Two Panzer IVs back the German garrison."\
+   ""\
+   "BLUFOR: US rifle company (-), 56 infantry, and four M4A3 Shermans (16 crew)."\
+   "OPFOR: German infantry in the bunkers, the trenches and the village (AI), and two Panzer IV crews (8 players)."
+   m_aFactionKeys {
+   }
+   m_bShowForAnyFaction 1
+  }
+  COA_MissionDescriptor "{6B1220C76616C65F}" {
+   m_sTitle "BLUFOR OPORD"
+   m_sTextData "1. SITUATION"\
+   "a. Enemy: a German company (AI) in three positions. An outpost of three covered radio bunkers on the rise 1 km N of you. The main trench line in the cratered ground in front of Torcy-en-Valois, 400 m NW of the bunkers. The ruined village behind it. MG34/MG42 and Panzerfaust throughout. Two Panzer IVs with player crews, location unknown."\
+   "b. Friendly: ABLE company (-) and the STEEL tank platoon."\
+   "- ABLE 6: CO, 1SG, RTO, MO"\
+   "- ABLE 1-4: rifle squads (11). 2x BAR team, rifle grenadier, bazooka, demolition man (satchels)"\
+   "- ABLE WPNS: 2x M1919 team, bazooka team (8)"\
+   "- STEEL 1-4: M4A3 Sherman (75 mm), crew of 4 each"\
+   "c. Terrain: from your start the ground runs downhill and open for 1 km, then climbs to the bunkers. No cover on the plain except the tanks. Beyond the bunkers the ground is cratered and cut by trenches."\
+   ""\
+   "2. MISSION"\
+   "ABLE and STEEL cross the plain, clear the radio bunkers, take the Torcy trench works and clear Torcy-en-Valois."\
+   ""\
+   "3. EXECUTION"\
+   "a. Intent: the Shermans carry the attack over the open ground and keep the Panzers off the infantry. The infantry takes every objective on foot."\
+   "b. Objectives, in order (the task list shows the open one and its progress):"\
+   "- 1. Radio bunkers: 4 dismounted inside (40 m), at most 1 German, 45 seconds."\
+   "- 2. Torcy trench works: 6 dismounted inside (100 m), at most 2 Germans, 90 seconds."\
+   "- 3. Torcy-en-Valois: 6 dismounted in the village centre (70 m), at most 1 German, 90 seconds."\
+   "c. Coordinating instructions:"\
+   "- Men in vehicles never count toward an objective. A tank on a bunker takes nothing."\
+   "- Progress drains while no dismounted American is inside. Contested, it holds."\
+   "- You win when Torcy is clear. You lose if 75 minutes run out or the company is wiped out."\
+   ""\
+   "4. SERVICE SUPPORT"\
+   "No timed respawns. When an objective falls, everyone dead on both sides comes back. Your respawn point moves up to the bunkers, then to the trench works. Shermans are not replaced."\
+   ""\
+   "5. COMMAND AND SIGNAL"\
+   "Radios: RTOs only (ABLE 6 and each rifle squad). STEEL: tank crews have none."
+   m_aFactionKeys {
+    "BLUFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1220C7FC834033}" {
+   m_sTitle "OPFOR OPORD"
+   m_sTextData "1. SITUATION"\
+   "a. Enemy: a US rifle company (56) with four M4A3 Shermans (75 mm). They form up 1 km S of the radio bunkers and have to cross the open plain to reach you. Every rifle squad carries a bazooka."\
+   "b. Friendly: the Torcy garrison (AI) holds the radio bunkers, the trench works in front of the village and the village itself. PANZER 1 and PANZER 2: Panzer IV H, crew of 4 each. You start in the laager in the valley NE of Torcy, out of sight of the plain."\
+   "c. Terrain: the plain slopes down toward you from the American start, then climbs to the bunkers. The Americans are in view for the whole crossing. The valley N and E of Torcy gives you covered routes to either flank."\
+   ""\
+   "2. MISSION"\
+   "Destroy the Shermans and stop the American infantry reaching the bunkers, the trenches and the village."\
+   ""\
+   "3. EXECUTION"\
+   "a. Intent: commander's discretion. Without their tanks the American infantry has to walk a kilometre under machine-gun fire."\
+   "b. The Americans take three positions in order: the radio bunkers, the trench works, Torcy-en-Valois. Each falls when dismounted Americans hold it for 45 to 90 seconds with almost none of you inside. A Panzer inside a position counts as defenders."\
+   "c. You win when 75 minutes run out or the Americans are wiped out. You lose when Torcy falls."\
+   ""\
+   "4. SERVICE SUPPORT"\
+   "No timed respawns. When a position falls, everyone dead on both sides comes back at the laager. Panzers are not replaced: a crew without a tank fights on foot."\
+   ""\
+   "5. COMMAND AND SIGNAL"\
+   "Radios: none. The two tanks talk by voice or by staying in sight of each other."
+   m_aFactionKeys {
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+  COA_MissionDescriptor "{6B1220C70A6C267B}" {
+   m_sTitle "Administration"
+   m_sTextData "Objective chain, 3 objectives, all on foot only. Clock 75 minutes from the round going live (safe start max. 15 minutes). The result is announced; admins end the mission."\
+   ""\
+   "No timed respawns. When an objective falls, every dead player of both sides respawns."\
+   ""\
+   "ZEUS, before the round goes live:"\
+   "- Four Finest Hour M4A3 (75 mm) Shermans at the US tank park marker."\
+   "- Two Finest Hour Panzer IV H at the Panzer laager marker."\
+   "- German infantry (Finest Hour Heer). Suggested: radio bunkers 1 squad and 1 MG team; trench works 2 squads and 2 MG teams; Torcy 2 squads. AI counts as defenders in a zone, so keep each garrison inside its position."\
+   ""\
+   "Mission by tanaKa-."
+   m_aFactionKeys {
+    "BLUFOR"
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+ }
+ m_iFactionOneRatio 9
+ m_iFactionTwoRatio 1
+ m_sFactionOneKey "BLU"
+ m_sFactionTwoKey "OPF"
+ m_BLUFORSlots {
+  COA_SlottingGroup "{6B1220C78BA41CF9}" {
+   m_sCallsign "ABLE 6"
+   m_FlagType SIGNAL
+   m_aSlots {
+    COMPANY_COMMANDER
+    FIRST_SERGEANT
+    RADIO_TELEPHONE_OPERATOR
+    MEDICAL_OFFICER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C7A968DFE1}" {
+   m_sCallsign "ABLE 1"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    RIFLEMAN_ANTITANK
+    RIFLEMAN_DEMO
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C71CB70234}" {
+   m_sCallsign "ABLE 2"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    RIFLEMAN_ANTITANK
+    RIFLEMAN_DEMO
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C75781A703}" {
+   m_sCallsign "ABLE 3"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    RIFLEMAN_ANTITANK
+    RIFLEMAN_DEMO
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C7335BF933}" {
+   m_sCallsign "ABLE 4"
+   m_FlagType INFANTRY
+   m_aSlots {
+    SQUAD_LEAD
+    RADIO_TELEPHONE_OPERATOR
+    MEDIC
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    ASSISTANT_AUTOMATIC_RIFLEMAN
+    GRENADIER
+    TEAM_LEAD
+    AUTOMATIC_RIFLEMAN
+    RIFLEMAN_ANTITANK
+    RIFLEMAN_DEMO
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C7AB941E88}" {
+   m_sCallsign "ABLE WPNS"
+   m_FlagType MACHINEGUN
+   m_aSlots {
+    SQUAD_LEAD
+    MEDIC
+    MEDIUM_MACHINEGUN
+    ASSISTANT_MEDIUM_MACHINEGUN
+    MEDIUM_MACHINEGUN
+    ASSISTANT_MEDIUM_MACHINEGUN
+    RIFLEMAN_ANTITANK
+    ASSISTANT_RIFLEMAN_ANTITANK
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C7A64D5886}" {
+   m_sCallsign "STEEL 1"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+    VEHICLE_GUNNER
+    VEHICLE_DRIVER
+    VEHICLE_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C73971A524}" {
+   m_sCallsign "STEEL 2"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+    VEHICLE_GUNNER
+    VEHICLE_DRIVER
+    VEHICLE_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C7DC58068D}" {
+   m_sCallsign "STEEL 3"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+    VEHICLE_GUNNER
+    VEHICLE_DRIVER
+    VEHICLE_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C714A1BDD4}" {
+   m_sCallsign "STEEL 4"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+    VEHICLE_GUNNER
+    VEHICLE_DRIVER
+    VEHICLE_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_OPFORSlots {
+  COA_SlottingGroup "{6B1220C789AB5C8C}" {
+   m_sCallsign "PANZER 1"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+    VEHICLE_GUNNER
+    VEHICLE_DRIVER
+    VEHICLE_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220C725CAE20A}" {
+   m_sCallsign "PANZER 2"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+    VEHICLE_GUNNER
+    VEHICLE_DRIVER
+    VEHICLE_LOADER
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_iBLUFORTickets 0
+ m_iOPFORTickets 0
+ m_iINDFORTickets 0
+ m_iCIVTickets 0
+ m_fMissionTimeScale 1
+ m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
+  m_rGearScript "{43E679F244EC7CB8}Configs/Gearscripts/Standard/40s/COA_GS_US_1944.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_OPFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B11EAAD}" {
+  m_rGearScript "{1F7DC7055017749E}Configs/Gearscripts/Standard/40s/COA_GS_Germany_1944.conf"
+  m_bEnableBFT 0
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_INDFORGearScriptSettings COA_GearScriptContainer "{64570ACB9AE1C9ED}" {
+  m_rGearScript "{9F4A0C3FCDF3F6DE}Configs/Gearscripts/Standard/COA_GS_FIA.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 1
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_CIVILIANGearScriptSettings COA_GearScriptContainer "{64570ACB9A9C5C52}" {
+  m_rGearScript "{6FFD426FE0C1079B}Configs/Gearscripts/Standard/COA_GS_CIV.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ {
+  SCR_FactionManager "6A283830C79B67D2" {
+   ID "632A77473B3CC3A8"
+   Factions {
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds {
+      "BLUFOR"
+      "OPFOR"
+      "INDFOR"
+     }
+    }
+    SCR_Faction "{628B22E9B4056C88}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628C2D2BFC8C6447}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628CDE9209CA3FF9}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+   }
+  }
+ }
+}

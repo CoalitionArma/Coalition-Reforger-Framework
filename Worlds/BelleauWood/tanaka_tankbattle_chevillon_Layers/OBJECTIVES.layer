@@ -1,0 +1,331 @@
+$grp GameEntity {
+ chevillon_blufor_tank_1 {
+  coords 700 152.18 10757.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_2 {
+  coords 700 151.06 10742.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_3 {
+  coords 700 153.1 10772.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_4 {
+  coords 700 150.28 10727.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_5 {
+  coords 700 153.9 10787.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_6 {
+  coords 700 149.79 10712.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_7 {
+  coords 700 154.7 10802.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_8 {
+  coords 700 149.25 10697.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_9 {
+  coords 718 151.39 10757.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_10 {
+  coords 718 150.43 10742.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_11 {
+  coords 718 152.49 10772.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_12 {
+  coords 718 149.82 10727.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_13 {
+  coords 718 153.64 10787.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_14 {
+  coords 718 149.59 10712.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_15 {
+  coords 718 154.86 10802.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_16 {
+  coords 718 149.19 10697.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_17 {
+  coords 736 151.14 10757.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_18 {
+  coords 736 150.35 10742.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_19 {
+  coords 736 152.31 10772.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_20 {
+  coords 736 149.89 10727.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_21 {
+  coords 736 153.64 10787.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_22 {
+  coords 736 149.65 10712.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_23 {
+  coords 736 155.07 10802.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_24 {
+  coords 736 149.22 10697.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_25 {
+  coords 754 151.8 10757.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_26 {
+  coords 754 150.95 10742.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_27 {
+  coords 754 152.93 10772.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_28 {
+  coords 754 150.32 10727.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_29 {
+  coords 754 154.11 10787.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_30 {
+  coords 754 149.88 10712.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_31 {
+  coords 754 155.18 10802.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_32 {
+  coords 754 149.31 10697.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_33 {
+  coords 772 152.73 10757.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_34 {
+  coords 772 151.46 10742.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_35 {
+  coords 772 153.54 10772.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_36 {
+  coords 772 150.39 10727.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_37 {
+  coords 772 154.21 10787.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_38 {
+  coords 772 149.58 10712.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_39 {
+  coords 772 155.14 10802.5
+  angles 0 90 0
+ }
+ chevillon_blufor_tank_40 {
+  coords 772 148.8 10697.5
+  angles 0 90 0
+ }
+ chevillon_opfor_tank_1 {
+  coords 2300 165.04 10742.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_2 {
+  coords 2300 166.69 10757.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_3 {
+  coords 2300 163.93 10727.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_4 {
+  coords 2300 168 10772.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_5 {
+  coords 2300 163.46 10712.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_6 {
+  coords 2300 168.96 10787.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_7 {
+  coords 2300 169.5 10802.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_8 {
+  coords 2286 165.67 10746.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_9 {
+  coords 2282 167.09 10760.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_10 {
+  coords 2282 168.24 10775.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_11 {
+  coords 2279 163.71 10712.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_12 {
+  coords 2282 169.1 10790.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_13 {
+  coords 2285 163.25 10697.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_14 {
+  coords 2267 165.66 10742.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_15 {
+  coords 2268 169.06 10791.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_16 {
+  coords 2264 163.15 10697.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_17 {
+  coords 2246 165.02 10742.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_18 {
+  coords 2246 164.18 10727.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_19 {
+  coords 2246 163.57 10712.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_20 {
+  coords 2250 167.93 10783.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_21 {
+  coords 2246 163.03 10697.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_22 {
+  coords 2242 168.6 10806.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_23 {
+  coords 2228 165.1 10742.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_24 {
+  coords 2228 165.8 10757.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_25 {
+  coords 2228 164.33 10727.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_26 {
+  coords 2228 166.51 10772.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_27 {
+  coords 2228 163.54 10712.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_28 {
+  coords 2228 167.12 10787.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_29 {
+  coords 2231 163.35 10697.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_30 {
+  coords 2210 166.04 10742.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_31 {
+  coords 2210 166.53 10757.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_32 {
+  coords 2206 167.37 10723.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_33 {
+  coords 2210 166.72 10772.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_34 {
+  coords 2213 165.97 10712.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_35 {
+  coords 2210 166.73 10787.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_36 {
+  coords 2210 166.14 10697.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_37 {
+  coords 2210 166.82 10802.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_38 {
+  coords 2192 168.68 10742.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_39 {
+  coords 2195 167.62 10757.5
+  angles 0 270 0
+ }
+ chevillon_opfor_tank_40 {
+  coords 2192 168.71 10727.5
+  angles 0 270 0
+ }
+ chevillon_point_a {
+  coords 1500 166.44 11230
+ }
+ chevillon_point_b {
+  coords 1500 153.66 10750
+ }
+ chevillon_point_c {
+  coords 1500 153.53 10260
+ }
+}

@@ -1,0 +1,22 @@
+Vehicle : "{F0AC4E34B827714E}Prefabs/Vehicles/Tracked/PanzerIII/Variants/3J/PzKpfw_III_J.et" {
+ ID "1E201C28FF5569BF"
+ components {
+  SCR_BaseCompartmentManagerComponent "{20FB66C5DCB8DF72}" {
+   CompartmentSlots {
+    PilotCompartmentSlot PilotCompartment {
+     ForcedFreeLook 0
+     MouseSteering 0
+     AutoConnectToTurret "tb_maingun"
+     AutoConnectContextIndices 0x1e 0
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    RegisteringComponentSlotInfo Turret {
+     Prefab "{7C2E5A91B3D0500F}Prefabs/Vehicles/TankBattle/PanzerIII/PzKpfw_III_J_Turret_TankBattle.et"
+    }
+   }
+  }
+ }
+}

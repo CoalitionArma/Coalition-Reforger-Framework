@@ -1,0 +1,33 @@
+$grp COA_ManualMarker : "{C3939B6C408F27CA}PrefabsMissionMaking/Markers/ObjectiveMarkers/BLUFOR_ObjectiveMarker.et" {
+ steel_marker_bunkers {
+  coords 5028 129.72 6362
+  m_sDescription "1 - Radio bunkers"
+  m_bShowForAnyFaction 1
+ }
+ steel_marker_trench {
+  coords 4770 122.09 6690
+  m_sDescription "2 - Torcy trench works"
+  m_bShowForAnyFaction 1
+ }
+ steel_marker_village {
+  coords 4745 114 6880
+  m_sDescription "3 - Torcy-en-Valois"
+  m_bShowForAnyFaction 1
+ }
+ steel_marker_tankpark {
+  coords 4920 132.93 5292
+  m_sDescription "US tank park (4 Shermans)"
+  m_aVisibleForFactions {
+   "BLUFOR"
+  }
+  m_bShowForAnyFaction 0
+ }
+}
+COA_ManualMarker steel_marker_laager : "{BA688A2E51546A69}PrefabsMissionMaking/Markers/ObjectiveMarkers/OPFOR_ObjectiveMarker.et" {
+ coords 4877 96.24 7016
+ m_sDescription "Panzer laager (2 Panzer IV)"
+ m_aVisibleForFactions {
+  "OPFOR"
+ }
+ m_bShowForAnyFaction 0
+}

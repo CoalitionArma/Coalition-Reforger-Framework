@@ -1,0 +1,22 @@
+Vehicle : "{94720419FD75AC88}Prefabs/Vehicles/Tracked/M4_Sherman/Variants/M4A1_75mm/M4A1_75.et" {
+ ID "FBF9E6DAD59695B3"
+ components {
+  SCR_BaseCompartmentManagerComponent "{20FB66C5DCB8DF72}" {
+   CompartmentSlots {
+    PilotCompartmentSlot PilotCompartment {
+     ForcedFreeLook 0
+     MouseSteering 0
+     AutoConnectToTurret "tb_maingun"
+     AutoConnectContextIndices 0x1e 0
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    RegisteringComponentSlotInfo Turret {
+     Prefab "{7C2E5A91B3D05001}Prefabs/Vehicles/TankBattle/Sherman/M4A1_75_Turret_TankBattle.et"
+    }
+   }
+  }
+ }
+}

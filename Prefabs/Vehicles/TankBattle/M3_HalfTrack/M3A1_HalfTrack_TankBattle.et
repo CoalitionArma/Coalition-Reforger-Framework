@@ -1,0 +1,22 @@
+Vehicle : "{A24C3E45018F32ED}Prefabs/Vehicles/HalfTracked/M3_HalfTrack/Variants/M3A1_HalfTrack/M3A1_HalfTrack.et" {
+ ID "BBCBA43A9778AE21"
+ components {
+  SCR_BaseCompartmentManagerComponent "{20FB66C5DCB8DF72}" {
+   CompartmentSlots {
+    PilotCompartmentSlot PilotCompartment {
+     ForcedFreeLook 0
+     MouseSteering 0
+     AutoConnectToTurret "tb_maingun"
+     AutoConnectContextIndices 0x1e 0
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    RegisteringComponentSlotInfo Mount {
+     Prefab "{7C2E5A91B3D05021}Prefabs/Vehicles/TankBattle/M3_HalfTrack/M3A1_HalfTrack_Turret_TankBattle.et"
+    }
+   }
+  }
+ }
+}

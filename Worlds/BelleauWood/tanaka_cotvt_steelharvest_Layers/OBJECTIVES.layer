@@ -1,0 +1,19 @@
+$grp GameEntity {
+ steel_obj_bunkers {
+  coords 5028 129.72 6362
+ }
+ steel_obj_trench {
+  coords 4770 122.09 6690
+ }
+ steel_obj_village {
+  coords 4745 114 6880
+ }
+ steel_us_spawn_bunkers {
+  coords 5032 126 6275
+  angles 0 320 0
+ }
+ steel_us_spawn_trench {
+  coords 4792 124.17 6598
+  angles 0 350 0
+ }
+}
