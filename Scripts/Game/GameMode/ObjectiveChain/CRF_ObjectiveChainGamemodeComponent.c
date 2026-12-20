@@ -71,6 +71,9 @@ class CRF_ObjectiveChainObjective
 	[Attribute("1", UIWidgets.EditBox, "The zone is controlled while at most this many conscious defenders are in it", params: "0 100 1")]
 	int m_iMaxDefenders;
 
+	[Attribute("0", UIWidgets.CheckBox, "Only attackers on foot count: an attacker sitting in a vehicle doesn't help take the zone. Defenders count either way.")]
+	bool m_bDismountedOnly;
+
 	[Attribute(desc: "Names of breach point entities (CRF_BreachChargeAction) that belong to this objective")]
 	ref array<string> m_aBreachPointNames;
 
@@ -447,7 +450,7 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 			return;
 
 		int attackers, defenders;
-		CountInZone(m_aZoneCenters[m_iCurrent], objective.m_fRadius, attackers, defenders);
+		CountInZone(m_aZoneCenters[m_iCurrent], objective.m_fRadius, objective.m_bDismountedOnly, attackers, defenders);
 
 		// Controlled: progress. Contested: it holds. Nobody there to hold it: it drains.
 		if (attackers >= objective.m_iMinAttackers && defenders <= objective.m_iMaxDefenders)
@@ -605,7 +608,8 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 	}
 
 	//! Conscious characters of both sides in the zone, AI and players alike (captives are CIV to ACE)
-	protected void CountInZone(vector center, float radius, out int attackers, out int defenders)
+	//! dismountedOnly: attackers sitting in a vehicle are left out
+	protected void CountInZone(vector center, float radius, bool dismountedOnly, out int attackers, out int defenders)
 	{
 		attackers = 0;
 		defenders = 0;
@@ -627,9 +631,14 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 
 			string faction = character.GetFactionKey();
 			if (faction == m_sAttackerFaction)
-				attackers++;
+			{
+				if (!dismountedOnly || !character.IsInVehicle())
+					attackers++;
+			}
 			else if (faction == m_sDefenderFaction)
+			{
 				defenders++;
+			}
 		}
 
 		m_aQueryResults.Clear();

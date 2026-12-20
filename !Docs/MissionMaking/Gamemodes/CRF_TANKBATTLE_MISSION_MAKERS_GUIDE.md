@@ -62,6 +62,8 @@ CRF's older `T72A_BLUE.et` / `T72A_red.et` (WCS_T-72 parts) now load too, but th
 
 Example mission: **COA TANKBATTLE80 Pustoshka Fields** (Chernarus, 40 v 40, the same twelve vehicle types for both sides, tanks capped per side), `Worlds/Chernarus/tanaka_tankbattle_pustoshka.ent`. It's generated from `specs/pustoshka.toml` in CRF-MissionKit.
 
+WW2 example: **COA TANKBATTLE80 Chevillon Fields** (Belleau Wood, 40 v 40), `Worlds/BelleauWood/tanaka_tankbattle_chevillon.ent`. The sides differ here: BLUFOR picks from the Finest Hour Shermans and OPFOR from the Panzer III and IV, with the 76 mm Shermans and the long 75 mm Panzer IVs capped at 15 a side. Each side has a halftrack as its service vehicle. The Tank Battle prefabs are in `Prefabs/Vehicles/TankBattle/Sherman`, `PanzerIII`, `PanzerIV`, `M3_HalfTrack` and `SDKFZ_251`.
+
 ### Laying out a field
 
 Put the spawns at the two ends of the field and the points across the field between them, so every point is the same distance from both sides. Pustoshka Fields has the spawns 2 km apart and the points 760 m apart, in a field about 2.9 × 2.5 km. The field must be open and wide: tanks can't get through forest. Kolguyev has nothing wider than its airfield, about 300 m, so Steel Runway runs long instead: from the runway down the coastal plain, spawns 1.55 km apart.
