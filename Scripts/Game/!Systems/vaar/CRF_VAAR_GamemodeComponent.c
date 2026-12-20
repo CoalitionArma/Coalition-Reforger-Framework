@@ -486,7 +486,10 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 		m_bClosed = true;
 
 		Print("[CRF_VAAR] Recording Saved");
-		COA_RplBroadcastManager.GetInstance().BroadcastAdminChatMessage("[CRF_VAAR] Recording Saved");
+		// Gone by the time the round has ended on some missions: the recording is saved either way
+		COA_RplBroadcastManager broadcastManager = COA_RplBroadcastManager.GetInstance();
+		if (broadcastManager)
+			broadcastManager.BroadcastAdminChatMessage("[CRF_VAAR] Recording Saved");
 	}
 
 	// MAP MARKERS
