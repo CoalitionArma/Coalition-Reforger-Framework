@@ -1,0 +1,64 @@
+$grp COA_GroupSpawnPoint : "{29BC39B29CEBFDC6}PrefabsMissionMaking/SpawnPoints/SpawnPoints/Groups/BLUFOR_InitalGroupSpawn.et" {
+ {
+  coords 4920 131.27 5352
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "ABLE 6"
+ }
+ {
+  coords 4876 130.68 5372
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "ABLE 1"
+ }
+ {
+  coords 4900 129.99 5378
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "ABLE 2"
+ }
+ {
+  coords 4940 130.36 5378
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "ABLE 3"
+ }
+ {
+  coords 4964 130.27 5372
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "ABLE 4"
+ }
+ {
+  coords 4920 131.77 5318
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "ABLE WPNS"
+ }
+ {
+  coords 4858 133.46 5318
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "STEEL 1"
+ }
+ {
+  coords 4888 132.83 5300
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "STEEL 2"
+ }
+ {
+  coords 4952 132.36 5300
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "STEEL 3"
+ }
+ {
+  coords 4982 131.8 5318
+  angles 0 7 0
+  m_sCallsignOfGroupToSpawn "STEEL 4"
+ }
+}
+$grp COA_GroupSpawnPoint : "{8918864B69446F6E}PrefabsMissionMaking/SpawnPoints/SpawnPoints/Groups/OPFOR_InitalGroupSpawn.et" {
+ {
+  coords 4866 96.17 7006
+  angles 0 200 0
+  m_sCallsignOfGroupToSpawn "PANZER 1"
+ }
+ {
+  coords 4888 96.24 7002
+  angles 0 200 0
+  m_sCallsignOfGroupToSpawn "PANZER 2"
+ }
+}

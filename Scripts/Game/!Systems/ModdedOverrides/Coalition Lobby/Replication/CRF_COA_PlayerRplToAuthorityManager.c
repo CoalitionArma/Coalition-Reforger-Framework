@@ -600,25 +600,6 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	void RegisterPlayerForLottery(int playerId, string factionKey, string squadFilter)
-	{
-		Rpc(RpcAsk_RegisterPlayerForLottery, playerId, factionKey, squadFilter);
-	}
-
-	
-	//------------------------------------------------------------------------------------------------
-	void RunSlotLottery(int requestingPlayerId)
-	{
-		Rpc(RpcAsk_RunSlotLottery, requestingPlayerId);
-	}
-	
-	//------------------------------------------------------------------------------------------------
-	void ClearSlotLottery(int requestingPlayerId)
-	{
-		Rpc(RpcAsk_ClearSlotLottery, requestingPlayerId);
-	}
-
-	//------------------------------------------------------------------------------------------------
 	void RequestObjectiveTaskComplete(int taskIndex, int completingSide = 0)
 	{
 		Rpc(RpcAsk_RequestObjectiveTaskComplete, taskIndex, completingSide);
@@ -925,9 +906,16 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 		// Collect slot info
 		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
 		
-		FactionKey faction = slottingManager.GetPlayerSlotFaction(playerID).GetFactionKey();
-		int slotID = slottingManager.GetPlayerSlotID(playerID);
-		string slotGroup = slottingManager.GetPlayerSlotGroup(playerID).GetCustomNameWithOriginal();
+		// Unslotted players (spectators, staff who never took a slot) have no faction or group
+		FactionKey faction = "No faction";
+		Faction slotFaction = slottingManager.GetPlayerSlotFaction(playerID);
+		if (slotFaction)
+			faction = slotFaction.GetFactionKey();
+
+		string slotGroup = "No group";
+		SCR_AIGroup slotAIGroup = slottingManager.GetPlayerSlotGroup(playerID);
+		if (slotAIGroup)
+			slotGroup = slotAIGroup.GetCustomNameWithOriginal();
 		
 		// Set title and body
 		string title = string.Format("[CRF General Bug] During %1 by %2", missionName, playerName);
@@ -2266,40 +2254,6 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 		supplyComp.UpdateCurrentSupply();
 	}
 	
-	//------------------------------------------------------------------------------------------------
-	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RpcAsk_RegisterPlayerForLottery(int playerId, string factionKey, string squadFilter)
-	{
-		playerId = GetCallerPlayerId(); // act on the sender, never a client-supplied ID
-
-		CRF_SlotLottery slotLottery = CRF_SlotLottery.GetInstance();
-		if (slotLottery)
-			slotLottery.RegisterPlayerForLottery_Server(playerId, factionKey, squadFilter);
-	}
-
-	
-	//------------------------------------------------------------------------------------------------
-	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RpcAsk_RunSlotLottery(int requestingPlayerId)
-	{
-		requestingPlayerId = GetCallerPlayerId(); // the admin check downstream must see the real sender
-
-		CRF_SlotLottery slotLottery = CRF_SlotLottery.GetInstance();
-		if (slotLottery)
-			slotLottery.RunSlotLottery_Server(requestingPlayerId);
-	}
-	
-	//------------------------------------------------------------------------------------------------
-	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RpcAsk_ClearSlotLottery(int requestingPlayerId)
-	{
-		requestingPlayerId = GetCallerPlayerId(); // the admin check downstream must see the real sender
-
-		CRF_SlotLottery slotLottery = CRF_SlotLottery.GetInstance();
-		if (slotLottery)
-			slotLottery.ClearSlotLottery_Server(requestingPlayerId);
-	}
-
 	//------------------------------------------------------------------------------------------------
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RpcAsk_RequestObjectiveTaskComplete(int taskIndex, int completingSide)

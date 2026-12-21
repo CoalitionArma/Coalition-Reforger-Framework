@@ -1,8 +1,10 @@
 FrameWidgetClass {
  Name "rootFrame"
+ "Ignore Cursor" 1
  {
   ImageWidgetClass "{612734D48040FA26}" {
    Name "Background"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D48040FA7F}" {
     Anchor 0.5 0 0.5 0
     PositionX -60
@@ -20,6 +22,7 @@ FrameWidgetClass {
   }
   TextWidgetClass "{612734D4E397B2B1}" {
    Name "Timer"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D4E397B329}" {
     Anchor 0.5 0 0.5 0
     PositionX -65

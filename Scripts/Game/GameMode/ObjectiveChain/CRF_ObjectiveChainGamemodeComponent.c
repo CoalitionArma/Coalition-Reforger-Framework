@@ -71,6 +71,9 @@ class CRF_ObjectiveChainObjective
 	[Attribute("1", UIWidgets.EditBox, "The zone is controlled while at most this many conscious defenders are in it", params: "0 100 1")]
 	int m_iMaxDefenders;
 
+	[Attribute("0", UIWidgets.CheckBox, "Only attackers on foot count: an attacker sitting in a vehicle doesn't help take the zone. Defenders count either way.")]
+	bool m_bDismountedOnly;
+
 	[Attribute(desc: "Names of breach point entities (CRF_BreachChargeAction) that belong to this objective")]
 	ref array<string> m_aBreachPointNames;
 
@@ -447,7 +450,7 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 			return;
 
 		int attackers, defenders;
-		CountInZone(m_aZoneCenters[m_iCurrent], objective.m_fRadius, attackers, defenders);
+		CountInZone(m_aZoneCenters[m_iCurrent], objective.m_fRadius, objective.m_bDismountedOnly, attackers, defenders);
 
 		// Controlled: progress. Contested: it holds. Nobody there to hold it: it drains.
 		if (attackers >= objective.m_iMinAttackers && defenders <= objective.m_iMaxDefenders)
@@ -606,7 +609,8 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 	}
 
 	//! Conscious characters of both sides in the zone, AI and players alike (captives are CIV to ACE)
-	protected void CountInZone(vector center, float radius, out int attackers, out int defenders)
+	//! dismountedOnly: attackers sitting in a vehicle are left out
+	protected void CountInZone(vector center, float radius, bool dismountedOnly, out int attackers, out int defenders)
 	{
 		attackers = 0;
 		defenders = 0;
@@ -628,9 +632,14 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 
 			string faction = character.GetFactionKey();
 			if (faction == m_sAttackerFaction)
-				attackers++;
+			{
+				if (!dismountedOnly || !character.IsInVehicle())
+					attackers++;
+			}
 			else if (faction == m_sDefenderFaction)
+			{
 				defenders++;
+			}
 		}
 
 		m_aQueryResults.Clear();
@@ -1070,5 +1079,46 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 			int percent = Math.Round(m_fProgress01 * 100);
 			lines.Insert(string.Format("Control: %1%%", percent));
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Objective Chain");
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddBool("m_bAutoAssignTasks", "Auto assign tasks", m_bAutoAssignTasks);
+		settings.AddFloat("m_fBreachFuseSeconds", "Breach fuse (seconds)", m_fBreachFuseSeconds);
+		settings.AddFloat("m_fBreachReach", "Breach reach", m_fBreachReach);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes, COA_EMissionSettingLock.NEVER, "The running clock moves by the minutes you add or take away. Less than has already passed ends the round. 0 = no limit.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_bAutoAssignTasks": m_bAutoAssignTasks = value != 0; return true;
+			case "m_fBreachFuseSeconds": m_fBreachFuseSeconds = value; return true;
+			case "m_fBreachReach": m_fBreachReach = value; return true;
+			case "m_iTimeLimitMinutes":
+			{
+				int oldMinutes = m_iTimeLimitMinutes;
+				m_iTimeLimitMinutes = value;
+
+				// The round's clock is already running
+				if (Replication.IsServer() && m_bRoundLive)
+				{
+					m_fDeadline = CRF_SpecialsHelper.MoveDeadline(m_fDeadline, oldMinutes, m_iTimeLimitMinutes);
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
 	}
 }

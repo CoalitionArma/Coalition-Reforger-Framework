@@ -2440,4 +2440,35 @@ class CRF_CacheHuntGamemodeManager: SCR_BaseGameModeComponent
 	protected static const int DEFENDER_MARKER_UPDATE_DELAY	= 1000;
 	protected static const int DEFENDER_MARKER_Z_ORDER	= 500;
 	protected static const int DEFENDER_MARKER_COLOR	= ARGB(255, 80, 200, 120);
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Cache Hunt");
+		settings.AddFloat("m_fDestroyFuseSeconds", "Destroy fuse (seconds)", m_fDestroyFuseSeconds);
+		settings.AddInt("m_iSearchNarrowSteps", "Search narrow steps", m_iSearchNarrowSteps);
+		settings.AddFloat("m_fSearchMinRadiusFactor", "Search min radius factor", m_fSearchMinRadiusFactor);
+		settings.AddFloat("m_fSearchNarrowCompleteAt", "Search fully narrowed at", m_fSearchNarrowCompleteAt);
+		settings.AddFloat("m_fEnemyProximityRadius", "Enemy proximity radius", m_fEnemyProximityRadius);
+		settings.AddBool("m_bRespawnOnCacheDestroyed", "Respawn on cache destroyed", m_bRespawnOnCacheDestroyed);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fDestroyFuseSeconds": m_fDestroyFuseSeconds = value; return true;
+			case "m_iSearchNarrowSteps": m_iSearchNarrowSteps = value; return true;
+			case "m_fSearchMinRadiusFactor": m_fSearchMinRadiusFactor = value; return true;
+			case "m_fSearchNarrowCompleteAt": m_fSearchNarrowCompleteAt = value; return true;
+			case "m_fEnemyProximityRadius": m_fEnemyProximityRadius = value; return true;
+			case "m_bRespawnOnCacheDestroyed": m_bRespawnOnCacheDestroyed = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

@@ -1,9 +1,11 @@
 FrameWidgetClass {
  Name "rootFrame"
+ "Ignore Cursor" 1
  "Is Visible" 0
  {
   ImageWidgetClass "{612734D48040FA26}" {
    Name "Background"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D48040FA7F}" {
     Anchor 0.5 0 0.5 0
     PositionX -64
@@ -24,6 +26,7 @@ FrameWidgetClass {
   }
   TextWidgetClass "{612734D4E397B2B1}" {
    Name "Timer"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D4E397B329}" {
     Anchor 0.5 0 0.5 0
     PositionX -56
@@ -52,6 +55,7 @@ FrameWidgetClass {
   }
   TextWidgetClass "{612734D4E397B2B2}" {
    Name "StageText"
+   "Ignore Cursor" 1
    Slot FrameWidgetSlot "{612734D4E397B330}" {
     Anchor 0.5 0 0.5 0
     PositionX -88

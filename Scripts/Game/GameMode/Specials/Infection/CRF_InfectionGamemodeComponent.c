@@ -1071,4 +1071,80 @@ class CRF_InfectionGamemodeComponent : SCR_BaseGameModeComponent
 		state.m_iLastWarningSecs = -1;
 		CRF_RadioTransmissionEvents.PopupToPlayer(playerId, "THE FEVER BREAKS", "You're cured - for now.", 6);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Infection");
+		settings.AddFloat("m_fBiteChance", "Bite chance", m_fBiteChance);
+		settings.AddBool("m_bAnyDamageInfects", "Any damage infects", m_bAnyDamageInfects);
+		settings.AddFloat("m_fBiteIncubationMin", "Bite incubation (shortest)", m_fBiteIncubationMin);
+		settings.AddFloat("m_fBiteIncubationMax", "Bite incubation (longest)", m_fBiteIncubationMax);
+		settings.AddBool("m_bKilledByInfectedRise", "Killed by infected rise", m_bKilledByInfectedRise);
+		settings.AddFloat("m_fRiseDelay", "Rise delay", m_fRiseDelay);
+		settings.AddBool("m_bAllDeadSurvivorsRise", "All dead survivors rise", m_bAllDeadSurvivorsRise);
+		settings.AddBool("m_bInfectedTireless", "Infected tireless", m_bInfectedTireless);
+		settings.AddFloat("m_fInfectedBodyRemoveDelay", "Infected body remove delay", m_fInfectedBodyRemoveDelay);
+		settings.AddFloat("m_fEscapeFuelLitres", "Escape fuel litres", m_fEscapeFuelLitres);
+		settings.AddFloat("m_fEscapeRepairedHealth", "Escape repaired health", m_fEscapeRepairedHealth);
+		settings.AddFloat("m_fEscapeDistance", "Escape distance", m_fEscapeDistance);
+		settings.AddBool("m_bInfectedWinWhenNoEscape", "Infected win when no escape", m_bInfectedWinWhenNoEscape);
+		settings.AddBool("m_bInfectedWinWhenSurvivorsGone", "Infected win when survivors gone", m_bInfectedWinWhenSurvivorsGone);
+		settings.AddInt("m_iSurvivalTimeLimit", "Survival time limit", m_iSurvivalTimeLimit);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddInt("m_iSurvivorsPerCarrier", "Survivors per carrier", m_iSurvivorsPerCarrier, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fCarrierPickDelay", "Carrier pick delay", m_fCarrierPickDelay, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fCarrierIncubationMin", "Carrier incubation (shortest)", m_fCarrierIncubationMin, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fCarrierIncubationMax", "Carrier incubation (longest)", m_fCarrierIncubationMax, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddBool("m_bCarriersKnowEachOther", "Carriers know each other", m_bCarriersKnowEachOther, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddInt("m_iStartingAntidoteDoses", "Starting antidote doses", m_iStartingAntidoteDoses, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fBiteChance": m_fBiteChance = value; return true;
+			case "m_bAnyDamageInfects": m_bAnyDamageInfects = value != 0; return true;
+			case "m_fBiteIncubationMin": m_fBiteIncubationMin = value; return true;
+			case "m_fBiteIncubationMax": m_fBiteIncubationMax = value; return true;
+			case "m_bKilledByInfectedRise": m_bKilledByInfectedRise = value != 0; return true;
+			case "m_fRiseDelay": m_fRiseDelay = value; return true;
+			case "m_bAllDeadSurvivorsRise": m_bAllDeadSurvivorsRise = value != 0; return true;
+			case "m_bInfectedTireless": m_bInfectedTireless = value != 0; return true;
+			case "m_fInfectedBodyRemoveDelay": m_fInfectedBodyRemoveDelay = value; return true;
+			case "m_fEscapeFuelLitres": m_fEscapeFuelLitres = value; return true;
+			case "m_fEscapeRepairedHealth": m_fEscapeRepairedHealth = value; return true;
+			case "m_fEscapeDistance": m_fEscapeDistance = value; return true;
+			case "m_bInfectedWinWhenNoEscape": m_bInfectedWinWhenNoEscape = value != 0; return true;
+			case "m_bInfectedWinWhenSurvivorsGone": m_bInfectedWinWhenSurvivorsGone = value != 0; return true;
+			case "m_iSurvivalTimeLimit": m_iSurvivalTimeLimit = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_iSurvivorsPerCarrier": m_iSurvivorsPerCarrier = value; return true;
+			case "m_fCarrierPickDelay": m_fCarrierPickDelay = value; return true;
+			case "m_fCarrierIncubationMin": m_fCarrierIncubationMin = value; return true;
+			case "m_fCarrierIncubationMax": m_fCarrierIncubationMax = value; return true;
+			case "m_bCarriersKnowEachOther": m_bCarriersKnowEachOther = value != 0; return true;
+
+			case "m_iStartingAntidoteDoses":
+			{
+				m_iStartingAntidoteDoses = value;
+
+				// Already copied from the setting when the world loaded
+				if (Replication.IsServer())
+				{
+					m_iAntidoteDoses = value;
+					Replication.BumpMe();
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

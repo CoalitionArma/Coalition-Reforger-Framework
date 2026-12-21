@@ -13,7 +13,13 @@
 //!   <distance_as_occupant>,<bandage_self>,<bandage_friendlies>,
 //!   <tourniquet_self>,<tourniquet_friendlies>,<saline_self>,<saline_friendlies>,
 //!   <morphine_self>,<morphine_friendlies>,<session_duration>,<level_experience>,
-//!   <winner>
+//!   <winner>,<downs>,<finishes>
+//!
+//! Kills, downs and finishes: a player who is knocked unconscious by another player and dies
+//! without waking up counts as a kill for the player who knocked them out, whoever fired the last
+//! shot. The player who did fire it gets a finish instead. A down is every enemy player knocked
+//! unconscious, whether they died or were revived. The Lobby tracks who knocked whom out
+//! (COA_SpectatorDamageReport.c).
 //!
 //! Server-authority only.  No replication.
 */
@@ -32,6 +38,8 @@ class CRF_PlayerStats
 	int deaths;
 	int friendly_kills;
 	int friendly_ai_kills;
+	int downs;      // enemy players knocked unconscious
+	int finishes;   // killing hits on an enemy player somebody else had knocked unconscious (not kills)
 	int roadkills;
 	int friendly_roadkills;
 	int ai_roadkills;
@@ -79,6 +87,8 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 	// ── XP weights (base, per unit of that stat) ────────────────────────────
 	const float XP_KILL                    = 500.0;
 	const float XP_AI_KILL                 = 100.0;
+	// Killing hit on an enemy somebody else knocked out - the kill itself goes to that player
+	const float XP_FINISH                  = 100.0;
 	const float XP_BANDAGE_SELF            = 20.0;
 	const float XP_BANDAGE_ALLY            = 50.0;
 	const float XP_TOURNIQUET_SELF         = 25.0;
@@ -155,6 +165,8 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 	{
 		if (s_Instance == this)
 			s_Instance = null;
+
+		COA_SpectatorDamageReportStore.GetOnPlayerDowned().Remove(OnPlayerDowned);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -250,6 +262,58 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 		super.OnPostInit(owner);
 
 		SetEventMask(owner, EntityEvent.FRAME);
+
+		// Server only (the Lobby never invokes it on clients)
+		COA_SpectatorDamageReportStore.GetOnPlayerDowned().Insert(OnPlayerDowned);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: a player knocked another player unconscious (COA_SpectatorDamageReportStore.GetOnPlayerDowned)
+	protected void OnPlayerDowned(int victimPlayerId, int downerPlayerId)
+	{
+		if (downerPlayerId <= 0 || downerPlayerId == victimPlayerId || IsSameSlotFaction(victimPlayerId, downerPlayerId))
+			return;
+
+		CRF_PlayerStats downerStats = m_mPlayerStats.Get(downerPlayerId);
+		if (downerStats)
+			downerStats.downs++;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: are both players slotted on the same faction?
+	protected bool IsSameSlotFaction(int playerIdA, int playerIdB)
+	{
+		COA_SlottingManager slottingManager = COA_SlottingManager.GetInstance();
+		if (!slottingManager)
+			return false;
+
+		Faction factionA = slottingManager.GetPlayerSlotFaction(playerIdA, true);
+		Faction factionB = slottingManager.GetPlayerSlotFaction(playerIdB, true);
+		return factionA && factionA == factionB;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: the player who knocked this character out, if it died without waking up (0 = nobody)
+	protected int GetDownedByPlayerId(IEntity victimEntity)
+	{
+		if (!victimEntity)
+			return 0;
+
+		SCR_DamageManagerComponent damageManager = SCR_DamageManagerComponent.GetDamageManager(victimEntity);
+		if (!damageManager)
+			return 0;
+
+		return damageManager.COA_GetDownedByPlayerId();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: add a victim to the list of players somebody killed, for the AAR kill panel
+	protected void AddSessionKill(int killerPlayerId, string victimName)
+	{
+		if (!m_mSessionKills.Contains(killerPlayerId))
+			m_mSessionKills.Insert(killerPlayerId, new array<string>());
+
+		m_mSessionKills.Get(killerPlayerId).Insert(victimName);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -422,16 +486,25 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 		if (killerPlayerId <= 0)
 			killerPlayerId = instigatorContextData.GetKillerPlayerID();
 
+		// Determine faction relationship via the context data flags.
+		bool isFriendlyKill = instigatorContextData.HasAnyVictimKillerRelation(
+			SCR_ECharacterDeathStatusRelations.KILLED_BY_FRIENDLY_PLAYER);
+
+		// Knocked out by one player, then finished by someone or something else (another player's
+		// shot into the body, bleeding out, ...): the kill belongs to the player who knocked them out.
+		int downerPlayerId = GetDownedByPlayerId(victimEntity);
+		if (downerPlayerId > 0 && downerPlayerId != victimPlayerId && downerPlayerId != killerPlayerId)
+		{
+			HandleDownedPlayerKill(victimPlayerId, downerPlayerId, killerPlayerId, isFriendlyKill);
+			return;
+		}
+
 		if (killerPlayerId <= 0 || killerPlayerId == victimPlayerId)
 			return;
 
 		CRF_PlayerStats killerStats = m_mPlayerStats.Get(killerPlayerId);
 		if (!killerStats)
 			return;
-
-		// Determine faction relationship via the context data flags.
-		bool isFriendlyKill = instigatorContextData.HasAnyVictimKillerRelation(
-			SCR_ECharacterDeathStatusRelations.KILLED_BY_FRIENDLY_PLAYER);
 
 		if (isFriendlyKill)
 			killerStats.friendly_kills++;
@@ -441,9 +514,7 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 		// Track player names for the AAR kill panel 
 		// Record victim name under the killer's kills list.
 		string victimName = GetGame().GetPlayerManager().GetPlayerName(victimPlayerId);
-		if (!m_mSessionKills.Contains(killerPlayerId))
-			m_mSessionKills.Insert(killerPlayerId, new array<string>());
-		m_mSessionKills.Get(killerPlayerId).Insert(victimName);
+		AddSessionKill(killerPlayerId, victimName);
 
 		// Record killer name as the last person to kill the victim.
 		string killerName = GetGame().GetPlayerManager().GetPlayerName(killerPlayerId);
@@ -451,6 +522,51 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 			m_mSessionDeaths.Set(victimPlayerId, killerName);
 		else
 			m_mSessionDeaths.Insert(victimPlayerId, killerName);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: a player died unconscious. The player who knocked them out gets the kill; a different
+	//! player who fired the killing shot gets a finish (or a friendly kill, on their own side).
+	//! \param[in] finisherPlayerId who the engine names as the killer; 0 or the victim for none
+	//! \param[in] finisherIsFriendly the finisher is on the victim's side
+	protected void HandleDownedPlayerKill(int victimPlayerId, int downerPlayerId, int finisherPlayerId, bool finisherIsFriendly)
+	{
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		string victimName = playerManager.GetPlayerName(victimPlayerId);
+		string downerName = playerManager.GetPlayerName(downerPlayerId);
+
+		CRF_PlayerStats downerStats = m_mPlayerStats.Get(downerPlayerId);
+		if (downerStats)
+		{
+			if (IsSameSlotFaction(victimPlayerId, downerPlayerId))
+				downerStats.friendly_kills++;
+			else
+				downerStats.kills++;
+
+			AddSessionKill(downerPlayerId, victimName);
+		}
+
+		string killedBy = downerName;
+		if (finisherPlayerId > 0 && finisherPlayerId != victimPlayerId)
+		{
+			CRF_PlayerStats finisherStats = m_mPlayerStats.Get(finisherPlayerId);
+			if (finisherStats)
+			{
+				if (finisherIsFriendly)
+				{
+					finisherStats.friendly_kills++;
+				}
+				else
+				{
+					finisherStats.finishes++;
+					AddSessionKill(finisherPlayerId, victimName + " (finished)");
+				}
+			}
+
+			killedBy = string.Format("%1 (finished by %2)", downerName, playerManager.GetPlayerName(finisherPlayerId));
+		}
+
+		m_mSessionDeaths.Set(victimPlayerId, killedBy);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -917,6 +1033,9 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 			stats.friendly_kills     * XP_FRIENDLY_KILL_PENALTY +
 			stats.friendly_ai_kills  * XP_FRIENDLY_AI_PENALTY;
 
+		// Added on its own line to keep the formula above within the compiler's limit
+		xp += stats.finishes * XP_FINISH;
+
 		if (xp < 0) xp = 0;
 
 		if (stats.winner)
@@ -966,7 +1085,10 @@ class CRF_ServerStatsManager : SCR_BaseGameModeComponent
 			+ "," + stats.level_experience
 			+ "," + winnerStr;
 
-		string line = "player_stat," + linePart1 + "," + linePart2 + "," + linePart3;
+		// Kept apart from linePart3: one more term there is "Formula too complex" for the compiler
+		string linePart4 = stats.downs.ToString() + "," + stats.finishes;
+
+		string line = "player_stat," + linePart1 + "," + linePart2 + "," + linePart3 + "," + linePart4;
 
 		fh.WriteLine(line);
 	}

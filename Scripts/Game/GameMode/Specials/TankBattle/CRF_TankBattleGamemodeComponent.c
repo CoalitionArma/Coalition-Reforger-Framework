@@ -2880,4 +2880,71 @@ class CRF_TankBattleGamemodeComponent : SCR_BaseGameModeComponent
 		if (m_iState == CRF_ETankBattleState.ENDED && m_iWinnerSide >= 0)
 			lines.Insert(string.Format("Tank Battle: %1 won", CRF_SpecialsHelper.GetFactionName(m_aSides[m_iWinnerSide].m_sFactionKey)));
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Tank Battle");
+		settings.AddFloat("m_fCaptureSeconds", "Capture (seconds)", m_fCaptureSeconds);
+		settings.AddFloat("m_fExtraTankCaptureSpeed", "Extra tank capture speed", m_fExtraTankCaptureSpeed);
+		settings.AddFloat("m_fMaxCaptureMultiplier", "Maximum capture multiplier", m_fMaxCaptureMultiplier);
+		settings.AddInt("m_iScoreLimit", "Score limit", m_iScoreLimit);
+		settings.AddFloat("m_fScorePerPoint", "Score per point", m_fScorePerPoint);
+		settings.AddFloat("m_fAllPointsBonus", "All points bonus", m_fAllPointsBonus);
+		settings.AddInt("m_iScorePerKill", "Score per kill", m_iScorePerKill);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddFloat("m_fRespawnSeconds", "Respawn (seconds)", m_fRespawnSeconds);
+		settings.AddBool("m_bRespawnPlayers", "Respawn players", m_bRespawnPlayers);
+		settings.AddBool("m_bLockCrewIn", "Lock crew in", m_bLockCrewIn);
+		settings.AddBool("m_bForceThirdPerson", "Force third person", m_bForceThirdPerson);
+		settings.AddFloat("m_fWreckSeconds", "Wreck (seconds)", m_fWreckSeconds);
+		settings.AddFloat("m_fRepairSeconds", "Repair (seconds)", m_fRepairSeconds);
+		settings.AddFloat("m_fRepairRange", "Repair range", m_fRepairRange);
+		settings.AddFloat("m_fRepairMaxSpeed", "Repair max speed", m_fRepairMaxSpeed);
+		settings.AddFloat("m_fPointRearmSeconds", "Point rearm (seconds)", m_fPointRearmSeconds);
+		settings.AddFloat("m_fCameraDistanceScale", "Camera distance scale", m_fCameraDistanceScale);
+		settings.AddFloat("m_fCameraExtraFov", "Camera extra FOV", m_fCameraExtraFov);
+		settings.AddFloat("m_fCameraExtraHeight", "Camera extra height", m_fCameraExtraHeight);
+		settings.AddBool("m_bCameraLookAtAim", "Camera look at aim", m_bCameraLookAtAim);
+		settings.AddBool("m_bShowCrosshair", "Show crosshair", m_bShowCrosshair);
+		settings.AddBool("m_bShowMinimap", "Show minimap", m_bShowMinimap);
+		settings.AddBool("m_bHoldUntilLive", "Hold until live", m_bHoldUntilLive, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fCaptureSeconds": m_fCaptureSeconds = value; return true;
+			case "m_fExtraTankCaptureSpeed": m_fExtraTankCaptureSpeed = value; return true;
+			case "m_fMaxCaptureMultiplier": m_fMaxCaptureMultiplier = value; return true;
+			case "m_iScoreLimit": m_iScoreLimit = value; return true;
+			case "m_fScorePerPoint": m_fScorePerPoint = value; return true;
+			case "m_fAllPointsBonus": m_fAllPointsBonus = value; return true;
+			case "m_iScorePerKill": m_iScorePerKill = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_fRespawnSeconds": m_fRespawnSeconds = value; return true;
+			case "m_bRespawnPlayers": m_bRespawnPlayers = value != 0; return true;
+			case "m_bLockCrewIn": m_bLockCrewIn = value != 0; return true;
+			case "m_bForceThirdPerson": m_bForceThirdPerson = value != 0; return true;
+			case "m_fWreckSeconds": m_fWreckSeconds = value; return true;
+			case "m_fRepairSeconds": m_fRepairSeconds = value; return true;
+			case "m_fRepairRange": m_fRepairRange = value; return true;
+			case "m_fRepairMaxSpeed": m_fRepairMaxSpeed = value; return true;
+			case "m_fPointRearmSeconds": m_fPointRearmSeconds = value; return true;
+			case "m_fCameraDistanceScale": m_fCameraDistanceScale = value; return true;
+			case "m_fCameraExtraFov": m_fCameraExtraFov = value; return true;
+			case "m_fCameraExtraHeight": m_fCameraExtraHeight = value; return true;
+			case "m_bCameraLookAtAim": m_bCameraLookAtAim = value != 0; return true;
+			case "m_bShowCrosshair": m_bShowCrosshair = value != 0; return true;
+			case "m_bShowMinimap": m_bShowMinimap = value != 0; return true;
+			case "m_bHoldUntilLive": m_bHoldUntilLive = value != 0; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

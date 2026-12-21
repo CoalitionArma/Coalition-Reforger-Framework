@@ -241,8 +241,7 @@ class CRF_HostageRescueGamemodeComponent : SCR_BaseGameModeComponent
 		m_bRoundLive = true;
 		m_vExtraction = extraction.GetOrigin();
 		m_iHostages = hostages.Count();
-		m_iNeeded = Math.Max(1, Math.Ceil(m_iHostages * m_fRescueShare));
-		m_iNeeded = Math.Min(m_iNeeded, m_iHostages);
+		UpdateNeeded();
 
 		float now = GetGame().GetWorld().GetWorldTime();
 		m_fDeadline = now + m_iTimeLimitMinutes * 60000;
@@ -422,6 +421,24 @@ class CRF_HostageRescueGamemodeComponent : SCR_BaseGameModeComponent
 		}
 	}
 
+	//! The hostages to rescue: the share of them, at least one
+	protected void UpdateNeeded()
+	{
+		m_iNeeded = Math.Max(1, Math.Ceil(m_iHostages * m_fRescueShare));
+		m_iNeeded = Math.Min(m_iNeeded, m_iHostages);
+	}
+
+	protected void CheckResult()
+	{
+		if (m_iPhase != CRF_EHostageRescuePhase.LIVE)
+			return;
+
+		if (m_iRescued >= m_iNeeded)
+			Decide(CRF_EHostageRescueOutcome.RESCUERS_WON, string.Format("%1 rescued %2 of %3 hostages.", CRF_SpecialsHelper.GetFactionName(m_sAttackingFaction), m_iRescued, m_iHostages));
+		else if (m_iHostages - m_iLost < m_iNeeded)
+			Decide(CRF_EHostageRescueOutcome.CAPTORS_WON, string.Format("Too many hostages died: %1 of %2. %3 needed %4.", m_iLost, m_iHostages, CRF_SpecialsHelper.GetFactionName(m_sAttackingFaction), m_iNeeded));
+	}
+
 	//! A hostage got out (or an execution counted as a rescue). Decides the round when enough are out.
 	protected void CountRescue(string what)
 	{
@@ -432,8 +449,7 @@ class CRF_HostageRescueGamemodeComponent : SCR_BaseGameModeComponent
 		HintAll("Hostage rescued", string.Format("%1 Rescued: %2 of %3 needed.", what, m_iRescued, m_iNeeded));
 		Print(string.Format("%1 Rescued %2 of %3: %4", LOG, m_iRescued, m_iNeeded, what), LogLevel.NORMAL);
 
-		if (m_iPhase == CRF_EHostageRescuePhase.LIVE && m_iRescued >= m_iNeeded)
-			Decide(CRF_EHostageRescueOutcome.RESCUERS_WON, string.Format("%1 rescued %2 of %3 hostages.", CRF_SpecialsHelper.GetFactionName(m_sAttackingFaction), m_iRescued, m_iHostages));
+		CheckResult();
 	}
 
 	//! A hostage died and can't be rescued any more. Decides the round when the share can't be reached.
@@ -446,8 +462,7 @@ class CRF_HostageRescueGamemodeComponent : SCR_BaseGameModeComponent
 		HintAll("Hostage killed", string.Format("%1 Lost: %2. Rescued: %3 of %4 needed.", what, m_iLost, m_iRescued, m_iNeeded));
 		Print(string.Format("%1 Lost %2: %3", LOG, m_iLost, what), LogLevel.NORMAL);
 
-		if (m_iPhase == CRF_EHostageRescuePhase.LIVE && m_iHostages - m_iLost < m_iNeeded)
-			Decide(CRF_EHostageRescueOutcome.CAPTORS_WON, string.Format("Too many hostages died: %1 of %2. %3 needed %4.", m_iLost, m_iHostages, CRF_SpecialsHelper.GetFactionName(m_sAttackingFaction), m_iNeeded));
+		CheckResult();
 	}
 
 	override void OnPlayerKilled(notnull SCR_InstigatorContextData instigatorContextData)
@@ -768,5 +783,68 @@ class CRF_HostageRescueGamemodeComponent : SCR_BaseGameModeComponent
 
 		if (m_iSecondsLeft >= 0)
 			lines.Insert(string.Format("Hostages: %1 left", CRF_SpecialsHelper.FormatSeconds(m_iSecondsLeft)));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Hostage Rescue");
+		settings.AddEnum("m_eExecutionOutcome", "Execution outcome", m_eExecutionOutcome, CRF_EHostageExecution);
+		settings.AddFloat("m_fExtractionRadius", "Extraction radius", m_fExtractionRadius);
+		settings.AddBool("m_bWipeLoses", "A wiped out side loses", m_bWipeLoses);
+		settings.AddInt("m_iIntelIntervalMinutes", "Time between intel (minutes)", m_iIntelIntervalMinutes);
+		settings.AddBool("m_bRestrainAtRoundLive", "Restrain at round live", m_bRestrainAtRoundLive, COA_EMissionSettingLock.ROUND_LIVE);
+		settings.AddFloat("m_fRescueShare", "Share of hostages to rescue", m_fRescueShare, COA_EMissionSettingLock.NEVER, "The share of the hostages that has to be rescued, 0.5 = half. The round is decided at once when enough are already out.").SetLimits(0.05, 1);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes, COA_EMissionSettingLock.NEVER, "The running clock moves by the minutes you add or take away. Less than has already passed ends the round.").SetLimits(1, 600);
+		settings.AddInt("m_iIntelFirstMinutes", "First intel after (minutes)", m_iIntelFirstMinutes, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		int number = value;
+		switch (name)
+		{
+			case "m_eExecutionOutcome": m_eExecutionOutcome = number; return true;
+			case "m_fExtractionRadius": m_fExtractionRadius = value; return true;
+			case "m_bWipeLoses": m_bWipeLoses = value != 0; return true;
+			case "m_iIntelIntervalMinutes": m_iIntelIntervalMinutes = value; return true;
+			case "m_bRestrainAtRoundLive": m_bRestrainAtRoundLive = value != 0; return true;
+			case "m_fRescueShare":
+			{
+				m_fRescueShare = value;
+
+				if (Replication.IsServer() && m_iPhase == CRF_EHostageRescuePhase.LIVE)
+				{
+					UpdateNeeded();
+					Replication.BumpMe();
+					UpdateTasks();
+					CheckResult();
+				}
+
+				return true;
+			}
+			case "m_iTimeLimitMinutes":
+			{
+				int oldMinutes = m_iTimeLimitMinutes;
+				m_iTimeLimitMinutes = value;
+
+				// The round's clock is already running
+				if (Replication.IsServer() && m_iPhase == CRF_EHostageRescuePhase.LIVE)
+				{
+					m_fDeadline = CRF_SpecialsHelper.MoveDeadline(m_fDeadline, oldMinutes, m_iTimeLimitMinutes);
+					m_iSecondsLeft = CRF_SpecialsHelper.GetSecondsUntil(m_fDeadline);
+					Replication.BumpMe();
+				}
+
+				return true;
+			}
+			case "m_iIntelFirstMinutes": m_iIntelFirstMinutes = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
 	}
 }

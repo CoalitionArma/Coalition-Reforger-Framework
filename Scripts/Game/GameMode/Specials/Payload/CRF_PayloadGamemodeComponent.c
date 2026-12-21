@@ -1249,4 +1249,70 @@ class CRF_PayloadGamemodeComponent : SCR_BaseGameModeComponent
 		else
 			lines.Insert(string.Format("Payload: %1 left", SCR_FormatHelper.FormatTime(m_iSecondsLeft)));
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Payload");
+		settings.AddFloat("m_fEscortRadius", "Escort radius", m_fEscortRadius);
+		settings.AddInt("m_iMinAttackers", "Minimum attackers", m_iMinAttackers);
+		settings.AddInt("m_iMinDefenders", "Minimum defenders", m_iMinDefenders);
+		settings.AddFloat("m_fBaseSpeed", "Base speed", m_fBaseSpeed);
+		settings.AddFloat("m_fSpeedPerAttacker", "Speed per attacker", m_fSpeedPerAttacker);
+		settings.AddFloat("m_fMaxSpeed", "Maximum speed", m_fMaxSpeed);
+		settings.AddFloat("m_fRollbackDelay", "Rollback delay", m_fRollbackDelay);
+		settings.AddFloat("m_fRollbackSpeed", "Rollback speed", m_fRollbackSpeed);
+		settings.AddBool("m_bRespawnOnCheckpoint", "Respawn on checkpoint", m_bRespawnOnCheckpoint);
+		settings.AddBool("m_bRespawnOnWipe", "Respawn on wipe", m_bRespawnOnWipe);
+		settings.AddFloat("m_fWipeRespawnDelay", "Wipe respawn delay", m_fWipeRespawnDelay);
+		settings.AddBool("m_bVehiclesFollowSpawns", "Vehicles follow spawns", m_bVehiclesFollowSpawns);
+		settings.AddBool("m_bRespawnVehicles", "Respawn vehicles", m_bRespawnVehicles);
+		settings.AddFloat("m_fOvertimeGrace", "Overtime grace", m_fOvertimeGrace);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddBool("m_bShowMinimap", "Show minimap", m_bShowMinimap);
+		settings.AddInt("m_iStartSeconds", "Round time (seconds)", m_iStartSeconds, COA_EMissionSettingLock.NEVER, "The running clock moves by the seconds you add or take away.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fEscortRadius": m_fEscortRadius = value; return true;
+			case "m_iMinAttackers": m_iMinAttackers = value; return true;
+			case "m_iMinDefenders": m_iMinDefenders = value; return true;
+			case "m_fBaseSpeed": m_fBaseSpeed = value; return true;
+			case "m_fSpeedPerAttacker": m_fSpeedPerAttacker = value; return true;
+			case "m_fMaxSpeed": m_fMaxSpeed = value; return true;
+			case "m_fRollbackDelay": m_fRollbackDelay = value; return true;
+			case "m_fRollbackSpeed": m_fRollbackSpeed = value; return true;
+			case "m_bRespawnOnCheckpoint": m_bRespawnOnCheckpoint = value != 0; return true;
+			case "m_bRespawnOnWipe": m_bRespawnOnWipe = value != 0; return true;
+			case "m_fWipeRespawnDelay": m_fWipeRespawnDelay = value; return true;
+			case "m_bVehiclesFollowSpawns": m_bVehiclesFollowSpawns = value != 0; return true;
+			case "m_bRespawnVehicles": m_bRespawnVehicles = value != 0; return true;
+			case "m_fOvertimeGrace": m_fOvertimeGrace = value; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_bShowMinimap": m_bShowMinimap = value != 0; return true;
+
+			case "m_iStartSeconds":
+			{
+				int added = value - m_iStartSeconds;
+				m_iStartSeconds = value;
+
+				if (Replication.IsServer() && m_iState != CRF_EPayloadState.ENDED)
+				{
+					m_iSecondsLeft = Math.Max(0, m_iSecondsLeft + added);
+					Replication.BumpMe();
+				}
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

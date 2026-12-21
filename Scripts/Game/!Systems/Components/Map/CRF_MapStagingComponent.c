@@ -1142,4 +1142,25 @@ class CRF_MapStagingComponent : SCR_BaseGameModeComponent
 		GetGame().GetCallqueue().Remove(InitializeBoundaries); // Prevent pending initialization
 		GetGame().GetCallqueue().Remove(PlayStageSound); // Clear any pending sound calls
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Map Staging");
+		settings.AddInt("m_iInitialDelay", "Initial delay", m_iInitialDelay, COA_EMissionSettingLock.ROUND_LIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iInitialDelay": m_iInitialDelay = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

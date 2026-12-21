@@ -1,0 +1,68 @@
+GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
+ ID "C0A11F0271F1C100"
+ components {
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName UIInfo "{5222EB4D07D865FA}" {
+     Name "Fortify Hammer"
+     Description "Take it in hand to build fortifications from your side's budget. R: choose an object. Left click: place. Mouse wheel: rotate. Delete: remove the fortification you are looking at."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 0.9
+     SizeSetupStrategy Manual
+     ItemDimensions 10 10 10
+    }
+    ItemAnimationAttributes ItemAnimationAttributes "{C0A11F0271F1C102}" {
+     AnimationAttachments {
+      AnimationAttachmentInfo "{C0A11F0271F1C103}" {
+       AnimGraph "{B43CAEC6CB16C36D}Assets/Items/Equipment/workspaces/Shovel_ETool_US.agr"
+       AnimInstance "{5956FB1DD71F9183}Assets/Items/Equipment/workspaces/Shovel_ETool_US.asi"
+       BindingName "Gadget"
+      }
+     }
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{C0A11F0271F1C104}" {
+      CameraPreset Top
+      CameraDistanceToItem 2.4
+      ItemRenderRotation 0 0 -45
+      FOV 10
+     }
+     CharacterModifierAttributes "{C0A11F0271F1C105}" {
+      CanBeEquippedInVehicle 0
+      AllowReloadingWithRoll 0
+     }
+    }
+    m_Size SLOT_1x1
+    m_SlotType SLOT_LOADOUT_STORAGE
+    m_bStackable 0
+   }
+  }
+  MeshObject "{C0A11F0271F1C106}" {
+   Object "{C0A11F0271F1E001}Assets/Items/Equipment/FortifyHammer/CRF_FortifyHammer.xob"
+  }
+  RigidBody "{C0A11F0271F1C107}" {
+   Mass 0.9
+   ModelGeometry 1
+  }
+  CRF_FortifyToolComponent "{C0A11F0271F1C108}" {
+   m_eAnimVariable ADRIANOV
+   m_eUseMask FROM_ACTION
+  }
+  CRF_FortifyPlaceableComponent "{C0A11F0271F1C109}" {
+   m_fMaxAllowedTilt 35
+   m_eMeasurementMethod FROM_EYES
+   m_fMaxPlacementDistance 7
+   m_ePlacementType XYZ
+   m_bForwardAwayFromPlayer 1
+   m_bAttachPlacedItemToTheSurfaceEntity 0
+   m_bCanBeForcedPlaced 1
+  }
+  ActionsManagerComponent "{508AB5952B584B2E}" {
+   additionalActions {
+    SCR_EquipItemAction "{C0A11F0271F1C10A}" : "{068D8D646964D12A}Prefabs/Characters/Core/Actions/EquipGadgetAction.conf" {
+    }
+   }
+  }
+ }
+}

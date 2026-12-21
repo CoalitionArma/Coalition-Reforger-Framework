@@ -1016,4 +1016,63 @@ class CRF_FrontlineGamemodeManager: SCR_BaseGameModeComponent
 		CRF_ObjectiveTasks.Finish(GetZoneTaskId(zoneIndex, false, loser), SCR_ETaskState.FAILED);
 		CRF_ObjectiveTasks.Finish(GetZoneTaskId(zoneIndex, true, loser), SCR_ETaskState.FAILED);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Frontline");
+		settings.AddInt("m_iZoneCaptureTime", "Zone capture time", m_iZoneCaptureTime);
+		settings.AddInt("m_iMinNumberOfPlayersNeeded", "Players needed to capture", m_iMinNumberOfPlayersNeeded);
+		settings.AddInt("m_iZoneUnlockTime", "Zone unlock time", m_iZoneUnlockTime, COA_EMissionSettingLock.NEVER, "Seconds before the next zone unlocks. A running countdown moves with it.");
+		settings.AddInt("m_iTimeToWin", "Time to win", m_iTimeToWin, COA_EMissionSettingLock.NEVER, "Seconds a side has to hold every zone. A running countdown moves with it.");
+		settings.AddInt("m_iInitialTime", "First unlock time", m_iInitialTime, COA_EMissionSettingLock.NEVER, "Seconds before the first zone unlocks. A running countdown moves with it.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iZoneCaptureTime": m_iZoneCaptureTime = value; return true;
+			case "m_iMinNumberOfPlayersNeeded": m_iMinNumberOfPlayersNeeded = value; return true;
+
+			case "m_iZoneUnlockTime":
+			{
+				int unlockAdded = value - m_iZoneUnlockTime;
+				m_iZoneUnlockTime = value;
+
+				if (Replication.IsServer())
+					m_iZoneUnlockTimeIteratorInt = Math.Max(1, m_iZoneUnlockTimeIteratorInt + unlockAdded);
+
+				return true;
+			}
+
+			case "m_iTimeToWin":
+			{
+				int winAdded = value - m_iTimeToWin;
+				m_iTimeToWin = value;
+
+				if (Replication.IsServer())
+					m_iTimeToWinIteratorInt = Math.Max(1, m_iTimeToWinIteratorInt + winAdded);
+
+				return true;
+			}
+
+			case "m_iInitialTime":
+			{
+				int initialAdded = value - m_iInitialTime;
+				m_iInitialTime = value;
+
+				if (Replication.IsServer() && m_iInitialTimeIteratorInt > 0)
+					m_iInitialTimeIteratorInt = Math.Max(0, m_iInitialTimeIteratorInt + initialAdded);
+
+				return true;
+			}
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 };

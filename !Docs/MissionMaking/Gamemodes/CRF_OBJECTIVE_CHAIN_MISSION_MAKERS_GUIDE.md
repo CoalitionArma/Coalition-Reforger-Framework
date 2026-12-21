@@ -42,6 +42,7 @@ Iron Tide (`Missions/Kolguyev/tanaKa_1109_TVT99_IronTide.conf`) is the reference
 | Hold Seconds | Seconds of control needed. | `60` |
 | Min Attackers | Conscious attackers needed in the zone. | `2` |
 | Max Defenders | Most conscious defenders allowed in the zone while it counts as controlled. | `1` |
+| Dismounted Only | Only attackers on foot count toward Min Attackers. An attacker sitting in a vehicle is ignored, so a tank parked in the zone takes nothing. Defenders count on foot or mounted. Use it for trenches, bunkers and buildings. | off |
 | Breach Point Names | Breach points that belong to this objective. | — |
 | Breaches Required | Breach points that must be blown before the zone can be taken. | `1` |
 | Respawn Moves | Marker entity and faction: that faction's default respawn point moves there when the objective falls. | — |

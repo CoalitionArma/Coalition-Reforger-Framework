@@ -26,6 +26,23 @@ modded class COA_Gamemode
 	[Attribute("true", UIWidgets.CheckBox, desc: "Record the 3D data with it - heights, aim pitch, stance, vehicle pitch/roll, unit and vehicle prefabs, weapons in hand. The 3D viewer and in-game replays need it; off, the recording is 2D only (smaller, a little cheaper to write)", category: "AAR Recording")]
 	bool m_bAAR3DRecordingEnabled;
 
+	// Helicopter crash survival (CRF_SCR_HelicopterDamageManagerComponent). Read on the server at every crash
+	//------------------------------------------------------------------------------------
+	[Attribute("true", UIWidgets.CheckBox, desc: "People on board can survive a helicopter crash. Off: a hard impact kills everyone and blows the helicopter up (vanilla)", category: "CRF Helicopter Crashes")]
+	bool m_bHeliCrashSurvival;
+
+	[Attribute("20", UIWidgets.EditBox, desc: "Lowest survival chance in percent. Every crash draws a random chance between the lowest and the highest, and each person on board rolls against it", params: "0 100 1", category: "CRF Helicopter Crashes")]
+	int m_iHeliCrashMinSurvivalChance;
+
+	[Attribute("60", UIWidgets.EditBox, desc: "Highest survival chance in percent", params: "0 100 1", category: "CRF Helicopter Crashes")]
+	int m_iHeliCrashMaxSurvivalChance;
+
+	[Attribute("50", UIWidgets.EditBox, desc: "Chance in percent that a survivor is knocked unconscious", params: "0 100 1", category: "CRF Helicopter Crashes")]
+	int m_iHeliCrashKnockoutChance;
+
+	[Attribute("180", UIWidgets.EditBox, desc: "Seconds until a wreck with survivors blows up. It waits while somebody alive is in it or a player is within 40 m. A vehicle spawner only replaces the helicopter after that. 0: the wreck stays", params: "0 3600 1", category: "CRF Helicopter Crashes")]
+	int m_iHeliCrashWreckTime;
+
 //=============================================================================================================================================================================================================================================================================================================================================================
 //	 RUNTIME VARIABLES
 //=============================================================================================================================================================================================================================================================================================================================================================
@@ -258,5 +275,89 @@ modded class COA_Gamemode
 			case "CIV":    return m_bCIVILIANVehicleGearscriptEnabled;
 		}
 		return true;
+	}
+
+//=============================================================================================================================================================================================================================================================================================================================================================================
+//	 MISSION SETTINGS (ADMIN MENU)
+//=============================================================================================================================================================================================================================================================================================================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("AAR Recording");
+		settings.AddBool("m_bAAR3DRecordingEnabled", "Record 3D data", m_bAAR3DRecordingEnabled, COA_EMissionSettingLock.ROUND_LIVE, "Needed by the 3D viewer and in-game replays. Off: the recording is 2D only. Counts from the next time a recording starts.");
+
+		settings.SetGroup("Helicopter Crashes");
+		settings.AddBool("m_bHeliCrashSurvival", "Crashes can be survived", m_bHeliCrashSurvival);
+		settings.AddInt("m_iHeliCrashMinSurvivalChance", "Lowest survival chance (%)", m_iHeliCrashMinSurvivalChance);
+		settings.AddInt("m_iHeliCrashMaxSurvivalChance", "Highest survival chance (%)", m_iHeliCrashMaxSurvivalChance);
+		settings.AddInt("m_iHeliCrashKnockoutChance", "Survivor knocked out (%)", m_iHeliCrashKnockoutChance);
+		settings.AddInt("m_iHeliCrashWreckTime", "Wreck blows up after (s)", m_iHeliCrashWreckTime);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected override void GetSideMissionSettings(notnull COA_MissionSettings settings, FactionKey side, COA_GearScriptContainer gear)
+	{
+		super.GetSideMissionSettings(settings, side, gear);
+
+		settings.AddBool(side + ".VehicleGearscript", "Vehicle gearscript", IsVehicleGearscriptEnabled(side), COA_EMissionSettingLock.NEVER, "Fills the side's vehicles with the gearscript's cargo. Applies to vehicles spawned after the change.");
+
+		if (!gear)
+			return;
+
+		settings.AddBool(side + ".m_bEnableShareableMarkers", "Shared map markers", gear.m_bEnableShareableMarkers, COA_EMissionSettingLock.NEVER, "Map markers are shared with the whole side.");
+		settings.AddBool(side + ".m_bEnableMiniArsenal", "Gear arsenal in the inventory", gear.m_bEnableMiniArsenal, COA_EMissionSettingLock.NEVER, "Players can pick gear from the inventory during safestart.");
+		settings.AddBool(side + ".m_bEnableMiniWeaponArsenal", "Weapons in the gear arsenal", gear.m_bEnableMiniWeaponArsenal, COA_EMissionSettingLock.NEVER, "The gear arsenal offers weapons too. The gear arsenal has to be on.");
+		settings.AddBool(side + ".m_bEnableSightArsenal", "Sight arsenal", gear.m_bEnableSightArsenal, COA_EMissionSettingLock.NEVER, "Players can change their weapon's sight during safestart.");
+		settings.AddBool(side + ".m_bEnableMagnifiedOptics", "Magnified sights", gear.m_bEnableMagnifiedOptics, COA_EMissionSettingLock.NEVER, "The sight arsenal offers magnified sights too.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_bAAR3DRecordingEnabled": m_bAAR3DRecordingEnabled = value != 0; return true;
+			case "m_bHeliCrashSurvival": m_bHeliCrashSurvival = value != 0; return true;
+			case "m_iHeliCrashMinSurvivalChance": m_iHeliCrashMinSurvivalChance = value; return true;
+			case "m_iHeliCrashMaxSurvivalChance": m_iHeliCrashMaxSurvivalChance = value; return true;
+			case "m_iHeliCrashKnockoutChance": m_iHeliCrashKnockoutChance = value; return true;
+			case "m_iHeliCrashWreckTime": m_iHeliCrashWreckTime = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected override bool SetSideMissionSetting(FactionKey side, string name, bool enabled, COA_GearScriptContainer gear)
+	{
+		if (name == "VehicleGearscript")
+		{
+			switch (side)
+			{
+				case "BLUFOR": m_bBLUFORVehicleGearscriptEnabled = enabled; return true;
+				case "OPFOR": m_bOPFORVehicleGearscriptEnabled = enabled; return true;
+				case "INDFOR": m_bINDFORVehicleGearscriptEnabled = enabled; return true;
+				case "CIV": m_bCIVILIANVehicleGearscriptEnabled = enabled; return true;
+			}
+
+			return false;
+		}
+
+		if (gear)
+		{
+			switch (name)
+			{
+				case "m_bEnableShareableMarkers": gear.m_bEnableShareableMarkers = enabled; return true;
+				case "m_bEnableMiniArsenal": gear.m_bEnableMiniArsenal = enabled; return true;
+				case "m_bEnableMiniWeaponArsenal": gear.m_bEnableMiniWeaponArsenal = enabled; return true;
+				case "m_bEnableSightArsenal": gear.m_bEnableSightArsenal = enabled; return true;
+				case "m_bEnableMagnifiedOptics": gear.m_bEnableMagnifiedOptics = enabled; return true;
+			}
+		}
+
+		return super.SetSideMissionSetting(side, name, enabled, gear);
 	}
 }

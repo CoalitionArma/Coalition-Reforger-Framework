@@ -1,0 +1,230 @@
+FrameWidgetClass {
+ Name "rootFrame"
+ {
+  ImageWidgetClass "{F0A1F1B0C0D00001}" {
+   Name "Dimmer"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00002}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    SizeX 0
+    OffsetRight 0
+    SizeY 0
+    OffsetBottom 0
+   }
+   Color 0.0033 0.0037 0.0052 0.7
+  }
+  ImageWidgetClass "{F0A1F1B0C0D00003}" {
+   Name "PanelBg"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00004}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -280
+    OffsetLeft -280
+    PositionY -320
+    OffsetTop -320
+    SizeX 560
+    OffsetRight -280
+    SizeY 640
+    OffsetBottom -320
+   }
+   Color 0.0075 0.0086 0.0123 0.98
+  }
+  ImageWidgetClass "{F0A1F1B0C0D00005}" {
+   Name "AccentEdge"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00006}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -280
+    OffsetLeft -280
+    PositionY -320
+    OffsetTop -320
+    SizeX 560
+    OffsetRight -280
+    SizeY 3
+    OffsetBottom 317
+   }
+   Color 0.5841 0.0369 0.0369 1
+  }
+  TextWidgetClass "{F0A1F1B0C0D00007}" {
+   Name "Kicker"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00008}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -260
+    OffsetLeft -260
+    PositionY -304
+    OffsetTop -304
+    SizeX 300
+    OffsetRight -40
+    SizeY 18
+    OffsetBottom 286
+   }
+   Color 0.3968 0.4564 0.6038 1
+   Text "FORTIFY"
+   "Font Size" 14
+   "Min Font Size" 10
+   "Horizontal Alignment" Left
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0D00009}" {
+    Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+   }
+  }
+  TextWidgetClass "{F0A1F1B0C0D0000A}" {
+   Name "TitleText"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D0000B}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -260
+    OffsetLeft -260
+    PositionY -286
+    OffsetTop -286
+    SizeX 230
+    OffsetRight 30
+    SizeY 36
+    OffsetBottom 250
+   }
+   Color 0.8632 0.8879 0.9301 1
+   Text "CHOOSE AN OBJECT"
+   "Font Size" 28
+   "Min Font Size" 10
+   "Horizontal Alignment" Left
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0D0000C}" {
+    Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+   }
+  }
+  TextWidgetClass "{F0A1F1B0C0D0000D}" {
+   Name "BudgetText"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D0000E}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -20
+    OffsetLeft -20
+    PositionY -282
+    OffsetTop -282
+    SizeX 280
+    OffsetRight -260
+    SizeY 30
+    OffsetBottom 252
+   }
+   Color 0.6038 0.6584 0.7454 1
+   Text "Side budget remaining: 0 points"
+   "Font Size" 17
+   "Min Font Size" 10
+   "Horizontal Alignment" Right
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0D0000F}" {
+    Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+   }
+  }
+  ImageWidgetClass "{F0A1F1B0C0D00010}" {
+   Name "Divider1"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00011}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -260
+    OffsetLeft -260
+    PositionY -238
+    OffsetTop -238
+    SizeX 520
+    OffsetRight -260
+    SizeY 1
+    OffsetBottom 237
+   }
+   Color 1 1 1 0.013
+  }
+  ScrollLayoutWidgetClass "{F0A1F1B0C0D00012}" {
+   Name "ObjectListScroll"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00013}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -260
+    OffsetLeft -260
+    PositionY -230
+    OffsetTop -230
+    SizeX 520
+    OffsetRight -260
+    SizeY 500
+    OffsetBottom -270
+   }
+   {
+    VerticalLayoutWidgetClass "{F0A1F1B0C0D00014}" {
+     Name "ObjectList"
+     Slot AlignableSlot "{F0A1F1B0C0D00015}" {
+      HorizontalAlign 3
+      VerticalAlign 0
+     }
+    }
+   }
+  }
+  ImageWidgetClass "{F0A1F1B0C0D00016}" {
+   Name "Divider2"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00017}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -260
+    OffsetLeft -260
+    PositionY 276
+    OffsetTop 276
+    SizeX 520
+    OffsetRight -260
+    SizeY 1
+    OffsetBottom -277
+   }
+   Color 1 1 1 0.013
+  }
+  TextWidgetClass "{F0A1F1B0C0D00018}" {
+   Name "HintText"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D00019}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX -260
+    OffsetLeft -260
+    PositionY 282
+    OffsetTop 282
+    SizeX 320
+    OffsetRight -60
+    SizeY 30
+    OffsetBottom -312
+   }
+   Color 0.3968 0.4564 0.6038 1
+   Text "Click an object to build it  |  Esc closes"
+   "Font Size" 14
+   "Min Font Size" 10
+   "Horizontal Alignment" Left
+   "Vertical Alignment" Center
+   FontProperties FontProperties "{F0A1F1B0C0D0001A}" {
+    Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+   }
+  }
+  ButtonWidgetClass "{F0A1F1B0C0D0001B}" {
+   Name "VariantButton"
+   Slot FrameWidgetSlot "{F0A1F1B0C0D0001C}" {
+    Anchor 0.5 0.5 0.5 0.5
+    PositionX 80
+    OffsetLeft 80
+    PositionY 283
+    OffsetTop 283
+    SizeX 180
+    OffsetRight -260
+    SizeY 28
+    OffsetBottom -311
+   }
+   Color 0.011 0.0137 0.0212 1
+   components {
+    SCR_ButtonBaseComponent "{F0A1F1B0C0D0001D}" {
+    }
+   }
+   {
+    TextWidgetClass "{F0A1F1B0C0D0001E}" {
+     Name "VariantText"
+     Slot ButtonWidgetSlot "{F0A1F1B0C0D0001F}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     Color 0.8632 0.8879 0.9301 1
+     Text "LOOK: STANDARD"
+     "Font Size" 14
+     "Min Font Size" 10
+     "Horizontal Alignment" Center
+     "Vertical Alignment" Center
+     FontProperties FontProperties "{F0A1F1B0C0D00020}" {
+      Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+     }
+    }
+   }
+  }
+ }
+}

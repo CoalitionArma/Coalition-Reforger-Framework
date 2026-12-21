@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{5CCF09BCB560E354}Sounds/_SharedData/Signals/Weapons/Flares/RSP30/Weapons_Flares_ProjectileTravelling_RSP30_fluff.acp"
+ Configurations {
+  AudioProjectResourceClass PC {
+  }
+  AudioProjectResourceClass XBOX_ONE : PC {
+  }
+  AudioProjectResourceClass XBOX_SERIES : PC {
+  }
+  AudioProjectResourceClass PS4 : PC {
+  }
+  AudioProjectResourceClass PS5 : PC {
+  }
+  AudioProjectResourceClass HEADLESS : PC {
+  }
+  AudioProjectResourceClass Xbox : PC {
+  }
+ }
+}

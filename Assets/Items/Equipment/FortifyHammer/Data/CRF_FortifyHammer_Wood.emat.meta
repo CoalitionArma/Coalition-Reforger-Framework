@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{C0A11F0271F1D002}Assets/Items/Equipment/FortifyHammer/Data/CRF_FortifyHammer_Wood.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+  EMATResourceClass Xbox : PC {
+  }
+ }
+}

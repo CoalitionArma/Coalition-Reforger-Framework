@@ -299,4 +299,25 @@ class CRF_RaidGamemodeComponent: SCR_BaseGameModeComponent
 		AnimateWidget.StopAllAnimations(alert);
 		alert.RemoveFromHierarchy();
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Raid");
+		settings.AddFloat("m_fWinThresholdPercent", "Win threshold (%)", m_fWinThresholdPercent);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_fWinThresholdPercent": m_fWinThresholdPercent = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

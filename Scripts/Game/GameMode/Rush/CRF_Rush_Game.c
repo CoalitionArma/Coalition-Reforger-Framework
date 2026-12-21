@@ -3519,4 +3519,25 @@ class CRF_RushGamemodeManager: SCR_BaseGameModeComponent
 			return m_aMCOMEntities[zoneIndex][mcomIndex];
 		return null;
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Rush");
+		settings.AddInt("m_iMCOMTimer", "MCOM timer", m_iMCOMTimer);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		switch (name)
+		{
+			case "m_iMCOMTimer": m_iMCOMTimer = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

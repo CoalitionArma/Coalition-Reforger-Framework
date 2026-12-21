@@ -6,6 +6,10 @@
 // shots, kills, vehicle occupants).
 // Names, roles and factions are written once per unit in the frame's roster (r / vr) when it is first
 // seen or changes; snapshots only carry what changes every frame.
+// Unconsciousness (Dec 2026 on): a character snapshot's UNCONSCIOUS flag says who is down in every frame;
+// a down event (d) is written once when a player is knocked out and says who did it. A kill of a player
+// who was knocked out by one player and finished by another names both: k* is who landed the fatal hit,
+// d* who knocked the victim out - the kill is credited to d* when it is there.
 // Map markers (m, Oct 2026 on) are events: a marker is written once when it appears, then once when it is
 // removed or (CRF shareable markers) first shared. The first frame lists every marker already placed.
 
@@ -310,6 +314,15 @@ class CRF_VAAR_KillEvent : Managed
 	int x;			// victim pos X ×10
 	int z;			// victim pos Z ×10
 
+	// Dec 2026: set when the victim died unconscious after another player than the killer knocked them
+	// out. That player gets the kill; ki/kn/kf/w/d then describe who finished the victim off (ki = ti or 0
+	// when nobody did - bled out).
+	int di;			// ID of the player who knocked the victim out, 0 = not the case
+	string dn;		// their name
+	int df;			// their faction
+	string dw;		// what they knocked the victim out with
+	int dd;			// from how far, in metres, -1 when unknown
+
 	void CRF_VAAR_KillEvent(int killerId, int targetId, string killerName, string targetName, int killerFaction, int targetFaction, string weapon, int distance, vector targetPos)
 	{
 		ki = killerId;
@@ -317,6 +330,36 @@ class CRF_VAAR_KillEvent : Managed
 		kn = killerName;
 		tn = targetName;
 		kf = killerFaction;
+		tf = targetFaction;
+		w = weapon;
+		d = distance;
+		x = (int)Math.Round(targetPos[0] * 10);
+		z = (int)Math.Round(targetPos[2] * 10);
+	}
+}
+
+//! A player knocked unconscious (Dec 2026 on). Only players: who knocks out an AI is not tracked.
+[BaseContainerProps()]
+class CRF_VAAR_DownEvent : Managed
+{
+	int ai;			// ID of the player who did it, 0 = nobody gets the credit (AI, a fall, their own grenade)
+	int ti;			// victim ID
+	string an;		// attacker name, "" for nobody
+	string tn;		// victim name
+	int af;			// attacker faction
+	int tf;			// victim faction
+	string w;		// weapon, or the kind of damage
+	int d;			// distance in metres, -1 when unknown
+	int x;			// victim pos X ×10
+	int z;			// victim pos Z ×10
+
+	void CRF_VAAR_DownEvent(int attackerId, int targetId, string attackerName, string targetName, int attackerFaction, int targetFaction, string weapon, int distance, vector targetPos)
+	{
+		ai = attackerId;
+		ti = targetId;
+		an = attackerName;
+		tn = targetName;
+		af = attackerFaction;
 		tf = targetFaction;
 		w = weapon;
 		d = distance;
@@ -340,4 +383,5 @@ class CRF_VAAR_Frame : Managed
 	ref array<ref CRF_VAAR_GrenadeSnapshot>   g = {};   // thrown grenades in the world
 	ref array<ref CRF_VAAR_GrenadeThrowEvent> gt = {};  // grenades thrown since the last frame
 	ref array<ref CRF_VAAR_MarkerEvent>       m = {};   // map markers placed, removed or shared since the last frame
+	ref array<ref CRF_VAAR_DownEvent>         d = {};   // players knocked unconscious since the last frame
 }

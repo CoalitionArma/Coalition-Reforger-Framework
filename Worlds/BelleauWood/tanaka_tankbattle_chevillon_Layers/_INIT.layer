@@ -1,0 +1,1116 @@
+SCR_AIWorld : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
+ coords 1312.372 173.418 9276.755
+}
+COA_Gamemode COA_Lobby : "{6A996BBFCEB37E78}Prefabs/Modded Overrides/Coalition Lobby/COA_Lobby.et" {
+ components {
+  CRF_TankBattleGamemodeComponent "{6B1220D849A5F75F}" {
+   m_fCaptureSeconds 20
+   m_iScoreLimit 3000
+   m_fScorePerPoint 1
+   m_fAllPointsBonus 2
+   m_iScorePerKill 3
+   m_bEndMissionOnVictory 0
+   m_fRespawnSeconds 10
+   m_aPoints {
+    CRF_TankBattlePoint "{6B1220D8A3AEC99E}" {
+     m_sName "A"
+     m_sEntityName "chevillon_point_a"
+     m_fRadius 75
+    }
+    CRF_TankBattlePoint "{6B1220D8C000BF20}" {
+     m_sName "B"
+     m_sEntityName "chevillon_point_b"
+     m_fRadius 75
+    }
+    CRF_TankBattlePoint "{6B1220D87EAC4326}" {
+     m_sName "C"
+     m_sEntityName "chevillon_point_c"
+     m_fRadius 75
+    }
+   }
+   m_aSides {
+    CRF_TankBattleSide "{6B1220D8C4A210A9}" {
+     m_sFactionKey "BLUFOR"
+     m_aSpawnEntities {
+      "chevillon_blufor_tank_1"
+      "chevillon_blufor_tank_2"
+      "chevillon_blufor_tank_3"
+      "chevillon_blufor_tank_4"
+      "chevillon_blufor_tank_5"
+      "chevillon_blufor_tank_6"
+      "chevillon_blufor_tank_7"
+      "chevillon_blufor_tank_8"
+      "chevillon_blufor_tank_9"
+      "chevillon_blufor_tank_10"
+      "chevillon_blufor_tank_11"
+      "chevillon_blufor_tank_12"
+      "chevillon_blufor_tank_13"
+      "chevillon_blufor_tank_14"
+      "chevillon_blufor_tank_15"
+      "chevillon_blufor_tank_16"
+      "chevillon_blufor_tank_17"
+      "chevillon_blufor_tank_18"
+      "chevillon_blufor_tank_19"
+      "chevillon_blufor_tank_20"
+      "chevillon_blufor_tank_21"
+      "chevillon_blufor_tank_22"
+      "chevillon_blufor_tank_23"
+      "chevillon_blufor_tank_24"
+      "chevillon_blufor_tank_25"
+      "chevillon_blufor_tank_26"
+      "chevillon_blufor_tank_27"
+      "chevillon_blufor_tank_28"
+      "chevillon_blufor_tank_29"
+      "chevillon_blufor_tank_30"
+      "chevillon_blufor_tank_31"
+      "chevillon_blufor_tank_32"
+      "chevillon_blufor_tank_33"
+      "chevillon_blufor_tank_34"
+      "chevillon_blufor_tank_35"
+      "chevillon_blufor_tank_36"
+      "chevillon_blufor_tank_37"
+      "chevillon_blufor_tank_38"
+      "chevillon_blufor_tank_39"
+      "chevillon_blufor_tank_40"
+     }
+     m_aTanks {
+      CRF_TankBattleTank "{6B1220D897C411F5}" {
+       m_sName "M4A1 Sherman"
+       m_sDescription "Medium tank, 75 mm M3. Cast hull"
+       m_sPrefab "{7C2E5A91B3D05002}Prefabs/Vehicles/TankBattle/Sherman/M4A1_75_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D83E563E27}" {
+       m_sName "M4A2 Sherman"
+       m_sDescription "Medium tank, 75 mm M3. Diesel"
+       m_sPrefab "{7C2E5A91B3D05006}Prefabs/Vehicles/TankBattle/Sherman/M4A2_75_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8946AC2DB}" {
+       m_sName "M4A3 Sherman"
+       m_sDescription "Medium tank, 75 mm M3. Ford V8"
+       m_sPrefab "{7C2E5A91B3D0500A}Prefabs/Vehicles/TankBattle/Sherman/M4A3_75_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D87E3CE75C}" {
+       m_sName "M4A1 (76) Sherman"
+       m_sDescription "Medium tank, 76 mm M1A1"
+       m_sPrefab "{7C2E5A91B3D05004}Prefabs/Vehicles/TankBattle/Sherman/M4A1_76_TankBattle.et"
+       m_iLimit 4
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8933F637F}" {
+       m_sName "M4A2 (76) Sherman"
+       m_sDescription "Medium tank, 76 mm M1A1. Diesel"
+       m_sPrefab "{7C2E5A91B3D05008}Prefabs/Vehicles/TankBattle/Sherman/M4A2_76_TankBattle.et"
+       m_iLimit 4
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D832CD3298}" {
+       m_sName "M4A3 (76) Sherman"
+       m_sDescription "Medium tank, 76 mm M1A1. Ford V8"
+       m_sPrefab "{7C2E5A91B3D0500C}Prefabs/Vehicles/TankBattle/Sherman/M4A3_76_TankBattle.et"
+       m_iLimit 4
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D86C9B7183}" {
+       m_sName "M4A3E8 Easy Eight"
+       m_sDescription "Medium tank, 76 mm M1A2, HVSS suspension"
+       m_sPrefab "{7C2E5A91B3D0500E}Prefabs/Vehicles/TankBattle/Sherman/M4A3_E8_TankBattle.et"
+       m_iLimit 3
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8B0F98C17}" {
+       m_sName "M3A1 Halftrack"
+       m_sDescription "Armoured halftrack, .50 cal M2. Repairs, refuels and rearms friendly tanks"
+       m_sPrefab "{7C2E5A91B3D05022}Prefabs/Vehicles/TankBattle/M3_HalfTrack/M3A1_HalfTrack_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+       m_bCanRepair 1
+      }
+     }
+    }
+    CRF_TankBattleSide "{6B1220D8CC8FEA3B}" {
+     m_sFactionKey "OPFOR"
+     m_aSpawnEntities {
+      "chevillon_opfor_tank_1"
+      "chevillon_opfor_tank_2"
+      "chevillon_opfor_tank_3"
+      "chevillon_opfor_tank_4"
+      "chevillon_opfor_tank_5"
+      "chevillon_opfor_tank_6"
+      "chevillon_opfor_tank_7"
+      "chevillon_opfor_tank_8"
+      "chevillon_opfor_tank_9"
+      "chevillon_opfor_tank_10"
+      "chevillon_opfor_tank_11"
+      "chevillon_opfor_tank_12"
+      "chevillon_opfor_tank_13"
+      "chevillon_opfor_tank_14"
+      "chevillon_opfor_tank_15"
+      "chevillon_opfor_tank_16"
+      "chevillon_opfor_tank_17"
+      "chevillon_opfor_tank_18"
+      "chevillon_opfor_tank_19"
+      "chevillon_opfor_tank_20"
+      "chevillon_opfor_tank_21"
+      "chevillon_opfor_tank_22"
+      "chevillon_opfor_tank_23"
+      "chevillon_opfor_tank_24"
+      "chevillon_opfor_tank_25"
+      "chevillon_opfor_tank_26"
+      "chevillon_opfor_tank_27"
+      "chevillon_opfor_tank_28"
+      "chevillon_opfor_tank_29"
+      "chevillon_opfor_tank_30"
+      "chevillon_opfor_tank_31"
+      "chevillon_opfor_tank_32"
+      "chevillon_opfor_tank_33"
+      "chevillon_opfor_tank_34"
+      "chevillon_opfor_tank_35"
+      "chevillon_opfor_tank_36"
+      "chevillon_opfor_tank_37"
+      "chevillon_opfor_tank_38"
+      "chevillon_opfor_tank_39"
+      "chevillon_opfor_tank_40"
+     }
+     m_aTanks {
+      CRF_TankBattleTank "{6B1220D82073AA48}" {
+       m_sName "Panzer III J"
+       m_sDescription "Medium tank, 50 mm KwK 38 L/42"
+       m_sPrefab "{7C2E5A91B3D05010}Prefabs/Vehicles/TankBattle/PanzerIII/PzKpfw_III_J_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D865519B99}" {
+       m_sName "Panzer III L"
+       m_sDescription "Medium tank, 50 mm KwK 39 L/60"
+       m_sPrefab "{7C2E5A91B3D05012}Prefabs/Vehicles/TankBattle/PanzerIII/PzKpfw_III_L_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D87B72A701}" {
+       m_sName "Panzer III M"
+       m_sDescription "Medium tank, 50 mm KwK 39 L/60"
+       m_sPrefab "{7C2E5A91B3D05014}Prefabs/Vehicles/TankBattle/PanzerIII/PzKpfw_III_M_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D838583D25}" {
+       m_sName "Panzer III N"
+       m_sDescription "Support tank, short 75 mm KwK 37 L/24"
+       m_sPrefab "{7C2E5A91B3D05016}Prefabs/Vehicles/TankBattle/PanzerIII/PzKpfw_III_N_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8930CECC4}" {
+       m_sName "Panzer IV E"
+       m_sDescription "Medium tank, short 75 mm KwK 37 L/24"
+       m_sPrefab "{7C2E5A91B3D05018}Prefabs/Vehicles/TankBattle/PanzerIV/PzKpfw_IV_E_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8E6748D20}" {
+       m_sName "Panzer IV F"
+       m_sDescription "Medium tank, short 75 mm KwK 37 L/24"
+       m_sPrefab "{7C2E5A91B3D0501A}Prefabs/Vehicles/TankBattle/PanzerIV/PzKpfw_IV_F_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D84BE5AB7C}" {
+       m_sName "Panzer IV G"
+       m_sDescription "Medium tank, long 75 mm KwK 40"
+       m_sPrefab "{7C2E5A91B3D0501C}Prefabs/Vehicles/TankBattle/PanzerIV/PzKpfw_IV_G_TankBattle.et"
+       m_iLimit 5
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8BD40279F}" {
+       m_sName "Panzer IV H"
+       m_sDescription "Medium tank, long 75 mm KwK 40, side skirts"
+       m_sPrefab "{7C2E5A91B3D0501E}Prefabs/Vehicles/TankBattle/PanzerIV/PzKpfw_IV_H_TankBattle.et"
+       m_iLimit 5
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8A20E6BC0}" {
+       m_sName "Panzer IV J"
+       m_sDescription "Medium tank, long 75 mm KwK 40"
+       m_sPrefab "{7C2E5A91B3D05020}Prefabs/Vehicles/TankBattle/PanzerIV/PzKpfw_IV_J_TankBattle.et"
+       m_iLimit 5
+       m_iTurretSeat 0
+      }
+      CRF_TankBattleTank "{6B1220D8660148B6}" {
+       m_sName "Sd.Kfz. 251/1"
+       m_sDescription "Armoured halftrack, MG 34. Repairs, refuels and rearms friendly tanks"
+       m_sPrefab "{7C2E5A91B3D05024}Prefabs/Vehicles/TankBattle/SDKFZ_251/SDKFZ_251_1_Grey_TankBattle.et"
+       m_iLimit 0
+       m_iTurretSeat 0
+       m_bCanRepair 1
+      }
+     }
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{64427EEC304DD9A0}" {
+   m_bRandomStartingWeather 0
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{66EE8AEC3605B974}" {
+     m_sWeatherPresetName "Clear"
+     m_iStartingHour 12
+     m_iStartingMinutes 0
+    }
+   }
+   m_bRandomWeatherChanges 0
+  }
+ }
+ coords 0 0 0
+ m_bRespawnEnabled 0
+ m_bWaveRespawn 0
+ m_bRallyPointsEnabled 0
+ m_iTimeToRespawn 10
+ m_iRespawnCutoffMinutes 0
+ m_eRespawnMode 0
+ m_iTimeLimitMinutes 40
+ m_bLockUnusedSlots 1
+ m_bUseSafestartTimeLimit 0
+ m_iSafestartTimeLimit 0
+ m_bUseCVON 1
+ m_aMissionDescriptors {
+  COA_MissionDescriptor "{6B1220D886C2C2FB}" {
+   m_sTitle "Mission: Chevillon Fields"
+   m_sTextData "The fields by Chevillon, 1944, midday. Forty Shermans against forty Panzers."\
+   ""\
+   "You spawn on foot at your flag and a menu asks you to pick a vehicle. It appears with you in the driver's seat, and the main gun answers to you too."\
+   ""\
+   "VEHICLES"\
+   "BLUFOR: M4A1, M4A2 and M4A3 Sherman with the 75 mm gun, as many as you like. M4A1, M4A2 and M4A3 with the 76 mm gun (4 of each), M4A3E8 Easy Eight (3). M3A1 halftrack, .50 cal (service vehicle)."\
+   "OPFOR: Panzer III J, L, M and N and Panzer IV E and F, as many as you like. Panzer IV G, H and J with the long 75 mm gun (5 of each). Sd.Kfz. 251/1 halftrack, MG 34 (service vehicle)."\
+   "A full type is greyed out in the menu until one of your side's is destroyed."\
+   ""\
+   "CONTROLS"\
+   "W / A / S / D: drive, as in any vehicle. The engine starts by itself when the round goes live."\
+   "Mouse: aim the main gun. Left click: fire. Right click: the gun sight."\
+   "The camera stays in third person, and you can't get out."\
+   ""\
+   "POINTS"\
+   "BLUFOR starts at the west end of the field, OPFOR at the east end. Three points lie across the field between you: A to the north, B in the middle, C to the south. Each is the same distance from both sides (marked on the map, the minimap and the bar at the top of the screen)."\
+   "A tank alone in a point captures it in 20 seconds; more tanks capture faster; tanks from both sides stop it. An enemy point is neutralised first, then captured."\
+   ""\
+   "WINNING"\
+   "Each point your side holds fills your bar by 1 a second, and all three add 2 more. Each kill is worth 3. The first side to 3000 wins: about 10 minutes holding all three points, 25 minutes holding two."\
+   ""\
+   "SERVICE AND REARMING"\
+   "A destroyed engine or gearbox leaves you stuck but not dead. The halftracks fix it: one stops within 15 m of the stuck vehicle, both stopped, and 15 seconds later it is repaired, refuelled and rearmed."\
+   "A vehicle that spends 20 seconds inside a point its own side holds is rearmed to its full load."\
+   ""\
+   "RESPAWN"\
+   "When your vehicle is destroyed, so are you. 10 seconds later you're back at your flag to pick another."
+   m_aFactionKeys {
+   }
+   m_bShowForAnyFaction 1
+  }
+  COA_MissionDescriptor "{6B1220D80A6C267B}" {
+   m_sTitle "Administration"
+   m_sTextData "The mode respawns players itself (10 s); the mission's own respawn is off."\
+   "Vehicles are held (engine off, handbrake on) until safe start ends."\
+   "The sides must be even (1:1). The mode warns everyone at round start if they aren't; use the slot balancer."\
+   "The first full bar wins: the winner is announced and the tanks are held, but the mission doesn't end by itself. Run the AAR when you're ready (or it ends at the 40-minute time limit)."\
+   ""\
+   "Mission by tanaKa-."
+   m_aFactionKeys {
+    "BLUFOR"
+    "OPFOR"
+   }
+   m_bShowForAnyFaction 0
+  }
+ }
+ m_iFactionOneRatio 1
+ m_iFactionTwoRatio 1
+ m_sFactionOneKey "BLU"
+ m_sFactionTwoKey "OPF"
+ m_BLUFORSlots {
+  COA_SlottingGroup "{6B1220D8A64D5886}" {
+   m_sCallsign "STEEL 1"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D83971A524}" {
+   m_sCallsign "STEEL 2"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8DC58068D}" {
+   m_sCallsign "STEEL 3"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D814A1BDD4}" {
+   m_sCallsign "STEEL 4"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8F1981FFD}" {
+   m_sCallsign "STEEL 5"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D83E31C426}" {
+   m_sCallsign "STEEL 6"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8F2954851}" {
+   m_sCallsign "STEEL 7"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8FCC024D0}" {
+   m_sCallsign "STEEL 8"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8BD38FC3D}" {
+   m_sCallsign "STEEL 9"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8C2F6FDE1}" {
+   m_sCallsign "STEEL 10"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D844AD901B}" {
+   m_sCallsign "STEEL 11"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D838914737}" {
+   m_sCallsign "STEEL 12"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8558103B9}" {
+   m_sCallsign "STEEL 13"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D85C61B1C7}" {
+   m_sCallsign "STEEL 14"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8DA7BBA42}" {
+   m_sCallsign "STEEL 15"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8BF5C87D0}" {
+   m_sCallsign "STEEL 16"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D89FC66DE8}" {
+   m_sCallsign "STEEL 17"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D85E4D0181}" {
+   m_sCallsign "STEEL 18"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8F0414789}" {
+   m_sCallsign "STEEL 19"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D827508B6D}" {
+   m_sCallsign "STEEL 20"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8A6973754}" {
+   m_sCallsign "STEEL 21"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8EE5F8B87}" {
+   m_sCallsign "STEEL 22"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D85608305E}" {
+   m_sCallsign "STEEL 23"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D80E397860}" {
+   m_sCallsign "STEEL 24"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D87163AF63}" {
+   m_sCallsign "STEEL 25"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8B6602051}" {
+   m_sCallsign "STEEL 26"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8056603D6}" {
+   m_sCallsign "STEEL 27"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D868993703}" {
+   m_sCallsign "STEEL 28"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D830305E6F}" {
+   m_sCallsign "STEEL 29"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D862A19428}" {
+   m_sCallsign "STEEL 30"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D824026B3D}" {
+   m_sCallsign "STEEL 31"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8A6E528A4}" {
+   m_sCallsign "STEEL 32"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8A12C91B1}" {
+   m_sCallsign "STEEL 33"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8F887AFF8}" {
+   m_sCallsign "STEEL 34"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8A2DE882B}" {
+   m_sCallsign "STEEL 35"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D84BD447C9}" {
+   m_sCallsign "STEEL 36"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D840617487}" {
+   m_sCallsign "STEEL 37"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D85C8BD3C0}" {
+   m_sCallsign "STEEL 38"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8ABBCE348}" {
+   m_sCallsign "STEEL 39"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8EFB20C8A}" {
+   m_sCallsign "STEEL 40"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_OPFORSlots {
+  COA_SlottingGroup "{6B1220D889AB5C8C}" {
+   m_sCallsign "PANZER 1"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D825CAE20A}" {
+   m_sCallsign "PANZER 2"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D89ACBBE9B}" {
+   m_sCallsign "PANZER 3"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8806ABC32}" {
+   m_sCallsign "PANZER 4"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D87BBE4F8E}" {
+   m_sCallsign "PANZER 5"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8C66BD9B7}" {
+   m_sCallsign "PANZER 6"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8C9FA4AF8}" {
+   m_sCallsign "PANZER 7"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D818DA1843}" {
+   m_sCallsign "PANZER 8"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D83A895553}" {
+   m_sCallsign "PANZER 9"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D80BB7CB44}" {
+   m_sCallsign "PANZER 10"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D871D7FBE1}" {
+   m_sCallsign "PANZER 11"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8889B46D2}" {
+   m_sCallsign "PANZER 12"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D870D49C98}" {
+   m_sCallsign "PANZER 13"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8B578A705}" {
+   m_sCallsign "PANZER 14"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8A32F830D}" {
+   m_sCallsign "PANZER 15"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D816BD388E}" {
+   m_sCallsign "PANZER 16"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8423FC422}" {
+   m_sCallsign "PANZER 17"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8A093A678}" {
+   m_sCallsign "PANZER 18"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8DE3ACBC9}" {
+   m_sCallsign "PANZER 19"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8012F3807}" {
+   m_sCallsign "PANZER 20"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8CCCF342A}" {
+   m_sCallsign "PANZER 21"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8D5F5B188}" {
+   m_sCallsign "PANZER 22"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D857E71363}" {
+   m_sCallsign "PANZER 23"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8384650EC}" {
+   m_sCallsign "PANZER 24"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8726C2E57}" {
+   m_sCallsign "PANZER 25"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8F144CE1C}" {
+   m_sCallsign "PANZER 26"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D87DCFAC74}" {
+   m_sCallsign "PANZER 27"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D88D8036E0}" {
+   m_sCallsign "PANZER 28"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8DA69E556}" {
+   m_sCallsign "PANZER 29"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D867235F4B}" {
+   m_sCallsign "PANZER 30"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8805543EF}" {
+   m_sCallsign "PANZER 31"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D83F70F9C8}" {
+   m_sCallsign "PANZER 32"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D81C078E52}" {
+   m_sCallsign "PANZER 33"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8EA28C6A5}" {
+   m_sCallsign "PANZER 34"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8CAEAFC77}" {
+   m_sCallsign "PANZER 35"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8DBFEEC30}" {
+   m_sCallsign "PANZER 36"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8CD436FB6}" {
+   m_sCallsign "PANZER 37"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8C131B790}" {
+   m_sCallsign "PANZER 38"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D8C21E7D54}" {
+   m_sCallsign "PANZER 39"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+  COA_SlottingGroup "{6B1220D88466ABCD}" {
+   m_sCallsign "PANZER 40"
+   m_FlagType ARMORED
+   m_aSlots {
+    VEHICLE_LEAD
+   }
+   m_eRespawnPoolType PER_GROUP
+   m_iGroupRespawns -1
+  }
+ }
+ m_iBLUFORTickets -1
+ m_iOPFORTickets -1
+ m_iINDFORTickets 0
+ m_iCIVTickets 0
+ m_fMissionTimeScale 1
+ m_BLUFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B419A7B}" {
+  m_rGearScript "{43E679F244EC7CB8}Configs/Gearscripts/Standard/40s/COA_GS_US_1944.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ m_OPFORGearScriptSettings COA_GearScriptContainer "{64570ACB9B11EAAD}" {
+  m_rGearScript "{1F7DC7055017749E}Configs/Gearscripts/Standard/40s/COA_GS_Germany_1944.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ m_INDFORGearScriptSettings COA_GearScriptContainer "{64570ACB9AE1C9ED}" {
+  m_rGearScript "{9F4A0C3FCDF3F6DE}Configs/Gearscripts/Standard/COA_GS_FIA.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 1
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 1
+ }
+ m_CIVILIANGearScriptSettings COA_GearScriptContainer "{64570ACB9A9C5C52}" {
+  m_rGearScript "{6FFD426FE0C1079B}Configs/Gearscripts/Standard/COA_GS_CIV.conf"
+  m_bEnableBFT 1
+  m_bEnableLeadershipRadios 0
+  m_bEnableGIRadios 0
+  m_bEnableRTORadios 0
+ }
+ {
+  SCR_FactionManager "6A283830C79B67D2" {
+   ID "632A77473B3CC3A8"
+   Factions {
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds {
+      "BLUFOR"
+      "OPFOR"
+      "INDFOR"
+     }
+    }
+    SCR_Faction "{628B22E9B4056C88}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628C2D2BFC8C6447}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+    SCR_Faction "{628CDE9209CA3FF9}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+   }
+  }
+ }
+}

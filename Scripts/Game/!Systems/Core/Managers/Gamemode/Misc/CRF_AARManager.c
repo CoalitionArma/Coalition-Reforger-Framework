@@ -32,6 +32,9 @@ class CRF_AARManager
 	protected static const int REVIEW_COOLDOWN_MS = 4000;
 	// A player can change their rating, but not faster than this
 	protected static const int RATING_COOLDOWN_MS = 2000;
+	// A rating that got no answer at all (timeout, dropped connection) is sent once more
+	protected static const int RATING_MAX_ATTEMPTS = 2;
+	protected static const int RATING_RETRY_DELAY_MS = 1000;
 
 	// Markers are streamed in small batches so a full map doesn't arrive as one burst of RPCs
 	protected static const int MARKERS_PER_BATCH = 10;
@@ -394,8 +397,7 @@ class CRF_AARManager
 			return;
 		}
 
-		RestContext context = GetApiContext();
-		if (!context)
+		if (!GetApiContext())
 			return;
 
 		m_mLastRatingTime.Set(playerId, now);
@@ -405,22 +407,55 @@ class CRF_AARManager
 		string payload = string.Format("{\"missionId\":%1,\"guid\":\"%2\",\"name\":\"%3\",\"rating\":%4}",
 			m_iMissionId, EscapeJsonString(guid), EscapeJsonString(playerName), rating);
 
-		CRF_MissionRatingRequest request = new CRF_MissionRatingRequest(this, playerId, rating);
+		CRF_MissionRatingRequest request = new CRF_MissionRatingRequest(this, playerId, rating, payload);
 		m_aRatingRequests.Insert(request);
+		SendRatingRequest(request);
+	}
 
-		context.POST(request.m_Callback, MISSION_RATING_ENDPOINT, payload);
+	//------------------------------------------------------------------------------------------------
+	//! Send (or resend) a mission rating
+	protected void SendRatingRequest(CRF_MissionRatingRequest request)
+	{
+		if (!request || !m_aRatingRequests.Contains(request))
+			return;
+
+		RestContext context = GetApiContext();
+		if (!context)
+		{
+			FinishRatingRequest(request, false);
+			return;
+		}
+
+		context.POST(request.BeginAttempt(), MISSION_RATING_ENDPOINT, request.m_sPayload);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Called by CRF_MissionRatingRequest when the website answers (or the request fails)
 	void OnRatingRequestFinished(CRF_MissionRatingRequest request, bool saved)
 	{
+		// No answer at all (timeout, dropped connection): try once more. The website replaces a
+		// player's earlier rating, so resending one that did arrive just saves it again.
+		if (!saved && request.m_iHttpCode <= 0 && request.m_iAttempts < RATING_MAX_ATTEMPTS)
+		{
+			Print(string.Format("[CRF_AARManager] No answer from the website to the mission rating from player %1 - retrying", request.m_iPlayerId), LogLevel.WARNING);
+			GetGame().GetCallqueue().CallLater(SendRatingRequest, RATING_RETRY_DELAY_MS, false, request);
+			return;
+		}
+
+		FinishRatingRequest(request, saved);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FinishRatingRequest(CRF_MissionRatingRequest request, bool saved)
+	{
 		COA_PlayerRplToOwnerManager ownerManager = COA_PlayerRplToOwnerManager.GetForPlayer(request.m_iPlayerId);
 		if (ownerManager)
 			ownerManager.ReceiveMissionRatingResult(request.m_iRating, saved);
 
-		if (!saved)
-			Print(string.Format("[CRF_AARManager] Website rejected mission rating from player %1 (HTTP %2)", request.m_iPlayerId, request.m_Callback.GetHttpCode()), LogLevel.WARNING);
+		if (!saved && request.m_iHttpCode <= 0)
+			Print(string.Format("[CRF_AARManager] Mission rating from player %1 got no answer from the website after %2 attempt(s)", request.m_iPlayerId, request.m_iAttempts), LogLevel.WARNING);
+		else if (!saved)
+			Print(string.Format("[CRF_AARManager] Website rejected mission rating from player %1 (HTTP %2)", request.m_iPlayerId, request.m_iHttpCode), LogLevel.WARNING);
 
 		m_aRatingRequests.RemoveItem(request);
 	}
@@ -861,36 +896,67 @@ class CRF_AARManager
 
 
 //------------------------------------------------------------------------------------------------
-//! One in-flight POST of a player's mission rating (see CRF_AARManager.SubmitRating)
+//! One in-flight POST of a player's mission rating (see CRF_AARManager.SubmitRating). Each attempt
+//! gets a fresh callback; a late answer to an earlier attempt is ignored.
 class CRF_MissionRatingRequest
 {
-	ref RestCallback m_Callback = new RestCallback();
 	int m_iPlayerId;
 	int m_iRating;
+	string m_sPayload;
+	int m_iAttempts;
+	int m_iHttpCode; // of the last attempt, 0 when nothing came back
+
+	protected ref RestCallback m_Callback;
+	// Callbacks of earlier attempts, kept alive in case the engine still calls them
+	protected ref array<ref RestCallback> m_aSpentCallbacks = {};
 	protected CRF_AARManager m_Owner;
 
 	//------------------------------------------------------------------------------------------------
-	void CRF_MissionRatingRequest(CRF_AARManager owner, int playerId, int rating)
+	void CRF_MissionRatingRequest(CRF_AARManager owner, int playerId, int rating, string payload)
 	{
 		m_Owner = owner;
 		m_iPlayerId = playerId;
 		m_iRating = rating;
+		m_sPayload = payload;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return the callback to send the next attempt with
+	RestCallback BeginAttempt()
+	{
+		if (m_Callback)
+			m_aSpentCallbacks.Insert(m_Callback);
+
+		m_iAttempts++;
+		m_iHttpCode = 0;
+
+		m_Callback = new RestCallback();
 		m_Callback.SetOnSuccess(OnSuccess);
 		m_Callback.SetOnError(OnError);
+		return m_Callback;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void OnSuccess(RestCallback callback)
 	{
-		if (m_Owner)
-			m_Owner.OnRatingRequestFinished(this, callback.GetHttpCode() == HttpCode.HTTP_CODE_200);
+		Finish(callback, callback.GetHttpCode() == HttpCode.HTTP_CODE_200);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void OnError(RestCallback callback)
 	{
+		Finish(callback, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Finish(RestCallback callback, bool saved)
+	{
+		if (callback != m_Callback)
+			return;
+
+		m_iHttpCode = callback.GetHttpCode();
 		if (m_Owner)
-			m_Owner.OnRatingRequestFinished(this, false);
+			m_Owner.OnRatingRequestFinished(this, saved);
 	}
 }
 

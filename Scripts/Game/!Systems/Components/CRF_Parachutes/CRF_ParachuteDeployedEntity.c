@@ -3,7 +3,6 @@ class CRF_ParachuteDeployedEntityClass : GenericEntityClass {}
 class CRF_ParachuteDeployedEntity : GenericEntity
 {
 	protected RplComponent m_RplComponent;
-	protected Physics m_Physics;
 	protected BaseCompartmentSlot m_CargoSlot;
 	protected SCR_BaseCompartmentManagerComponent m_CompartmentManager;
 
@@ -80,7 +79,6 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 			return;
 
 		m_RplComponent = RplComponent.Cast(FindComponent(RplComponent));
-		m_Physics = GetPhysics();
 		m_WeatherManager = ChimeraWorld.CastFrom(GetGame().GetWorld()).GetTimeAndWeatherManager();
 
 		m_CompartmentManager = SCR_BaseCompartmentManagerComponent.Cast(FindComponent(SCR_BaseCompartmentManagerComponent));
@@ -98,9 +96,9 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 			}
 		}
 
-		if (IsAuthority() && m_Physics && m_InitialVelocity != vector.Zero && !m_VelocityApplied)
+		if (IsAuthority() && GetPhysics() && m_InitialVelocity != vector.Zero && !m_VelocityApplied)
 		{
-			m_Physics.SetVelocity(m_InitialVelocity);
+			GetPhysics().SetVelocity(m_InitialVelocity);
 			m_VelocityApplied = true;
 		}
 
@@ -136,9 +134,9 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 	void SetInitialVelocity(vector vel)
 	{
 		m_InitialVelocity = vel;
-		if (IsAuthority() && m_Physics && !m_VelocityApplied)
+		if (IsAuthority() && GetPhysics() && !m_VelocityApplied)
 		{
-			m_Physics.SetVelocity(vel);
+			GetPhysics().SetVelocity(vel);
 			m_VelocityApplied = true;
 		}
 	}
@@ -164,7 +162,7 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 	override void EOnSimulate(IEntity owner, float timeSlice)
 	{
 		// Skip if landed or no physics
-		if (m_HasLanded || !m_Physics)
+		if (m_HasLanded || !GetPhysics())
 			return;
 
 		// Run simulation on authority (server) AND on owner client for prediction
@@ -174,11 +172,11 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 
 		if (!m_VelocityApplied && m_InitialVelocity != vector.Zero)
 		{
-			m_Physics.SetVelocity(m_InitialVelocity);
+			GetPhysics().SetVelocity(m_InitialVelocity);
 			m_VelocityApplied = true;
 		}
 
-		vector vel = m_Physics.GetVelocity();
+		vector vel = GetPhysics().GetVelocity();
 		float downwardSpeed = -vel[1];
 
 		// Limit downward speed with drag
@@ -187,8 +185,8 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 			float excess = downwardSpeed - m_MaxFallSpeed;
 			float neededAccel = excess / timeSlice;
 			neededAccel = Math.Min(neededAccel, m_DragStrength);
-			float impulse = neededAccel * m_Physics.GetMass() * timeSlice;
-			m_Physics.ApplyImpulse(vector.Up * impulse);
+			float impulse = neededAccel * GetPhysics().GetMass() * timeSlice;
+			GetPhysics().ApplyImpulse(vector.Up * impulse);
 		}
 
 		// Apply wind (only authority, wind is global)
@@ -240,7 +238,7 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 
 	void DoRequestExit()
 	{
-		float velocityAtExit = -m_Physics.GetVelocity()[1];
+		float velocityAtExit = -GetPhysics().GetVelocity()[1];
 		Rpc(Rpc_RequestExit, velocityAtExit);
 	}
 
@@ -290,8 +288,8 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 
 		// Apply upward impulse to kill downward velocity
 		float decel = t * m_MaxFlareDeceleration;
-		float impulse = decel * m_Physics.GetMass() * timeSlice;
-		m_Physics.ApplyImpulse(vector.Up * impulse);
+		float impulse = decel * GetPhysics().GetMass() * timeSlice;
+		GetPhysics().ApplyImpulse(vector.Up * impulse);
 	}
 
 	// --------------------------------------------------------------------------------------------
@@ -305,8 +303,8 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 
 		vector transform[4];
 		GetWorldTransform(transform);
-		vector vel = m_Physics.GetVelocity();
-		vector angVel = m_Physics.GetAngularVelocity();
+		vector vel = GetPhysics().GetVelocity();
+		vector angVel = GetPhysics().GetAngularVelocity();
 
 		Rpc(RpcDo_SyncMovement, transform, vel, angVel, m_WindDirDeg, m_WindSpeed);
 	}
@@ -315,7 +313,7 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 	void RpcDo_SyncMovement(vector transform[4], vector vel, vector angVel, float windDirDeg, float windSpeed)
 	{
 		// Ignore if we are the authority or if the entity has already landed/deleted
-		if (IsAuthority() || m_HasLanded || !m_Physics)
+		if (IsAuthority() || m_HasLanded || !GetPhysics())
 			return;
 
 		m_WindDirDeg = windDirDeg;
@@ -332,15 +330,15 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 		if (vector.Distance(m_TargetPos, curPos) > 5.0)
 		{
 			SetWorldTransform(transform);
-			m_Physics.SetVelocity(vel);
-			m_Physics.SetAngularVelocity(angVel);
+			GetPhysics().SetVelocity(vel);
+			GetPhysics().SetAngularVelocity(angVel);
 		}
 	}
 
 	override void EOnFrame(IEntity owner, float timeSlice)
 	{
 		// Skip if landed, deleted, or if we are the owner/authority
-		if (m_HasLanded || !m_Physics || IsAuthority() || IsOwner())
+		if (m_HasLanded || !GetPhysics() || IsAuthority() || IsOwner())
 			return;
 
 		if (m_InterpFactor < 1.0)
@@ -364,9 +362,9 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 			SetWorldTransform(newTransform);
 
 			// Interpolate velocity
-			vector curVel = m_Physics.GetVelocity();
+			vector curVel = GetPhysics().GetVelocity();
 			vector newVel = Lerp(curVel, m_TargetVel, m_InterpFactor);
-			m_Physics.SetVelocity(newVel);
+			GetPhysics().SetVelocity(newVel);
 		}
 	}
 
@@ -408,6 +406,6 @@ class CRF_ParachuteDeployedEntity : GenericEntity
 		vector windVector = windDir.AnglesToVector() * m_WindSpeed;
 
 		float impulseStrength = m_WindSpeed * timeSlice * 2;
-		m_Physics.ApplyImpulse(windVector * impulseStrength);
+		GetPhysics().ApplyImpulse(windVector * impulseStrength);
 	}
 }

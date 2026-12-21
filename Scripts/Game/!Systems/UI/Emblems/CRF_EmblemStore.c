@@ -245,7 +245,7 @@ class CRF_EmblemStore
 		GetGame().GetCallqueue().Remove(OnFetchTimeout);
 		m_bFetching = false;
 
-		SCR_JsonLoadContext context = new SCR_JsonLoadContext();
+		JsonLoadContext context = new JsonLoadContext();
 		array<ref CRF_EmblemEntry> entries = {};
 		if (!context.LoadFromString(callback.GetData()) || !context.ReadValue("emblems", entries))
 		{

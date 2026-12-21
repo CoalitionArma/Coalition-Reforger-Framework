@@ -498,4 +498,44 @@ class CRF_RadioDFGamemodeComponent : SCR_BaseGameModeComponent
 		if (m_Gamemode)
 			m_Gamemode.AdvanceGamemodeState(true);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Admin menu, Mission Settings tab (see COA_MissionSettings)
+	override void COA_GetMissionSettings(notnull COA_MissionSettings settings)
+	{
+		super.COA_GetMissionSettings(settings);
+
+		settings.SetGroup("Radio Direction Finding");
+		settings.AddInt("m_iTransmissionGoalSeconds", "Transmission goal (seconds)", m_iTransmissionGoalSeconds);
+		settings.AddBool("m_bOnlyLongRangeCounts", "Only long range counts", m_bOnlyLongRangeCounts);
+		settings.AddInt("m_iTimeLimitMinutes", "Time limit (minutes)", m_iTimeLimitMinutes);
+		settings.AddBool("m_bHuntersWinWhenTransmittersDead", "Hunters win when transmitters dead", m_bHuntersWinWhenTransmittersDead);
+		settings.AddBool("m_bEndMissionOnVictory", "End mission on victory", m_bEndMissionOnVictory);
+		settings.AddEnum("m_eDFEquipment", "DF equipment", m_eDFEquipment, CRF_EDFEquipment);
+		settings.AddFloat("m_fDFRange", "DF range", m_fDFRange);
+		settings.AddFloat("m_fBearingInterval", "Bearing interval", m_fBearingInterval);
+		settings.AddFloat("m_fBearingErrorDegrees", "Bearing error (degrees)", m_fBearingErrorDegrees);
+		settings.AddFloat("m_fNotifyIncrementPercent", "Notify increment (%)", m_fNotifyIncrementPercent);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool COA_SetMissionSetting(string name, float value)
+	{
+		int number = value;
+		switch (name)
+		{
+			case "m_iTransmissionGoalSeconds": m_iTransmissionGoalSeconds = value; return true;
+			case "m_bOnlyLongRangeCounts": m_bOnlyLongRangeCounts = value != 0; return true;
+			case "m_iTimeLimitMinutes": m_iTimeLimitMinutes = value; return true;
+			case "m_bHuntersWinWhenTransmittersDead": m_bHuntersWinWhenTransmittersDead = value != 0; return true;
+			case "m_bEndMissionOnVictory": m_bEndMissionOnVictory = value != 0; return true;
+			case "m_eDFEquipment": m_eDFEquipment = number; return true;
+			case "m_fDFRange": m_fDFRange = value; return true;
+			case "m_fBearingInterval": m_fBearingInterval = value; return true;
+			case "m_fBearingErrorDegrees": m_fBearingErrorDegrees = value; return true;
+			case "m_fNotifyIncrementPercent": m_fNotifyIncrementPercent = value; return true;
+		}
+
+		return super.COA_SetMissionSetting(name, value);
+	}
 }

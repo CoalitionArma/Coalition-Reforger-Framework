@@ -1,0 +1,16 @@
+GenericEntity : "{D1E6C123C8E3DA30}Prefabs/Weapons/Explosives/Mine_L9A1_Barmine/Mine_L9A1_Barmine_base.et" {
+ ID "5968D2B6A82C6019"
+ components {
+  BaseTriggerComponent "{59E4E69D8E9B4323}" {
+   PROJECTILE_EFFECTS {
+    ExplosionEffect "{62BD30CFF921ABB9}" {
+     EffectPrefab "{D2A3188B765AC941}Prefabs/Weapons/Warheads/Warhead_Mine_M14AP_Flare.et"
+     SoundEvent "SOUND_SHOT"
+    }
+   }
+  }
+  SCR_PressureTriggerComponent "{59E6BE151DCC9953}" {
+   m_fMinWeight 10
+  }
+ }
+}

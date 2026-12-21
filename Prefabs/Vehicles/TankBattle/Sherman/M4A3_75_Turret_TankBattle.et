@@ -1,0 +1,11 @@
+Turret : "{D2D14A651C8F8EB5}Prefabs/Vehicles/Tracked/M4_Sherman/VehParts/Turret/M4A3_75_Turret.et" {
+ ID "E09B42DEBCE240B9"
+ components {
+  SCR_TurretControllerComponent "{51ACD09C61C183E4}" {
+   GetUpdateEventsWhenEmpty 1
+   CanBeOverridden 1
+   CanAimOnlyInADS 0
+   UniqueTurretName "tb_maingun"
+  }
+ }
+}

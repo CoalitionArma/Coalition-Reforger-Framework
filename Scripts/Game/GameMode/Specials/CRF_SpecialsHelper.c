@@ -156,6 +156,30 @@ class CRF_SpecialsHelper
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Server: where a running clock ends after its length in minutes was changed. A length of 0 is no clock.
+	//! \param[in] deadline world time (ms) it ends now, 0 = no clock
+	static float MoveDeadline(float deadline, int oldMinutes, int newMinutes)
+	{
+		if (newMinutes <= 0)
+			return 0;
+
+		if (deadline <= 0)
+			return GetGame().GetWorld().GetWorldTime() + newMinutes * 60000;
+
+		return deadline + (newMinutes - oldMinutes) * 60000;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Whole seconds until a world time (ms), -1 when there is no clock
+	static int GetSecondsUntil(float deadline)
+	{
+		if (deadline <= 0)
+			return -1;
+
+		return Math.Max(0, Math.Ceil((deadline - GetGame().GetWorld().GetWorldTime()) / 1000));
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! 45 -> "0:45"
 	static string FormatSeconds(int seconds)
 	{
