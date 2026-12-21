@@ -131,10 +131,29 @@ class CRF_ZeusPlayerList
 	protected static const ref Color TAB_ATTENTION_BG = Color.FromSRGBA(74, 22, 26, 250);
 
 	// Players with an open admin ticket, as last reported by the server
-	protected static ref array<int> s_aTicketHolders = {};
+	protected static ref array<int> s_Lazy_s_aTicketHolders;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<int> s_aTicketHolders()
+	{
+		if (!s_Lazy_s_aTicketHolders)
+		{
+			array<int> values = {};
+			s_Lazy_s_aTicketHolders = values;
+		}
+		return s_Lazy_s_aTicketHolders;
+	}
 	// System tick count of each player's latest ping to the Game Master. Static so pings received
 	// while the editor was open survive it being closed and reopened.
-	protected static ref map<int, int> s_mPingTicks = new map<int, int>();
+	protected static ref map<int, int> s_Lazy_s_mPingTicks;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static map<int, int> s_mPingTicks()
+	{
+		if (!s_Lazy_s_mPingTicks)
+		{
+			s_Lazy_s_mPingTicks = new map<int, int>();
+		}
+		return s_Lazy_s_mPingTicks;
+	}
 
 	protected Widget m_wRoot;
 	protected VerticalLayoutWidget m_wRows;
@@ -164,9 +183,9 @@ class CRF_ZeusPlayerList
 	//! Server reply to COA_PlayerRplToAuthorityManager.RequestZeusTicketHolders
 	static void SetTicketHolders(array<int> playerIds)
 	{
-		s_aTicketHolders.Clear();
+		s_aTicketHolders().Clear();
 		if (playerIds)
-			s_aTicketHolders.Copy(playerIds);
+			s_aTicketHolders().Copy(playerIds);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -269,7 +288,7 @@ class CRF_ZeusPlayerList
 		if (reporterID <= 0 || reporterInEditor || reporterID == SCR_PlayerController.GetLocalPlayerId())
 			return;
 
-		s_mPingTicks.Set(reporterID, System.GetTickCount());
+		s_mPingTicks().Set(reporterID, System.GetTickCount());
 		Refresh(false);
 	}
 
@@ -277,13 +296,13 @@ class CRF_ZeusPlayerList
 	protected bool HasRecentPing(int playerId)
 	{
 		int pingTick;
-		if (!s_mPingTicks.Find(playerId, pingTick))
+		if (!s_mPingTicks().Find(playerId, pingTick))
 			return false;
 
 		if (System.GetTickCount() - pingTick <= PING_HIGHLIGHT_MS)
 			return true;
 
-		s_mPingTicks.Remove(playerId);
+		s_mPingTicks().Remove(playerId);
 		return false;
 	}
 
@@ -528,7 +547,7 @@ class CRF_ZeusPlayerList
 			}
 
 			// Calling for help takes precedence over dead/spectating in the status column
-			if (s_aTicketHolders.Contains(playerId))
+			if (s_aTicketHolders().Contains(playerId))
 			{
 				entry.m_sStatus = "Ticket";
 				entry.m_bNeedsAttention = true;
@@ -796,7 +815,7 @@ class CRF_ZeusPlayerList
 			if (!SCR_Global.IsAdmin(playerId))
 				rows += AddAction("Send to spectator", CRF_EZeusPlayerAction.SEND_TO_SPECTATOR);
 		}
-		if (isStaff && s_aTicketHolders.Contains(playerId))
+		if (isStaff && s_aTicketHolders().Contains(playerId))
 			rows += AddAction("Open ticket", CRF_EZeusPlayerAction.OPEN_TICKET);
 
 		// Size to the rows and keep the menu on screen
@@ -943,9 +962,9 @@ class CRF_ZeusPlayerList
 	{
 		// Going to a player who pinged counts as answering it (open tickets stay red until closed)
 		// Refresh on the next update, not here - rebuilding would delete the row handling this click
-		if (s_mPingTicks.Contains(playerId))
+		if (s_mPingTicks().Contains(playerId))
 		{
-			s_mPingTicks.Remove(playerId);
+			s_mPingTicks().Remove(playerId);
 			m_fRefreshTimer = REFRESH_INTERVAL;
 		}
 

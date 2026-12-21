@@ -9,17 +9,35 @@
 //------------------------------------------------------------------------------------------------
 class CRF_RadioTransmissionEvents
 {
-	protected static ref ScriptInvoker s_OnTransmissionStarted = new ScriptInvoker();
-	protected static ref ScriptInvoker s_OnTransmissionEnded = new ScriptInvoker();
+	protected static ref ScriptInvoker s_Lazy_s_OnTransmissionStarted;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static ScriptInvoker s_OnTransmissionStarted()
+	{
+		if (!s_Lazy_s_OnTransmissionStarted)
+		{
+			s_Lazy_s_OnTransmissionStarted = new ScriptInvoker();
+		}
+		return s_Lazy_s_OnTransmissionStarted;
+	}
+	protected static ref ScriptInvoker s_Lazy_s_OnTransmissionEnded;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static ScriptInvoker s_OnTransmissionEnded()
+	{
+		if (!s_Lazy_s_OnTransmissionEnded)
+		{
+			s_Lazy_s_OnTransmissionEnded = new ScriptInvoker();
+		}
+		return s_Lazy_s_OnTransmissionEnded;
+	}
 
 	static ScriptInvoker GetOnTransmissionStarted()
 	{
-		return s_OnTransmissionStarted;
+		return s_OnTransmissionStarted();
 	}
 
 	static ScriptInvoker GetOnTransmissionEnded()
 	{
-		return s_OnTransmissionEnded;
+		return s_OnTransmissionEnded();
 	}
 
 	//------------------------------------------------------------------------------------------------

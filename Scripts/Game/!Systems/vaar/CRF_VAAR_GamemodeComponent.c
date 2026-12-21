@@ -22,7 +22,17 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 
 	// Vehicles register here from CRF_VAAR_VehicleTrakcerComponent - static so vehicles that initialise
 	// before the game mode entity are not missed
-	protected static ref array<IEntity> s_aTrackedVehicles = {};
+	protected static ref array<IEntity> s_Lazy_s_aTrackedVehicles;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<IEntity> s_aTrackedVehicles()
+	{
+		if (!s_Lazy_s_aTrackedVehicles)
+		{
+			array<IEntity> values = {};
+			s_Lazy_s_aTrackedVehicles = values;
+		}
+		return s_Lazy_s_aTrackedVehicles;
+	}
 
 	protected string m_sMissionName;
 	protected string m_sFilePath;
@@ -131,7 +141,7 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 		if (m_sInstance == this)
 		{
 			m_sInstance = null;
-			s_aTrackedVehicles.Clear();
+			s_aTrackedVehicles().Clear();
 		}
 
 		COA_GrenadeTracker.GetOnGrenadeThrown().Remove(OnGrenadeThrown);
@@ -376,7 +386,7 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 
 		// Vehicles
 		BaseWorld world = GetGame().GetWorld();
-		foreach (IEntity vehicle : s_aTrackedVehicles)
+		foreach (IEntity vehicle : s_aTrackedVehicles())
 		{
 			if (!vehicle)
 				continue;
@@ -1087,13 +1097,13 @@ class CRF_VAAR_GamemodeComponent: SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------
 	static void RegisterVehicle(IEntity vehicle)
 	{
-		if (vehicle && !s_aTrackedVehicles.Contains(vehicle))
-			s_aTrackedVehicles.Insert(vehicle);
+		if (vehicle && !s_aTrackedVehicles().Contains(vehicle))
+			s_aTrackedVehicles().Insert(vehicle);
 	}
 	//------------------------------------------------------------------------------------
 	static void UnregisterVehicle(IEntity vehicle)
 	{
-		s_aTrackedVehicles.RemoveItem(vehicle);
+		s_aTrackedVehicles().RemoveItem(vehicle);
 	}
 	//------------------------------------------------------------------------------------
 	void RegisterShot(IEntity shooter, IEntity projectile, vector hit)

@@ -60,7 +60,16 @@ class CRF_MortarStrikeController
 	protected IEntity m_OwnerEntity; // Virtual owner entity for projectiles
 	
 	// Keep reference to prevent garbage collection during CallLater
-	protected static ref array<ref CRF_MortarStrikeController> s_ActiveControllers = new array<ref CRF_MortarStrikeController>();
+	protected static ref array<ref CRF_MortarStrikeController> s_Lazy_s_ActiveControllers;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<ref CRF_MortarStrikeController> s_ActiveControllers()
+	{
+		if (!s_Lazy_s_ActiveControllers)
+		{
+			s_Lazy_s_ActiveControllers = new array<ref CRF_MortarStrikeController>();
+		}
+		return s_Lazy_s_ActiveControllers;
+	}
 	
 	//===================================================================================
 	// CONSTRUCTOR
@@ -225,7 +234,7 @@ class CRF_MortarStrikeController
 		m_iStrikesSpawned = 0;
 		
 		// Add to active controllers to prevent garbage collection
-		s_ActiveControllers.Insert(this);
+		s_ActiveControllers().Insert(this);
 		
 		if (m_bDebugMode)
 			Print(string.Format("[CRF_MortarStrike] Triggering %1 strikes at %2 with radius %3m", m_iStrikeCount, m_vCenterPosition, m_fStrikeRadius));
@@ -390,9 +399,9 @@ class CRF_MortarStrikeController
 			m_bStrikesActive = false;
 			
 			// Remove from active controllers - allows garbage collection
-			int index = s_ActiveControllers.Find(this);
+			int index = s_ActiveControllers().Find(this);
 			if (index != -1)
-				s_ActiveControllers.Remove(index);
+				s_ActiveControllers().Remove(index);
 			
 			if (m_bDebugMode)
 				Print("[CRF_MortarStrike] Strike sequence complete");

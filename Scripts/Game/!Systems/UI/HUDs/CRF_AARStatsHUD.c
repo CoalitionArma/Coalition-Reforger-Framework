@@ -7,7 +7,17 @@
 class CRF_AARSessionStats
 {
 	// Kill / death name lists (filled by RpcDo_SendAARKillStats)
-	static ref array<string> s_aPlayerKills = {};
+	static ref array<string> s_Lazy_s_aPlayerKills;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	static array<string> s_aPlayerKills()
+	{
+		if (!s_Lazy_s_aPlayerKills)
+		{
+			array<string> values = {};
+			s_Lazy_s_aPlayerKills = values;
+		}
+		return s_Lazy_s_aPlayerKills;
+	}
 	static string s_sKilledBy = "";
 
 	// Numeric session stats (filled by RpcDo_SendAARStats)
@@ -22,7 +32,16 @@ class CRF_AARSessionStats
 
 	// Set to true once RpcDo_SendAARStats fires; used by the HUD to detect late arrival.
 	static bool s_bStatsReceived = false;
-	static ref ScriptInvoker s_OnStatsReceived = new ScriptInvoker();
+	static ref ScriptInvoker s_Lazy_s_OnStatsReceived;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	static ScriptInvoker s_OnStatsReceived()
+	{
+		if (!s_Lazy_s_OnStatsReceived)
+		{
+			s_Lazy_s_OnStatsReceived = new ScriptInvoker();
+		}
+		return s_Lazy_s_OnStatsReceived;
+	}
 
 	// coalitiongroup.net/aar/<id> page for this round (0 = unknown), sent by CRF_AARManager
 	static int s_iMissionId;
@@ -54,9 +73,9 @@ class CRF_AARSessionStats
 	//------------------------------------------------------------------------------------------------
 	static void SetData(array<string> kills, string killedBy)
 	{
-		s_aPlayerKills.Clear();
+		s_aPlayerKills().Clear();
 		if (kills)
-			s_aPlayerKills.InsertAll(kills);
+			s_aPlayerKills().InsertAll(kills);
 		s_sKilledBy = killedBy;
 	}
 
@@ -72,14 +91,14 @@ class CRF_AARSessionStats
 		s_nFriendlyKills = friendlyKills;
 		s_nXP           = xp;
 		s_bStatsReceived = true;
-		s_OnStatsReceived.Invoke();
+		s_OnStatsReceived().Invoke();
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Reset between missions so stale data never bleeds into the next AAR.
 	static void Reset()
 	{
-		s_aPlayerKills.Clear();
+		s_aPlayerKills().Clear();
 		s_sKilledBy      = "";
 		s_nKills         = 0;
 		s_nDeaths        = 0;
@@ -138,7 +157,7 @@ class CRF_AARStatsHUD
 	//------------------------------------------------------------------------------------------------
 	void Cleanup()
 	{
-		CRF_AARSessionStats.s_OnStatsReceived.Remove(OnStatsReceived);
+		CRF_AARSessionStats.s_OnStatsReceived().Remove(OnStatsReceived);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -147,7 +166,7 @@ class CRF_AARStatsHUD
 		if (!CRF_AARSessionStats.s_bStatsReceived)
 		{
 			// Stats haven't arrived yet — subscribe and wait.
-			CRF_AARSessionStats.s_OnStatsReceived.Insert(OnStatsReceived);
+			CRF_AARSessionStats.s_OnStatsReceived().Insert(OnStatsReceived);
 			return;
 		}
 
@@ -157,7 +176,7 @@ class CRF_AARStatsHUD
 	//------------------------------------------------------------------------------------------------
 	protected void OnStatsReceived()
 	{
-		CRF_AARSessionStats.s_OnStatsReceived.Remove(OnStatsReceived);
+		CRF_AARSessionStats.s_OnStatsReceived().Remove(OnStatsReceived);
 		PopulateStats();
 	}
 
@@ -176,7 +195,7 @@ class CRF_AARStatsHUD
 		// Players this player killed (named list)
 		if (m_wKilledValue)
 		{
-			array<string> killNames = CRF_AARSessionStats.s_aPlayerKills;
+			array<string> killNames = CRF_AARSessionStats.s_aPlayerKills();
 			if (killNames && killNames.Count() > 0)
 			{
 				string listText = "";

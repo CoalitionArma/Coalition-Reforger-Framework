@@ -19,8 +19,26 @@ class CRF_HoldoutHUD
 	// The killed-by card's palette, as linear colours (the same values as in the layout)
 	protected static const ref Color TITLE = new Color(0.8632, 0.8879, 0.9301, 1);
 	protected static const ref Color DETAIL = new Color(0.6038, 0.6584, 0.7454, 1);
-	protected static const ref Color MONEY = new Color(0.807, 0.402, 0.065, 1);
-	protected static const ref Color GAIN = new Color(0.107, 0.552, 0.216, 1);
+	protected static ref Color s_Lazy_MONEY;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static Color MONEY()
+	{
+		if (!s_Lazy_MONEY)
+		{
+			s_Lazy_MONEY = new Color(0.807, 0.402, 0.065, 1);
+		}
+		return s_Lazy_MONEY;
+	}
+	protected static ref Color s_Lazy_GAIN;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static Color GAIN()
+	{
+		if (!s_Lazy_GAIN)
+		{
+			s_Lazy_GAIN = new Color(0.107, 0.552, 0.216, 1);
+		}
+		return s_Lazy_GAIN;
+	}
 
 	protected static const int URGENT_SECONDS = 10;		//!< the countdown turns to the accent colour
 	protected static const float PANEL_FADE_SPEED = 4;
@@ -144,7 +162,7 @@ class CRF_HoldoutHUD
 			return;
 
 		Color flash = TITLE;
-		Color deltaColor = GAIN;
+		Color deltaColor = GAIN();
 		string deltaText = "+" + FormatMoney(change);
 		if (change < 0)
 		{
@@ -154,7 +172,7 @@ class CRF_HoldoutHUD
 		}
 
 		m_wMoney.SetColor(flash);
-		WidgetAnimationColor settle = AnimateWidget.Color(m_wMoney, MONEY, MONEY_FLASH_SPEED);
+		WidgetAnimationColor settle = AnimateWidget.Color(m_wMoney, MONEY(), MONEY_FLASH_SPEED);
 		if (settle)
 			settle.SetCurve(EAnimationCurve.EASE_OUT_CUBIC);
 

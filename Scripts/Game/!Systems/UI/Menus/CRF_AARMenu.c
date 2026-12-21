@@ -18,7 +18,16 @@ class COA_AARMenu: ChimeraMenuBase
 	protected static const int OPEN_GROUP_CHANNEL_ID = -2;
 	protected static const ResourceName RATING_LAYOUT = "{7C10B6E2A4F95D31}UI/layouts/HUD/AAR/CRF_AARRating.layout";
 	// Unselected rating button (linear colour, matches RateBG in the layout)
-	protected static const ref Color RATING_BUTTON_COLOR = new Color(0.0116, 0.0137, 0.0212, 1);
+	protected static ref Color s_Lazy_RATING_BUTTON_COLOR;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static Color RATING_BUTTON_COLOR()
+	{
+		if (!s_Lazy_RATING_BUTTON_COLOR)
+		{
+			s_Lazy_RATING_BUTTON_COLOR = new Color(0.0116, 0.0137, 0.0212, 1);
+		}
+		return s_Lazy_RATING_BUTTON_COLOR;
+	}
 	protected static const string WEBSITE_AAR_URL = "coalitiongroup.net/aar";
 	// Mission whose AAR link was last copied to the clipboard, so reopening the screen doesn't copy again
 	protected static int s_iClipboardMissionId;
@@ -261,14 +270,24 @@ class COA_AARMenu: ChimeraMenuBase
 	//------------------------------------------------------------------------------------------------
 	//------------------------------------------------------------------------------------------------
 	//! Lists drawn over the map whose mouse wheel scrolling shouldn't zoom it
-	protected static const ref array<string> MAP_WHEEL_BLOCKERS = {"PlayerList", "RoleFrame"};
+	protected static ref array<string> s_Lazy_MAP_WHEEL_BLOCKERS;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<string> MAP_WHEEL_BLOCKERS()
+	{
+		if (!s_Lazy_MAP_WHEEL_BLOCKERS)
+		{
+			array<string> values = {"PlayerList", "RoleFrame"};
+			s_Lazy_MAP_WHEEL_BLOCKERS = values;
+		}
+		return s_Lazy_MAP_WHEEL_BLOCKERS;
+	}
 	protected bool m_bMapWheelBlocked;
 
 	//------------------------------------------------------------------------------------------------
 	protected void UpdateMapWheelBlock()
 	{
 		bool block = false;
-		foreach (string name : MAP_WHEEL_BLOCKERS)
+		foreach (string name : MAP_WHEEL_BLOCKERS())
 		{
 			if (IsCursorOver(m_wRoot.FindAnyWidget(name)))
 			{
@@ -650,7 +669,7 @@ class COA_AARMenu: ChimeraMenuBase
 			if (i <= shownRating)
 				background.SetColor(COA_PhaseUI.ACCENT);
 			else
-				background.SetColor(RATING_BUTTON_COLOR);
+				background.SetColor(RATING_BUTTON_COLOR());
 		}
 
 		if (!m_wRatingStatus)

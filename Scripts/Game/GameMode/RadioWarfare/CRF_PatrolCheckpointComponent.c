@@ -21,24 +21,34 @@ class CRF_PatrolCheckpointComponent : ScriptComponent
 	float m_fRadius;
 
 	// Every checkpoint in the mission, for the gamemode to collect when the round starts
-	protected static ref array<CRF_PatrolCheckpointComponent> s_aCheckpoints = {};
+	protected static ref array<CRF_PatrolCheckpointComponent> s_Lazy_s_aCheckpoints;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<CRF_PatrolCheckpointComponent> s_aCheckpoints()
+	{
+		if (!s_Lazy_s_aCheckpoints)
+		{
+			array<CRF_PatrolCheckpointComponent> values = {};
+			s_Lazy_s_aCheckpoints = values;
+		}
+		return s_Lazy_s_aCheckpoints;
+	}
 
 	static array<CRF_PatrolCheckpointComponent> GetCheckpoints()
 	{
-		return s_aCheckpoints;
+		return s_aCheckpoints();
 	}
 
 	override void OnPostInit(IEntity owner)
 	{
 		super.OnPostInit(owner);
-		if (!s_aCheckpoints.Contains(this))
-			s_aCheckpoints.Insert(this);
+		if (!s_aCheckpoints().Contains(this))
+			s_aCheckpoints().Insert(this);
 	}
 
 	void ~CRF_PatrolCheckpointComponent()
 	{
-		if (s_aCheckpoints)
-			s_aCheckpoints.RemoveItem(this);
+		if (s_aCheckpoints())
+			s_aCheckpoints().RemoveItem(this);
 	}
 
 	vector GetPosition()

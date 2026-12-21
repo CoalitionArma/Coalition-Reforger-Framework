@@ -36,11 +36,38 @@ class CRF_ObjectiveTasks
 	static const int AUTO_ASSIGN_INTERVAL_MS = 2000;
 
 	// Task id -> state to close it with if it's still open when the game reaches AAR
-	protected static ref map<string, SCR_ETaskState> s_mRoundEndStates = new map<string, SCR_ETaskState>();
+	protected static ref map<string, SCR_ETaskState> s_Lazy_s_mRoundEndStates;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static map<string, SCR_ETaskState> s_mRoundEndStates()
+	{
+		if (!s_Lazy_s_mRoundEndStates)
+		{
+			s_Lazy_s_mRoundEndStates = new map<string, SCR_ETaskState>();
+		}
+		return s_Lazy_s_mRoundEndStates;
+	}
 	// Faction key -> the task its players are auto-assigned to
-	protected static ref map<string, string> s_mAutoAssignTasks = new map<string, string>();
+	protected static ref map<string, string> s_Lazy_s_mAutoAssignTasks;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static map<string, string> s_mAutoAssignTasks()
+	{
+		if (!s_Lazy_s_mAutoAssignTasks)
+		{
+			s_Lazy_s_mAutoAssignTasks = new map<string, string>();
+		}
+		return s_Lazy_s_mAutoAssignTasks;
+	}
 	// Task id -> players already auto-assigned to it (once each, so a player who unassigns stays unassigned)
-	protected static ref map<string, ref set<int>> s_mAutoAssigned = new map<string, ref set<int>>();
+	protected static ref map<string, ref set<int>> s_Lazy_s_mAutoAssigned;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static map<string, ref set<int>> s_mAutoAssigned()
+	{
+		if (!s_Lazy_s_mAutoAssigned)
+		{
+			s_Lazy_s_mAutoAssigned = new map<string, ref set<int>>();
+		}
+		return s_Lazy_s_mAutoAssigned;
+	}
 	// Statics outlive the mission: the game mode they were set up for
 	protected static COA_Gamemode s_Gamemode;
 
@@ -80,7 +107,7 @@ class CRF_ObjectiveTasks
 			if (position != vector.Zero)
 				taskSystem.MoveTask(task, position);
 
-			s_mRoundEndStates.Set(id, roundEndState);
+			s_mRoundEndStates().Set(id, roundEndState);
 			return task;
 		}
 
@@ -99,7 +126,7 @@ class CRF_ObjectiveTasks
 		task.SetTaskIconPath(ICONS);
 		task.SetTaskIconSetName(icon);
 
-		s_mRoundEndStates.Set(id, roundEndState);
+		s_mRoundEndStates().Set(id, roundEndState);
 		return task;
 	}
 
@@ -160,9 +187,9 @@ class CRF_ObjectiveTasks
 		if (faction.IsEmpty() || !GetOpenTask(id))
 			return;
 
-		s_mAutoAssignTasks.Set(faction, id);
-		if (!s_mAutoAssigned.Contains(id))
-			s_mAutoAssigned.Insert(id, new set<int>());
+		s_mAutoAssignTasks().Set(faction, id);
+		if (!s_mAutoAssigned().Contains(id))
+			s_mAutoAssigned().Insert(id, new set<int>());
 
 		ScriptCallQueue callQueue = GetGame().GetCallqueue();
 		callQueue.Remove(SweepAutoAssign);
@@ -174,19 +201,19 @@ class CRF_ObjectiveTasks
 	//! Stop auto-assigning a task (players already assigned keep it)
 	static void StopAutoAssign(string id)
 	{
-		s_mAutoAssigned.Remove(id);
+		s_mAutoAssigned().Remove(id);
 
 		array<string> factions = {};
-		foreach (string faction, string taskId : s_mAutoAssignTasks)
+		foreach (string faction, string taskId : s_mAutoAssignTasks())
 		{
 			if (taskId == id)
 				factions.Insert(faction);
 		}
 
 		foreach (string factionKey : factions)
-			s_mAutoAssignTasks.Remove(factionKey);
+			s_mAutoAssignTasks().Remove(factionKey);
 
-		if (s_mAutoAssignTasks.IsEmpty())
+		if (s_mAutoAssignTasks().IsEmpty())
 			GetGame().GetCallqueue().Remove(SweepAutoAssign);
 	}
 
@@ -200,7 +227,7 @@ class CRF_ObjectiveTasks
 		if (!task)
 			return;
 
-		s_mRoundEndStates.Remove(id);
+		s_mRoundEndStates().Remove(id);
 		GetServerTaskSystem().SetTaskState(task, state);
 	}
 
@@ -226,7 +253,7 @@ class CRF_ObjectiveTasks
 		if (!taskSystem)
 			return;
 
-		s_mRoundEndStates.Remove(id);
+		s_mRoundEndStates().Remove(id);
 		StopAutoAssign(id);
 		SCR_Task task = SCR_TaskSystem.GetTaskFromTaskID(id, false);
 		if (task)
@@ -238,7 +265,7 @@ class CRF_ObjectiveTasks
 	protected static void SweepAutoAssign()
 	{
 		SCR_TaskSystem taskSystem = GetServerTaskSystem();
-		if (!taskSystem || s_mAutoAssignTasks.IsEmpty())
+		if (!taskSystem || s_mAutoAssignTasks().IsEmpty())
 		{
 			GetGame().GetCallqueue().Remove(SweepAutoAssign);
 			return;
@@ -258,10 +285,10 @@ class CRF_ObjectiveTasks
 				continue;
 
 			string id;
-			if (!s_mAutoAssignTasks.Find(faction.GetFactionKey(), id))
+			if (!s_mAutoAssignTasks().Find(faction.GetFactionKey(), id))
 				continue;
 
-			set<int> assigned = s_mAutoAssigned.Get(id);
+			set<int> assigned = s_mAutoAssigned().Get(id);
 			if (!assigned || assigned.Contains(playerId))
 				continue;
 
@@ -288,17 +315,17 @@ class CRF_ObjectiveTasks
 	static void FinishAllOpen()
 	{
 		array<string> openIds = {};
-		foreach (string trackedId, SCR_ETaskState unused : s_mRoundEndStates)
+		foreach (string trackedId, SCR_ETaskState unused : s_mRoundEndStates())
 			openIds.Insert(trackedId);
 
 		foreach (string id : openIds)
 		{
 			SCR_ETaskState roundEndState;
-			if (s_mRoundEndStates.Find(id, roundEndState))
+			if (s_mRoundEndStates().Find(id, roundEndState))
 				Finish(id, roundEndState);
 		}
 
-		s_mRoundEndStates.Clear();
+		s_mRoundEndStates().Clear();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -333,9 +360,9 @@ class CRF_ObjectiveTasks
 		if (gamemode && gamemode != s_Gamemode)
 		{
 			// New mission: forget the last one's tasks and close this one's at AAR
-			s_mRoundEndStates.Clear();
-			s_mAutoAssignTasks.Clear();
-			s_mAutoAssigned.Clear();
+			s_mRoundEndStates().Clear();
+			s_mAutoAssignTasks().Clear();
+			s_mAutoAssigned().Clear();
 			GetGame().GetCallqueue().Remove(SweepAutoAssign);
 			s_Gamemode = gamemode;
 			gamemode.GetOnStateChanged().Insert(OnGamemodeStateChanged);

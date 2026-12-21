@@ -58,9 +58,9 @@ class CRF_LeaderRespawnWaveRuleTitle : BaseContainerCustomTitle
 			return false;
 
 		title = "Every side";
-		int sideIndex = SIDE_BITS.Find(side);
+		int sideIndex = SIDE_BITS().Find(side);
 		if (sideIndex >= 0)
-			title = SIDE_NAMES[sideIndex];
+			title = SIDE_NAMES()[sideIndex];
 
 		title += ": " + events[eventType];
 		if (!name.IsEmpty() && eventType >= CRF_ELeaderRespawnWaveEvent.CUSTOM_EVENT)
@@ -69,8 +69,28 @@ class CRF_LeaderRespawnWaveRuleTitle : BaseContainerCustomTitle
 		return true;
 	}
 
-	protected static const ref array<int> SIDE_BITS = {1, 2, 4, 8};
-	protected static const ref array<string> SIDE_NAMES = {"BLUFOR", "OPFOR", "INDFOR", "CIV"};
+	protected static ref array<int> s_Lazy_SIDE_BITS;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<int> SIDE_BITS()
+	{
+		if (!s_Lazy_SIDE_BITS)
+		{
+			array<int> values = {1, 2, 4, 8};
+			s_Lazy_SIDE_BITS = values;
+		}
+		return s_Lazy_SIDE_BITS;
+	}
+	protected static ref array<string> s_Lazy_SIDE_NAMES;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<string> SIDE_NAMES()
+	{
+		if (!s_Lazy_SIDE_NAMES)
+		{
+			array<string> values = {"BLUFOR", "OPFOR", "INDFOR", "CIV"};
+			s_Lazy_SIDE_NAMES = values;
+		}
+		return s_Lazy_SIDE_NAMES;
+	}
 }
 
 [BaseContainerProps(), CRF_LeaderRespawnWaveRuleTitle()]
@@ -192,9 +212,29 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 	static const ref array<string> SIDES = {"BLUFOR", "OPFOR", "INDFOR", "CIV"};
 
-	protected static const ref array<string> UNSUPPORTED_MODES = {"CRF_EvacuationGamemodeComponent", "CRF_SlasherGamemodeComponent", "CRF_TheTurnGamemodeComponent", "CRF_PropHuntGamemode", "CRF_UpTheRiverGamemodeManager"};
+	protected static ref array<string> s_Lazy_UNSUPPORTED_MODES;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<string> UNSUPPORTED_MODES()
+	{
+		if (!s_Lazy_UNSUPPORTED_MODES)
+		{
+			array<string> values = {"CRF_EvacuationGamemodeComponent", "CRF_SlasherGamemodeComponent", "CRF_TheTurnGamemodeComponent", "CRF_PropHuntGamemode", "CRF_UpTheRiverGamemodeManager"};
+			s_Lazy_UNSUPPORTED_MODES = values;
+		}
+		return s_Lazy_UNSUPPORTED_MODES;
+	}
 
-	protected static const ref array<string> TAKEOVER_MODES = {"CRF_CacheHuntGamemodeManager", "CRF_RushGamemodeManager", "CRF_InsurgencyGamemodeManager", "CRF_ObjectiveChainGamemodeComponent", "CRF_FrontlineGamemodeManager", "Quack_SpawnerComponent"};
+	protected static ref array<string> s_Lazy_TAKEOVER_MODES;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static array<string> TAKEOVER_MODES()
+	{
+		if (!s_Lazy_TAKEOVER_MODES)
+		{
+			array<string> values = {"CRF_CacheHuntGamemodeManager", "CRF_RushGamemodeManager", "CRF_InsurgencyGamemodeManager", "CRF_ObjectiveChainGamemodeComponent", "CRF_FrontlineGamemodeManager", "Quack_SpawnerComponent"};
+			s_Lazy_TAKEOVER_MODES = values;
+		}
+		return s_Lazy_TAKEOVER_MODES;
+	}
 
 	[RplProp()]
 	protected ref array<int> m_aWavesHeld = {0, 0, 0, 0};
@@ -300,7 +340,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 
 	protected void WaitForRoundLive()
 	{
-		string unsupported = FindMode(UNSUPPORTED_MODES);
+		string unsupported = FindMode(UNSUPPORTED_MODES());
 		if (!unsupported.IsEmpty())
 		{
 			m_bOff = true;
@@ -396,7 +436,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 		if (startingWaves < 0)
 		{
 			startingWaves = 1;
-			if (!FindMode(TAKEOVER_MODES).IsEmpty())
+			if (!FindMode(TAKEOVER_MODES()).IsEmpty())
 				startingWaves = 0;
 		}
 

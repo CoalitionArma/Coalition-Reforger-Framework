@@ -36,8 +36,26 @@ class CRF_ReplayHUDMenu : ChimeraMenuBase
 	protected static const string MUTED_RGBA = "120,128,148,255";
 
 	// Camera mode selector fills (linear, the layout's accent and field colours)
-	protected static ref Color s_SelectedFill = new Color(0.5841, 0.0369, 0.0369, 1);
-	protected static ref Color s_Fill = new Color(0.011, 0.0137, 0.0212, 1);
+	protected static ref Color s_Lazy_s_SelectedFill;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static Color s_SelectedFill()
+	{
+		if (!s_Lazy_s_SelectedFill)
+		{
+			s_Lazy_s_SelectedFill = new Color(0.5841, 0.0369, 0.0369, 1);
+		}
+		return s_Lazy_s_SelectedFill;
+	}
+	protected static ref Color s_Lazy_s_Fill;
+	//! Created on first use: a static initialiser that runs code counts against the Game module's shared static-init budget
+	protected static Color s_Fill()
+	{
+		if (!s_Lazy_s_Fill)
+		{
+			s_Lazy_s_Fill = new Color(0.011, 0.0137, 0.0212, 1);
+		}
+		return s_Lazy_s_Fill;
+	}
 
 	protected Widget m_wRoot;
 	protected InputManager m_InputManager;
@@ -402,9 +420,9 @@ class CRF_ReplayHUDMenu : ChimeraMenuBase
 				continue;
 
 			if (modes[i] == mode)
-				COA_UIHoverEffect.SetTargetColor(button, background, s_SelectedFill);
+				COA_UIHoverEffect.SetTargetColor(button, background, s_SelectedFill());
 			else
-				COA_UIHoverEffect.SetTargetColor(button, background, s_Fill);
+				COA_UIHoverEffect.SetTargetColor(button, background, s_Fill());
 		}
 	}
 
