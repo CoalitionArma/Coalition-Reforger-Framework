@@ -32,9 +32,9 @@ class CRF_AARManager
 	protected static const int REVIEW_COOLDOWN_MS = 4000;
 	// A player can change their rating, but not faster than this
 	protected static const int RATING_COOLDOWN_MS = 2000;
-	// A rating that got no answer at all (timeout, dropped connection) is sent once more
-	protected static const int RATING_MAX_ATTEMPTS = 2;
-	protected static const int RATING_RETRY_DELAY_MS = 1000;
+	// A rating that got no answer at all (timeout, dropped connection) is sent once more, a second later.
+	// Written as plain numbers below: every static const in the Game module, vanilla and mods together,
+	// shares one size-limited init function ("Too many instructions per function").
 
 	// Markers are streamed in small batches so a full map doesn't arrive as one burst of RPCs
 	protected static const int MARKERS_PER_BATCH = 10;
@@ -329,7 +329,7 @@ class CRF_AARManager
 		if (keyIndex < 0)
 			return 0;
 
-		const string numerals = "0123456789";
+		string numerals = "0123456789";
 		string digits;
 		for (int i = keyIndex + 5, length = data.Length(); i < length; i++)
 		{
@@ -435,10 +435,10 @@ class CRF_AARManager
 	{
 		// No answer at all (timeout, dropped connection): try once more. The website replaces a
 		// player's earlier rating, so resending one that did arrive just saves it again.
-		if (!saved && request.m_iHttpCode <= 0 && request.m_iAttempts < RATING_MAX_ATTEMPTS)
+		if (!saved && request.m_iHttpCode <= 0 && request.m_iAttempts < 2)
 		{
 			Print(string.Format("[CRF_AARManager] No answer from the website to the mission rating from player %1 - retrying", request.m_iPlayerId), LogLevel.WARNING);
-			GetGame().GetCallqueue().CallLater(SendRatingRequest, RATING_RETRY_DELAY_MS, false, request);
+			GetGame().GetCallqueue().CallLater(SendRatingRequest, 1000, false, request);
 			return;
 		}
 

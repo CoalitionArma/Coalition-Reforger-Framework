@@ -753,7 +753,7 @@ class CRF_CTFGamemodeManager : SCR_BaseGameModeComponent
 	{
 		m_aDebugShapes.Clear();
 
-		const ShapeFlags baseSphereFlags = ShapeFlags.TRANSP | ShapeFlags.VISIBLE | ShapeFlags.NOOUTLINE | ShapeFlags.NOZBUFFER;
+		ShapeFlags baseSphereFlags = ShapeFlags.TRANSP | ShapeFlags.VISIBLE | ShapeFlags.NOOUTLINE | ShapeFlags.NOZBUFFER;
 
 		IEntity teamABase = GetGame().GetWorld().FindEntityByName(m_sTeamABaseName);
 		if (teamABase)

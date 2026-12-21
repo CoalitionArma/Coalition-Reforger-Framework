@@ -1402,9 +1402,9 @@ class CRF_VehicleDepot : ScriptComponent
 		BaseWorld world = owner.GetWorld();
 		
 		// Shape flags for consistent rendering
-		const ShapeFlags slotMarkerFlags = ShapeFlags.VISIBLE | ShapeFlags.NOZBUFFER | ShapeFlags.NOOUTLINE;
-		const ShapeFlags clearanceBoxFlags = ShapeFlags.VISIBLE | ShapeFlags.NOZBUFFER | ShapeFlags.WIREFRAME | ShapeFlags.DOUBLESIDE;
-		const ShapeFlags arrowFlags = ShapeFlags.VISIBLE | ShapeFlags.NOZBUFFER;
+		ShapeFlags slotMarkerFlags = ShapeFlags.VISIBLE | ShapeFlags.NOZBUFFER | ShapeFlags.NOOUTLINE;
+		ShapeFlags clearanceBoxFlags = ShapeFlags.VISIBLE | ShapeFlags.NOZBUFFER | ShapeFlags.WIREFRAME | ShapeFlags.DOUBLESIDE;
+		ShapeFlags arrowFlags = ShapeFlags.VISIBLE | ShapeFlags.NOZBUFFER;
 		
 		for (int i = 0; i < m_iSpawnPointCount; i++)
 		{

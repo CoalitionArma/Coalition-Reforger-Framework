@@ -22,7 +22,17 @@ class CRF_ReplayHUDMenu : ChimeraMenuBase
 	protected static const int TIMELINE_TICK_SLOTS = 1000;	// at most one kill tick per thousandth of the timeline
 
 	// Kill feed text (sRGB, rich text colour tags): recorded side 1 BLUFOR, 2 OPFOR, 3 INDFOR, 4 CIV
-	protected static const ref array<string> SIDE_RGBA = {"220,226,236,255", "96,150,240,255", "232,96,96,255", "92,196,128,255", "176,120,220,255"};
+	protected static ref array<string> s_Lazy_SIDE_RGBA;
+	//! Filled on first use: a static array initialiser counts against the Game module's shared static-init budget
+	protected static array<string> SIDE_RGBA()
+	{
+		if (!s_Lazy_SIDE_RGBA)
+		{
+			array<string> values = {"220,226,236,255", "96,150,240,255", "232,96,96,255", "92,196,128,255", "176,120,220,255"};
+			s_Lazy_SIDE_RGBA = values;
+		}
+		return s_Lazy_SIDE_RGBA;
+	}
 	protected static const string MUTED_RGBA = "120,128,148,255";
 
 	// Camera mode selector fills (linear, the layout's accent and field colours)
@@ -435,10 +445,10 @@ class CRF_ReplayHUDMenu : ChimeraMenuBase
 	//------------------------------------------------------------------------------------------------
 	protected static string SideColor(int side)
 	{
-		if (side < 0 || side >= SIDE_RGBA.Count())
+		if (side < 0 || side >= SIDE_RGBA().Count())
 			side = 0;
 
-		return SIDE_RGBA[side];
+		return SIDE_RGBA()[side];
 	}
 
 	//------------------------------------------------------------------------------------------------

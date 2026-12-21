@@ -86,7 +86,17 @@ class CRF_ReplayPlayer
 	protected static const float WALK_SNAP_DISTANCE = 3;	// metres off the recorded path before a walking soldier is put back
 	protected static const float WALK_SNAP_HEIGHT = 2.5;
 	protected static const float WALK_CATCH_UP = 1.5;		// per second: how hard a walking soldier is steered back onto the path
-	protected static const ref array<float> SPEEDS = {0.25, 0.5, 1, 2, 5, 10, 20};
+	protected static ref array<float> s_Lazy_SPEEDS;
+	//! Filled on first use: a static array initialiser counts against the Game module's shared static-init budget
+	protected static array<float> SPEEDS()
+	{
+		if (!s_Lazy_SPEEDS)
+		{
+			array<float> values = {0.25, 0.5, 1, 2, 5, 10, 20};
+			s_Lazy_SPEEDS = values;
+		}
+		return s_Lazy_SPEEDS;
+	}
 
 	protected static const ResourceName CAMERA_MANAGER = "{33F9FD881E3700CC}Prefabs/World/Game/SCR_CameraManager.et";
 	protected static const ResourceName FACTION_MANAGER = "{4A188E44289B9A50}Prefabs/MP/Managers/Factions/FactionManager_Editor.et";
@@ -1686,13 +1696,13 @@ class CRF_ReplayPlayer
 	//------------------------------------------------------------------------------------------------
 	float GetSpeed()
 	{
-		return SPEEDS[m_iSpeedIndex];
+		return SPEEDS()[m_iSpeedIndex];
 	}
 
 	//------------------------------------------------------------------------------------------------
 	void ChangeSpeed(int direction)
 	{
-		m_iSpeedIndex = Math.ClampInt(m_iSpeedIndex + direction, 0, SPEEDS.Count() - 1);
+		m_iSpeedIndex = Math.ClampInt(m_iSpeedIndex + direction, 0, SPEEDS().Count() - 1);
 	}
 
 	//------------------------------------------------------------------------------------------------
