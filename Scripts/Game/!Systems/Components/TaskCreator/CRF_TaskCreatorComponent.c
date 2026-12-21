@@ -383,6 +383,7 @@ class CRF_TaskCreatorComponent : SCR_BaseGameModeComponent
 			return;
 
 		Print(string.Format("[CRF_TaskCreator] Task %1 ('%2') marked complete by %3.", taskIndex, entry.m_sTaskLabel, GetSideName(completingSide)), LogLevel.NORMAL);
+		CRF_GamemodeEvents.Fire(CRF_GamemodeEvents.TASK_COMPLETED + entry.m_sTaskLabel, GetSideName(completingSide));
 		TryDeleteTaskObject(taskIndex);
 
 		// Trigger notification on all clients if configured

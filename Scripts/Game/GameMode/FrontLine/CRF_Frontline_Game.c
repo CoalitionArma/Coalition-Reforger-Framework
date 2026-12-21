@@ -566,7 +566,7 @@ class CRF_FrontlineGamemodeManager: SCR_BaseGameModeComponent
 		// Respawn all players when zone is captured
 		COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
 		if (respawnManager)
-			respawnManager.RespawnAllSides();
+			CRF_LeaderRespawnWaveComponent.AutoRespawnAllSides();
 		
 		if((zoneIndex == (m_aZoneObjectNames.Count() - 1) && side == m_BluforSide) || (zoneIndex == 0 && side == m_OpforSide))
 			m_aZonesStatus.Set(zoneIndex, string.Format("%1:%2:%3", side, "Unlocked", side));

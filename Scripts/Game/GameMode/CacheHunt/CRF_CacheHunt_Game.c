@@ -1082,7 +1082,9 @@ class CRF_CacheHuntGamemodeManager: SCR_BaseGameModeComponent
 
 		Print(string.Format("[CRF_CacheHunt] Cache %1 destroyed. %2/%3 down.", GetCacheLabel(index), m_iCachesDestroyed, m_iCacheTotal), LogLevel.NORMAL);
 
-		if (m_bRespawnOnCacheDestroyed)
+		CRF_GamemodeEvents.Fire(CRF_GamemodeEvents.CACHE_DESTROYED);
+
+		if (m_bRespawnOnCacheDestroyed || CRF_LeaderRespawnWaveComponent.TakesOverAutoWaves())
 			RespawnBothSides();
 
 		Replication.BumpMe();
@@ -1197,8 +1199,8 @@ class CRF_CacheHuntGamemodeManager: SCR_BaseGameModeComponent
 		if (!respawnManager)
 			return;
 
-		respawnManager.RespawnSide(m_AttackingSide);
-		respawnManager.RespawnSide(m_DefendingSide);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_AttackingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED, m_bRespawnOnCacheDestroyed);
+		CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_DefendingSide, CRF_ELeaderRespawnWaveEvent.CACHE_DESTROYED, m_bRespawnOnCacheDestroyed);
 	}
 
 	//===================================================================================

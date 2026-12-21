@@ -482,6 +482,7 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 		CRF_ObjectiveTasks.Finish(m_aAttackerTasks[index], SCR_ETaskState.COMPLETED);
 		CRF_ObjectiveTasks.Finish(m_aDefenderTasks[index], SCR_ETaskState.FAILED);
 		Print(string.Format("%1 Objective %2 taken: %3", LOG, index + 1, objective.m_sTitle), LogLevel.NORMAL);
+		CRF_GamemodeEvents.Fire(CRF_GamemodeEvents.OBJECTIVE_FALLEN);
 
 		if (index + 1 >= m_aObjectives.Count())
 		{
@@ -500,8 +501,8 @@ class CRF_ObjectiveChainGamemodeComponent : SCR_BaseGameModeComponent
 			COA_RespawnManager respawnManager = COA_RespawnManager.GetInstance();
 			if (respawnManager)
 			{
-				respawnManager.RespawnSide(m_sAttackerFaction);
-				respawnManager.RespawnSide(m_sDefenderFaction);
+				CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_sAttackerFaction, CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN);
+				CRF_LeaderRespawnWaveComponent.AutoRespawnSide(m_sDefenderFaction, CRF_ELeaderRespawnWaveEvent.OBJECTIVE_FALLEN);
 			}
 		}
 

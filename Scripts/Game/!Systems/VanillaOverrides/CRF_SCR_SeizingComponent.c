@@ -121,7 +121,7 @@ modded class SCR_SeizingComponent
 		
 		COA_RespawnManager rm = COA_RespawnManager.GetInstance();
 		if (rm)
-			rm.RespawnAllSides();
+			CRF_LeaderRespawnWaveComponent.AutoRespawnAllSides();
 		
 		super.NotifyPlayerInRadius(faction);
 	}
