@@ -35,12 +35,25 @@ modded class COA_RespawnManager
 	}
 	
 	
+	override void ToggleRespawn()
+	{
+		super.ToggleRespawn();
+		CRF_LeaderRespawnWaveComponent.OnLobbyRespawnChanged();
+	}
+
+	override void SetRespawnEnabled(bool enabled)
+	{
+		super.SetRespawnEnabled(enabled);
+		CRF_LeaderRespawnWaveComponent.OnLobbyRespawnChanged();
+	}
+
 	//------------------------------------------------------------------------------------------------
 	override void RespawnSide(FactionKey faction)
 	{
+		int ticketsBefore = GetFactionTickets(faction);
 		super.RespawnSide(faction);
 
-		RespawnSideVehicles(faction);
+		RespawnSideVehicles(faction, ticketsBefore);
 	}
     
     //------------------------------------------------------------------------------------------------
@@ -62,8 +75,11 @@ modded class COA_RespawnManager
 	//!
 	//! RespawnAllVehicles() previously duplicated this body verbatim; it now just calls this per
 	//! faction, so the two paths cannot drift apart.
-	void RespawnSideVehicles(FactionKey faction)
+	void RespawnSideVehicles(FactionKey faction, int factionTickets = int.MIN)
 	{
+		if (factionTickets == int.MIN)
+			factionTickets = GetFactionTickets(faction);
+
 		CRF_VehicleGearscriptManager gearscriptManager = CRF_VehicleGearscriptManager.GetInstance();
 		if (!gearscriptManager)
 			return;
@@ -78,8 +94,7 @@ modded class COA_RespawnManager
 				continue;
 
 			//Do we have enough tickets and are they not at 0.
-			int factionTickets = GetFactionTickets(faction);
-			if (factionTickets != 0 && factionTickets < vehicle.m_iTicketsPerRespawn)
+			if (factionTickets > 0 && factionTickets < vehicle.m_iTicketsPerRespawn)
 				continue;
 
 			// Resolved through replication rather than the raw m_eVehicle pointer, which the engine

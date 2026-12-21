@@ -75,7 +75,8 @@ class Quack_SpawnerComponent : ScriptComponent
 		}
 		
 		COA_RespawnManager RspMng = COA_RespawnManager.Cast(gamemode.FindComponent(COA_RespawnManager));
-		RspMng.RespawnAllSides()
+		if (RspMng)
+			CRF_LeaderRespawnWaveComponent.AutoRespawnAllSides();
 	}
 		
 	//------------------------------------------------------------------------------------------------
