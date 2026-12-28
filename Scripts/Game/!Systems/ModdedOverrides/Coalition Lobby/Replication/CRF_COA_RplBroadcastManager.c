@@ -35,6 +35,17 @@ modded class COA_RplBroadcastManager : ScriptComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Server: /a of staff is their own chat, so staff on the desktop app get it too. That of players is a ticket,
+	//! which CRF_AdminLink reads from the admin menu manager.
+	override void SendAdminMessage(string data, int playerID, bool ticketExists)
+	{
+		super.SendAdminMessage(data, playerID, ticketExists);
+
+		if (SCR_Global.IsAdmin(playerID) || (m_PermissionManager && m_PermissionManager.IsModerator(playerID)))
+			CRF_AdminLink.OnChat("staff", playerID, data);
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	//! Server: sends many lock changes at once so clients rebuild the slot list once, not per slot.
 	//! The caller must already have applied them to the server's slot data.
 	void BroadcastSlotLockBatch(notnull array<int> lockSlotIds, notnull array<int> unlockSlotIds)

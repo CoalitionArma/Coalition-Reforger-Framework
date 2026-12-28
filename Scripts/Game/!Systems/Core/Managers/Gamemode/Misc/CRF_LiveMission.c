@@ -152,7 +152,7 @@ class CRF_LiveMission
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected string GetPhaseName()
+	static string GetPhaseName()
 	{
 		COA_Gamemode gamemode = COA_Gamemode.GetInstance();
 		if (!gamemode)
@@ -221,7 +221,7 @@ class CRF_LiveMission
 			if (!groupRpl)
 				continue;
 
-			string slots;
+			string slots = "";
 			array<int> slotIds = slottingManager.GetAllSlotIDsForGroup(groupRpl.Id());
 			foreach (int slotId : slotIds)
 			{
@@ -284,7 +284,7 @@ class CRF_LiveMission
 
 	//------------------------------------------------------------------------------------------------
 	//! Names can be string table keys
-	protected string Readable(string name)
+	static string Readable(string name)
 	{
 		if (name.Contains("#"))
 			return WidgetManager.Translate(name);

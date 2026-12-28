@@ -52,6 +52,9 @@ modded class COA_Gamemode
 	// Server: phase and slots for the COALITION desktop app
 	protected ref CRF_LiveMission m_LiveMission;
 
+	// Server: players, chat and tickets for staff who aren't in game
+	protected ref CRF_AdminLink m_AdminLink;
+
 	// Server: players who joined in progress and still have their one forward deploy (see
 	// NotifyJoinInProgressStatus, CRF_COA_PlayerRplToAuthorityManager.RpcAsk_RequestJIPForwardDeploy)
 	protected ref set<int> m_aJIPForwardDeployEligible = new set<int>();
@@ -80,6 +83,9 @@ modded class COA_Gamemode
 
 		m_LiveMission = new CRF_LiveMission();
 		m_LiveMission.Start();
+
+		m_AdminLink = new CRF_AdminLink();
+		m_AdminLink.Start();
 	}
 
 	//------------------------------------------------------------------------------------------------

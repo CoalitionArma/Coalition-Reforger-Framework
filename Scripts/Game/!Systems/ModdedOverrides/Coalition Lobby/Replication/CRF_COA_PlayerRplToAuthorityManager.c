@@ -2353,4 +2353,22 @@ modded class COA_PlayerRplToAuthorityManager : ScriptComponent
 		if (attemptsLeft > 0)
 			GetGame().GetCallqueue().CallLater(TryLobGrenade, 50, false, grenadeId, attemptsLeft - 1);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! This player's own chat message, for staff on the desktop app (see CRF_SCR_ChatComponent, CRF_AdminLink)
+	void CRF_ReportChat(string kind, string text)
+	{
+		Rpc(RpcAsk_CRF_ReportChat, kind, text);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_CRF_ReportChat(string kind, string text)
+	{
+		// The website leaves out kinds it doesn't know, but quotes in one would break the upload
+		if (kind != "side" && kind != "group" && kind != "near" && kind != "vehicle")
+			kind = "all";
+
+		CRF_AdminLink.OnChat(kind, GetCallerPlayerId(), text);
+	}
 };
