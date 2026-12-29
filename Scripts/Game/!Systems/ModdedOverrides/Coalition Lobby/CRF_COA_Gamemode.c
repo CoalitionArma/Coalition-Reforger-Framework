@@ -43,6 +43,11 @@ modded class COA_Gamemode
 	[Attribute("180", UIWidgets.EditBox, desc: "Seconds until a wreck with survivors blows up. It waits while somebody alive is in it or a player is within 40 m. A vehicle spawner only replaces the helicopter after that. 0: the wreck stays", params: "0 3600 1", category: "CRF Helicopter Crashes")]
 	int m_iHeliCrashWreckTime;
 
+	// Death sequence (CRF_DeathSequence). Read on the server and on clients
+	//------------------------------------------------------------------------------------
+	[Attribute("4.5", UIWidgets.EditBox, desc: "Seconds a dead player stays on their body before spectator: they see themselves fall, then their vision fades to black. 0: straight to spectator", params: "0 15 0.5", category: "CRF Death Sequence")]
+	float m_fDeathSequenceSeconds;
+
 //=============================================================================================================================================================================================================================================================================================================================================================
 //	 RUNTIME VARIABLES
 //=============================================================================================================================================================================================================================================================================================================================================================
@@ -86,6 +91,13 @@ modded class COA_Gamemode
 
 		m_AdminLink = new CRF_AdminLink();
 		m_AdminLink.Start();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnGameEnd()
+	{
+		CRF_DeathSequence.Clear();
+		super.OnGameEnd();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -166,6 +178,10 @@ modded class COA_Gamemode
 		// See CRF_AARSessionStats.Reset() and CRF_ServerStatsManager.ResetForNewRound().
 		if (m_GamemodeState == COA_EGamemodeState.SLOTTING)
 			CRF_AARSessionStats.Reset();
+
+		// The outro and the menus of the next state aren't covered by somebody's death fade
+		if (m_GamemodeState != COA_EGamemodeState.GAME)
+			CRF_DeathSequence.End();
 
 		COA_PlayerMenuManager playerMenuManager = COA_PlayerMenuManager.GetInstance();
 		if (playerMenuManager)
@@ -260,6 +276,13 @@ modded class COA_Gamemode
 //=============================================================================================================================================================================================================================================================================================================================================================
 	
 	//------------------------------------------------------------------------------------------------
+	//! See CRF_DeathSequence
+	override int GetDeathSequenceMs()
+	{
+		return Math.Round(m_fDeathSequenceSeconds * 1000);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool DoesFactionShareMarker(string factionKey)
 	{
 		switch (factionKey)
@@ -307,6 +330,9 @@ modded class COA_Gamemode
 		settings.AddInt("m_iHeliCrashMaxSurvivalChance", "Highest survival chance (%)", m_iHeliCrashMaxSurvivalChance);
 		settings.AddInt("m_iHeliCrashKnockoutChance", "Survivor knocked out (%)", m_iHeliCrashKnockoutChance);
 		settings.AddInt("m_iHeliCrashWreckTime", "Wreck blows up after (s)", m_iHeliCrashWreckTime);
+
+		settings.SetGroup("Death Sequence");
+		settings.AddFloat("m_fDeathSequenceSeconds", "Time on the body after death (s)", m_fDeathSequenceSeconds);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -337,6 +363,7 @@ modded class COA_Gamemode
 			case "m_iHeliCrashMaxSurvivalChance": m_iHeliCrashMaxSurvivalChance = value; return true;
 			case "m_iHeliCrashKnockoutChance": m_iHeliCrashKnockoutChance = value; return true;
 			case "m_iHeliCrashWreckTime": m_iHeliCrashWreckTime = value; return true;
+			case "m_fDeathSequenceSeconds": m_fDeathSequenceSeconds = value; return true;
 		}
 
 		return super.COA_SetMissionSetting(name, value);

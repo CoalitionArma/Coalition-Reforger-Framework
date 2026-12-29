@@ -56,6 +56,10 @@ modded class COA_PlayerController
 				}
 			};
 		}
+
+		// The body was removed while they were still watching from it
+		if (!to && this == GetGame().GetPlayerController())
+			CRF_DeathSequence.CutToBlack();
 		
 		if (!Replication.IsServer())
 		{

@@ -1,0 +1,30 @@
+FrameWidgetClass {
+ Name "DeathFadeRoot"
+ Slot FrameWidgetSlot "{966C45653D7D5CA0}" {
+  Anchor 0 0 1 1
+  OffsetLeft 0
+  OffsetTop 0
+  SizeX 0
+  OffsetRight 0
+  SizeY 0
+  OffsetBottom 0
+ }
+ "Ignore Cursor" 1
+ "Z Order" 999
+ {
+  ImageWidgetClass "{1513E0B734697A0C}" {
+   Name "Black"
+   Slot FrameWidgetSlot "{2C3F6F72BC9D21B4}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    SizeX 0
+    OffsetRight 0
+    SizeY 0
+    OffsetBottom 0
+   }
+   "Ignore Cursor" 1
+   Color 0 0 0 1
+  }
+ }
+}
