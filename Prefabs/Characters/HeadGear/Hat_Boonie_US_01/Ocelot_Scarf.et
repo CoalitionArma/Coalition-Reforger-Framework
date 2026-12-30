@@ -38,10 +38,6 @@ GameEntity : "{17F335BF60DD2550}Prefabs/Characters/Core/Headgear_Base.et" {
    WornMaterialsOverride {
     "{3793F7B4E6739717}Assets/Characters/Accessories/Neck_Scarf/Data/Neck_Scarf_Ocelot.emat"
    }
-   ItemModel "{7CCD075418C853BA}Assets/Characters/Accessories/Neck_Scarf/Neck_Scarf_Item.xob"
-   ItemMaterialsOverride {
-    "{3793F7B4E6739717}Assets/Characters/Accessories/Neck_Scarf/Data/Neck_Scarf_Ocelot.emat"
-   }
   }
   ActionsManagerComponent "{5112706CD4157AC9}" {
    ActionContexts {

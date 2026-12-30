@@ -278,11 +278,11 @@ class CRF_MiniArsenalCatalog
 			case 6: return "{2DCA69EEB8628C06}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Vests.edds";
 			case 7: return "{A785C2D354BC7382}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Handwear.edds";
 			case 8: return "{F349167C49E996FB}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Headwear.edds";
-			case 9: return "{077B2AB761904B92}UI/textures/inventory/glasses.edds";
-			case 10: return "{FA22678B4CA2F5F6}UI/textures/inventory/headphones.edds";
-			case 11: return "{168CCC01315CE526}UI/textures/inventory/mask.edds";
-			case 12: return "{44CA33D6376563EE}UI/textures/inventory/neck.edds";
-			case 15: return "{67FBAF5873940829}UI/textures/inventory/belt.edds";
+			case 9: return "{F349167C49E996FB}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Headwear.edds";
+			case 10: return "{F349167C49E996FB}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Headwear.edds";
+			case 11: return "{F349167C49E996FB}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Headwear.edds";
+			case 12: return "{F349167C49E996FB}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Headwear.edds";
+			case 15: return "{2DCA69EEB8628C06}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Vests.edds";
 			case 22: return "{2EEBBBCA36DD775F}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Pistols.edds";
 			case 18:
 			case 19:
@@ -291,7 +291,7 @@ class CRF_MiniArsenalCatalog
 				return "{71648F15B3984B87}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_AssaultRifles.edds";
 		}
 
-		return "{140A80B0B3DCF2B5}UI/textures/inventory/extra.edds";
+		return "{CDF94F179A33CFB9}UI/Textures/Editor/Attributes/Arsenal/Attribute_Arsenal_Accessories.edds";
 	}
 
 	//------------------------------------------------------------------------------------------------
