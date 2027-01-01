@@ -81,9 +81,7 @@ class CRF_VAAR3D_TerrainExportPlugin : WorkbenchPlugin
 		"kunar", "{B70B908EF90E5F3A}Worlds/Kunar.ent",
 		"kupyansk", "{9194858F3102F45C}worlds/KupyanskWorld.ent",
 		"mogadishu", "{BCD52EA0F63F6EB3}Worlds/Mogadishu/mogadishu.ent",
-		"normandy", "{55B6E6A52487C726}Worlds/TESTIsland.ent",
 		"serhiivka", "{BC070CAEF616045B}Worlds/Serhiivka.ent",
-		"vindrindop", "{1BE6FFB423CA6165}Worlds/VinDrinDop.ent",
 		"wakeisland", "{2C7D70186FB9981F}Project Tropic.ent",
 		"yeonpyeong", "{9D726E3A65816832}Yeonpyeong.ent"
 	};

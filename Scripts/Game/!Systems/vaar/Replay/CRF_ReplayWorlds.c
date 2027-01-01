@@ -43,9 +43,7 @@ class CRF_ReplayWorlds
 		s_mWorlds.Set("kunar", "{A135E9CC26B524BD}Worlds/Replay/CRF_Replay_Kunar.ent");
 		s_mWorlds.Set("kupyansk", "{A702B0BD35A38FB6}Worlds/Replay/CRF_Replay_Kupyansk.ent");
 		s_mWorlds.Set("mogadishu", "{21585DEC323A4F48}Worlds/Replay/CRF_Replay_Mogadishu.ent");
-		s_mWorlds.Set("normandy", "{25926D18E863C28D}Worlds/Replay/CRF_Replay_Normandy.ent");
 		s_mWorlds.Set("serhiivka", "{16F94962CC52AE6A}Worlds/Replay/CRF_Replay_Serhiivka.ent");
-		s_mWorlds.Set("vindrindop", "{F7625CE83D35F7C5}Worlds/Replay/CRF_Replay_VinDrinDop.ent");
 		s_mWorlds.Set("wakeisland", "{7D3AE2A53EB8B7B4}Worlds/Replay/CRF_Replay_WakeIsland.ent");
 		s_mWorlds.Set("yeonpyeong", "{BD7EEE1E124DA38D}Worlds/Replay/CRF_Replay_Yeonpyeong.ent");
 	}

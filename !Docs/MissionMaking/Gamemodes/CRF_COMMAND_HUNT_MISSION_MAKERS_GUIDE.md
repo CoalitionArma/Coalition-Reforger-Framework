@@ -3,7 +3,7 @@
 One side hunts the other side's player commanders. The hunted side wires its command posts together with Coalition VON field telephones.
 
 Component: `CRF_CommandHuntGamemodeComponent` (`Scripts/Game/GameMode/CommandHunt/`).
-Reference mission: `Worlds/KhanhTrung/tanaka_tvt_switchboard` (spec `CRF-MissionKit/specs/switchboard.toml`).
+No mission in this repository uses the mode at the moment. The original, Switchboard (Khanh Trung), was removed in December 2026 and is still in git history.
 
 > The component puts nothing on the map. Add `CRF_HighValueTargetGamemodeManager` with PLAYER entries on the same prefab for the periodic commander markers ([HVT guide](CRF_HVT_MISSION_MAKERS_GUIDE.md)).
 

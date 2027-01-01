@@ -1,6 +1,6 @@
 # Fire Mission: mission maker's guide
 
-`CRF_FireMissionGamemodeComponent` (Scripts/Game/GameMode/FireMission). Reference mission: tanaKa- TVT80 Shining Brass (Khanh Trung).
+`CRF_FireMissionGamemodeComponent` (Scripts/Game/GameMode/FireMission). No mission in this repository uses the mode at the moment. The original, Shining Brass (Khanh Trung), was removed in December 2026 and is still in git history.
 
 ## What it does
 

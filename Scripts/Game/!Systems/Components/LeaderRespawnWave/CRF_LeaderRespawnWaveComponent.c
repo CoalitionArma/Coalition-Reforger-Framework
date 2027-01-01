@@ -218,7 +218,7 @@ class CRF_LeaderRespawnWaveComponent : SCR_BaseGameModeComponent
 	{
 		if (!s_Lazy_UNSUPPORTED_MODES)
 		{
-			array<string> values = {"CRF_EvacuationGamemodeComponent", "CRF_SlasherGamemodeComponent", "CRF_TheTurnGamemodeComponent", "CRF_PropHuntGamemode", "CRF_UpTheRiverGamemodeManager"};
+			array<string> values = {"CRF_EvacuationGamemodeComponent", "CRF_SlasherGamemodeComponent", "CRF_TheTurnGamemodeComponent", "CRF_PropHuntGamemode"};
 			s_Lazy_UNSUPPORTED_MODES = values;
 		}
 		return s_Lazy_UNSUPPORTED_MODES;
